@@ -8,6 +8,22 @@ const nextConfig = {
   },
   images: {
     unoptimized: true,
+    domains: [
+      'ddragon.leagueoflegends.com',
+      'cdn.communitydragon.org',
+    ],
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'ddragon.leagueoflegends.com',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.communitydragon.org',
+        pathname: '**',
+      },
+    ],
   },
 }
 

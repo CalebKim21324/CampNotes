@@ -17,7 +17,12 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
           fill
           className="object-cover object-center"
           style={{ objectPosition: "center 25%" }} // Center on face
-          unoptimized
+          onError={(e) => {
+            // Fallback to a placeholder if the image fails to load
+            const target = e.target as HTMLImageElement
+            target.onerror = null // Prevent infinite loop
+            target.src = `/placeholder.svg?height=500&width=1000&query=champion splash art`
+          }}
         />
       </div>
 
@@ -29,7 +34,11 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
               alt={champion.name}
               fill
               className="object-cover"
-              unoptimized
+              onError={(e) => {
+                const target = e.target as HTMLImageElement
+                target.onerror = null
+                target.src = `/placeholder.svg?height=128&width=128&query=champion icon`
+              }}
             />
           </div>
 

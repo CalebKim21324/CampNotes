@@ -22,9 +22,13 @@ export default async function HomePage() {
             alt="Jungle Background"
             fill
             className="object-cover opacity-95"
-            style={{ objectPosition: "center 5%" }} // Keeping the focus on Viego's face
+            style={{ objectPosition: "center 5%" }}
             priority
-            unoptimized
+            onError={(e) => {
+              const target = e.target as HTMLImageElement
+              target.onerror = null
+              target.src = `/placeholder.svg?height=800&width=1600&query=jungle champion splash art`
+            }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 to-background"></div>
         </div>
@@ -77,11 +81,15 @@ export default async function HomePage() {
                   <div className="flex items-center p-3">
                     <div className="relative w-16 h-16 rounded-full overflow-hidden mr-3">
                       <Image
-                        src={champion.imageUrl || "/placeholder.svg"}
+                        src={champion.imageUrl || "/placeholder.svg?height=64&width=64"}
                         alt={champion.name}
                         fill
                         className="object-cover"
-                        unoptimized
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement
+                          target.onerror = null
+                          target.src = `/placeholder.svg?height=64&width=64&query=champion icon`
+                        }}
                       />
                     </div>
                     <div className="flex-1">

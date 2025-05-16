@@ -8,20 +8,35 @@ const LATEST_VERSION = "15.10.1" // This would be fetched dynamically in a real 
 
 // Function to get champion square image URL
 export function getChampionImageUrl(championId: string): string {
-  if (!championId) return "/placeholder.svg?height=64&width=64"
-  return `${DDRAGON_BASE_URL}/${LATEST_VERSION}/img/champion/${championId}.png`
+  if (!championId) return "/generic-trophy-icon.png"
+  try {
+    return `${DDRAGON_BASE_URL}/${LATEST_VERSION}/img/champion/${championId}.png`
+  } catch (error) {
+    console.error(`Error generating champion image URL for ${championId}:`, error)
+    return "/generic-trophy-icon.png"
+  }
 }
 
 // Function to get champion splash art URL
 export function getChampionSplashUrl(championId: string, skinNum = 0): string {
-  if (!championId) return "/placeholder.svg?height=300&width=500"
-  return `${DDRAGON_BASE_URL}/img/champion/splash/${championId}_${skinNum}.jpg`
+  if (!championId) return "/fantasy-champion.png"
+  try {
+    return `${DDRAGON_BASE_URL}/img/champion/splash/${championId}_${skinNum}.jpg`
+  } catch (error) {
+    console.error(`Error generating champion splash URL for ${championId}:`, error)
+    return "/fantasy-champion.png"
+  }
 }
 
 // Function to get champion loading screen image URL
 export function getChampionLoadingUrl(championId: string, skinNum = 0): string {
-  if (!championId) return "/placeholder.svg?height=300&width=200"
-  return `${DDRAGON_BASE_URL}/img/champion/loading/${championId}_${skinNum}.jpg`
+  if (!championId) return "/placeholder-thq4e.png"
+  try {
+    return `${DDRAGON_BASE_URL}/img/champion/loading/${championId}_${skinNum}.jpg`
+  } catch (error) {
+    console.error(`Error generating champion loading URL for ${championId}:`, error)
+    return "/placeholder-thq4e.png"
+  }
 }
 
 // Function to get champion ability image URL

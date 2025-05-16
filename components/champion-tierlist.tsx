@@ -82,7 +82,11 @@ export function ChampionTierlist({ championClass }: ChampionTierlistProps) {
                           alt={champion.name}
                           fill
                           className="object-cover"
-                          unoptimized
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement
+                            target.onerror = null
+                            target.src = `/placeholder.svg?height=64&width=64&query=champion icon`
+                          }}
                         />
                       </div>
                       <div className="flex-1">
