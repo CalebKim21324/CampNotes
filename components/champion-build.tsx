@@ -39,9 +39,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=64&width=64"
-                          }}
                         />
                       </div>
                     </div>
@@ -51,15 +48,13 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           <Image
                             src={
                               getRuneImageUrl(recommendedRunes.primaryPath, rune) ||
-                              "/placeholder.svg?height=48&width=48"
+                              "/placeholder.svg?height=48&width=48" ||
+                              "/placeholder.svg"
                             }
                             alt={rune}
                             fill
                             className="object-cover"
                             unoptimized
-                            onError={(e) => {
-                              e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                            }}
                           />
                         </div>
                       ))}
@@ -76,9 +71,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=64&width=64"
-                          }}
                         />
                       </div>
                     </div>
@@ -88,15 +80,13 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           <Image
                             src={
                               getRuneImageUrl(recommendedRunes.secondaryPath, rune) ||
-                              "/placeholder.svg?height=40&width=40"
+                              "/placeholder.svg?height=40&width=40" ||
+                              "/placeholder.svg"
                             }
                             alt={rune}
                             fill
                             className="object-cover"
                             unoptimized
-                            onError={(e) => {
-                              e.currentTarget.src = "/placeholder.svg?height=40&width=40"
-                            }}
                           />
                         </div>
                       ))}
@@ -124,9 +114,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=64&width=64"
-                          }}
                         />
                       </div>
                       <div className="text-xs mt-1 text-center">{i + 1} Core</div>
@@ -150,9 +137,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                          }}
                         />
                       </div>
                       <div className="text-xs mt-1 text-center">{spell.replace("Summoner", "")}</div>
@@ -174,9 +158,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                       fill
                       className="object-cover"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                      }}
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-center text-xs py-0.5">Q</div>
                   </div>
@@ -187,9 +168,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                       fill
                       className="object-cover"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                      }}
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-center text-xs py-0.5">W</div>
                   </div>
@@ -200,9 +178,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                       fill
                       className="object-cover"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                      }}
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-center text-xs py-0.5">E</div>
                   </div>
@@ -213,9 +188,6 @@ export function ChampionBuild({ champion }: ChampionBuildProps) {
                       fill
                       className="object-cover"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=48&width=48"
-                      }}
                     />
                     <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-center text-xs py-0.5">R</div>
                   </div>

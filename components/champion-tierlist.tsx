@@ -81,9 +81,6 @@ export function ChampionTierlist({ championClass }: ChampionTierlistProps) {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=64&width=64"
-                          }}
                         />
                       </div>
                       <div className="flex-1">

@@ -31,9 +31,6 @@ export default function JunglePathingPage() {
                     fill
                     className="object-cover"
                     unoptimized
-                    onError={(e) => {
-                      e.currentTarget.src = "/placeholder.svg?height=300&width=600"
-                    }}
                   />
                 </div>
                 <p className="mb-4">
@@ -208,9 +205,6 @@ export default function JunglePathingPage() {
                     fill
                     className="object-contain"
                     unoptimized
-                    onError={(e) => {
-                      e.currentTarget.src = "/placeholder.svg?height=400&width=800"
-                    }}
                   />
                 </div>
                 <p className="text-sm text-muted-foreground mb-6">
@@ -308,9 +302,6 @@ export default function JunglePathingPage() {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=40&width=40"
-                          }}
                         />
                       </div>
                       <h3 className="font-medium">Hecarim</h3>
@@ -330,9 +321,6 @@ export default function JunglePathingPage() {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=40&width=40"
-                          }}
                         />
                       </div>
                       <h3 className="font-medium">Lee Sin</h3>
@@ -352,9 +340,6 @@ export default function JunglePathingPage() {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=40&width=40"
-                          }}
                         />
                       </div>
                       <h3 className="font-medium">Fiddlesticks</h3>
@@ -374,9 +359,6 @@ export default function JunglePathingPage() {
                           fill
                           className="object-cover"
                           unoptimized
-                          onError={(e) => {
-                            e.currentTarget.src = "/placeholder.svg?height=40&width=40"
-                          }}
                         />
                       </div>
                       <h3 className="font-medium">Shaco</h3>

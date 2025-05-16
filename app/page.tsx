@@ -24,9 +24,6 @@ export default async function HomePage() {
             className="object-cover opacity-20"
             priority
             unoptimized
-            onError={(e) => {
-              e.currentTarget.src = "/placeholder.svg?height=800&width=1600"
-            }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 to-background"></div>
         </div>
@@ -82,9 +79,6 @@ export default async function HomePage() {
                       fill
                       className="object-cover"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=200&width=200"
-                      }}
                     />
                     <div className="absolute top-0 right-0 bg-primary text-primary-foreground px-2 py-1 text-sm font-bold">
                       {champion.tier}
@@ -120,9 +114,6 @@ export default async function HomePage() {
                       fill
                       className="object-contain"
                       unoptimized
-                      onError={(e) => {
-                        e.currentTarget.src = "/placeholder.svg?height=300&width=600"
-                      }}
                     />
                   </div>
                   <h3 className="text-xl font-semibold mb-4">Common Jungle Routes</h3>

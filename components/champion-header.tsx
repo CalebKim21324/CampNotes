@@ -18,9 +18,6 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
           className="object-cover object-center"
           style={{ objectPosition: "center 25%" }} // Center on face
           unoptimized
-          onError={(e) => {
-            e.currentTarget.src = "/placeholder.svg?height=400&width=1200"
-          }}
         />
       </div>
 
@@ -33,9 +30,6 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
               fill
               className="object-cover"
               unoptimized
-              onError={(e) => {
-                e.currentTarget.src = "/placeholder.svg?height=128&width=128"
-              }}
             />
           </div>
 

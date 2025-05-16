@@ -49,10 +49,6 @@ export function Navbar() {
                   priority
                   unoptimized
                   className="object-contain"
-                  onError={(e) => {
-                    // Fallback to a text icon if image fails to load
-                    e.currentTarget.style.display = "none"
-                  }}
                 />
               </div>
               JungleGG
