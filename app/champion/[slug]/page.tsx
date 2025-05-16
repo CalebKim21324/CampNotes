@@ -19,6 +19,14 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
     notFound()
   }
 
+  // Ensure aiAdvice exists
+  const aiAdvice = champion.aiAdvice || {
+    earlyGame: "No early game advice available.",
+    midGame: "No mid game advice available.",
+    lateGame: "No late game advice available.",
+    proTips: ["No pro tips available."],
+  }
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -54,17 +62,17 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         </TabsList>
 
                         <TabsContent value="early">
-                          <p className="text-muted-foreground">{champion.aiAdvice?.earlyGame}</p>
+                          <p className="text-muted-foreground">{aiAdvice.earlyGame}</p>
                         </TabsContent>
                         <TabsContent value="mid">
-                          <p className="text-muted-foreground">{champion.aiAdvice?.midGame}</p>
+                          <p className="text-muted-foreground">{aiAdvice.midGame}</p>
                         </TabsContent>
                         <TabsContent value="late">
-                          <p className="text-muted-foreground">{champion.aiAdvice?.lateGame}</p>
+                          <p className="text-muted-foreground">{aiAdvice.lateGame}</p>
                         </TabsContent>
                         <TabsContent value="tips">
                           <ul className="space-y-2">
-                            {champion.aiAdvice?.proTips.map((tip, index) => (
+                            {(aiAdvice.proTips || []).map((tip, index) => (
                               <li key={index} className="flex items-start">
                                 <div className="bg-primary/20 text-primary rounded-full w-6 h-6 flex items-center justify-center text-xs mr-3 mt-0.5">
                                   {index + 1}
@@ -89,12 +97,12 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         <div>
                           <div className="flex justify-between mb-1">
                             <span className="text-sm">Early Game</span>
-                            <span className="text-sm">{champion.earlyGameRating}/10</span>
+                            <span className="text-sm">{champion.earlyGameRating || 0}/10</span>
                           </div>
                           <div className="h-2 bg-secondary rounded-full">
                             <div
                               className="h-2 bg-primary rounded-full"
-                              style={{ width: `${(champion.earlyGameRating / 10) * 100}%` }}
+                              style={{ width: `${((champion.earlyGameRating || 0) / 10) * 100}%` }}
                             ></div>
                           </div>
                         </div>
@@ -102,12 +110,12 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         <div>
                           <div className="flex justify-between mb-1">
                             <span className="text-sm">Mid Game</span>
-                            <span className="text-sm">{champion.midGameRating}/10</span>
+                            <span className="text-sm">{champion.midGameRating || 0}/10</span>
                           </div>
                           <div className="h-2 bg-secondary rounded-full">
                             <div
                               className="h-2 bg-primary rounded-full"
-                              style={{ width: `${(champion.midGameRating / 10) * 100}%` }}
+                              style={{ width: `${((champion.midGameRating || 0) / 10) * 100}%` }}
                             ></div>
                           </div>
                         </div>
@@ -115,12 +123,12 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         <div>
                           <div className="flex justify-between mb-1">
                             <span className="text-sm">Late Game</span>
-                            <span className="text-sm">{champion.lateGameRating}/10</span>
+                            <span className="text-sm">{champion.lateGameRating || 0}/10</span>
                           </div>
                           <div className="h-2 bg-secondary rounded-full">
                             <div
                               className="h-2 bg-primary rounded-full"
-                              style={{ width: `${(champion.lateGameRating / 10) * 100}%` }}
+                              style={{ width: `${((champion.lateGameRating || 0) / 10) * 100}%` }}
                             ></div>
                           </div>
                         </div>
@@ -128,12 +136,12 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         <div>
                           <div className="flex justify-between mb-1">
                             <span className="text-sm">Difficulty</span>
-                            <span className="text-sm">{champion.difficulty}/10</span>
+                            <span className="text-sm">{champion.difficulty || 0}/10</span>
                           </div>
                           <div className="h-2 bg-secondary rounded-full">
                             <div
                               className="h-2 bg-primary rounded-full"
-                              style={{ width: `${(champion.difficulty / 10) * 100}%` }}
+                              style={{ width: `${((champion.difficulty || 0) / 10) * 100}%` }}
                             ></div>
                           </div>
                         </div>
@@ -150,22 +158,30 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                         <div>
                           <h3 className="text-sm font-medium mb-2">Strong Against</h3>
                           <div className="flex flex-wrap gap-2">
-                            {champion.counters?.map((counter, index) => (
-                              <div key={index} className="bg-secondary/50 text-sm rounded-md px-2 py-1">
-                                {counter}
-                              </div>
-                            ))}
+                            {(champion.counters || []).length > 0 ? (
+                              champion.counters.map((counter, index) => (
+                                <div key={index} className="bg-secondary/50 text-sm rounded-md px-2 py-1">
+                                  {counter}
+                                </div>
+                              ))
+                            ) : (
+                              <div className="text-muted-foreground text-sm">No data available</div>
+                            )}
                           </div>
                         </div>
 
                         <div>
                           <h3 className="text-sm font-medium mb-2">Weak Against</h3>
                           <div className="flex flex-wrap gap-2">
-                            {champion.counteredBy?.map((counter, index) => (
-                              <div key={index} className="bg-secondary/50 text-sm rounded-md px-2 py-1">
-                                {counter}
-                              </div>
-                            ))}
+                            {(champion.counteredBy || []).length > 0 ? (
+                              champion.counteredBy.map((counter, index) => (
+                                <div key={index} className="bg-secondary/50 text-sm rounded-md px-2 py-1">
+                                  {counter}
+                                </div>
+                              ))
+                            ) : (
+                              <div className="text-muted-foreground text-sm">No data available</div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -178,15 +194,19 @@ export default async function ChampionPage({ params }: ChampionPageProps) {
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2">
-                        {champion.synergies?.map((synergy, index) => (
-                          <div
-                            key={index}
-                            className="flex justify-between items-center bg-secondary/50 rounded-md px-3 py-2"
-                          >
-                            <span>{synergy.champion}</span>
-                            <span className="text-xs text-muted-foreground">{synergy.role}</span>
-                          </div>
-                        ))}
+                        {(champion.synergies || []).length > 0 ? (
+                          champion.synergies.map((synergy, index) => (
+                            <div
+                              key={index}
+                              className="flex justify-between items-center bg-secondary/50 rounded-md px-3 py-2"
+                            >
+                              <span>{synergy.champion}</span>
+                              <span className="text-xs text-muted-foreground">{synergy.role}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-muted-foreground text-sm">No synergy data available</div>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
