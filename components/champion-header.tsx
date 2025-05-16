@@ -12,17 +12,31 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
     <div className="relative rounded-xl overflow-hidden">
       <div className="absolute inset-0 z-0">
         <Image
-          src={getChampionSplashUrl(champion.name.replace(/[^a-zA-Z]/g, "")) || "/placeholder.svg"}
+          src={champion.splashUrl || getChampionSplashUrl(champion.name.replace(/[^a-zA-Z]/g, ""))}
           alt={champion.name}
           fill
-          className="object-cover opacity-30"
+          className="object-cover object-center"
+          style={{ objectPosition: "center 25%" }} // Center on face
+          unoptimized
+          onError={(e) => {
+            e.currentTarget.src = "/placeholder.svg?height=400&width=1200"
+          }}
         />
       </div>
 
-      <div className="relative z-10 p-6">
+      <div className="relative z-10 p-6 bg-gradient-to-t from-background/90 to-transparent">
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
           <div className="relative w-32 h-32 rounded-lg overflow-hidden border-4 border-primary/30">
-            <Image src={champion.imageUrl || "/placeholder.svg"} alt={champion.name} fill className="object-cover" />
+            <Image
+              src={champion.imageUrl || "/placeholder.svg?height=128&width=128"}
+              alt={champion.name}
+              fill
+              className="object-cover"
+              unoptimized
+              onError={(e) => {
+                e.currentTarget.src = "/placeholder.svg?height=128&width=128"
+              }}
+            />
           </div>
 
           <div>

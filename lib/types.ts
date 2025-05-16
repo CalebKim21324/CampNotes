@@ -2,9 +2,10 @@ export interface ChampionData {
   id: string
   name: string
   slug: string
-  description: string
   imageUrl: string
-  tier: number
+  splashUrl: string
+  description: string
+  tier: string
   winRate: number
   pickRate: number
   banRate: number
@@ -17,10 +18,25 @@ export interface ChampionData {
   earlyGameRating: number
   midGameRating: number
   lateGameRating: number
+  championClass: string
   aiAdvice: {
     earlyGame: string
     midGame: string
     lateGame: string
     proTips: string[]
   }
+  recommendedRunes: {
+    primaryPath: string
+    primaryRunes: string[]
+    secondaryPath: string
+    secondaryRunes: string[]
+    statRunes: string[]
+  }
+  recommendedItems: {
+    startingItems: string[]
+    coreItems: string[]
+    situationalItems: string[]
+  }
+  summonerSpells: string[]
+  skillOrder: string[]
 }
