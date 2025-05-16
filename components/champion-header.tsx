@@ -4,18 +4,10 @@ import type { ChampionData } from "@/lib/types"
 import { getChampionSplashUrl } from "@/lib/api"
 
 interface ChampionHeaderProps {
-  champion?: ChampionData
+  champion: ChampionData
 }
 
 export function ChampionHeader({ champion }: ChampionHeaderProps) {
-  if (!champion) {
-    return (
-      <div className="relative rounded-xl overflow-hidden bg-secondary/20 h-64 flex items-center justify-center">
-        <div className="text-muted-foreground">Loading champion data...</div>
-      </div>
-    )
-  }
-
   return (
     <div className="relative rounded-xl overflow-hidden">
       <div className="absolute inset-0 z-0">
@@ -52,29 +44,27 @@ export function ChampionHeader({ champion }: ChampionHeaderProps) {
               <h1 className="text-3xl font-bold">{champion.name}</h1>
               <Badge className="bg-primary hover:bg-primary/90">Jungle</Badge>
               <Badge variant="outline" className="text-yellow-600 border-yellow-600">
-                Patch {champion.patch || "15.10.1"}
+                Patch {champion.patch}
               </Badge>
             </div>
 
-            <p className="text-muted-foreground mb-4 text-center md:text-left">
-              {champion.description || "No description available"}
-            </p>
+            <p className="text-muted-foreground mb-4 text-center md:text-left">{champion.description}</p>
 
             <div className="grid grid-cols-4 gap-4 max-w-md">
               <div className="bg-secondary/80 backdrop-blur-sm rounded-md p-3 text-center">
-                <div className="text-lg font-semibold">{champion.tier || "?"}</div>
+                <div className="text-lg font-semibold">{champion.tier}</div>
                 <div className="text-xs text-muted-foreground">Tier</div>
               </div>
               <div className="bg-secondary/80 backdrop-blur-sm rounded-md p-3 text-center">
-                <div className="text-lg font-semibold">{champion.winRate || 0}%</div>
+                <div className="text-lg font-semibold">{champion.winRate}%</div>
                 <div className="text-xs text-muted-foreground">Win Rate</div>
               </div>
               <div className="bg-secondary/80 backdrop-blur-sm rounded-md p-3 text-center">
-                <div className="text-lg font-semibold">{champion.pickRate || 0}%</div>
+                <div className="text-lg font-semibold">{champion.pickRate}%</div>
                 <div className="text-xs text-muted-foreground">Pick Rate</div>
               </div>
               <div className="bg-secondary/80 backdrop-blur-sm rounded-md p-3 text-center">
-                <div className="text-lg font-semibold">{champion.banRate || 0}%</div>
+                <div className="text-lg font-semibold">{champion.banRate}%</div>
                 <div className="text-xs text-muted-foreground">Ban Rate</div>
               </div>
             </div>
