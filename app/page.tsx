@@ -24,11 +24,6 @@ export default async function HomePage() {
             className="object-cover opacity-95"
             style={{ objectPosition: "center 5%" }}
             priority
-            onError={(e) => {
-              const target = e.target as HTMLImageElement
-              target.onerror = null
-              target.src = `/placeholder.svg?height=800&width=1600&query=jungle champion splash art`
-            }}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-background/80 to-background"></div>
         </div>
@@ -60,7 +55,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Rest of the page content remains unchanged */}
       {/* Top Junglers Section */}
       <section className="py-12 bg-secondary/20">
         <div className="container mx-auto px-4">
@@ -81,15 +75,10 @@ export default async function HomePage() {
                   <div className="flex items-center p-3">
                     <div className="relative w-16 h-16 rounded-full overflow-hidden mr-3">
                       <Image
-                        src={champion.imageUrl || "/placeholder.svg?height=64&width=64"}
+                        src={champion.imageUrl || "/placeholder.svg?height=64&width=64&query=champion icon"}
                         alt={champion.name}
                         fill
                         className="object-cover"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement
-                          target.onerror = null
-                          target.src = `/placeholder.svg?height=64&width=64&query=champion icon`
-                        }}
                       />
                     </div>
                     <div className="flex-1">
@@ -159,7 +148,6 @@ export default async function HomePage() {
                       alt="Jungle Pathing Diagram"
                       fill
                       className="object-contain"
-                      unoptimized
                     />
                   </div>
                   <h3 className="text-xl font-semibold mb-4">Common Jungle Routes</h3>

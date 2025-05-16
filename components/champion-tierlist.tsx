@@ -1,12 +1,12 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Image from "next/image"
 import Link from "next/link"
 import { getChampionsByClass } from "@/lib/api"
 import type { ChampionData } from "@/lib/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
+import { ClientImage } from "./client-image"
 
 interface ChampionTierlistProps {
   championClass: string
@@ -77,16 +77,12 @@ export function ChampionTierlist({ championClass }: ChampionTierlistProps) {
                   <CardContent className="p-0">
                     <div className="flex items-center p-3">
                       <div className="relative w-12 h-12 rounded-full overflow-hidden mr-3">
-                        <Image
+                        <ClientImage
                           src={champion.imageUrl || "/placeholder.svg?height=64&width=64"}
                           alt={champion.name}
                           fill
                           className="object-cover"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement
-                            target.onerror = null
-                            target.src = `/placeholder.svg?height=64&width=64&query=champion icon`
-                          }}
+                          fallbackSrc="/generic-trophy-icon.png"
                         />
                       </div>
                       <div className="flex-1">
