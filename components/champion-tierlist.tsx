@@ -52,12 +52,12 @@ export function ChampionTierlist({ championClass }: ChampionTierlistProps) {
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center font-bold mr-3 ${
                 tier === "S"
-                  ? "bg-primary/20 text-primary"
+                  ? "bg-red-500/20 text-red-500 ring-2 ring-red-500" // Changed to red with ring for emphasis
                   : tier === "A"
-                    ? "bg-blue-500/20 text-blue-500"
+                    ? "bg-orange-500/20 text-orange-500" // Changed to orange
                     : tier === "B"
-                      ? "bg-yellow-500/20 text-yellow-500"
-                      : "bg-red-500/20 text-red-500"
+                      ? "bg-yellow-500/20 text-yellow-500" // Kept yellow
+                      : "bg-green-500/20 text-green-500" // Changed to green
               }`}
             >
               {tier}
@@ -71,7 +71,9 @@ export function ChampionTierlist({ championClass }: ChampionTierlistProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {championsInTier.map((champion) => (
               <Link key={champion.id} href={`/champion/${champion.slug}`}>
-                <Card className="hover:border-primary transition-colors">
+                <Card
+                  className={`hover:border-primary transition-colors ${tier === "S" ? "border-red-500 shadow-md shadow-red-500/20" : ""}`}
+                >
                   <CardContent className="p-0">
                     <div className="flex items-center p-3">
                       <div className="relative w-12 h-12 rounded-full overflow-hidden mr-3">
@@ -134,12 +136,12 @@ function TierlistSkeleton() {
             <div
               className={`w-10 h-10 rounded-full flex items-center justify-center font-bold mr-3 ${
                 tier === "S"
-                  ? "bg-primary/20 text-primary"
+                  ? "bg-red-500/20 text-red-500 ring-2 ring-red-500" // Changed to red with ring
                   : tier === "A"
-                    ? "bg-blue-500/20 text-blue-500"
+                    ? "bg-orange-500/20 text-orange-500" // Changed to orange
                     : tier === "B"
-                      ? "bg-yellow-500/20 text-yellow-500"
-                      : "bg-red-500/20 text-red-500"
+                      ? "bg-yellow-500/20 text-yellow-500" // Kept yellow
+                      : "bg-green-500/20 text-green-500" // Changed to green
               }`}
             >
               {tier}

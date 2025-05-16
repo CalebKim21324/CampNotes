@@ -21,7 +21,8 @@ export default async function HomePage() {
             src="/images/viego-splash.png"
             alt="Jungle Background"
             fill
-            className="object-cover opacity-20"
+            className="object-cover opacity-95"
+            style={{ objectPosition: "center 5%" }} // Keeping the focus on Viego's face
             priority
             unoptimized
           />
@@ -55,6 +56,7 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Rest of the page content remains unchanged */}
       {/* Top Junglers Section */}
       <section className="py-12 bg-secondary/20">
         <div className="container mx-auto px-4">
@@ -68,25 +70,61 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {topJunglers.map((champion) => (
               <Link key={champion.id} href={`/champion/${champion.slug}`}>
                 <div className="bg-card border border-border rounded-lg overflow-hidden hover:border-primary transition-colors">
-                  <div className="relative pt-[100%]">
-                    <Image
-                      src={champion.imageUrl || "/placeholder.svg"}
-                      alt={champion.name}
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
-                    <div className="absolute top-0 right-0 bg-primary text-primary-foreground px-2 py-1 text-sm font-bold">
-                      {champion.tier}
+                  <div className="flex items-center p-3">
+                    <div className="relative w-16 h-16 rounded-full overflow-hidden mr-3">
+                      <Image
+                        src={champion.imageUrl || "/placeholder.svg"}
+                        alt={champion.name}
+                        fill
+                        className="object-cover"
+                        unoptimized
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center">
+                        <div className="font-medium">{champion.name}</div>
+                        <div
+                          className={`ml-2 px-2 py-0.5 text-xs font-bold rounded-full ${
+                            champion.tier === "S"
+                              ? "bg-red-500/20 text-red-500"
+                              : champion.tier === "A"
+                                ? "bg-orange-500/20 text-orange-500"
+                                : champion.tier === "B"
+                                  ? "bg-yellow-500/20 text-yellow-500"
+                                  : "bg-green-500/20 text-green-500"
+                          }`}
+                        >
+                          {champion.tier}
+                        </div>
+                      </div>
+                      <div className="text-xs text-muted-foreground">{champion.championClass}</div>
                     </div>
                   </div>
-                  <div className="p-3">
-                    <div className="font-medium truncate">{champion.name}</div>
-                    <div className="text-xs text-muted-foreground">{champion.winRate}% WR</div>
+                  <div className="grid grid-cols-3 text-center text-xs border-t border-border">
+                    <div className="py-2 px-1">
+                      <div className="font-medium">{champion.winRate}%</div>
+                      <div className="text-muted-foreground">Win Rate</div>
+                    </div>
+                    <div className="py-2 px-1 border-x border-border">
+                      <div className="font-medium">{champion.pickRate}%</div>
+                      <div className="text-muted-foreground">Pick Rate</div>
+                    </div>
+                    <div className="py-2 px-1">
+                      <div className="font-medium flex items-center justify-center">
+                        {champion.rankChange > 0 ? (
+                          <span className="text-green-500">↑{champion.rankChange}</span>
+                        ) : champion.rankChange < 0 ? (
+                          <span className="text-red-500">↓{Math.abs(champion.rankChange)}</span>
+                        ) : (
+                          <span>-</span>
+                        )}
+                      </div>
+                      <div className="text-muted-foreground">Change</div>
+                    </div>
                   </div>
                 </div>
               </Link>
