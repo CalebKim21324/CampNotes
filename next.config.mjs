@@ -1,29 +1,17 @@
+import { existsSync } from "node:fs"
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
+    // Data Dragon images are already small and CDN-cached.
     unoptimized: true,
-    domains: [
-      'ddragon.leagueoflegends.com',
-      'cdn.communitydragon.org',
-    ],
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'ddragon.leagueoflegends.com',
-        pathname: '**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'cdn.communitydragon.org',
-        pathname: '**',
-      },
-    ],
+    remotePatterns: [{ protocol: "https", hostname: "ddragon.leagueoflegends.com", pathname: "/cdn/**" }],
+  },
+  async redirects() {
+    return [
+      { source: "/tierlist", destination: existsSync("data/soloq.json") ? "/tierlist/soloq" : "/tierlist/pro", permanent: false },
+      { source: "/champion/:slug", destination: "/champions/:slug", permanent: true },
+    ]
   },
 }
 

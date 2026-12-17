@@ -1,0 +1,18 @@
+import Link from "next/link"
+
+export default function NotFound() {
+  return (
+    <div className="max-w-md pt-10">
+      <h1 className="text-4xl">Nothing at this address</h1>
+      <p className="mt-4 text-gray-600">
+        If you were looking for a champion, they may not be played jungle enough to rank. The tier list shows everyone who is.
+      </p>
+      <Link
+        href="/tierlist"
+        className="mt-6 inline-flex h-10 items-center rounded-lg border px-5 text-sm font-medium text-gray-900 hover:bg-gray-100"
+      >
+        See the tier list
+      </Link>
+    </div>
+  )
+}

@@ -1,20 +1,81 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type { Metadata } from "next"
+import { Geist, Montserrat } from "next/font/google"
+import { ThemeProvider } from "next-themes"
+
+import "./globals.css"
+import Canopy from "@/components/canopy"
+import Navbar from "@/components/navbar"
+import Search, { type SearchEntry } from "@/components/search"
+import { portraitUrl } from "@/lib/champions"
+import { getGuide } from "@/lib/guides"
+import { roster } from "@/lib/roster"
+import { soloq } from "@/lib/soloq"
+
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
+const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat" })
+
+const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
-  generator: 'v0.dev',
+  title: { default: "JungleGG", template: "%s | JungleGG" },
+  description,
+  openGraph: { title: "JungleGG", description, siteName: "JungleGG", type: "website" },
 }
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode
-}>) {
+const footerLink = "underline underline-offset-2 hover:text-gray-900"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const entries: SearchEntry[] = roster.map((c) => ({
+    name: c.name,
+    href: `/champions/${c.slug}`,
+    portrait: portraitUrl(c.id),
+    hint: getGuide(c.id) ? "Guide" : undefined,
+  }))
+
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${geist.variable} ${montserrat.variable}`} suppressHydrationWarning>
+      <body className="font-sans antialiased">
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+          <Canopy />
+          <Navbar />
+          <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
+          <footer className="border-t bg-paper/60">
+            <div className="mx-auto max-w-5xl space-y-3 px-5 py-10 text-xs leading-relaxed text-gray-500 sm:px-8">
+              <p>
+                Pro match data from{" "}
+                <a className={footerLink} href="https://lol.fandom.com">
+                  Leaguepedia
+                </a>
+                , licensed{" "}
+                <a className={footerLink} href="https://creativecommons.org/licenses/by-sa/3.0/">
+                  CC BY-SA 3.0
+                </a>
+                .{" "}
+                {soloq && (
+                  <>
+                    Solo queue stats from{" "}
+                    <a className={footerLink} href={soloq.source}>
+                      LOL.PS
+                    </a>
+                    .{" "}
+                  </>
+                )}
+                Built by{" "}
+                <a className={footerLink} href="https://kimcaleb.com">
+                  Caleb Kim
+                </a>
+                .
+              </p>
+              <p className="max-w-3xl">
+                JungleGG isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
+                anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
+                properties are trademarks or registered trademarks of Riot Games, Inc.
+              </p>
+            </div>
+          </footer>
+          <Search entries={entries} />
+        </ThemeProvider>
+      </body>
     </html>
   )
 }

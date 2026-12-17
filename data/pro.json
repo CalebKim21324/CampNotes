@@ -1,0 +1,9081 @@
+{
+ "updated": "2026-12-17",
+ "slices": {
+  "worlds": {
+   "games": 98,
+   "from": "2026-10-15",
+   "to": "2026-11-14",
+   "patches": [
+    "26.20"
+   ],
+   "champions": [
+    {
+     "id": "LeeSin",
+     "games": 30,
+     "wins": 16,
+     "winRate": 53.3,
+     "pickRate": 30.6,
+     "banRate": 21.4,
+     "jungleShare": 100,
+     "kda": 3.7,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 28,
+       "wins": 15
+      },
+      {
+       "id": "6692",
+       "name": "Eclipse",
+       "games": 22,
+       "wins": 11
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 17,
+       "wins": 8
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 15,
+       "wins": 10
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 17,
+       "wins": 10
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 10,
+       "wins": 6
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 30
+      }
+     ],
+     "players": [
+      {
+       "name": "Yike",
+       "games": 6,
+       "wins": 2
+      },
+      {
+       "name": "Oner",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Xun",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Canyon",
+       "games": 2,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "JarvanIV",
+     "games": 26,
+     "wins": 14,
+     "winRate": 53.8,
+     "pickRate": 26.5,
+     "banRate": 25.5,
+     "jungleShare": 100,
+     "kda": 4.2,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 23,
+       "wins": 12
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 13,
+       "wins": 6
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 12,
+       "wins": 7
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 7,
+       "wins": 5
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "id": "3110",
+       "name": "Frozen Heart",
+       "games": 3,
+       "wins": 2
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 15,
+       "wins": 8
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 9,
+       "wins": 6
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 26
+      }
+     ],
+     "players": [
+      {
+       "name": "Oner",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Lucid",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Gury",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Yike",
+       "games": 2,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Qiyana",
+     "games": 22,
+     "wins": 11,
+     "winRate": 50,
+     "pickRate": 22.4,
+     "banRate": 36.7,
+     "jungleShare": 100,
+     "kda": 3.1,
+     "items": [
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 22,
+       "wins": 11
+      },
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 22,
+       "wins": 11
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 13,
+       "wins": 4
+      },
+      {
+       "id": "3036",
+       "name": "Lord Dominik's Regards",
+       "games": 7,
+       "wins": 6
+      },
+      {
+       "id": "3814",
+       "name": "Edge of Night",
+       "games": 7,
+       "wins": 4
+      },
+      {
+       "id": "6694",
+       "name": "Serylda's Grudge",
+       "games": 4,
+       "wins": 3
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 10,
+       "wins": 7
+      },
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 8,
+       "wins": 3
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 22
+      }
+     ],
+     "players": [
+      {
+       "name": "Canyon",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "name": "Yike",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Elyoya",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Shad0w",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Nocturne",
+     "games": 17,
+     "wins": 10,
+     "winRate": 58.8,
+     "pickRate": 17.3,
+     "banRate": 70.4,
+     "jungleShare": 100,
+     "kda": 4,
+     "items": [
+      {
+       "id": "3073",
+       "name": "Experimental Hexplate",
+       "games": 17,
+       "wins": 10
+      },
+      {
+       "id": "6631",
+       "name": "Stridebreaker",
+       "games": 16,
+       "wins": 10
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 8,
+       "wins": 5
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 5,
+       "wins": 5
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 4,
+       "wins": 2
+      }
+     ],
+     "runes": [
+      {
+       "name": "Lethal Tempo",
+       "games": 10
+      },
+      {
+       "name": "Conqueror",
+       "games": 7
+      }
+     ],
+     "players": [
+      {
+       "name": "Wei",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Inspired",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Tian",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Oner",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Pantheon",
+     "games": 17,
+     "wins": 8,
+     "winRate": 47.1,
+     "pickRate": 17.3,
+     "banRate": 15.3,
+     "jungleShare": 100,
+     "kda": 3.1,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 17,
+       "wins": 8
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 13,
+       "wins": 8
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 11,
+       "wins": 7
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 6,
+       "wins": 1
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 10,
+       "wins": 5
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 17
+      }
+     ],
+     "players": [
+      {
+       "name": "Xun",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Yike",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Canyon",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Curse",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Vi",
+     "games": 17,
+     "wins": 11,
+     "winRate": 64.7,
+     "pickRate": 17.3,
+     "banRate": 58.2,
+     "jungleShare": 100,
+     "kda": 3,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 17,
+       "wins": 11
+      },
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 17,
+       "wins": 11
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 7,
+       "wins": 4
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3053",
+       "name": "Sterak's Gage",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 12,
+       "wins": 9
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 2
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 17
+      }
+     ],
+     "players": [
+      {
+       "name": "Xun",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Gury",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Yike",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Wei",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "MonkeyKing",
+     "games": 16,
+     "wins": 6,
+     "winRate": 37.5,
+     "pickRate": 16.3,
+     "banRate": 18.4,
+     "jungleShare": 100,
+     "kda": 2.8,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 16,
+       "wins": 6
+      },
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 16,
+       "wins": 6
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 12,
+       "wins": 5
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 11,
+       "wins": 4
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 16
+      }
+     ],
+     "players": [
+      {
+       "name": "Yike",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Canyon",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Inspired",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Curse",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Trundle",
+     "games": 10,
+     "wins": 6,
+     "winRate": 60,
+     "pickRate": 10.2,
+     "banRate": 8.2,
+     "jungleShare": 90.9,
+     "kda": 7.2,
+     "items": [
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 10,
+       "wins": 6
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 8,
+       "wins": 5
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 8,
+       "wins": 5
+      },
+      {
+       "id": "6665",
+       "name": "Jak'Sho, The Protean",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "2524",
+       "name": "Bandlepipes",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 7,
+       "wins": 4
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 2
+      }
+     ],
+     "runes": [
+      {
+       "name": "Press the Attack",
+       "games": 10
+      }
+     ],
+     "players": [
+      {
+       "name": "Curse",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Oner",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Xun",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Wei",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Naafiri",
+     "games": 9,
+     "wins": 5,
+     "winRate": 55.6,
+     "pickRate": 9.2,
+     "banRate": 5.1,
+     "jungleShare": 100,
+     "kda": 4.7,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 9,
+       "wins": 5
+      },
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 9,
+       "wins": 5
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 4,
+       "wins": 3
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 7,
+       "wins": 4
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 9
+      }
+     ],
+     "players": [
+      {
+       "name": "Xun",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Wei",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Yike",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Blaber",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "XinZhao",
+     "games": 7,
+     "wins": 5,
+     "winRate": 71.4,
+     "pickRate": 7.1,
+     "banRate": 7.1,
+     "jungleShare": 100,
+     "kda": 7.2,
+     "items": [
+      {
+       "id": "3748",
+       "name": "Titanic Hydra",
+       "games": 7,
+       "wins": 5
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 7,
+       "wins": 5
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 5,
+       "wins": 5
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 6,
+       "wins": 5
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 7
+      }
+     ],
+     "players": [
+      {
+       "name": "Inspired",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Yike",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Tian",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Josedeodo",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Sejuani",
+     "games": 6,
+     "wins": 1,
+     "winRate": 16.7,
+     "pickRate": 6.1,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 3.3,
+     "items": [
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 5,
+       "wins": 1
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 4,
+       "wins": 1
+      },
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3190",
+       "name": "Locket of the Iron Solari",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "id": "3050",
+       "name": "Zeke's Convergence",
+       "games": 2,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 4,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 2,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Aftershock",
+       "games": 5
+      },
+      {
+       "name": "Unsealed Spellbook",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Oner",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Elyoya",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Josedeodo",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Skarner",
+     "games": 5,
+     "wins": 2,
+     "winRate": 40,
+     "pickRate": 5.1,
+     "banRate": 12.2,
+     "jungleShare": 100,
+     "kda": 3.2,
+     "items": [
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "2524",
+       "name": "Bandlepipes",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "2504",
+       "name": "Kaenic Rookern",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Grasp of the Undying",
+       "games": 5
+      }
+     ],
+     "players": [
+      {
+       "name": "Xun",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Tatu",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Tian",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Kanavi",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Maokai",
+     "games": 4,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 4.1,
+     "banRate": 9.2,
+     "jungleShare": 100,
+     "kda": 1.1,
+     "items": [
+      {
+       "id": "6653",
+       "name": "Liandry's Torment",
+       "games": 4,
+       "wins": 0
+      },
+      {
+       "id": "4005",
+       "name": "Imperial Mandate",
+       "games": 4,
+       "wins": 0
+      },
+      {
+       "id": "8010",
+       "name": "Bloodletter's Curse",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3165",
+       "name": "Morellonomicon",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "id": "3020",
+       "name": "Sorcerer's Shoes",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 4
+      }
+     ],
+     "players": [
+      {
+       "name": "Tian",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Xun",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Inspired",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Gury",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Chogath",
+     "games": 3,
+     "wins": 1,
+     "winRate": 33.3,
+     "pickRate": 3.1,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 2,
+     "items": [
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "4401",
+       "name": "Force of Nature",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "2504",
+       "name": "Kaenic Rookern",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Hail of Blades",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Canyon",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Curse",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Jayce",
+     "games": 3,
+     "wins": 2,
+     "winRate": 66.7,
+     "pickRate": 3.1,
+     "banRate": 33.7,
+     "jungleShare": 20,
+     "kda": 5.8,
+     "items": [
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3036",
+       "name": "Lord Dominik's Regards",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3142",
+       "name": "Youmuu's Ghostblade",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Wei",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Canyon",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Gury",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Aatrox",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 1,
+     "banRate": 0,
+     "jungleShare": 25,
+     "kda": 1.6,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "6631",
+       "name": "Stridebreaker",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gury",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Malphite",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 1,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 0.3,
+     "items": [
+      {
+       "id": "3050",
+       "name": "Zeke's Convergence",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3068",
+       "name": "Sunfire Aegis",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Electrocute",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gury",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Nasus",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 1,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 1.3,
+     "items": [
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Fleet Footwork",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Lillia",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 1,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 0.8,
+     "items": [
+      {
+       "id": "6653",
+       "name": "Liandry's Torment",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3157",
+       "name": "Zhonya's Hourglass",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Blaber",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    }
+   ]
+  },
+  "all": {
+   "games": 599,
+   "from": "2026-08-14",
+   "to": "2026-11-14",
+   "patches": [
+    "26.16",
+    "26.17",
+    "26.20",
+    "26.22"
+   ],
+   "champions": [
+    {
+     "id": "JarvanIV",
+     "games": 134,
+     "wins": 66,
+     "winRate": 49.3,
+     "pickRate": 22.4,
+     "banRate": 32.7,
+     "jungleShare": 100,
+     "kda": 3.9,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 117,
+       "wins": 58
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 102,
+       "wins": 52
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 61,
+       "wins": 40
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 30,
+       "wins": 12
+      },
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 9,
+       "wins": 3
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 8,
+       "wins": 3
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 61,
+       "wins": 29
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 54,
+       "wins": 35
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 134
+      }
+     ],
+     "players": [
+      {
+       "name": "Lucid",
+       "games": 7,
+       "wins": 3
+      },
+      {
+       "name": "Sinatra",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "name": "Xun",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "Kanavi",
+       "games": 5,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "LeeSin",
+     "games": 121,
+     "wins": 64,
+     "winRate": 52.9,
+     "pickRate": 20.2,
+     "banRate": 24.5,
+     "jungleShare": 100,
+     "kda": 3.5,
+     "items": [
+      {
+       "id": "6692",
+       "name": "Eclipse",
+       "games": 83,
+       "wins": 44
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 78,
+       "wins": 47
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 63,
+       "wins": 29
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 55,
+       "wins": 32
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 37,
+       "wins": 19
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 7,
+       "wins": 4
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 75,
+       "wins": 40
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 35,
+       "wins": 20
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 121
+      }
+     ],
+     "players": [
+      {
+       "name": "Yike",
+       "games": 8,
+       "wins": 3
+      },
+      {
+       "name": "Elyoya",
+       "games": 6,
+       "wins": 3
+      },
+      {
+       "name": "Canyon",
+       "games": 5,
+       "wins": 5
+      },
+      {
+       "name": "Xun",
+       "games": 5,
+       "wins": 4
+      }
+     ]
+    },
+    {
+     "id": "Pantheon",
+     "games": 114,
+     "wins": 57,
+     "winRate": 50,
+     "pickRate": 19,
+     "banRate": 20,
+     "jungleShare": 99.1,
+     "kda": 3.1,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 111,
+       "wins": 55
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 86,
+       "wins": 41
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 70,
+       "wins": 43
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 25,
+       "wins": 16
+      },
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 15,
+       "wins": 9
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 5,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 68,
+       "wins": 40
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 31,
+       "wins": 14
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 114
+      }
+     ],
+     "players": [
+      {
+       "name": "Curse",
+       "games": 9,
+       "wins": 6
+      },
+      {
+       "name": "Xun",
+       "games": 6,
+       "wins": 5
+      },
+      {
+       "name": "Josedeodo",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "name": "KryRa",
+       "games": 5,
+       "wins": 3
+      }
+     ]
+    },
+    {
+     "id": "Vi",
+     "games": 103,
+     "wins": 59,
+     "winRate": 57.3,
+     "pickRate": 17.2,
+     "banRate": 54.9,
+     "jungleShare": 100,
+     "kda": 2.8,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 95,
+       "wins": 55
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 60,
+       "wins": 35
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 53,
+       "wins": 35
+      },
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 47,
+       "wins": 26
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "id": "3053",
+       "name": "Sterak's Gage",
+       "games": 5,
+       "wins": 3
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 56,
+       "wins": 32
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 31,
+       "wins": 25
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 103
+      }
+     ],
+     "players": [
+      {
+       "name": "Xun",
+       "games": 5,
+       "wins": 5
+      },
+      {
+       "name": "Oner",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "name": "Yike",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "Wei",
+       "games": 5,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Naafiri",
+     "games": 100,
+     "wins": 42,
+     "winRate": 42,
+     "pickRate": 16.7,
+     "banRate": 13.2,
+     "jungleShare": 99,
+     "kda": 2.8,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 96,
+       "wins": 40
+      },
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 90,
+       "wins": 39
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 43,
+       "wins": 15
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 28,
+       "wins": 18
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 15,
+       "wins": 6
+      },
+      {
+       "id": "6692",
+       "name": "Eclipse",
+       "games": 14,
+       "wins": 5
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 48,
+       "wins": 22
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 14,
+       "wins": 6
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 100
+      }
+     ],
+     "players": [
+      {
+       "name": "Wei",
+       "games": 8,
+       "wins": 3
+      },
+      {
+       "name": "STEPZ",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "name": "Xun",
+       "games": 6,
+       "wins": 3
+      },
+      {
+       "name": "Contractz",
+       "games": 5,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "MonkeyKing",
+     "games": 89,
+     "wins": 44,
+     "winRate": 49.4,
+     "pickRate": 14.9,
+     "banRate": 12.5,
+     "jungleShare": 100,
+     "kda": 3.2,
+     "items": [
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 89,
+       "wins": 44
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 72,
+       "wins": 36
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 39,
+       "wins": 17
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 18,
+       "wins": 8
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 15,
+       "wins": 10
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 7,
+       "wins": 5
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 64,
+       "wins": 33
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 13,
+       "wins": 7
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 89
+      }
+     ],
+     "players": [
+      {
+       "name": "Curse",
+       "games": 8,
+       "wins": 6
+      },
+      {
+       "name": "Yike",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "Inspired",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "Blaber",
+       "games": 4,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Nocturne",
+     "games": 85,
+     "wins": 48,
+     "winRate": 56.5,
+     "pickRate": 14.2,
+     "banRate": 64.9,
+     "jungleShare": 100,
+     "kda": 4,
+     "items": [
+      {
+       "id": "3073",
+       "name": "Experimental Hexplate",
+       "games": 84,
+       "wins": 48
+      },
+      {
+       "id": "6631",
+       "name": "Stridebreaker",
+       "games": 77,
+       "wins": 42
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 47,
+       "wins": 32
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 10,
+       "wins": 6
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "8020",
+       "name": "Abyssal Mask",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 31,
+       "wins": 20
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 28,
+       "wins": 16
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 58
+      },
+      {
+       "name": "Lethal Tempo",
+       "games": 27
+      }
+     ],
+     "players": [
+      {
+       "name": "Wei",
+       "games": 6,
+       "wins": 5
+      },
+      {
+       "name": "Tarzan",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "name": "Inspired",
+       "games": 4,
+       "wins": 3
+      },
+      {
+       "name": "Cuzz",
+       "games": 4,
+       "wins": 3
+      }
+     ]
+    },
+    {
+     "id": "Qiyana",
+     "games": 79,
+     "wins": 44,
+     "winRate": 55.7,
+     "pickRate": 13.2,
+     "banRate": 14.5,
+     "jungleShare": 100,
+     "kda": 3.2,
+     "items": [
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 76,
+       "wins": 42
+      },
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 68,
+       "wins": 38
+      },
+      {
+       "id": "3814",
+       "name": "Edge of Night",
+       "games": 45,
+       "wins": 29
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 39,
+       "wins": 20
+      },
+      {
+       "id": "6694",
+       "name": "Serylda's Grudge",
+       "games": 20,
+       "wins": 10
+      },
+      {
+       "id": "3036",
+       "name": "Lord Dominik's Regards",
+       "games": 15,
+       "wins": 11
+      }
+     ],
+     "boots": [
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 31,
+       "wins": 18
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 28,
+       "wins": 18
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 79
+      }
+     ],
+     "players": [
+      {
+       "name": "Canyon",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "name": "Elyoya",
+       "games": 5,
+       "wins": 2
+      },
+      {
+       "name": "Yike",
+       "games": 4,
+       "wins": 4
+      },
+      {
+       "name": "Tian",
+       "games": 4,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "XinZhao",
+     "games": 72,
+     "wins": 32,
+     "winRate": 44.4,
+     "pickRate": 12,
+     "banRate": 9.2,
+     "jungleShare": 100,
+     "kda": 2.6,
+     "items": [
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 65,
+       "wins": 29
+      },
+      {
+       "id": "3748",
+       "name": "Titanic Hydra",
+       "games": 52,
+       "wins": 28
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 26,
+       "wins": 7
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 25,
+       "wins": 17
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 19,
+       "wins": 9
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 2,
+       "wins": 2
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 35,
+       "wins": 16
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 24,
+       "wins": 14
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 71
+      },
+      {
+       "name": "Lethal Tempo",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Inspired",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "name": "ISMA",
+       "games": 5,
+       "wins": 1
+      },
+      {
+       "name": "Rhilech",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Blaber",
+       "games": 3,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Trundle",
+     "games": 63,
+     "wins": 36,
+     "winRate": 57.1,
+     "pickRate": 10.5,
+     "banRate": 9.8,
+     "jungleShare": 85.1,
+     "kda": 4.4,
+     "items": [
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 61,
+       "wins": 35
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 49,
+       "wins": 27
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 30,
+       "wins": 18
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 10,
+       "wins": 9
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 9,
+       "wins": 7
+      },
+      {
+       "id": "2524",
+       "name": "Bandlepipes",
+       "games": 6,
+       "wins": 4
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 30,
+       "wins": 16
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 29,
+       "wins": 19
+      }
+     ],
+     "runes": [
+      {
+       "name": "Press the Attack",
+       "games": 62
+      },
+      {
+       "name": "Lethal Tempo",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "JunJia",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "name": "Curse",
+       "games": 4,
+       "wins": 4
+      },
+      {
+       "name": "Wei",
+       "games": 3,
+       "wins": 3
+      }
+     ]
+    },
+    {
+     "id": "Skarner",
+     "games": 60,
+     "wins": 29,
+     "winRate": 48.3,
+     "pickRate": 10,
+     "banRate": 9.5,
+     "jungleShare": 100,
+     "kda": 3.2,
+     "items": [
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 38,
+       "wins": 19
+      },
+      {
+       "id": "2502",
+       "name": "Unending Despair",
+       "games": 38,
+       "wins": 16
+      },
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 25,
+       "wins": 13
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 16,
+       "wins": 8
+      },
+      {
+       "id": "2524",
+       "name": "Bandlepipes",
+       "games": 15,
+       "wins": 7
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 12,
+       "wins": 7
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 36,
+       "wins": 18
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 21,
+       "wins": 11
+      }
+     ],
+     "runes": [
+      {
+       "name": "Grasp of the Undying",
+       "games": 55
+      },
+      {
+       "name": "Aftershock",
+       "games": 5
+      }
+     ],
+     "players": [
+      {
+       "name": "Oner",
+       "games": 4,
+       "wins": 3
+      },
+      {
+       "name": "Xun",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "SkewMond",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Inspired",
+       "games": 3,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Maokai",
+     "games": 47,
+     "wins": 22,
+     "winRate": 46.8,
+     "pickRate": 7.8,
+     "banRate": 5.2,
+     "jungleShare": 100,
+     "kda": 3,
+     "items": [
+      {
+       "id": "6653",
+       "name": "Liandry's Torment",
+       "games": 44,
+       "wins": 19
+      },
+      {
+       "id": "8010",
+       "name": "Bloodletter's Curse",
+       "games": 29,
+       "wins": 13
+      },
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 21,
+       "wins": 12
+      },
+      {
+       "id": "4005",
+       "name": "Imperial Mandate",
+       "games": 12,
+       "wins": 3
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 5,
+       "wins": 4
+      },
+      {
+       "id": "2524",
+       "name": "Bandlepipes",
+       "games": 4,
+       "wins": 4
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 25,
+       "wins": 13
+      },
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 10,
+       "wins": 5
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 42
+      },
+      {
+       "name": "Aftershock",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Wei",
+       "games": 5,
+       "wins": 2
+      },
+      {
+       "name": "Tarzan",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "name": "Sinatra",
+       "games": 3,
+       "wins": 3
+      },
+      {
+       "name": "Gury",
+       "games": 3,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Chogath",
+     "games": 36,
+     "wins": 16,
+     "winRate": 44.4,
+     "pickRate": 6,
+     "banRate": 1.7,
+     "jungleShare": 92.3,
+     "kda": 2.5,
+     "items": [
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 31,
+       "wins": 15
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 30,
+       "wins": 13
+      },
+      {
+       "id": "4401",
+       "name": "Force of Nature",
+       "games": 14,
+       "wins": 7
+      },
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 7,
+       "wins": 3
+      },
+      {
+       "id": "2504",
+       "name": "Kaenic Rookern",
+       "games": 4,
+       "wins": 3
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 4,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 16,
+       "wins": 5
+      },
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 11,
+       "wins": 7
+      }
+     ],
+     "runes": [
+      {
+       "name": "Hail of Blades",
+       "games": 35
+      },
+      {
+       "name": "Electrocute",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Curse",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "name": "Oddie",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Kanavi",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Canyon",
+       "games": 3,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Sejuani",
+     "games": 22,
+     "wins": 10,
+     "winRate": 45.5,
+     "pickRate": 3.7,
+     "banRate": 1.5,
+     "jungleShare": 100,
+     "kda": 3.9,
+     "items": [
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 16,
+       "wins": 8
+      },
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 11,
+       "wins": 4
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 10,
+       "wins": 6
+      },
+      {
+       "id": "2502",
+       "name": "Unending Despair",
+       "games": 9,
+       "wins": 5
+      },
+      {
+       "id": "3050",
+       "name": "Zeke's Convergence",
+       "games": 6,
+       "wins": 3
+      },
+      {
+       "id": "3190",
+       "name": "Locket of the Iron Solari",
+       "games": 4,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 13,
+       "wins": 5
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 8,
+       "wins": 5
+      }
+     ],
+     "runes": [
+      {
+       "name": "Aftershock",
+       "games": 18
+      },
+      {
+       "name": "Unsealed Spellbook",
+       "games": 4
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "name": "Elyoya",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Blaber",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "ISMA",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Poppy",
+     "games": 19,
+     "wins": 8,
+     "winRate": 42.1,
+     "pickRate": 3.2,
+     "banRate": 19.4,
+     "jungleShare": 61.3,
+     "kda": 4.1,
+     "items": [
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 14,
+       "wins": 6
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 11,
+       "wins": 5
+      },
+      {
+       "id": "3068",
+       "name": "Sunfire Aegis",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3109",
+       "name": "Knight's Vow",
+       "games": 4,
+       "wins": 1
+      },
+      {
+       "id": "2504",
+       "name": "Kaenic Rookern",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "4401",
+       "name": "Force of Nature",
+       "games": 3,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 12,
+       "wins": 7
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 7,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Stormraider's Surge",
+       "games": 19
+      }
+     ],
+     "players": [
+      {
+       "name": "Monki",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "name": "Shad0w",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Blaber",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "SkewMond",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Aatrox",
+     "games": 9,
+     "wins": 2,
+     "winRate": 22.2,
+     "pickRate": 1.5,
+     "banRate": 1,
+     "jungleShare": 32.1,
+     "kda": 2,
+     "items": [
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 6,
+       "wins": 2
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3053",
+       "name": "Sterak's Gage",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 3,
+       "wins": 0
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 2,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 3,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 9
+      }
+     ],
+     "players": [
+      {
+       "name": "Gury",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "name": "Peach",
+       "games": 2,
+       "wins": 0
+      },
+      {
+       "name": "Rhilech",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Canyon",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Shyvana",
+     "games": 8,
+     "wins": 4,
+     "winRate": 50,
+     "pickRate": 1.3,
+     "banRate": 2.2,
+     "jungleShare": 88.9,
+     "kda": 3.4,
+     "items": [
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 6,
+       "wins": 2
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 4,
+       "wins": 4
+      },
+      {
+       "id": "3073",
+       "name": "Experimental Hexplate",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3065",
+       "name": "Spirit Visage",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3053",
+       "name": "Sterak's Gage",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Press the Attack",
+       "games": 5
+      },
+      {
+       "name": "Conqueror",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Guwon",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "name": "Gryffinn",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Rhilech",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Holo",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Jayce",
+     "games": 6,
+     "wins": 4,
+     "winRate": 66.7,
+     "pickRate": 1,
+     "banRate": 23.4,
+     "jungleShare": 5.5,
+     "kda": 4.5,
+     "items": [
+      {
+       "id": "6699",
+       "name": "Voltaic Cyclosword",
+       "games": 6,
+       "wins": 4
+      },
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 5,
+       "wins": 3
+      },
+      {
+       "id": "3036",
+       "name": "Lord Dominik's Regards",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "3142",
+       "name": "Youmuu's Ghostblade",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3814",
+       "name": "Edge of Night",
+       "games": 2,
+       "wins": 2
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 6
+      }
+     ],
+     "players": [
+      {
+       "name": "j1n5",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Wei",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Canyon",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Contractz",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Olaf",
+     "games": 5,
+     "wins": 2,
+     "winRate": 40,
+     "pickRate": 0.8,
+     "banRate": 36.2,
+     "jungleShare": 4.5,
+     "kda": 3.5,
+     "items": [
+      {
+       "id": "6631",
+       "name": "Stridebreaker",
+       "games": 5,
+       "wins": 2
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 4,
+       "wins": 2
+      },
+      {
+       "id": "3073",
+       "name": "Experimental Hexplate",
+       "games": 4,
+       "wins": 1
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "6665",
+       "name": "Jak'Sho, The Protean",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 5,
+       "wins": 2
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 5
+      }
+     ],
+     "players": [
+      {
+       "name": "Scary",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Raptor",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "CarioK",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Disamis",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Khazix",
+     "games": 4,
+     "wins": 1,
+     "winRate": 25,
+     "pickRate": 0.7,
+     "banRate": 0.5,
+     "jungleShare": 100,
+     "kda": 1.8,
+     "items": [
+      {
+       "id": "2520",
+       "name": "Bastionbreaker",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3179",
+       "name": "Umbral Glaive",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "3814",
+       "name": "Edge of Night",
+       "games": 3,
+       "wins": 0
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "6694",
+       "name": "Serylda's Grudge",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3142",
+       "name": "Youmuu's Ghostblade",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "First Strike",
+       "games": 4
+      }
+     ],
+     "players": [
+      {
+       "name": "Inspired",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Contractz",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "Raptor",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "name": "HamBak",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Nidalee",
+     "games": 3,
+     "wins": 2,
+     "winRate": 66.7,
+     "pickRate": 0.5,
+     "banRate": 0.5,
+     "jungleShare": 75,
+     "kda": 7.4,
+     "items": [
+      {
+       "id": "3100",
+       "name": "Lich Bane",
+       "games": 3,
+       "wins": 2
+      },
+      {
+       "id": "3152",
+       "name": "Hextech Rocketbelt",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3157",
+       "name": "Zhonya's Hourglass",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3135",
+       "name": "Void Staff",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3089",
+       "name": "Rabadon's Deathcap",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3020",
+       "name": "Sorcerer's Shoes",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Raptor",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "ISMA",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "HamBak",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Zaahen",
+     "games": 3,
+     "wins": 1,
+     "winRate": 33.3,
+     "pickRate": 0.5,
+     "banRate": 1.5,
+     "jungleShare": 20,
+     "kda": 1.6,
+     "items": [
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 3,
+       "wins": 1
+      },
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3156",
+       "name": "Maw of Malmortius",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 3
+      }
+     ],
+     "players": [
+      {
+       "name": "Rhilech",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "name": "Willer",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Nasus",
+     "games": 2,
+     "wins": 1,
+     "winRate": 50,
+     "pickRate": 0.3,
+     "banRate": 2.2,
+     "jungleShare": 22.2,
+     "kda": 2.8,
+     "items": [
+      {
+       "id": "2525",
+       "name": "Protoplasm Harness",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "4401",
+       "name": "Force of Nature",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Fleet Footwork",
+       "games": 2
+      }
+     ],
+     "players": [
+      {
+       "name": "Tatu",
+       "games": 2,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "DrMundo",
+     "games": 2,
+     "wins": 1,
+     "winRate": 50,
+     "pickRate": 0.3,
+     "banRate": 0.2,
+     "jungleShare": 15.4,
+     "kda": 6,
+     "items": [
+      {
+       "id": "3084",
+       "name": "Heartsteel",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "2502",
+       "name": "Unending Despair",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3742",
+       "name": "Dead Man's Plate",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3009",
+       "name": "Boots of Swiftness",
+       "games": 2,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Fleet Footwork",
+       "games": 2
+      }
+     ],
+     "players": [
+      {
+       "name": "Scary",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Yike",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Ivern",
+     "games": 2,
+     "wins": 2,
+     "winRate": 100,
+     "pickRate": 0.3,
+     "banRate": 0.2,
+     "jungleShare": 100,
+     "kda": 17,
+     "items": [
+      {
+       "id": "3107",
+       "name": "Redemption",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "id": "6617",
+       "name": "Moonstone Renewer",
+       "games": 2,
+       "wins": 2
+      },
+      {
+       "id": "6621",
+       "name": "Dawncore",
+       "games": 2,
+       "wins": 2
+      }
+     ],
+     "boots": [
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 2,
+       "wins": 2
+      }
+     ],
+     "runes": [
+      {
+       "name": "Glacial Augment",
+       "games": 1
+      },
+      {
+       "name": "Summon Aery",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gryffinn",
+       "games": 2,
+       "wins": 2
+      }
+     ]
+    },
+    {
+     "id": "Kindred",
+     "games": 2,
+     "wins": 1,
+     "winRate": 50,
+     "pickRate": 0.3,
+     "banRate": 0.5,
+     "jungleShare": 100,
+     "kda": 3.8,
+     "items": [
+      {
+       "id": "6676",
+       "name": "The Collector",
+       "games": 2,
+       "wins": 1
+      },
+      {
+       "id": "3031",
+       "name": "Infinity Edge",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "6672",
+       "name": "Kraken Slayer",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3078",
+       "name": "Trinity Force",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3036",
+       "name": "Lord Dominik's Regards",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 2
+      }
+     ],
+     "players": [
+      {
+       "name": "Lucid",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "name": "Painter",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Malphite",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 0.3,
+     "jungleShare": 20,
+     "kda": 0.3,
+     "items": [
+      {
+       "id": "3050",
+       "name": "Zeke's Convergence",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3068",
+       "name": "Sunfire Aegis",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Electrocute",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gury",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Lillia",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 0.8,
+     "items": [
+      {
+       "id": "6653",
+       "name": "Liandry's Torment",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3157",
+       "name": "Zhonya's Hourglass",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Blaber",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Volibear",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 0.7,
+     "jungleShare": 14.3,
+     "kda": 0.6,
+     "items": [
+      {
+       "id": "2502",
+       "name": "Unending Despair",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "2510",
+       "name": "Dusk and Dawn",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [],
+     "runes": [
+      {
+       "name": "Lethal Tempo",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gryffinn",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Hecarim",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 1.3,
+     "items": [
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3161",
+       "name": "Spear of Shojin",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3158",
+       "name": "Ionian Boots of Lucidity",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Stormraider's Surge",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Raptor",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Nautilus",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 24.7,
+     "jungleShare": 1,
+     "kda": 2,
+     "items": [
+      {
+       "id": "3068",
+       "name": "Sunfire Aegis",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3143",
+       "name": "Randuin's Omen",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Aftershock",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Heng",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Zed",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 2.3,
+     "items": [
+      {
+       "id": "6692",
+       "name": "Eclipse",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "3026",
+       "name": "Guardian Angel",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3047",
+       "name": "Plated Steelcaps",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "GIDEON",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    },
+    {
+     "id": "Graves",
+     "games": 1,
+     "wins": 1,
+     "winRate": 100,
+     "pickRate": 0.2,
+     "banRate": 0,
+     "jungleShare": 100,
+     "kda": 3,
+     "items": [
+      {
+       "id": "3179",
+       "name": "Umbral Glaive",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "3071",
+       "name": "Black Cleaver",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "6610",
+       "name": "Sundered Sky",
+       "games": 1,
+       "wins": 1
+      },
+      {
+       "id": "6695",
+       "name": "Serpent's Fang",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 1
+      }
+     ],
+     "runes": [
+      {
+       "name": "Fleet Footwork",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Hizto",
+       "games": 1,
+       "wins": 1
+      }
+     ]
+    },
+    {
+     "id": "Ambessa",
+     "games": 1,
+     "wins": 0,
+     "winRate": 0,
+     "pickRate": 0.2,
+     "banRate": 6.7,
+     "jungleShare": 0.9,
+     "kda": 1.2,
+     "items": [
+      {
+       "id": "6333",
+       "name": "Death's Dance",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "6698",
+       "name": "Profane Hydra",
+       "games": 1,
+       "wins": 0
+      },
+      {
+       "id": "2517",
+       "name": "Endless Hunger",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "boots": [
+      {
+       "id": "3111",
+       "name": "Mercury's Treads",
+       "games": 1,
+       "wins": 0
+      }
+     ],
+     "runes": [
+      {
+       "name": "Conqueror",
+       "games": 1
+      }
+     ],
+     "players": [
+      {
+       "name": "Gryffinn",
+       "games": 1,
+       "wins": 0
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "recent": {
+  "Nocturne": [
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Gen.G",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "3/3/11",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Nothin'Here",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "5/7/11",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "FENNEL",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "2/3/19",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Bilibili Gaming",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "0/4/4",
+    "items": [
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Wei",
+    "team": "Invictus Gaming",
+    "vs": "Gen.G",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "2/5/4",
+    "items": [
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Karmine Corp",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "1/3/9",
+    "items": [
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "LØS",
+    "enemy": "Chogath",
+    "win": true,
+    "kda": "2/0/10",
+    "items": [
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-10-31",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Josedeodo",
+    "team": "Team Liquid",
+    "vs": "LØS",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "3/3/2",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-10-30",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Pantheon": [
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Bilibili Gaming",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "0/5/5",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Citrus",
+    "team": "DetonatioN FocusMe",
+    "vs": "Saigon Warriors",
+    "enemy": "Jayce",
+    "win": false,
+    "kda": "0/6/6",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "Saigon Warriors",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "6/5/7",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Team Gromp",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "11/4/7",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "FENNEL",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "4/4/11",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "T1",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "3/2/11",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Yike",
+    "team": "Karmine Corp",
+    "vs": "T1",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "3/4/5",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Lucid",
+    "team": "Dplus Kia",
+    "vs": "Bilibili Gaming",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "4/5/3",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "MonkeyKing": [
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Bilibili Gaming",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "0/4/5",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "Saigon Warriors",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "2/3/4",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Husha",
+    "team": "Ground Zero Gaming",
+    "vs": "Frank Esports",
+    "enemy": "Poppy",
+    "win": true,
+    "kda": "2/0/6",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Team Gromp",
+    "enemy": "Maokai",
+    "win": true,
+    "kda": "12/1/12",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Ellim",
+    "team": "FENNEL",
+    "vs": "Nothin'Here",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "2/4/4",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Bilibili Gaming",
+    "enemy": "Skarner",
+    "win": false,
+    "kda": "1/6/4",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-09",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Invictus Gaming",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "2/3/10",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Yike",
+    "team": "Karmine Corp",
+    "vs": "T1",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "2/2/4",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Vi": [
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Gen.G",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "4/3/12",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Nothin'Here",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "6/1/6",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Husha",
+    "team": "Ground Zero Gaming",
+    "vs": "Frank Esports",
+    "enemy": "Shyvana",
+    "win": true,
+    "kda": "2/1/8",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Ellim",
+    "team": "FENNEL",
+    "vs": "Nothin'Here",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "6/5/5",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Wei",
+    "team": "Invictus Gaming",
+    "vs": "Gen.G",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "5/8/0",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tian",
+    "team": "Top Esports",
+    "vs": "Invictus Gaming",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "2/6/7",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-03",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "LYON",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "3/2/4",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-10-31",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Top Esports",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "5/1/8",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-10-29",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Chogath": [
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Bilibili Gaming",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "2/5/3",
+    "items": [
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Citrus",
+    "team": "DetonatioN FocusMe",
+    "vs": "Saigon Warriors",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "0/6/3",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "LYON",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "4/3/1",
+    "items": [
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2504",
+      "name": "Kaenic Rookern"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     }
+    ],
+    "date": "2026-10-31",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "Cloud9",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "3/2/7",
+    "items": [
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     }
+    ],
+    "date": "2026-10-16",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "KaBuM! Ilha das Lendas",
+    "enemy": "Maokai",
+    "win": true,
+    "kda": "4/2/9",
+    "items": [
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-12",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "KryRa",
+    "team": "Disguised",
+    "vs": "Cupid Esports",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "2/3/8",
+    "items": [
+     {
+      "id": "6665",
+      "name": "Jak'Sho, The Protean"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     }
+    ],
+    "date": "2026-10-10",
+    "event": "LCS 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "FURIA",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "1/3/6",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-10-10",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Oddie",
+    "team": "Estral Esports",
+    "vs": "KaBuM! Ilha das Lendas",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "5/2/11",
+    "items": [
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-06",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   }
+  ],
+  "Naafiri": [
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Gen.G",
+    "enemy": "Chogath",
+    "win": true,
+    "kda": "8/1/9",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "DetonatioN FocusMe",
+    "enemy": "Chogath",
+    "win": true,
+    "kda": "3/2/10",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Husha",
+    "team": "Ground Zero Gaming",
+    "vs": "Frank Esports",
+    "enemy": "XinZhao",
+    "win": false,
+    "kda": "1/6/0",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Poltron",
+    "team": "Team Gromp",
+    "vs": "Saigon Warriors",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "1/9/4",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Ellim",
+    "team": "FENNEL",
+    "vs": "Nothin'Here",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "4/3/3",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "T1",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "3/1/11",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Wei",
+    "team": "Invictus Gaming",
+    "vs": "Gen.G",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "1/2/13",
+    "items": [
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Dplus Kia",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "12/1/8",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     }
+    ],
+    "date": "2026-11-05",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "LeeSin": [
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Bilibili Gaming",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "3/2/13",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "DetonatioN FocusMe",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "5/0/7",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Husha",
+    "team": "Ground Zero Gaming",
+    "vs": "Frank Esports",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "1/2/6",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Bilibili Gaming",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "6/3/8",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Invictus Gaming",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "5/0/15",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Yike",
+    "team": "Karmine Corp",
+    "vs": "T1",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "2/5/2",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Dplus Kia",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "4/2/5",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-05",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Gen.G",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "0/4/4",
+    "items": [
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "JarvanIV": [
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Gen.G",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "1/4/3",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-14",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "DetonatioN FocusMe",
+    "enemy": "XinZhao",
+    "win": false,
+    "kda": "2/6/17",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Holo",
+    "team": "Frank Esports",
+    "vs": "Ground Zero Gaming",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "2/1/5",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Poltron",
+    "team": "Team Gromp",
+    "vs": "Saigon Warriors",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "3/5/9",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "FENNEL",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "8/1/18",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Bilibili Gaming",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "2/3/8",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Karmine Corp",
+    "enemy": "LeeSin",
+    "win": true,
+    "kda": "4/1/18",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Lucid",
+    "team": "Dplus Kia",
+    "vs": "Bilibili Gaming",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "2/4/8",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-05",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Jayce": [
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "DetonatioN FocusMe",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "11/3/12",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Wei",
+    "team": "Invictus Gaming",
+    "vs": "Top Esports",
+    "enemy": "Skarner",
+    "win": true,
+    "kda": "5/1/8",
+    "items": [
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "LYON",
+    "enemy": "Maokai",
+    "win": true,
+    "kda": "3/1/11",
+    "items": [
+     {
+      "id": "3142",
+      "name": "Youmuu's Ghostblade"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-25",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Gury",
+    "team": "MVK Esports",
+    "vs": "FURIA",
+    "enemy": "Skarner",
+    "win": false,
+    "kda": "3/4/5",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-17",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Heng",
+    "team": "LGD Gaming",
+    "vs": "Ninjas in Pyjamas.CN",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "6/6/3",
+    "items": [
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6694",
+      "name": "Serylda's Grudge"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3142",
+      "name": "Youmuu's Ghostblade"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     }
+    ],
+    "date": "2026-09-06",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.17"
+   },
+   {
+    "player": "Contractz",
+    "team": "Shopify Rebellion",
+    "vs": "Cloud9",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "4/2/5",
+    "items": [
+     {
+      "id": "3142",
+      "name": "Youmuu's Ghostblade"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "6694",
+      "name": "Serylda's Grudge"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-08-30",
+    "event": "LCS 2026 Summer",
+    "patch": "26.17"
+   }
+  ],
+  "XinZhao": [
+   {
+    "player": "Citrus",
+    "team": "DetonatioN FocusMe",
+    "vs": "Saigon Warriors",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "2/9/15",
+    "items": [
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Holo",
+    "team": "Frank Esports",
+    "vs": "Ground Zero Gaming",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "3/1/10",
+    "items": [
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Yike",
+    "team": "Karmine Corp",
+    "vs": "T1",
+    "enemy": "Sejuani",
+    "win": true,
+    "kda": "2/0/4",
+    "items": [
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tian",
+    "team": "Top Esports",
+    "vs": "Invictus Gaming",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "1/3/9",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-11-03",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Josedeodo",
+    "team": "Team Liquid",
+    "vs": "LØS",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "5/1/10",
+    "items": [
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     }
+    ],
+    "date": "2026-10-30",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Invictus Gaming",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "2/2/3",
+    "items": [
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     }
+    ],
+    "date": "2026-10-28",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Elyoya",
+    "team": "Movistar KOI",
+    "vs": "T1",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "2/3/4",
+    "items": [
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     }
+    ],
+    "date": "2026-10-28",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Gen.G",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "1/0/8",
+    "items": [
+     {
+      "id": "3748",
+      "name": "Titanic Hydra"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-25",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Qiyana": [
+   {
+    "player": "Citrus",
+    "team": "DetonatioN FocusMe",
+    "vs": "Saigon Warriors",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "0/2/0",
+    "items": [
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-13",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Nothin'Here",
+    "enemy": "Skarner",
+    "win": true,
+    "kda": "6/6/12",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Husha",
+    "team": "Ground Zero Gaming",
+    "vs": "Frank Esports",
+    "enemy": "Skarner",
+    "win": false,
+    "kda": "0/4/3",
+    "items": [
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "j1n5",
+    "team": "Saigon Warriors",
+    "vs": "Team Gromp",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "16/3/11",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "T1",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "1/4/5",
+    "items": [
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-11-08",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Invictus Gaming",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "7/1/12",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Lucid",
+    "team": "Dplus Kia",
+    "vs": "Bilibili Gaming",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "4/6/1",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-05",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "LYON",
+    "enemy": "LeeSin",
+    "win": true,
+    "kda": "6/1/6",
+    "items": [
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   }
+  ],
+  "Skarner": [
+   {
+    "player": "Feww",
+    "team": "Nothin'Here",
+    "vs": "Saigon Warriors",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "3/5/8",
+    "items": [
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-12",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Holo",
+    "team": "Frank Esports",
+    "vs": "Ground Zero Gaming",
+    "enemy": "Qiyana",
+    "win": true,
+    "kda": "3/0/8",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "T1",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "2/1/16",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2504",
+      "name": "Kaenic Rookern"
+     }
+    ],
+    "date": "2026-11-09",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tian",
+    "team": "Top Esports",
+    "vs": "Invictus Gaming",
+    "enemy": "Jayce",
+    "win": false,
+    "kda": "2/4/4",
+    "items": [
+     {
+      "id": "2524",
+      "name": "Bandlepipes"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Kanavi",
+    "team": "Hanwha Life Esports",
+    "vs": "Bilibili Gaming",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "1/3/2",
+    "items": [
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-31",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tarzan",
+    "team": "Anyone's Legend",
+    "vs": "Team Liquid",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "0/3/5",
+    "items": [
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3075",
+      "name": "Thornmail"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-26",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "MVK Esports",
+    "enemy": "Jayce",
+    "win": true,
+    "kda": "4/3/9",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2524",
+      "name": "Bandlepipes"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-10-17",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Music",
+    "team": "Cupid Esports",
+    "vs": "Disguised",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "0/4/5",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-10",
+    "event": "LCS 2027 Promotion",
+    "patch": "26.17"
+   }
+  ],
+  "Shyvana": [
+   {
+    "player": "Holo",
+    "team": "Frank Esports",
+    "vs": "Ground Zero Gaming",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "1/4/2",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Grell",
+    "team": "Fuego",
+    "vs": "Disguised",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "4/4/5",
+    "items": [
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-10",
+    "event": "LCS 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Shopify Rebellion",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "2/3/1",
+    "items": [
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     }
+    ],
+    "date": "2026-09-25",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Rhilech",
+    "team": "Natus Vincere",
+    "vs": "GIANTX",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "9/5/8",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3053",
+      "name": "Sterak's Gage"
+     }
+    ],
+    "date": "2026-09-11",
+    "event": "LEC 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Guwon",
+    "team": "Ninjas in Pyjamas.CN",
+    "vs": "JD Gaming",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "3/1/11",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-09-05",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.17"
+   },
+   {
+    "player": "Guwon",
+    "team": "Ninjas in Pyjamas.CN",
+    "vs": "EDward Gaming",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "8/2/12",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-28",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.16"
+   },
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Dignitas",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "4/2/11",
+    "items": [
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-08-23",
+    "event": "LCS 2026 Summer",
+    "patch": "26.16"
+   },
+   {
+    "player": "Armao",
+    "team": "LYON",
+    "vs": "Sentinels",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "0/5/7",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-17",
+    "event": "LCS 2026 Summer",
+    "patch": "26.16"
+   }
+  ],
+  "Poppy": [
+   {
+    "player": "Holo",
+    "team": "Frank Esports",
+    "vs": "Ground Zero Gaming",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "1/3/2",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "3110",
+      "name": "Frozen Heart"
+     }
+    ],
+    "date": "2026-11-11",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Blaber",
+    "team": "Cloud9",
+    "vs": "LYON",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "5/2/1",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3222",
+      "name": "Mikael's Blessing"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "2504",
+      "name": "Kaenic Rookern"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     }
+    ],
+    "date": "2026-10-03",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "SkewMond",
+    "team": "G2 Esports",
+    "vs": "Movistar KOI",
+    "enemy": "JarvanIV",
+    "win": true,
+    "kda": "2/1/11",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3110",
+      "name": "Frozen Heart"
+     }
+    ],
+    "date": "2026-09-20",
+    "event": "LEC 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Shini",
+    "team": "FURIA",
+    "vs": "LØS",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "0/2/2",
+    "items": [
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3068",
+      "name": "Sunfire Aegis"
+     },
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     }
+    ],
+    "date": "2026-09-12",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Guwon",
+    "team": "Ninjas in Pyjamas.CN",
+    "vs": "LGD Gaming",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "1/3/5",
+    "items": [
+     {
+      "id": "3068",
+      "name": "Sunfire Aegis"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-09-06",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.17"
+   },
+   {
+    "player": "Monki",
+    "team": "Team WE",
+    "vs": "Bilibili Gaming",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "1/6/0",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-09-03",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.17"
+   },
+   {
+    "player": "Contractz",
+    "team": "Shopify Rebellion",
+    "vs": "Cloud9",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "1/2/5",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-08-30",
+    "event": "LCS 2026 Summer",
+    "patch": "26.17"
+   },
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "BNK FEARX",
+    "enemy": "XinZhao",
+    "win": true,
+    "kda": "4/0/11",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-29",
+    "event": "LCK 2026 Season Playoffs",
+    "patch": "26.16"
+   }
+  ],
+  "Maokai": [
+   {
+    "player": "Poltron",
+    "team": "Team Gromp",
+    "vs": "Saigon Warriors",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "2/8/0",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-11-10",
+    "event": "LCP 2027 Promotion",
+    "patch": "26.22"
+   },
+   {
+    "player": "Tian",
+    "team": "Top Esports",
+    "vs": "Invictus Gaming",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "2/5/4",
+    "items": [
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "4005",
+      "name": "Imperial Mandate"
+     },
+     {
+      "id": "8010",
+      "name": "Bloodletter's Curse"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Top Esports",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "1/5/2",
+    "items": [
+     {
+      "id": "4005",
+      "name": "Imperial Mandate"
+     },
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "3165",
+      "name": "Morellonomicon"
+     }
+    ],
+    "date": "2026-10-30",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Gen.G",
+    "enemy": "Jayce",
+    "win": false,
+    "kda": "0/3/5",
+    "items": [
+     {
+      "id": "4005",
+      "name": "Imperial Mandate"
+     },
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "3020",
+      "name": "Sorcerer's Shoes"
+     }
+    ],
+    "date": "2026-10-25",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Gury",
+    "team": "MVK Esports",
+    "vs": "Karmine Corp",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "0/3/3",
+    "items": [
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "4005",
+      "name": "Imperial Mandate"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     }
+    ],
+    "date": "2026-10-16",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Scary",
+    "team": "KaBuM! Ilha das Lendas",
+    "vs": "LØS",
+    "enemy": "Chogath",
+    "win": false,
+    "kda": "3/3/7",
+    "items": [
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "3157",
+      "name": "Zhonya's Hourglass"
+     },
+     {
+      "id": "8010",
+      "name": "Bloodletter's Curse"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-12",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "FURIA",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "1/4/5",
+    "items": [
+     {
+      "id": "4005",
+      "name": "Imperial Mandate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     }
+    ],
+    "date": "2026-10-10",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Music",
+    "team": "Cupid Esports",
+    "vs": "Maryville University",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "1/3/3",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "8010",
+      "name": "Bloodletter's Curse"
+     }
+    ],
+    "date": "2026-10-08",
+    "event": "LCS 2027 Promotion",
+    "patch": "26.17"
+   }
+  ],
+  "Sejuani": [
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Karmine Corp",
+    "enemy": "XinZhao",
+    "win": false,
+    "kda": "0/1/3",
+    "items": [
+     {
+      "id": "3190",
+      "name": "Locket of the Iron Solari"
+     },
+     {
+      "id": "3050",
+      "name": "Zeke's Convergence"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-07",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Elyoya",
+    "team": "Movistar KOI",
+    "vs": "Karmine Corp",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "3/3/9",
+    "items": [
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "3190",
+      "name": "Locket of the Iron Solari"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-31",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Josedeodo",
+    "team": "Team Liquid",
+    "vs": "LØS",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "1/3/5",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "3050",
+      "name": "Zeke's Convergence"
+     },
+     {
+      "id": "3075",
+      "name": "Thornmail"
+     },
+     {
+      "id": "3110",
+      "name": "Frozen Heart"
+     }
+    ],
+    "date": "2026-10-30",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "MVK Esports",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "2/4/4",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3110",
+      "name": "Frozen Heart"
+     }
+    ],
+    "date": "2026-10-17",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "Cloud9",
+    "enemy": "LeeSin",
+    "win": true,
+    "kda": "3/0/7",
+    "items": [
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-16",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Blaber",
+    "team": "Cloud9",
+    "vs": "Karmine Corp",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "0/2/6",
+    "items": [
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-10-15",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Yuuji",
+    "team": "Maryville University",
+    "vs": "Disguised",
+    "enemy": "Skarner",
+    "win": true,
+    "kda": "2/3/14",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3109",
+      "name": "Knight's Vow"
+     },
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-07",
+    "event": "LCS 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Team Liquid",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "1/5/0",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-04",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   }
+  ],
+  "Trundle": [
+   {
+    "player": "Oner",
+    "team": "T1",
+    "vs": "Karmine Corp",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "1/1/16",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Xun",
+    "team": "Bilibili Gaming",
+    "vs": "Dplus Kia",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "4/1/9",
+    "items": [
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-06",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Gen.G",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "4/3/4",
+    "items": [
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-11-04",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "Team Liquid",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "7/0/6",
+    "items": [
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     }
+    ],
+    "date": "2026-10-30",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Wei",
+    "team": "Invictus Gaming",
+    "vs": "LYON",
+    "enemy": "XinZhao",
+    "win": true,
+    "kda": "0/0/3",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     }
+    ],
+    "date": "2026-10-28",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Curse",
+    "team": "LØS",
+    "vs": "Team Secret Whales",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "5/2/14",
+    "items": [
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     }
+    ],
+    "date": "2026-10-26",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Elyoya",
+    "team": "Movistar KOI",
+    "vs": "Dplus Kia",
+    "enemy": "LeeSin",
+    "win": false,
+    "kda": "2/2/6",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "6665",
+      "name": "Jak'Sho, The Protean"
+     }
+    ],
+    "date": "2026-10-25",
+    "event": "Worlds 2026 Main Event",
+    "patch": "26.20"
+   },
+   {
+    "player": "Blaber",
+    "team": "Cloud9",
+    "vs": "FURIA",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "3/4/3",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     }
+    ],
+    "date": "2026-10-16",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   }
+  ],
+  "Aatrox": [
+   {
+    "player": "Gury",
+    "team": "MVK Esports",
+    "vs": "Karmine Corp",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "2/5/6",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     }
+    ],
+    "date": "2026-10-18",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Ganks",
+    "team": "Golden Lions",
+    "vs": "KaBuM! Ilha das Lendas",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "2/4/4",
+    "items": [
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-09-28",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "HamBak",
+    "team": "Sentinels",
+    "vs": "Shopify Rebellion",
+    "enemy": "XinZhao",
+    "win": false,
+    "kda": "3/2/1",
+    "items": [
+     {
+      "id": "6698",
+      "name": "Profane Hydra"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-09-18",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Rhilech",
+    "team": "Natus Vincere",
+    "vs": "GIANTX",
+    "enemy": "Sejuani",
+    "win": true,
+    "kda": "7/2/6",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3065",
+      "name": "Spirit Visage"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3053",
+      "name": "Sterak's Gage"
+     }
+    ],
+    "date": "2026-09-11",
+    "event": "LEC 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Canyon",
+    "team": "Gen.G",
+    "vs": "Hanwha Life Esports",
+    "enemy": "Pantheon",
+    "win": true,
+    "kda": "7/2/12",
+    "items": [
+     {
+      "id": "3053",
+      "name": "Sterak's Gage"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-09-05",
+    "event": "LCK 2026 Season Playoffs",
+    "patch": "26.16"
+   },
+   {
+    "player": "Peach",
+    "team": "Fluxo W7M",
+    "vs": "LØS",
+    "enemy": "Pantheon",
+    "win": false,
+    "kda": "0/4/1",
+    "items": [
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-29",
+    "event": "CBLOL 2026 Split 2",
+    "patch": "26.17"
+   },
+   {
+    "player": "Daglas",
+    "team": "Team Heretics",
+    "vs": "GIANTX",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "0/5/4",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3053",
+      "name": "Sterak's Gage"
+     },
+     {
+      "id": "2517",
+      "name": "Endless Hunger"
+     }
+    ],
+    "date": "2026-08-23",
+    "event": "LEC 2026 Summer",
+    "patch": "26.16"
+   },
+   {
+    "player": "Gury",
+    "team": "MVK Esports",
+    "vs": "CTBC Flying Oyster",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "4/3/2",
+    "items": [
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-08-20",
+    "event": "LCP 2026 Split 3",
+    "patch": "26.16"
+   }
+  ],
+  "Malphite": [
+   {
+    "player": "Gury",
+    "team": "MVK Esports",
+    "vs": "Karmine Corp",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "1/3/0",
+    "items": [
+     {
+      "id": "3050",
+      "name": "Zeke's Convergence"
+     },
+     {
+      "id": "3068",
+      "name": "Sunfire Aegis"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-18",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   }
+  ],
+  "Nasus": [
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "MVK Esports",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "0/4/5",
+    "items": [
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-17",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "RED Canids",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "4/1/5",
+    "items": [
+     {
+      "id": "4401",
+      "name": "Force of Nature"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     },
+     {
+      "id": "2525",
+      "name": "Protoplasm Harness"
+     }
+    ],
+    "date": "2026-09-26",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   }
+  ],
+  "Lillia": [
+   {
+    "player": "Blaber",
+    "team": "Cloud9",
+    "vs": "Karmine Corp",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "0/4/3",
+    "items": [
+     {
+      "id": "6653",
+      "name": "Liandry's Torment"
+     },
+     {
+      "id": "3157",
+      "name": "Zhonya's Hourglass"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-10-15",
+    "event": "Worlds 2026 Play-In",
+    "patch": "26.20"
+   }
+  ],
+  "Olaf": [
+   {
+    "player": "Scary",
+    "team": "KaBuM! Ilha das Lendas",
+    "vs": "Estral Esports",
+    "enemy": "Vi",
+    "win": true,
+    "kda": "4/2/11",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-10-07",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "CarioK",
+    "team": "paiN Gaming",
+    "vs": "LOUD",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "1/6/5",
+    "items": [
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "6665",
+      "name": "Jak'Sho, The Protean"
+     },
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-09-13",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Disamis",
+    "team": "Vivo Keyd Stars",
+    "vs": "paiN Gaming",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "1/3/7",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-09-05",
+    "event": "CBLOL 2026 Split 2 Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Raptor",
+    "team": "BNK FEARX",
+    "vs": "Nongshim RedForce",
+    "enemy": "Naafiri",
+    "win": true,
+    "kda": "2/2/12",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     }
+    ],
+    "date": "2026-08-27",
+    "event": "LCK 2026 Season Play-In",
+    "patch": "26.16"
+   },
+   {
+    "player": "Tatu",
+    "team": "FURIA",
+    "vs": "RED Canids",
+    "enemy": "Vi",
+    "win": false,
+    "kda": "4/1/2",
+    "items": [
+     {
+      "id": "3073",
+      "name": "Experimental Hexplate"
+     },
+     {
+      "id": "6631",
+      "name": "Stridebreaker"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     }
+    ],
+    "date": "2026-08-15",
+    "event": "CBLOL 2026 Split 2",
+    "patch": "26.16"
+   }
+  ],
+  "DrMundo": [
+   {
+    "player": "Scary",
+    "team": "KaBuM! Ilha das Lendas",
+    "vs": "9z Globant",
+    "enemy": "XinZhao",
+    "win": true,
+    "kda": "1/1/15",
+    "items": [
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     }
+    ],
+    "date": "2026-10-05",
+    "event": "CBLOL 2027 Promotion",
+    "patch": "26.17"
+   },
+   {
+    "player": "Yike",
+    "team": "Karmine Corp",
+    "vs": "Movistar KOI",
+    "enemy": "Qiyana",
+    "win": false,
+    "kda": "1/2/1",
+    "items": [
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "3084",
+      "name": "Heartsteel"
+     },
+     {
+      "id": "3742",
+      "name": "Dead Man's Plate"
+     }
+    ],
+    "date": "2026-09-19",
+    "event": "LEC 2026 Summer Playoffs",
+    "patch": "26.17"
+   }
+  ],
+  "Khazix": [
+   {
+    "player": "Inspired",
+    "team": "LYON",
+    "vs": "Cloud9",
+    "enemy": "Skarner",
+    "win": true,
+    "kda": "4/2/3",
+    "items": [
+     {
+      "id": "6694",
+      "name": "Serylda's Grudge"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3179",
+      "name": "Umbral Glaive"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     }
+    ],
+    "date": "2026-10-03",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Contractz",
+    "team": "Shopify Rebellion",
+    "vs": "LYON",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "3/5/3",
+    "items": [
+     {
+      "id": "3179",
+      "name": "Umbral Glaive"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     }
+    ],
+    "date": "2026-09-26",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Raptor",
+    "team": "BNK FEARX",
+    "vs": "Nongshim RedForce",
+    "enemy": "Nocturne",
+    "win": false,
+    "kda": "2/4/3",
+    "items": [
+     {
+      "id": "2520",
+      "name": "Bastionbreaker"
+     },
+     {
+      "id": "3179",
+      "name": "Umbral Glaive"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     }
+    ],
+    "date": "2026-08-23",
+    "event": "LCK 2026 Rounds 3-4",
+    "patch": "26.16"
+   },
+   {
+    "player": "HamBak",
+    "team": "Sentinels",
+    "vs": "LYON",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "4/2/2",
+    "items": [
+     {
+      "id": "3142",
+      "name": "Youmuu's Ghostblade"
+     },
+     {
+      "id": "3814",
+      "name": "Edge of Night"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3009",
+      "name": "Boots of Swiftness"
+     },
+     {
+      "id": "6699",
+      "name": "Voltaic Cyclosword"
+     }
+    ],
+    "date": "2026-08-16",
+    "event": "LCS 2026 Summer",
+    "patch": "26.16"
+   }
+  ],
+  "Volibear": [
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Shopify Rebellion",
+    "enemy": "JarvanIV",
+    "win": false,
+    "kda": "1/5/2",
+    "items": [
+     {
+      "id": "2502",
+      "name": "Unending Despair"
+     },
+     {
+      "id": "2510",
+      "name": "Dusk and Dawn"
+     }
+    ],
+    "date": "2026-09-25",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   }
+  ],
+  "Ivern": [
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Shopify Rebellion",
+    "enemy": "MonkeyKing",
+    "win": true,
+    "kda": "0/1/16",
+    "items": [
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     },
+     {
+      "id": "3107",
+      "name": "Redemption"
+     },
+     {
+      "id": "6617",
+      "name": "Moonstone Renewer"
+     },
+     {
+      "id": "6621",
+      "name": "Dawncore"
+     }
+    ],
+    "date": "2026-09-25",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Dignitas",
+    "enemy": "Trundle",
+    "win": true,
+    "kda": "0/1/18",
+    "items": [
+     {
+      "id": "6617",
+      "name": "Moonstone Renewer"
+     },
+     {
+      "id": "3107",
+      "name": "Redemption"
+     },
+     {
+      "id": "6621",
+      "name": "Dawncore"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     }
+    ],
+    "date": "2026-08-23",
+    "event": "LCS 2026 Summer",
+    "patch": "26.16"
+   }
+  ],
+  "Nidalee": [
+   {
+    "player": "HamBak",
+    "team": "Sentinels",
+    "vs": "Shopify Rebellion",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "2/2/7",
+    "items": [
+     {
+      "id": "3152",
+      "name": "Hextech Rocketbelt"
+     },
+     {
+      "id": "3157",
+      "name": "Zhonya's Hourglass"
+     },
+     {
+      "id": "3100",
+      "name": "Lich Bane"
+     },
+     {
+      "id": "3020",
+      "name": "Sorcerer's Shoes"
+     }
+    ],
+    "date": "2026-09-18",
+    "event": "LCS 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Raptor",
+    "team": "BNK FEARX",
+    "vs": "HANJIN BRION",
+    "enemy": "Skarner",
+    "win": true,
+    "kda": "6/0/7",
+    "items": [
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "3157",
+      "name": "Zhonya's Hourglass"
+     },
+     {
+      "id": "3100",
+      "name": "Lich Bane"
+     },
+     {
+      "id": "3135",
+      "name": "Void Staff"
+     }
+    ],
+    "date": "2026-08-28",
+    "event": "LCK 2026 Season Play-In",
+    "patch": "26.16"
+   },
+   {
+    "player": "ISMA",
+    "team": "GIANTX",
+    "vs": "G2 Esports",
+    "enemy": "LeeSin",
+    "win": true,
+    "kda": "5/3/10",
+    "items": [
+     {
+      "id": "3152",
+      "name": "Hextech Rocketbelt"
+     },
+     {
+      "id": "3020",
+      "name": "Sorcerer's Shoes"
+     },
+     {
+      "id": "3100",
+      "name": "Lich Bane"
+     },
+     {
+      "id": "3089",
+      "name": "Rabadon's Deathcap"
+     }
+    ],
+    "date": "2026-08-24",
+    "event": "LEC 2026 Summer",
+    "patch": "26.16"
+   }
+  ],
+  "Zaahen": [
+   {
+    "player": "Rhilech",
+    "team": "Natus Vincere",
+    "vs": "Movistar KOI",
+    "enemy": "Maokai",
+    "win": false,
+    "kda": "2/4/5",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-09-18",
+    "event": "LEC 2026 Summer Playoffs",
+    "patch": "26.17"
+   },
+   {
+    "player": "Rhilech",
+    "team": "Natus Vincere",
+    "vs": "Fnatic",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "1/4/10",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "3156",
+      "name": "Maw of Malmortius"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-08-24",
+    "event": "LEC 2026 Summer",
+    "patch": "26.16"
+   },
+   {
+    "player": "Willer",
+    "team": "Kiwoom DRX",
+    "vs": "Nongshim RedForce",
+    "enemy": "MonkeyKing",
+    "win": false,
+    "kda": "2/6/3",
+    "items": [
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     },
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     }
+    ],
+    "date": "2026-08-20",
+    "event": "LCK 2026 Rounds 3-4",
+    "patch": "26.16"
+   }
+  ],
+  "Kindred": [
+   {
+    "player": "Lucid",
+    "team": "Dplus Kia",
+    "vs": "BNK FEARX",
+    "enemy": "Maokai",
+    "win": true,
+    "kda": "5/2/8",
+    "items": [
+     {
+      "id": "3031",
+      "name": "Infinity Edge"
+     },
+     {
+      "id": "6672",
+      "name": "Kraken Slayer"
+     },
+     {
+      "id": "6676",
+      "name": "The Collector"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-09-03",
+    "event": "LCK 2026 Season Playoffs",
+    "patch": "26.16"
+   },
+   {
+    "player": "Painter",
+    "team": "T1",
+    "vs": "DN SOOPers",
+    "enemy": "XinZhao",
+    "win": false,
+    "kda": "2/4/8",
+    "items": [
+     {
+      "id": "3078",
+      "name": "Trinity Force"
+     },
+     {
+      "id": "6676",
+      "name": "The Collector"
+     },
+     {
+      "id": "3036",
+      "name": "Lord Dominik's Regards"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-17",
+    "event": "KeSPA Cup 2026",
+    "patch": "26.16"
+   }
+  ],
+  "Hecarim": [
+   {
+    "player": "Raptor",
+    "team": "BNK FEARX",
+    "vs": "Dplus Kia",
+    "enemy": "Naafiri",
+    "win": false,
+    "kda": "5/4/0",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "3158",
+      "name": "Ionian Boots of Lucidity"
+     },
+     {
+      "id": "3161",
+      "name": "Spear of Shojin"
+     }
+    ],
+    "date": "2026-09-03",
+    "event": "LCK 2026 Season Playoffs",
+    "patch": "26.16"
+   }
+  ],
+  "Nautilus": [
+   {
+    "player": "Heng",
+    "team": "LGD Gaming",
+    "vs": "Top Esports",
+    "enemy": "Maokai",
+    "win": false,
+    "kda": "1/6/11",
+    "items": [
+     {
+      "id": "3068",
+      "name": "Sunfire Aegis"
+     },
+     {
+      "id": "3143",
+      "name": "Randuin's Omen"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-08-29",
+    "event": "LPL 2026 Grand Finals",
+    "patch": "26.17"
+   }
+  ],
+  "Zed": [
+   {
+    "player": "GIDEON",
+    "team": "HANJIN BRION",
+    "vs": "KT Rolster",
+    "enemy": "Trundle",
+    "win": false,
+    "kda": "0/3/7",
+    "items": [
+     {
+      "id": "6692",
+      "name": "Eclipse"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3026",
+      "name": "Guardian Angel"
+     },
+     {
+      "id": "3047",
+      "name": "Plated Steelcaps"
+     }
+    ],
+    "date": "2026-08-26",
+    "event": "LCK 2026 Season Play-In",
+    "patch": "26.16"
+   }
+  ],
+  "Graves": [
+   {
+    "player": "Hizto",
+    "team": "Team Secret Whales",
+    "vs": "CTBC Flying Oyster",
+    "enemy": "Nocturne",
+    "win": true,
+    "kda": "5/4/7",
+    "items": [
+     {
+      "id": "3179",
+      "name": "Umbral Glaive"
+     },
+     {
+      "id": "3071",
+      "name": "Black Cleaver"
+     },
+     {
+      "id": "6610",
+      "name": "Sundered Sky"
+     },
+     {
+      "id": "6695",
+      "name": "Serpent's Fang"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     }
+    ],
+    "date": "2026-08-23",
+    "event": "LCP 2026 Split 3",
+    "patch": "26.16"
+   }
+  ],
+  "Ambessa": [
+   {
+    "player": "Gryffinn",
+    "team": "FlyQuest",
+    "vs": "Cloud9",
+    "enemy": "Poppy",
+    "win": false,
+    "kda": "2/5/4",
+    "items": [
+     {
+      "id": "6333",
+      "name": "Death's Dance"
+     },
+     {
+      "id": "6698",
+      "name": "Profane Hydra"
+     },
+     {
+      "id": "3111",
+      "name": "Mercury's Treads"
+     },
+     {
+      "id": "2517",
+      "name": "Endless Hunger"
+     }
+    ],
+    "date": "2026-08-16",
+    "event": "LCS 2026 Summer",
+    "patch": "26.16"
+   }
+  ]
+ }
+}

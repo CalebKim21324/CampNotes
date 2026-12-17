@@ -1,0 +1,361 @@
+"use client"
+
+import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import { Pause, Play } from "lucide-react"
+
+import Segmented from "@/components/segmented"
+import routes from "@/data/rift-routes.json"
+import { portraitUrl } from "@/lib/champions"
+import { framePath } from "@/lib/frame"
+import { cn } from "@/lib/utils"
+
+type Point = [number, number]
+type Start = "red" | "blue"
+type Camp = "red" | "krugs" | "raptors" | "wolves" | "blue" | "gromp"
+
+// Coordinates are pixels on the 1024 x 1024 map in public/rift.webp (see scripts/make-rift-map.py).
+const MAP = 1024
+const CORNER = 16
+// The frame around the map, which fills up as the clear goes on.
+const FRAME = framePath(-9, -9, MAP + 18, CORNER + 9)
+
+const spots = routes.camps as unknown as Record<Camp | "top" | "bot", Point>
+const legs = routes.legs as unknown as Record<Start, Point[][]>
+
+const ORDER: Record<Start, Camp[]> = {
+  // Gromp before blue when finishing on that side, so Gromp respawns sooner.
+  red: ["red", "krugs", "raptors", "wolves", "gromp", "blue"],
+  blue: ["blue", "gromp", "wolves", "raptors", "red", "krugs"],
+}
+const SCUTTLE: Record<Start, "top" | "bot"> = { red: "top", blue: "bot" }
+
+const LABELS: Record<Camp, { name: string; dx: number; dy: number; anchor: "start" | "middle" | "end" }> = {
+  red: { name: "Red", dx: 34, dy: 10, anchor: "start" },
+  krugs: { name: "Krugs", dx: 0, dy: 62, anchor: "middle" },
+  raptors: { name: "Raptors", dx: 0, dy: -46, anchor: "middle" },
+  wolves: { name: "Wolves", dx: 0, dy: 54, anchor: "middle" },
+  blue: { name: "Blue", dx: 34, dy: 10, anchor: "start" },
+  gromp: { name: "Gromp", dx: 0, dy: -46, anchor: "middle" },
+}
+
+// Turret positions in game units, the same ones Riot's match data uses.
+const TURRETS = {
+  blue: [
+    [981, 10441], [1512, 6699], [1169, 4287], [5846, 6396], [5048, 4812], [3651, 3696],
+    [10504, 1029], [6919, 1483], [4281, 1253], [1748, 2270], [2177, 1807],
+  ],
+  red: [
+    [4318, 13875], [7943, 13411], [10481, 13650], [8955, 8510], [9767, 10113], [11134, 11207],
+    [13866, 4505], [13327, 8226], [13624, 10572], [12611, 13084], [13052, 12612],
+  ],
+}
+const toMap = ([x, y]: number[]) => [(x / 14870) * MAP, (1 - y / 14980) * MAP]
+
+const JUNGLERS = [
+  { id: "MonkeyKing", name: "Wukong" },
+  { id: "XinZhao", name: "Xin Zhao" },
+  { id: "Naafiri", name: "Naafiri" },
+]
+
+const SPEED = 0.15 // map pixels per millisecond
+const CAMP_MS = 620
+const REST_MS = 2600
+
+interface Segment {
+  from: number
+  to: number
+  /** Camp being cleared, or the leg being walked. */
+  camp?: number
+  points?: Point[]
+  lengths?: number[]
+  startLength: number
+  endLength: number
+}
+
+function buildTimeline(start: Start) {
+  const segments: Segment[] = []
+  let time = 0
+  let walked = 0
+  legs[start].forEach((points, i) => {
+    segments.push({ from: time, to: (time += CAMP_MS), camp: i, startLength: walked, endLength: walked })
+    const lengths = [0]
+    for (let k = 1; k < points.length; k++)
+      lengths.push(lengths[k - 1] + Math.hypot(points[k][0] - points[k - 1][0], points[k][1] - points[k - 1][1]))
+    const length = lengths.at(-1)!
+    segments.push({ from: time, to: (time += length / SPEED), points, lengths, startLength: walked, endLength: (walked += length) })
+  })
+  return { segments, duration: time, length: walked }
+}
+const timelines = { red: buildTimeline("red"), blue: buildTimeline("blue") }
+
+const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
+const trail = (start: Start) =>
+  "M" + legs[start].flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
+
+export default function JungleMap() {
+  const [start, setStart] = useState<Start>("red")
+  const [jungler, setJungler] = useState(JUNGLERS[0])
+  const [playing, setPlaying] = useState(true)
+  const root = useRef<HTMLDivElement>(null)
+  const clock = useRef(0)
+
+  // Draws one moment of the clear by writing to the SVG directly, so React doesn't re-render every frame.
+  useEffect(() => {
+    const el = root.current!
+    const { segments, duration, length } = timelines[start]
+    const token = el.querySelector<SVGGElement>("[data-token]")!
+    const light = el.querySelector<SVGCircleElement>("[data-light]")!
+    const line = el.querySelector<SVGPathElement>("[data-trail]")!
+    const rim = el.querySelector<SVGPathElement>("[data-rim]")!
+    const camps = [...el.querySelectorAll<SVGGElement>("[data-camp]")]
+    const lights = [...el.querySelectorAll<SVGCircleElement>("[data-camp-light]")]
+    const scuttle = el.querySelector<SVGGElement>("[data-scuttle]")!
+
+    const draw = (ms: number) => {
+      const t = Math.min(ms, duration)
+      const seg = segments.find((s) => t < s.to) ?? segments.at(-1)!
+      const part = Math.min(1, (t - seg.from) / (seg.to - seg.from))
+      let pos: Point
+      let walked = seg.startLength
+      if (seg.points) {
+        const target = ease(part) * seg.lengths!.at(-1)!
+        let k = seg.lengths!.findIndex((l) => l >= target)
+        if (k < 1) k = 1
+        const [a, b] = [seg.points[k - 1], seg.points[k]]
+        const f = (target - seg.lengths![k - 1]) / (seg.lengths![k] - seg.lengths![k - 1] || 1)
+        pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+        walked += target
+      } else {
+        pos = spots[ORDER[start][seg.camp!]]
+      }
+      token.setAttribute("transform", `translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`)
+      light.setAttribute("cx", pos[0].toFixed(1))
+      light.setAttribute("cy", pos[1].toFixed(1))
+      line.style.strokeDashoffset = String(1 - walked / length)
+      rim.style.strokeDashoffset = String(1 - t / duration)
+      const current = segments.indexOf(seg)
+      camps.forEach((camp, i) => {
+        const state = current > i * 2 ? "done" : current === i * 2 ? "now" : "next"
+        if (camp.dataset.state !== state) camp.dataset.state = state
+        lights[i].style.opacity = state === "next" ? "0" : "1"
+      })
+      scuttle.dataset.state = t >= duration ? "done" : "next"
+    }
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(duration)
+      return
+    }
+    draw(clock.current)
+    if (!playing) return
+
+    let frame = 0
+    let last = 0
+    const tick = (now: number) => {
+      // A long gap means the tab or the map was out of view; carry on from where it stopped.
+      clock.current += last ? Math.min(now - last, 64) : 0
+      last = now
+      if (clock.current > duration + REST_MS) clock.current = 0
+      draw(clock.current)
+      frame = requestAnimationFrame(tick)
+    }
+    const visible = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame)
+      last = 0
+      if (entry.isIntersecting) frame = requestAnimationFrame(tick)
+    })
+    visible.observe(el)
+    return () => {
+      visible.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [start, playing])
+
+  const tilt = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return
+    const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty("--ry", `${(((e.clientX - box.left) / box.width - 0.5) * 9).toFixed(2)}deg`)
+    e.currentTarget.style.setProperty("--rx", `${((0.5 - (e.clientY - box.top) / box.height) * 9).toFixed(2)}deg`)
+  }
+  const level = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.style.setProperty("--rx", "0deg")
+    e.currentTarget.style.setProperty("--ry", "0deg")
+  }
+
+  const end = spots[SCUTTLE[start]]
+
+  return (
+    <figure className="flex flex-col items-center gap-6">
+      <div className="relative w-full [perspective:1100px]" onPointerMove={tilt} onPointerLeave={level}>
+        <div className="absolute inset-[6%] translate-y-[7%] rounded-xl bg-brush/40 blur-3xl dark:bg-brush/25" aria-hidden="true" />
+        <div ref={root} className="rift-tilt relative">
+          <svg
+            viewBox="-14 -14 1052 1052"
+            className="block aspect-square w-full select-none"
+            role="img"
+            aria-label={`Full clear on Summoner's Rift: ${ORDER[start].map((c) => LABELS[c].name).join(", ")}, then scuttle crab.`}
+          >
+            <defs>
+              <clipPath id="rift-square">
+                <rect width={MAP} height={MAP} rx={CORNER} />
+              </clipPath>
+              <clipPath id="rift-token">
+                <rect x="-29" y="-29" width="58" height="58" rx="7" />
+              </clipPath>
+              <radialGradient id="rift-light">
+                <stop offset="0" stopColor="#000" />
+                <stop offset="0.5" stopColor="#000" stopOpacity="0.9" />
+                <stop offset="1" stopColor="#000" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="rift-edge" r="0.74">
+                <stop offset="0.62" stopColor="#040a05" stopOpacity="0" />
+                <stop offset="1" stopColor="#040a05" stopOpacity="0.7" />
+              </radialGradient>
+              <mask id="rift-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+                <rect width="1024" height="1024" fill="#fff" />
+                {ORDER[start].map((camp) => (
+                  <circle
+                    key={camp}
+                    data-camp-light
+                    cx={spots[camp][0]}
+                    cy={spots[camp][1]}
+                    r="112"
+                    fill="url(#rift-light)"
+                    style={{ opacity: 0, transition: "opacity 0.6s" }}
+                  />
+                ))}
+                <circle data-light cx={spots[start][0]} cy={spots[start][1]} r="190" fill="url(#rift-light)" />
+              </mask>
+            </defs>
+
+            <g clipPath="url(#rift-square)">
+              <image href="/rift.webp" width="1024" height="1024" />
+              {(["blue", "red"] as const).map((side) =>
+                TURRETS[side].map((turret) => {
+                  const [x, y] = toMap(turret)
+                  return (
+                    <rect
+                      key={turret.join()}
+                      x={(x - 8).toFixed(1)}
+                      y={(y - 8).toFixed(1)}
+                      width="16"
+                      height="16"
+                      rx="3"
+                      strokeWidth="3"
+                      className={side === "blue" ? "fill-[#6cb4f0] stroke-[#0d2b47]" : "fill-[#ee7a70] stroke-[#471310]"}
+                    />
+                  )
+                }),
+              )}
+              <rect width="1024" height="1024" fill="#040c06" opacity="0.56" mask="url(#rift-fog)" />
+              <rect width="1024" height="1024" fill="url(#rift-edge)" />
+            </g>
+
+            <path d={FRAME} fill="none" strokeWidth="7" className="stroke-gray-200" />
+            <path
+              data-rim
+              d={FRAME}
+              fill="none"
+              strokeWidth="7"
+              pathLength={1}
+              strokeDasharray="1"
+              strokeDashoffset="1"
+              className="stroke-brush"
+            />
+
+            <path d={trail(start)} fill="none" stroke="#040c06" strokeOpacity="0.35" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
+            <path d={trail(start)} fill="none" stroke="#e4f5c4" strokeOpacity="0.28" strokeWidth="4" strokeLinejoin="round" strokeDasharray="2 12" strokeLinecap="round" />
+            <path
+              data-trail
+              d={trail(start)}
+              pathLength={1}
+              fill="none"
+              strokeWidth="7"
+              strokeDasharray="1"
+              strokeDashoffset="1"
+              strokeLinejoin="round"
+              className="stroke-rift-path"
+            />
+
+            <g data-scuttle data-state="next" className="rift-stop">
+              <rect x={end[0] - 14} y={end[1] - 14} width="28" height="28" rx="5" />
+              <text x={end[0]} y={end[1] - 46} textAnchor="middle" className="rift-label">
+                Scuttle
+              </text>
+            </g>
+            {ORDER[start].map((camp, i) => {
+              const [x, y] = spots[camp]
+              const label = LABELS[camp]
+              return (
+                <g key={camp} data-camp data-state="next" className="rift-stop">
+                  <rect x={x - 20} y={y - 20} width="40" height="40" rx="7" />
+                  <text x={x} y={y + 8} textAnchor="middle" className="rift-number">
+                    {i + 1}
+                  </text>
+                  <text x={x + label.dx} y={y + label.dy} textAnchor={label.anchor} className="rift-label">
+                    {label.name}
+                  </text>
+                </g>
+              )
+            })}
+
+            <g data-token transform={`translate(${spots[start].join(" ")})`}>
+              <rect x="-44" y="-44" width="88" height="88" rx="14" className="rift-pulse fill-rift-path" />
+              <rect x="-34" y="-34" width="68" height="68" rx="11" className="fill-rift-path" />
+              <image
+                href={portraitUrl(jungler.id)}
+                x="-33"
+                y="-33"
+                width="66"
+                height="66"
+                clipPath="url(#rift-token)"
+                preserveAspectRatio="xMidYMid slice"
+              />
+            </g>
+          </svg>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? "Pause the clear" : "Play the clear"}
+          className="absolute bottom-[4%] right-[4%] flex h-10 w-10 items-center justify-center rounded-lg border bg-paper/70 text-gray-700 backdrop-blur transition-colors hover:text-gray-900 motion-reduce:hidden"
+        >
+          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        </button>
+      </div>
+
+      <figcaption className="flex flex-wrap items-center justify-center gap-3">
+        <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
+          {JUNGLERS.map((j) => (
+            <button
+              key={j.id}
+              type="button"
+              aria-label={j.name}
+              aria-pressed={j.id === jungler.id}
+              onClick={() => setJungler(j)}
+              className={cn(
+                "h-8 w-8 overflow-hidden rounded transition",
+                j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
+              )}
+            >
+              <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+            </button>
+          ))}
+        </div>
+        <Segmented
+          label="Where the clear starts"
+          value={start}
+          onChange={(v) => {
+            clock.current = 0
+            setStart(v)
+          }}
+          options={[
+            { value: "red", label: "Red start" },
+            { value: "blue", label: "Blue start" },
+          ]}
+        />
+      </figcaption>
+    </figure>
+  )
+}

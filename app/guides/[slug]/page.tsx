@@ -1,0 +1,81 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+
+import ChampionHero from "@/components/champion-hero"
+import ProBuild from "@/components/pro-build"
+import { championBySlug, championSlug } from "@/lib/champions"
+import { getGuide, guides } from "@/lib/guides"
+import { getStats } from "@/lib/pro"
+
+type Props = { params: Promise<{ slug: string }> }
+
+export const dynamicParams = false
+export const generateStaticParams = () => guides.map((g) => ({ slug: championSlug(g.championId) }))
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const c = championBySlug((await params).slug)
+  return { title: `${c?.name} jungle guide`, description: `How to play ${c?.name} jungle, by a Master jungler.` }
+}
+
+export default async function GuidePage({ params }: Props) {
+  const c = championBySlug((await params).slug)
+  const guide = c && getGuide(c.id)
+  if (!c || !guide) notFound()
+  const stats = getStats("all", c.id)
+
+  return (
+    <article>
+      <ChampionHero id={c.id} name={c.name}>
+        <p className="mt-3 text-lg text-gray-700">
+          Guide by {guide.author}, {guide.authorRank}
+        </p>
+        <Link
+          href={`/champions/${championSlug(c.id)}`}
+          className="mt-6 inline-flex h-11 items-center self-start rounded-lg border bg-paper/70 px-6 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
+        >
+          See stats
+        </Link>
+      </ChampionHero>
+
+      <div className="mt-14 grid gap-12 md:grid-cols-[200px_minmax(0,1fr)] md:gap-16">
+        <nav aria-label="Chapters" className="hidden md:block">
+          <ol className="sticky top-28 space-y-1 text-sm">
+            {guide.chapters.map((ch) => (
+              <li key={ch.id}>
+                <a
+                  href={`#${ch.id}`}
+                  className="block rounded-lg px-3 py-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                >
+                  {ch.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+        <div className="max-w-2xl divide-y">
+          {guide.chapters.map((ch) => (
+            <section key={ch.id} id={ch.id} className="py-9 first:pt-0">
+              <h2 className="text-2xl">{ch.title}</h2>
+              {ch.body ? (
+                <div className="mt-4 space-y-4 leading-relaxed text-gray-700">
+                  {ch.body.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-2 text-gray-500">{ch.about} Not written yet.</p>
+              )}
+              {ch.id === "builds" && stats && (
+                <div className="mt-6">
+                  <h3 className="text-base">What pros build</h3>
+                  <ProBuild stats={stats} className="mt-4" />
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+    </article>
+  )
+}

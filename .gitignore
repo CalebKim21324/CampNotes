@@ -25,3 +25,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# LOL.PS numbers: shown locally, not redistributed (see scripts/fetch-soloq-data.mjs)
+/data/soloq.json

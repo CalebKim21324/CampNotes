@@ -2,93 +2,193 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-}
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --paper: 253 254 252;
+    --ink: 10 10 10;
+    --gray-50: 250 250 250;
+    --gray-100: 244 244 244;
+    --gray-200: 229 229 229;
+    --gray-300: 212 212 212;
+    --gray-400: 150 150 150;
+    --gray-500: 107 107 107;
+    --gray-600: 82 82 82;
+    --gray-700: 64 64 64;
+    --gray-900: 23 23 23;
+    --brush: 84 146 58;
+    --brush-ink: 52 104 34;
+    --canopy: 0.16;
   }
+
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --paper: 9 12 10;
+    --ink: 245 245 245;
+    --gray-50: 20 20 21;
+    --gray-100: 28 28 30;
+    --gray-200: 42 42 44;
+    --gray-300: 64 64 66;
+    --gray-400: 122 122 125;
+    --gray-500: 161 161 164;
+    --gray-600: 186 186 189;
+    --gray-700: 212 212 214;
+    --gray-900: 244 244 245;
+    --brush: 118 178 86;
+    --brush-ink: 151 204 119;
+    --canopy: 0.17;
+  }
+
+  * {
+    @apply border-gray-200;
+  }
+  html {
+    scroll-padding-top: 6rem;
+  }
+  html {
+    @apply bg-paper;
+  }
+  body {
+    @apply text-ink;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-tight text-gray-900;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--brush));
+    outline-offset: 3px;
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+/* ---- Page background ---- */
+.canopy {
+  background:
+    radial-gradient(90% 60% at 50% -12%, rgb(var(--brush) / var(--canopy)), transparent 70%),
+    radial-gradient(60% 50% at 100% 100%, rgb(var(--brush) / calc(var(--canopy) * 0.55)), transparent 70%);
+}
+.rift-lines {
+  background: rgb(var(--brush));
+  mask: url("/rift-lines.svg") center / cover no-repeat;
+}
+.vision {
+  border-radius: 9999px;
+  mask: radial-gradient(circle closest-side, #000, transparent);
+}
+
+/* ---- Jungle map ---- */
+.rift-tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rift-label {
+  font: 600 32px var(--font-geist), sans-serif;
+  fill: #fff;
+  stroke: rgb(4 12 6 / 0.7);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.rift-number {
+  font: 700 24px var(--font-montserrat), sans-serif;
+  fill: #e4f5c4;
+}
+.rift-stop rect {
+  fill: rgb(4 12 6 / 0.72);
+  stroke: rgb(228 245 196 / 0.55);
+  stroke-width: 2.5px;
+  transition: fill 0.3s;
+}
+.rift-stop .rift-label {
+  opacity: 0.62;
+  transition: opacity 0.3s;
+}
+.rift-stop:not([data-state="next"]) .rift-label {
+  opacity: 1;
+}
+.rift-stop[data-state="done"] rect {
+  fill: #e4f5c4;
+}
+.rift-stop[data-state="done"] .rift-number {
+  fill: #1b3220;
+}
+.rift-pulse {
+  animation: rift-pulse 1.8s ease-out infinite;
+}
+@keyframes rift-pulse {
+  from {
+    transform: scale(0.72);
+    opacity: 0.55;
   }
-  body {
-    @apply bg-background text-foreground;
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@media (min-width: 640px) {
+  .rift-label {
+    font-size: 27px;
+  }
+}
+
+/* ---- Portrait borders fill in, and again when the data behind them changes ---- */
+.ring-sweep {
+  animation: ring-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 28ms);
+}
+@keyframes ring-sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+/* ---- S tier panels: one is open at a time, the first by default ---- */
+.capsule {
+  flex: 1 1 0;
+  transition: flex-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.capsule-more {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+@media (min-width: 768px) {
+  .capsules:not(:hover, :focus-within) > .capsule:first-child,
+  .capsule:hover,
+  .capsules:not(:hover) > .capsule:focus-within {
+    flex-grow: 2.9;
+  }
+  .capsules:not(:hover, :focus-within) > .capsule:first-child .capsule-more,
+  .capsule:hover .capsule-more,
+  .capsules:not(:hover) > .capsule:focus-within .capsule-more {
+    opacity: 1;
+    transition-delay: 0.22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rift-pulse,
+  .ring-sweep {
+    animation: none;
+  }
+  .rift-tilt,
+  .capsule {
+    transition: none;
+  }
+}
+
+/* ---- Champion splash header: the art dissolves into the page on the left and bottom ---- */
+.hero-art {
+  mask:
+    linear-gradient(to top, transparent 4%, #000 62%),
+    linear-gradient(to right, transparent, #000 58%);
+  mask-composite: intersect;
+}
+@media (max-width: 767px) {
+  .hero-art {
+    mask: linear-gradient(to top, transparent 26%, #000 72%);
   }
 }

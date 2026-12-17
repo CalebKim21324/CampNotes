@@ -1,0 +1,26 @@
+import Image from "next/image"
+
+import { splashUrl } from "@/lib/champions"
+
+/**
+ * Full-width splash art with the champion's name over it. Always uses the dark palette, because most
+ * splash art is dark. In dark mode it melts into the page; in light mode it's a rounded dark panel.
+ */
+export default function ChampionHero({ id, name, children }: { id: string; name: string; children: React.ReactNode }) {
+  return (
+    <div className="relative -mt-28 mb-10 sm:-mt-32">
+      <div
+        className="absolute left-1/2 top-0 h-full w-screen -translate-x-1/2 overflow-hidden rounded-b-xl bg-[#090c0a] dark:rounded-none dark:bg-transparent"
+        aria-hidden="true"
+      >
+        <div className="hero-art absolute inset-y-0 right-0 w-full md:w-[78%]">
+          <Image src={splashUrl(id)} alt="" fill priority sizes="100vw" className="object-cover object-[50%_22%]" />
+        </div>
+      </div>
+      <header className="dark relative flex min-h-[440px] flex-col justify-end pb-10 pt-64 sm:min-h-[540px] sm:pb-14">
+        <h1 className="text-5xl tracking-tighter sm:text-8xl">{name}</h1>
+        {children}
+      </header>
+    </div>
+  )
+}

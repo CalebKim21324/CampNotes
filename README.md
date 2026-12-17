@@ -1,30 +1,32 @@
-# DeepLol.gg clone
+# JungleGG
 
-*Automatically synced with your [v0.dev](https://v0.dev) deployments*
+Jungle tier lists built on real games, and in-depth champion guides by a Master jungler.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/calebkim21324s-projects/v0-deep-lol-gg-clone)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.dev-black?style=for-the-badge)](https://v0.dev/chat/projects/VLX52glrjyi)
+Built with Next.js, TypeScript and Tailwind CSS.
 
-## Overview
+## Run it
 
-This repository will stay in sync with your deployed chats on [v0.dev](https://v0.dev).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.dev](https://v0.dev).
+```
+pnpm install
+pnpm dev
+```
 
-## Deployment
+## Data
 
-Your project is live at:
+| Source | Used for |
+| --- | --- |
+| [Leaguepedia](https://lol.fandom.com) (CC BY-SA 3.0) | Pro picks, bans, results and items |
+| [LOL.PS](https://lol.ps/en) | Solo queue tiers and stats, until the Riot API is connected |
+| [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) | Champion and item names and images |
 
-**[https://vercel.com/calebkim21324s-projects/v0-deep-lol-gg-clone](https://vercel.com/calebkim21324s-projects/v0-deep-lol-gg-clone)**
+`pnpm data:pro` refreshes `data/pro.json` and `data/champions.json`. The first patch to include is set at the top of `scripts/fetch-pro-data.mjs`.
 
-## Build your app
+`pnpm data:soloq` fetches North America solo queue stats into `data/soloq.json`. That file belongs to LOL.PS, so it stays out of git. Without it, the site shows pro play only.
 
-Continue building your app on:
+`scripts/make-rift-map.py` redraws the homepage map from Riot's minimap. It only needs running if the map changes.
 
-**[https://v0.dev/chat/projects/VLX52glrjyi](https://v0.dev/chat/projects/VLX52glrjyi)**
+Tier rules live in `lib/tiers.ts`. Guide chapters live in `lib/guides.ts`.
 
-## How It Works
+## Legal
 
-1. Create and modify your project using [v0.dev](https://v0.dev)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+JungleGG isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
