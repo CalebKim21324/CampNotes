@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "data:pro": "node scripts/fetch-pro-data.mjs",
-    "data:soloq": "node scripts/fetch-soloq-data.mjs"
+    "data:soloq": "node scripts/fetch-soloq-data.mjs",
+    "data:players": "node scripts/fetch-players.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

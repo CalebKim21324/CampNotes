@@ -4,42 +4,19 @@
 // Run with: pnpm data:pro
 import { writeFile, mkdir } from "node:fs/promises"
 
+import { cargo, json, sleep } from "./leaguepedia.mjs"
+
 /** First patch to include. Raise this when a new season starts. */
 const FIRST_PATCH = "26.16"
 const SINCE = "2026-08-01"
 
-const API = "https://lol.fandom.com/api.php"
 const DDRAGON = "https://ddragon.leagueoflegends.com"
-const HEADERS = { "User-Agent": "Mozilla/5.0 (compatible; jungle-tierlist-data/1.0)" }
-const PAGE = 500
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const patchNumber = (p) => {
   const [major, minor] = p.split(".").map(Number)
   return major * 100 + minor
 }
 const list = (s, sep = ",") => (s ?? "").split(sep).map((x) => x.trim()).filter(Boolean)
-
-async function json(url, tries = 5) {
-  for (let i = 1; ; i++) {
-    const res = await fetch(url, { headers: HEADERS })
-    const body = res.ok ? await res.json() : null
-    if (body && !body.error) return body
-    if (i === tries) throw new Error(`${res.status} ${JSON.stringify(body?.error ?? {})} for ${url}`)
-    await sleep(15_000 * i) // Leaguepedia rate-limits bursts; back off.
-  }
-}
-
-async function cargo(params) {
-  const rows = []
-  for (let offset = 0; ; offset += PAGE) {
-    const qs = new URLSearchParams({ action: "cargoquery", format: "json", limit: PAGE, offset, ...params })
-    const { cargoquery } = await json(`${API}?${qs}`)
-    rows.push(...cargoquery.map((r) => r.title))
-    if (cargoquery.length < PAGE) return rows
-    await sleep(2500)
-  }
-}
 
 const where = `T.TournamentLevel='Primary' AND SG.DateTime_UTC >= '${SINCE}'`
 

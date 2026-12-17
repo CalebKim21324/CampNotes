@@ -1,4 +1,4 @@
-/** Champions with a written guide. Chapters stay empty until their author has written them. */
+/** Champion guides. Chapters stay empty until their author has written them. */
 export interface Chapter {
   id: string
   title: string
@@ -10,8 +10,7 @@ export interface Chapter {
 
 export interface Guide {
   championId: string
-  author: string
-  authorRank: string
+  author: { name: string; rank: string }
   chapters: Chapter[]
 }
 
@@ -26,12 +25,14 @@ const outline = (): Chapter[] => [
   { id: "mistakes", title: "Common mistakes", about: "What separates a Diamond game from a Master one." },
 ]
 
-export const guides: Guide[] = ["MonkeyKing", "XinZhao", "Naafiri"].map((championId) => ({
-  championId,
-  author: "Caleb Kim",
-  authorRank: "Master jungler",
-  chapters: outline(),
-}))
+const caleb = { name: "Caleb Kim", rank: "Master jungler" }
+const by = (author: Guide["author"], ids: string[]): Guide[] =>
+  ids.map((championId) => ({ championId, author, chapters: outline() }))
+
+/** Caleb's main champions come first and get the big cards. Champions not listed here are open for one-tricks. */
+export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri"])
+export const moreGuides = by(caleb, ["Gwen", "Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
+export const guides = [...mainGuides, ...moreGuides]
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
 export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.body?.length).length

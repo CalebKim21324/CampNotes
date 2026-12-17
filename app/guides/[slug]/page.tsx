@@ -7,6 +7,7 @@ import ProBuild from "@/components/pro-build"
 import { championBySlug, championSlug } from "@/lib/champions"
 import { getGuide, guides } from "@/lib/guides"
 import { getStats } from "@/lib/pro"
+import { roster } from "@/lib/roster"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -28,14 +29,16 @@ export default async function GuidePage({ params }: Props) {
     <article>
       <ChampionHero id={c.id} name={c.name}>
         <p className="mt-3 text-lg text-gray-700">
-          Guide by {guide.author}, {guide.authorRank}
+          Guide by {guide.author.name}, {guide.author.rank}
         </p>
-        <Link
-          href={`/champions/${championSlug(c.id)}`}
-          className="mt-6 inline-flex h-11 items-center self-start rounded-lg border bg-paper/70 px-6 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
-        >
-          See stats
-        </Link>
+        {roster.some((r) => r.id === c.id) && (
+          <Link
+            href={`/champions/${championSlug(c.id)}`}
+            className="mt-6 inline-flex h-11 items-center self-start rounded-lg border bg-paper/70 px-6 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
+          >
+            See stats
+          </Link>
+        )}
       </ChampionHero>
 
       <div className="mt-14 grid gap-12 md:grid-cols-[200px_minmax(0,1fr)] md:gap-16">

@@ -1,0 +1,70 @@
+{
+ "updated": "2026-12-17",
+ "year": 2026,
+ "players": [
+  {
+   "name": "Canyon",
+   "channel": "https://www.sooplive.com/station/rjsqn0618",
+   "photo": "/players/canyon.webp",
+   "team": "Hanwha Life Esports",
+   "favorites": [
+    "Nidalee",
+    "LeeSin",
+    "Graves",
+    "Kindred"
+   ],
+   "games": 150,
+   "wins": 110
+  },
+  {
+   "name": "Sharvel",
+   "channel": "https://www.sooplive.com/station/sahkkk",
+   "photo": "/players/sharvel.webp",
+   "team": "Gen.G",
+   "favorites": [
+    "Qiyana",
+    "Kayn"
+   ],
+   "games": 118,
+   "wins": 73
+  },
+  {
+   "name": "NattyNatt",
+   "channel": "https://www.twitch.tv/nattynattlol",
+   "photo": "/players/nattynatt.png",
+   "team": null,
+   "favorites": [
+    "Rengar",
+    "DrMundo"
+   ],
+   "games": 40,
+   "wins": 28
+  },
+  {
+   "name": "Agurin",
+   "channel": "https://www.twitch.tv/agurin",
+   "photo": "/players/agurin.png",
+   "team": "CGN Esports",
+   "favorites": [
+    "Khazix",
+    "JarvanIV",
+    "Elise",
+    "Lillia"
+   ],
+   "games": 67,
+   "wins": 56
+  },
+  {
+   "name": "Clid",
+   "channel": "https://www.youtube.com/@clid123",
+   "photo": "/players/clid.jpg",
+   "team": null,
+   "favorites": [
+    "Kindred",
+    "LeeSin"
+   ],
+   "games": 0,
+   "wins": 0
+  }
+ ]
+}

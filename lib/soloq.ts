@@ -12,6 +12,8 @@ interface RawStats {
   games: number
   winRate: number
   pickRate: number
+  /** Pick rate on the patch before, or null if too few people played it. */
+  lastPickRate?: number | null
   banRate: number
 }
 
@@ -27,6 +29,7 @@ export interface Soloq {
   region: string
   rank: string
   patch: string
+  lastPatch?: string
   updated: string
   games: number
   champions: SoloqStats[]

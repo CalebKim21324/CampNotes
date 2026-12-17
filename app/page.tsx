@@ -1,10 +1,15 @@
 import Link from "next/link"
 
+import { PetStrip, Rules } from "@/components/fundamentals"
 import GuideCards from "@/components/guide-cards"
 import JungleMap from "@/components/jungle-map"
+import OneTrickCall from "@/components/one-trick-call"
+import PlayersToWatch from "@/components/players-to-watch"
+import RisingStar from "@/components/rising-star"
 import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
 import { getSlice } from "@/lib/pro"
+import { getRising } from "@/lib/rising"
 import { getSoloq, soloq } from "@/lib/soloq"
 import { TIERS } from "@/lib/tiers"
 
@@ -25,6 +30,7 @@ export default function Home() {
   const pro = getSlice("worlds")
   const top = (soloq ?? pro).champions.filter((c) => c.tier === "S").slice(0, 5)
   const gaps = biggestGaps()
+  const rising = getRising()
 
   return (
     <div className="space-y-24 sm:space-y-36">
@@ -64,6 +70,31 @@ export default function Home() {
         <STierRow champions={top} />
       </section>
 
+      {rising && (
+        <section>
+          <h2 className="text-3xl sm:text-4xl">Rising star</h2>
+          <p className="mb-9 mt-3 max-w-xl text-gray-500">
+            {rising.intro}
+          </p>
+          <RisingStar rising={rising} />
+        </section>
+      )}
+
+      <section>
+        <h2 className="text-3xl sm:text-4xl">Jungle fundamentals</h2>
+        <p className="mb-10 mt-3 max-w-xl text-gray-500">What to get right every game, whichever champion you play.</p>
+        <h3 className="mb-5 text-lg">Starter items</h3>
+        <PetStrip />
+        <hr className="my-12" />
+        <Rules />
+        <Link
+          href="/fundamentals"
+          className="mt-12 inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
+        >
+          See the first six minutes on a timeline
+        </Link>
+      </section>
+
       {gaps.length > 0 && (
         <section>
           <h2 className="text-3xl sm:text-4xl">Where pros and solo queue disagree</h2>
@@ -77,9 +108,16 @@ export default function Home() {
       <section>
         <h2 className="text-3xl sm:text-4xl">Guides from someone who plays them</h2>
         <p className="mb-10 mt-3 max-w-xl text-gray-500">
-          Three champions, covered in depth, before any others get added.
+          Nine champions, covered in depth by a Master jungler.
         </p>
         <GuideCards />
+        <OneTrickCall />
+      </section>
+
+      <section>
+        <h2 className="text-3xl sm:text-4xl">Junglers to watch</h2>
+        <p className="mb-9 mt-3 max-w-xl text-gray-500">Some of the best to learn from, with their favorite champions.</p>
+        <PlayersToWatch />
       </section>
     </div>
   )

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 
 const links = [
   { href: "/tierlist", label: "Tier list", match: "/tierlist" },
+  { href: "/fundamentals", label: "Fundamentals", match: "/fundamentals" },
   { href: "/guides", label: "Guides", match: "/guides" },
 ]
 
@@ -30,7 +31,7 @@ export default function Navbar() {
       >
         <Link href="/" className="flex h-9 items-center gap-2 rounded-lg pl-2.5 pr-3 text-gray-900" aria-label="JungleGG home">
           <Logo className="h-5 w-5 text-brush" />
-          <span className="hidden font-display text-sm font-bold tracking-tight min-[400px]:inline">JungleGG</span>
+          <span className="hidden font-display text-sm font-bold tracking-tight min-[480px]:inline">JungleGG</span>
         </Link>
         {links.map((l) => {
           const active = pathname.startsWith(l.match)
@@ -40,7 +41,7 @@ export default function Navbar() {
               href={l.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-9 items-center rounded-lg px-3.5 text-sm transition-colors",
+                "flex h-9 items-center whitespace-nowrap rounded-lg px-2 text-[13px] transition-colors sm:px-3.5 sm:text-sm",
                 active ? "bg-gray-100 font-medium text-gray-900" : "text-gray-600 hover:text-gray-900",
               )}
             >

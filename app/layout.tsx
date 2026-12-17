@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist, Montserrat } from "next/font/google"
+import { Hanken_Grotesk, Platypi } from "next/font/google"
 import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
@@ -11,8 +11,8 @@ import { getGuide } from "@/lib/guides"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" })
-const montserrat = Montserrat({ subsets: ["latin"], variable: "--font-montserrat" })
+const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" })
+const display = Platypi({ subsets: ["latin"], weight: ["700"], variable: "--font-display" })
 
 const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
 
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }))
 
   return (
-    <html lang="en" className={`${geist.variable} ${montserrat.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Canopy />
