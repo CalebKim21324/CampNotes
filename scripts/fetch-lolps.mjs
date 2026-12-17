@@ -1,8 +1,8 @@
-// Builds data/soloq.json from the public LOL.PS tier list page (one request for this patch, one for the last).
-// Run with: pnpm data:soloq
+// Saves LOL.PS's NA Emerald+ jungle tier list to data/lolps.json (one request for this patch, one for the last),
+// so pnpm compare:lolps can check the Riot API numbers in data/soloq.json against it.
+// Run with: pnpm data:lolps
 //
-// This is a stopgap until the Riot API is connected. The numbers belong to LOL.PS (PS Analytics),
-// so data/soloq.json is gitignored and the site credits them wherever it shows the stats.
+// The numbers belong to LOL.PS (PS Analytics). data/lolps.json is gitignored and the site never shows it.
 import { writeFile } from "node:fs/promises"
 
 const ORIGIN = "https://lol.ps"
@@ -79,5 +79,5 @@ if (champions.length < 30 || bad.length) throw new Error(`Unexpected rows: ${cha
 
 const games = Math.round(champions[0].games / (champions[0].pickRate / 100))
 const out = { source: `${ORIGIN}${PAGE}?region=${REGION.id}`, region: REGION.name, rank: "Emerald and above", patch, lastPatch: last.patch, updated, games, champions }
-await writeFile("data/soloq.json", JSON.stringify(out, null, 1) + "\n")
+await writeFile("data/lolps.json", JSON.stringify(out, null, 1) + "\n")
 console.log(`${REGION.name}, patch ${patch} against ${last.patch}, updated ${updated}: ${champions.length} junglers from about ${games.toLocaleString("en-US")} games`)

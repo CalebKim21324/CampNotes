@@ -53,9 +53,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 .{" "}
                 {soloq && (
                   <>
-                    Solo queue stats from{" "}
+                    Solo queue stats from the{" "}
                     <a className={footerLink} href={soloq.source}>
-                      LOL.PS
+                      Riot API
                     </a>
                     .{" "}
                   </>

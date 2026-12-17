@@ -116,13 +116,21 @@ export default async function TierListPage({ params }: Props) {
         <details className="mt-10 max-w-2xl text-sm leading-relaxed text-gray-600">
           <summary className="cursor-pointer font-medium text-gray-900">How tiers are decided</summary>
           {queue === "soloq" && soloq ? (
-            <p className="mt-3">
-              Solo queue tiers and stats come from{" "}
-              <a className={link} href={soloq.source}>
-                LOL.PS
-              </a>
-              , whose tiers 1 to 5 are shown here as S to D. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
-            </p>
+            <>
+              <p className="mt-3">
+                Solo queue stats come from {soloq.region} ranked games, sampled from the{" "}
+                <a className={link} href={soloq.source}>
+                  Riot API
+                </a>{" "}
+                several times a day. A game counts when at least half its players are Emerald or above, and a champion
+                is listed once 0.5% of games have it in the jungle.
+              </p>
+              <p className="mt-3">
+                The rating follows LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans barely
+                count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
+                or below the average listed jungler. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
+              </p>
+            </>
           ) : (
             <>
               <p className="mt-3">

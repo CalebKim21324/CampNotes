@@ -16,12 +16,14 @@ pnpm dev
 | Source | Used for |
 | --- | --- |
 | [Leaguepedia](https://lol.fandom.com) (CC BY-SA 3.0) | Pro picks, bans, results and items, and the featured junglers |
-| [LOL.PS](https://lol.ps/en) | Solo queue tiers and stats, until the Riot API is connected |
+| [Riot API](https://developer.riotgames.com) | Solo queue games: North America, Emerald and above |
 | [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) | Champion and item names and images |
 
 `pnpm data:pro` refreshes `data/pro.json` and `data/champions.json`. The first patch to include is set at the top of `scripts/fetch-pro-data.mjs`.
 
-`pnpm data:soloq` fetches North America solo queue stats for this patch and the last one into `data/soloq.json`. That file belongs to LOL.PS, so it stays out of git. Without it, the site shows pro play only.
+`pnpm data:soloq` samples ranked games played since its last run and rebuilds the solo queue tier list. It needs `RIOT_API_KEY` in `.env.local`. The [Solo queue data](.github/workflows/soloq-data.yml) workflow runs it every 6 hours with the key from the repo's secrets and pushes the result to `main`, so don't commit these files from a local run. `data/soloq-counts.json` holds per-champion totals for the last two patches, and `data/soloq.json` is the tier list the site reads. Until a patch has 10,000 games, the site shows the patch before, or pro play only. Scores and tiers follow [LOL.PS](https://lol.ps/en/statistics)'s; the details are at the top of `scripts/fetch-riot-soloq.mjs`.
+
+`pnpm data:lolps` saves LOL.PS's own tier list to `data/lolps.json`, and `pnpm compare:lolps` lines it up against ours. Their numbers stay local and out of git.
 
 `pnpm data:players` refreshes the junglers featured on the homepage: `data/players.json` and their photos in `public/players/`. Pro headshots belong to the LCK and Riot Games, and streamers' pictures come from their own channels. The blurbs are in `lib/players.ts`.
 

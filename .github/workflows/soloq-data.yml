@@ -1,0 +1,51 @@
+name: Solo queue data
+
+# Every 6 hours: sample new NA ranked games from the Riot API, rebuild the solo queue tier list and push it to main,
+# which makes Vercel redeploy the site. Commits are authored as Caleb (GitHub noreply address).
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to sample games, in minutes
+        default: "320"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soloq-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Sample games and rebuild the tier list
+        run: node scripts/fetch-riot-soloq.mjs
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+          RUN_MINUTES: ${{ inputs.minutes || '320' }}
+          SUMMARY_FILE: ${{ runner.temp }}/summary.txt
+
+      - name: Commit and push
+        run: |
+          git config user.name "Caleb Kim"
+          git config user.email "61635779+CalebKim21324@users.noreply.github.com"
+          git add data/soloq-counts.json
+          [ -f data/soloq.json ] && git add data/soloq.json
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -F "$RUNNER_TEMP/summary.txt"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 15
+          done
+          exit 1

@@ -6,7 +6,7 @@ import { TIERS, type Tier } from "@/lib/tiers"
 
 interface RawStats {
   id: string
-  /** LOL.PS tier, 1 (best) to 5. */
+  /** Tier, 1 (best) to 5, set the way LOL.PS sets its tiers (see scripts/fetch-riot-soloq.mjs). */
   tier: number
   rank: number
   games: number
@@ -36,13 +36,14 @@ export interface Soloq {
 }
 
 function load(): Soloq | null {
-  // Not in the repo (see scripts/fetch-soloq-data.mjs), so every page has to work without it.
+  // Written by scripts/fetch-riot-soloq.mjs once a patch has enough games, so every page has to work without it.
   const file = path.join(process.cwd(), "data", "soloq.json")
   if (!existsSync(file)) return null
   const data = JSON.parse(readFileSync(file, "utf8")) as Omit<Soloq, "champions"> & { champions: RawStats[] }
   return {
     ...data,
-    champions: data.champions.map((c) => ({
+    // A champion released after data/champions.json was last refreshed waits for pnpm data:pro.
+    champions: data.champions.filter((c) => getChampion(c.id)).map((c) => ({
       ...c,
       name: getChampion(c.id).name,
       slug: championSlug(c.id),

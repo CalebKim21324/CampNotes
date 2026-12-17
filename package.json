@@ -8,7 +8,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "data:pro": "node scripts/fetch-pro-data.mjs",
-    "data:soloq": "node scripts/fetch-soloq-data.mjs",
+    "data:soloq": "node scripts/fetch-riot-soloq.mjs",
+    "data:lolps": "node scripts/fetch-lolps.mjs",
+    "compare:lolps": "node scripts/compare-lolps.mjs",
     "data:players": "node scripts/fetch-players.mjs"
   },
   "dependencies": {
