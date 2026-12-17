@@ -1,6 +1,6 @@
 /**
  * Invites one-tricks to write guides for champions not covered yet. The dashed frame marks an empty slot.
- * The button points to kimcaleb.com until the JungleGG Discord exists; then use a never-expiring invite.
+ * The button points to kimcaleb.com until the Camp Notes Discord exists; then use a never-expiring invite.
  */
 export default function OneTrickCall() {
   return (

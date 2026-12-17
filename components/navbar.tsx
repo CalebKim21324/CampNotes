@@ -29,9 +29,9 @@ export default function Navbar() {
         aria-label="Main"
         className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper/80 p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md"
       >
-        <Link href="/" className="flex h-9 items-center gap-2 rounded-lg pl-2.5 pr-3 text-gray-900" aria-label="JungleGG home">
+        <Link href="/" className="flex h-9 items-center gap-2 rounded-lg pl-2.5 pr-3 text-gray-900" aria-label="Camp Notes home">
           <Logo className="h-5 w-5 text-brush" />
-          <span className="hidden font-display text-sm font-bold tracking-tight min-[480px]:inline">JungleGG</span>
+          <span className="hidden font-display text-sm font-bold tracking-tight min-[480px]:inline">Camp Notes</span>
         </Link>
         {links.map((l) => {
           const active = pathname.startsWith(l.match)

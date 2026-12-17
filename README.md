@@ -1,4 +1,4 @@
-# JungleGG
+# Camp Notes
 
 Jungle tier lists built on real games, and in-depth champion guides by a Master jungler.
 
@@ -31,4 +31,4 @@ Tier rules live in `lib/tiers.ts`. Guide chapters live in `lib/guides.ts`. Jungl
 
 ## Legal
 
-JungleGG isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Camp Notes isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

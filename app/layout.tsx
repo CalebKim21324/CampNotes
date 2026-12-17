@@ -17,9 +17,9 @@ const display = Platypi({ subsets: ["latin"], weight: ["700"], variable: "--font
 const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
 
 export const metadata: Metadata = {
-  title: { default: "JungleGG", template: "%s | JungleGG" },
+  title: { default: "Camp Notes", template: "%s | Camp Notes" },
   description,
-  openGraph: { title: "JungleGG", description, siteName: "JungleGG", type: "website" },
+  openGraph: { title: "Camp Notes", description, siteName: "Camp Notes", type: "website" },
 }
 
 const footerLink = "underline underline-offset-2 hover:text-gray-900"
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 .
               </p>
               <p className="max-w-3xl">
-                JungleGG isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
+                Camp Notes isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
                 anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
                 properties are trademarks or registered trademarks of Riot Games, Inc.
               </p>
