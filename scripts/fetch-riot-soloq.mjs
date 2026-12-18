@@ -361,21 +361,14 @@ const rate = (n, of) => Math.round((n / of) * 10_000) / 100
 
 const easternDay = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-CA", { timeZone: "America/New_York" })
 
-function tierList(state, names) {
-  const patches = Object.keys(state.patches).sort(byPatch)
-  const shown = patches.find((p) => state.patches[p].matches >= MIN_MATCHES)
-  if (!shown) return null
-  const bucket = state.patches[shown]
-  const before = patches[patches.indexOf(shown) + 1]
-  const last = before && state.patches[before].matches >= MIN_MATCHES ? state.patches[before] : null
-
+/** The junglers listed on one patch, best first, with their rating, tier (1 best to 5) and rank. */
+function rankPatch(bucket, names) {
   const champions = Object.entries(bucket.champions)
     .filter(([id, c]) => names.has(id) && rate(c.games, bucket.matches) >= MIN_PICK_RATE)
     .map(([id, c]) => {
       const pickRate = rate(c.games, bucket.matches)
       const banRate = rate(c.bans, bucket.matches)
       const steady = ((c.wins + PRIOR_GAMES / 2) / (c.games + PRIOR_GAMES)) * 100
-      const lastPick = last?.champions[id] ? rate(last.champions[id].games, last.matches) : 0
       return {
         id,
         name: names.get(id),
@@ -383,7 +376,6 @@ function tierList(state, names) {
         games: c.games,
         winRate: rate(c.wins, c.games),
         pickRate,
-        lastPickRate: last && lastPick >= MIN_PICK_RATE ? lastPick : null,
         banRate,
       }
     })
@@ -393,6 +385,23 @@ function tierList(state, names) {
   const scores = champions.map((c) => c.score)
   const mean = scores.reduce((a, b) => a + b) / scores.length
   const sd = Math.sqrt(scores.reduce((a, s) => a + (s - mean) ** 2, 0) / scores.length) || 1
+  return champions.map((c, i) => {
+    const cut = TIER_CUTS.findIndex((t) => (c.score - mean) / sd >= t)
+    return { ...c, tier: cut < 0 ? 5 : cut + 1, rank: i + 1 }
+  })
+}
+
+function tierList(state, names) {
+  const patches = Object.keys(state.patches).sort(byPatch)
+  const shown = patches.find((p) => state.patches[p].matches >= MIN_MATCHES)
+  if (!shown) return null
+  const bucket = state.patches[shown]
+  const before = patches[patches.indexOf(shown) + 1]
+  const last = before && state.patches[before].matches >= MIN_MATCHES ? state.patches[before] : null
+  const champions = rankPatch(bucket, names)
+  if (!champions) return null
+  // Where each jungler stood on the patch before, for the movement arrows. Null for one that wasn't listed then.
+  const lastStanding = new Map((last && rankPatch(last, names))?.map((c) => [c.id, c]) ?? [])
   return {
     source: "https://developer.riotgames.com/apis#match-v5",
     region: "North America",
@@ -404,11 +413,21 @@ function tierList(state, names) {
     from: easternDay(bucket.first ?? UNTRACKED_FIRST),
     to: easternDay(bucket.last ?? state.windowEnd),
     games: bucket.matches,
-    champions: champions.map((c, i) => {
-      const z = (c.score - mean) / sd
-      const cut = TIER_CUTS.findIndex((t) => z >= t)
-      const { id, name, ...stats } = c
-      return { id, name, tier: cut < 0 ? 5 : cut + 1, rank: i + 1, ...stats }
+    champions: champions.map(({ id, name, tier, rank, score, games, winRate, pickRate, banRate }) => {
+      const then = lastStanding.get(id)
+      return {
+        id,
+        name,
+        tier,
+        rank,
+        score,
+        games,
+        winRate,
+        pickRate,
+        lastPickRate: last ? (then?.pickRate ?? null) : null,
+        ...(last && { lastTier: then?.tier ?? null, lastRank: then?.rank ?? null }),
+        banRate,
+      }
     }),
   }
 }
