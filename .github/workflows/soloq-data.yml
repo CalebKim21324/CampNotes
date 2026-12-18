@@ -47,6 +47,7 @@ jobs:
           git config user.name "Caleb Kim"
           git config user.email "61635779+CalebKim21324@users.noreply.github.com"
           git add data/soloq-counts.json
+          [ -f data/soloq-builds.json ] && git add data/soloq-builds.json
           [ -f data/soloq.json ] && git add data/soloq.json
           [ -f data/owner.json ] && git add data/owner.json
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi

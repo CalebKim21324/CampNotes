@@ -6,11 +6,14 @@
 //  2. Samples ranked solo games (MATCH-V5) that started since the last run's window ended, so no game is counted twice.
 //  3. Keeps games where at least half the players are Emerald or above, and adds each jungler's games and wins,
 //     and every champion's bans, to data/soloq-counts.json. That file holds per-champion totals only.
-//  4. Rebuilds data/soloq.json, the tier list the site reads.
+//  4. Adds each jungler's runes, summoner spells and final items to data/soloq-builds.json, for the champion
+//     pages. For about a third of games it also reads the timeline (one more request), for starting items, the
+//     order of the first items, and skill order. Like LOL.PS, every option is counted with its games and wins.
+//  5. Rebuilds data/soloq.json, the tier list the site reads.
 //
 // Environment: RUN_MINUTES (how long to sample, default 10), DATA_DIR (default "data"),
 // SUMMARY_FILE (where to write a commit message), LADDER_PAGES (pages per division, for quick tests only),
-// MIN_MATCHES (games a patch needs before it is shown, for tests only).
+// MIN_MATCHES (games a patch needs before it is shown, for tests only), TIMELINE_SHARE (0 to 1, default 0.3).
 import { existsSync, readFileSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -31,6 +34,14 @@ const SETTLE_HOURS = 2
 /** How far back the very first run looks. */
 const FIRST_WINDOW_DAYS = 7
 const KEEP_PATCHES = 2
+/** Share of kept games whose timeline is read too. Each one costs a request that could have read another game. */
+const TIMELINE_SHARE = process.env.TIMELINE_SHARE ? Number(process.env.TIMELINE_SHARE) : 0.3
+/** Items bought in the first 90 seconds are the starting items. */
+const START_MS = 90_000
+/** Skill orders are compared over the first 15 levels. */
+const SKILL_LEVELS = 15
+/** Most options kept per champion, per kind; rarer ones are dropped so the file stays small. */
+const KEEP_OPTIONS = { runes: 30, shards: 12, spells: 8, items: 40, boots: 10, starts: 12, first: 15, core: 30, skills: 6, levels: 15 }
 
 // What gets shown, following LOL.PS.
 /** LOL.PS lists a champion in a lane from a 0.5% pick rate. */
@@ -54,6 +65,7 @@ const RUN_MINUTES = Number(process.env.RUN_MINUTES) || 10
 const DATA_DIR = process.env.DATA_DIR || "data"
 const LADDER_PAGES = Number(process.env.LADDER_PAGES) || Infinity
 const COUNTS_FILE = path.join(DATA_DIR, "soloq-counts.json")
+const BUILDS_FILE = path.join(DATA_DIR, "soloq-builds.json")
 const OUT_FILE = path.join(DATA_DIR, "soloq.json")
 
 const KEY = process.env.RIOT_API_KEY || (existsSync(".env.local") && readFileSync(".env.local", "utf8").match(/^RIOT_API_KEY=(\S+)/m)?.[1])
@@ -166,6 +178,16 @@ function pickPlayer() {
 }
 
 // ---- Games ----
+/** A rune page as "8000:8010,9111,9104,8014|8100:8143,8135": each tree, then its runes in slot order. */
+function runePage(perks) {
+  const tree = (kind) => perks?.styles?.find((s) => s.description === kind)
+  const primary = tree("primaryStyle")
+  const secondary = tree("subStyle")
+  if (!primary || !secondary) return null
+  const part = (s) => `${s.style}:${s.selections.map((x) => x.perk).join(",")}`
+  return `${part(primary)}|${part(secondary)}`
+}
+
 /** The parts of a game this script uses, or null for remakes and other queues. */
 function extract({ info }) {
   if (info.queueId !== QUEUE_ID || info.gameDuration < 300 || info.participants.some((p) => p.gameEndedInEarlySurrender)) return null
@@ -176,9 +198,35 @@ function extract({ info }) {
     // Riot's game version 16.24 is patch 26.24.
     patch: `${major + 10}.${minor}`,
     players: info.participants.map((p) => p.puuid),
-    junglers: junglers.map((p) => ({ champion: p.championId, win: p.win })),
+    junglers: junglers.map((p) => ({
+      participantId: p.participantId,
+      champion: p.championId,
+      win: p.win,
+      runes: runePage(p.perks),
+      shards: p.perks?.statPerks ? [p.perks.statPerks.offense, p.perks.statPerks.flex, p.perks.statPerks.defense].join(",") : null,
+      spells: [p.summoner1Id, p.summoner2Id].sort((a, b) => a - b).join(","),
+      items: [p.item0, p.item1, p.item2, p.item3, p.item4, p.item5].filter(Boolean),
+    })),
     bans: [...new Set(info.teams.flatMap((t) => t.bans.map((b) => b.championId)))].filter((id) => id > 0),
   }
+}
+
+/** Each jungler's skill order (like "QEWQQRQ...") and purchases in order, with undone purchases taken back out. */
+function readTimeline(timeline, junglers) {
+  const out = new Map(junglers.map((j) => [j.participantId, { skills: "", purchases: [] }]))
+  for (const frame of timeline.info.frames) {
+    for (const e of frame.events) {
+      const j = out.get(e.participantId)
+      if (!j) continue
+      if (e.type === "SKILL_LEVEL_UP" && e.levelUpType === "NORMAL") j.skills += "QWER"[e.skillSlot - 1] ?? ""
+      else if (e.type === "ITEM_PURCHASED") j.purchases.push({ id: e.itemId, at: e.timestamp })
+      else if (e.type === "ITEM_UNDO" && e.beforeId) {
+        const i = j.purchases.findLastIndex((p) => p.id === e.beforeId)
+        if (i >= 0) j.purchases.splice(i, 1)
+      }
+    }
+  }
+  return out
 }
 
 async function sample(window, deadline) {
@@ -186,12 +234,13 @@ async function sample(window, deadline) {
   const queue = []
   const games = []
   let polls = 0
+  let timelines = 0
   let last = Date.now()
   while (Date.now() < deadline) {
     if (ladder.error) throw ladder.error
     if (Date.now() - last > 10 * 60_000) {
       last = Date.now()
-      log(`${count(ladder.players.length)} players known${ladder.done ? "" : " so far"}, ${count(polls)} histories read, ${count(games.length)} games`)
+      log(`${count(ladder.players.length)} players known${ladder.done ? "" : " so far"}, ${count(polls)} histories read, ${count(games.length)} games, ${count(timelines)} timelines`)
     }
     if (!queue.length) {
       const player = ladder.players.length ? pickPlayer() : null
@@ -210,11 +259,80 @@ async function sample(window, deadline) {
       queue.push(...fresh)
       continue
     }
-    const match = await riot(`${REGIONAL}/lol/match/v5/matches/${queue.pop()}`, "match")
+    const id = queue.pop()
+    const match = await riot(`${REGIONAL}/lol/match/v5/matches/${id}`, "match")
     const game = match && extract(match)
-    if (game) games.push(game)
+    if (!game) continue
+    games.push(game)
+    // Only for games already known to count: the ladder only grows, so they can't drop out later.
+    if (Math.random() < TIMELINE_SHARE && rankedPlayers(game) >= MIN_RANKED_PLAYERS) {
+      const timeline = await riot(`${REGIONAL}/lol/match/v5/matches/${id}/timeline`, "timeline")
+      if (timeline) {
+        game.timeline = readTimeline(timeline, game.junglers)
+        timelines++
+      }
+    }
   }
-  return { games, polls, fetched: taken.size - queue.length }
+  return { games, polls, timelines, fetched: taken.size - queue.length }
+}
+
+const rankedPlayers = (game) => game.players.filter((p) => ladder.puuids.has(p)).length
+
+// ---- Builds ----
+// Per patch and champion, each kind of choice is { games, by: { option: [games, wins] } }. `games` counts the games
+// where that kind was seen, so rates stay right when, say, only some games had a timeline.
+function tally(kinds, kind, options, win) {
+  const list = [...new Set(options.filter((o) => o != null && o !== ""))]
+  if (!list.length) return
+  const k = (kinds[kind] ??= { games: 0, by: {} })
+  k.games++
+  for (const option of list) {
+    const e = (k.by[option] ??= [0, 0])
+    e[0]++
+    if (win) e[1]++
+  }
+}
+
+/** The order Q, W and E were maxed in, like "QEW", or null if the game ended before any reached 5 points. */
+function maxOrder(skills) {
+  const fifth = (key) => {
+    let n = 0
+    for (let i = 0; i < skills.length; i++) if (skills[i] === key && ++n === 5) return i
+    return Infinity
+  }
+  const points = (key) => [...skills].filter((s) => s === key).length
+  const keys = ["Q", "W", "E"]
+  if (keys.every((k) => fifth(k) === Infinity)) return null
+  return keys.sort((a, b) => fifth(a) - fifth(b) || points(b) - points(a)).join("")
+}
+
+function addBuild(kinds, j, timeline, item) {
+  tally(kinds, "runes", [j.runes], j.win)
+  tally(kinds, "shards", [j.shards], j.win)
+  tally(kinds, "spells", [j.spells], j.win)
+  tally(kinds, "items", j.items.filter(item.legendary).map(String), j.win)
+  tally(kinds, "boots", j.items.filter(item.boots).slice(0, 1).map(String), j.win)
+  if (!timeline) return
+  // Everyone gets a free ward trinket, so it isn't part of a start.
+  const start = timeline.purchases.filter((p) => p.at < START_MS && !item.trinket(p.id)).map((p) => p.id).sort((a, b) => a - b)
+  tally(kinds, "starts", [start.join(",")], j.win)
+  const legendaries = [...new Set(timeline.purchases.map((p) => p.id).filter(item.legendary))]
+  tally(kinds, "first", legendaries.slice(0, 1).map(String), j.win)
+  if (legendaries.length >= 3) tally(kinds, "core", [legendaries.slice(0, 3).join(",")], j.win)
+  tally(kinds, "skills", [maxOrder(timeline.skills)], j.win)
+  if (timeline.skills.length >= SKILL_LEVELS) tally(kinds, "levels", [timeline.skills.slice(0, SKILL_LEVELS)], j.win)
+}
+
+/** Keeps the most-played options of each kind. */
+function trimBuilds(builds) {
+  for (const patch of Object.values(builds.patches)) {
+    for (const kinds of Object.values(patch.champions)) {
+      for (const [kind, k] of Object.entries(kinds)) {
+        if (!k.by) continue
+        k.by = Object.fromEntries(Object.entries(k.by).sort((a, b) => b[1][0] - a[1][0]).slice(0, KEEP_OPTIONS[kind] ?? 20))
+      }
+    }
+  }
 }
 
 // ---- Tier list ----
@@ -287,18 +405,30 @@ const versions = await (await fetch("https://ddragon.leagueoflegends.com/api/ver
 const dd = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)).json()
 const idByKey = new Map(Object.values(dd.data).map((c) => [Number(c.key), c.id]))
 const names = new Map(Object.values(dd.data).map((c) => [c.id, c.name]))
+// Finished items for Summoner's Rift: nothing builds out of them and they cost 2,200 gold or more. Boots apart.
+const itemData = (await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/item.json`)).json()).data
+const isBoots = (id) => id !== 1001 && !!itemData[id]?.tags?.includes("Boots")
+const item = {
+  boots: isBoots,
+  trinket: (id) => !!itemData[id]?.tags?.includes("Trinket"),
+  legendary: (id) => {
+    const it = itemData[id]
+    return !!it && !it.into?.length && (it.gold?.total ?? 0) >= 2200 && it.maps?.["11"] !== false && !isBoots(id) && !it.tags?.includes("Consumable")
+  },
+}
 
 log(`Sampling games from ${new Date(window.start * 1000).toISOString()} to ${new Date(window.end * 1000).toISOString()} for ${RUN_MINUTES} minutes`)
 const ladderLoad = loadLadder().catch((error) => (ladder.error = error))
-const { games, polls, fetched } = await sample(window, Date.now() + RUN_MINUTES * 60_000)
+const { games, polls, timelines, fetched } = await sample(window, Date.now() + RUN_MINUTES * 60_000)
 await ladderLoad
 if (ladder.error) throw ladder.error
-log(`Ladder: ${count(ladder.puuids.size)} Emerald+ players. Read ${count(polls)} histories and ${count(fetched)} games.`)
+log(`Ladder: ${count(ladder.puuids.size)} Emerald+ players. Read ${count(polls)} histories, ${count(fetched)} games and ${count(timelines)} timelines.`)
+const builds = existsSync(BUILDS_FILE) ? JSON.parse(readFileSync(BUILDS_FILE, "utf8")) : { patches: {} }
 
 let added = 0
 const addedByPatch = {}
 for (const game of games) {
-  if (game.players.filter((p) => ladder.puuids.has(p)).length < MIN_RANKED_PLAYERS) continue
+  if (rankedPlayers(game) < MIN_RANKED_PLAYERS) continue
   const bucket = (state.patches[game.patch] ??= { matches: 0, champions: {} })
   const champion = (key) => {
     const id = idByKey.get(key)
@@ -307,11 +437,13 @@ for (const game of games) {
   bucket.matches++
   added++
   addedByPatch[game.patch] = (addedByPatch[game.patch] ?? 0) + 1
+  const buildBucket = (builds.patches[game.patch] ??= { champions: {} })
   for (const j of game.junglers) {
     const c = champion(j.champion)
     if (c) {
       c.games++
       if (j.win) c.wins++
+      addBuild((buildBucket.champions[idByKey.get(j.champion)] ??= {}), j, game.timeline?.get(j.participantId), item)
     }
   }
   for (const key of game.bans) {
@@ -320,10 +452,13 @@ for (const game of games) {
   }
 }
 for (const old of Object.keys(state.patches).sort(byPatch).slice(KEEP_PATCHES)) delete state.patches[old]
+for (const old of Object.keys(builds.patches)) if (!state.patches[old]) delete builds.patches[old]
+trimBuilds(builds)
 state.windowEnd = window.end
 
 await mkdir(DATA_DIR, { recursive: true })
 await writeFile(COUNTS_FILE, JSON.stringify(state) + "\n")
+await writeFile(BUILDS_FILE, JSON.stringify(builds) + "\n")
 const list = tierList(state, names)
 if (list) await writeFile(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
 
