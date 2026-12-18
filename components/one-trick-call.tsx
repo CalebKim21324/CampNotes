@@ -13,7 +13,7 @@ export default function OneTrickCall() {
       </div>
       <a
         href="https://kimcaleb.com"
-        className="inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85 sm:self-auto"
+        className="press inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85 sm:self-auto"
       >
         Offer to write one
       </a>

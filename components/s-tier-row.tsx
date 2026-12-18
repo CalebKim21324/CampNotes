@@ -1,7 +1,6 @@
-import Image from "next/image"
 import Link from "next/link"
 
-import { splashUrl } from "@/lib/champions"
+import { SplashArt } from "@/components/motion"
 
 export interface Capsule {
   id: string
@@ -22,13 +21,7 @@ export default function STierRow({ champions }: { champions: Capsule[] }) {
             href={`/champions/${c.slug}`}
             className="group relative block h-full w-full overflow-hidden rounded-xl bg-rift-deep text-white"
           >
-            <Image
-              src={splashUrl(c.id)}
-              alt=""
-              fill
-              sizes="(min-width: 768px) 460px, 168px"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
-            />
+            <SplashArt id={c.id} sizes="(min-width: 768px) 460px, 168px" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
             <span className="absolute inset-x-0 bottom-0 flex flex-col px-5 pb-5">
               <span className="font-display text-xl font-bold tracking-tight">{c.name}</span>

@@ -35,7 +35,7 @@ function Row({ p }: { p: Player }) {
         </ul>
         <a
           href={p.channel}
-          className="inline-flex h-10 items-center whitespace-nowrap rounded-lg border px-4 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
+          className="press inline-flex h-10 items-center whitespace-nowrap rounded-lg border px-4 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
         >
           Watch on {p.site}
         </a>

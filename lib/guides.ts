@@ -64,8 +64,8 @@ const by = (author: Guide["author"], ids: string[]): Guide[] =>
   }))
 
 /** Caleb's main champions come first and get the big cards. Champions not listed here are open for one-tricks. */
-export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri"])
-export const moreGuides = by(caleb, ["Gwen", "Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
+export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri", "Gwen"])
+export const moreGuides = by(caleb, ["Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
 export const guides = [...mainGuides, ...moreGuides]
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)

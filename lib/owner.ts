@@ -1,0 +1,45 @@
+import { existsSync, readFileSync } from "node:fs"
+import path from "node:path"
+
+export interface Owner {
+  riotId: string
+  region: string
+  /** Date of the last update, like 2026-12-17. */
+  updated: string
+  rank: { tier: string; division: string | null; lp: number; wins: number; losses: number } | null
+  peakLp: number
+  /** Most-played champions by mastery points, highest first. */
+  champions: { id: string; level: number; points: number }[]
+}
+
+// Shown until the data job first writes data/owner.json (scripts/fetch-owner.mjs): the Riot API on 2026-12-17.
+const SNAPSHOT: Owner = {
+  riotId: "Klove#Caleb",
+  region: "NA",
+  updated: "2026-12-17",
+  rank: { tier: "MASTER", division: null, lp: 90, wins: 222, losses: 217 },
+  peakLp: 240,
+  champions: [
+    { id: "MonkeyKing", level: 153, points: 1654811 },
+    { id: "XinZhao", level: 127, points: 1363621 },
+    { id: "Naafiri", level: 43, points: 449032 },
+  ],
+}
+
+function load(): Owner {
+  const file = path.join(process.cwd(), "data", "owner.json")
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Owner) : SNAPSHOT
+}
+
+/** Caleb's solo queue rank and top champions, refreshed with the solo queue data. */
+export const owner = load()
+
+export const OPGG_URL = "https://op.gg/lol/summoners/na/Klove-Caleb"
+export const PORTFOLIO_URL = "https://kimcaleb.com"
+
+/** The champions Caleb climbed on, from his portfolio. */
+export const climbedOn = [
+  { id: "MonkeyKing", role: "One-trick" },
+  { id: "XinZhao", role: "Second pick" },
+  { id: "Naafiri", role: "Third pick" },
+]

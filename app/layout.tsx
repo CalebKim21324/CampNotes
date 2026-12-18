@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Hanken_Grotesk, Platypi } from "next/font/google"
+import Link from "next/link"
 import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
@@ -33,7 +34,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   }))
 
   return (
-    <html lang="en" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${body.variable} ${display.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Canopy />
@@ -61,9 +67,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </>
                 )}
                 Built by{" "}
-                <a className={footerLink} href="https://kimcaleb.com">
+                <Link className={footerLink} href="/about">
                   Caleb Kim
-                </a>
+                </Link>
                 .
               </p>
               <p className="max-w-3xl">

@@ -14,6 +14,7 @@ const links = [
   { href: "/tierlist", label: "Tier list", match: "/tierlist" },
   { href: "/fundamentals", label: "Fundamentals", match: "/fundamentals" },
   { href: "/guides", label: "Guides", match: "/guides" },
+  { href: "/about", label: "About", match: "/about", wide: true },
 ]
 
 export default function Navbar() {
@@ -24,7 +25,10 @@ export default function Navbar() {
   }, [])
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 sm:top-4">
+    <header
+      className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 sm:top-4"
+      style={{ viewTransitionName: "site-header" }}
+    >
       <nav
         aria-label="Main"
         className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper/80 p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md"
@@ -43,6 +47,7 @@ export default function Navbar() {
               className={cn(
                 "flex h-9 items-center whitespace-nowrap rounded-lg px-2 text-[13px] transition-colors sm:px-3.5 sm:text-sm",
                 active ? "bg-gray-100 font-medium text-gray-900" : "text-gray-600 hover:text-gray-900",
+                l.wide && "max-[479px]:hidden",
               )}
             >
               {l.label}

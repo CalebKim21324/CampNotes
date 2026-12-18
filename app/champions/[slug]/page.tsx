@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 
 import ChampionHero from "@/components/champion-hero"
 import ItemIcon from "@/components/item-icon"
+import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
@@ -45,117 +46,119 @@ export default async function ChampionPage({ params }: Props) {
   ]
 
   return (
-    <>
-      <ChampionHero id={c.id} name={c.name}>
-        <p className="mt-3 text-lg text-gray-700">
-          {solo && soloq
-            ? `${solo.tier} tier in ${soloq.region} solo queue`
-            : `Picked or banned in ${Math.round(pro!.presence)}% of pro games ${major.label.toLowerCase()}`}
-        </p>
-        {guide && (
-          <Link
-            href={`/guides/${championSlug(c.id)}`}
-            className="mt-6 inline-flex h-11 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85"
-          >
-            See the {c.name} guide
-          </Link>
-        )}
-      </ChampionHero>
+    <PageTransition id={c.id}>
+      <>
+        <ChampionHero id={c.id} name={c.name}>
+          <p className="mt-3 text-lg text-gray-700">
+            {solo && soloq
+              ? `${solo.tier} tier in ${soloq.region} solo queue`
+              : `Picked or banned in ${Math.round(pro!.presence)}% of pro games ${major.label.toLowerCase()}`}
+          </p>
+          {guide && (
+            <Link
+              href={`/guides/${championSlug(c.id)}`}
+              className="press mt-6 inline-flex h-11 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85"
+            >
+              See the {c.name} guide
+            </Link>
+          )}
+        </ChampionHero>
 
-      <div className="overflow-x-auto rounded-xl border bg-paper/70 px-5 backdrop-blur-[2px] sm:px-8">
-        <table className="w-full min-w-[600px] text-left tabular-nums">
-          <thead>
-            <tr className="border-b text-sm text-gray-500">
-              {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h) => (
-                <th key={h} scope="col" className="py-4 pr-4 font-normal">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {rows.map(({ label, stats }) => (
-              <tr key={label}>
-                <th scope="row" className="py-4 pr-4 text-sm font-medium text-gray-900">
-                  {label}
-                </th>
-                {stats ? (
-                  <StatCells s={stats} />
-                ) : (
-                  <td colSpan={6} className="text-sm text-gray-500">
-                    Not enough jungle games
-                  </td>
-                )}
+        <div className="overflow-x-auto rounded-xl border bg-paper/70 px-5 backdrop-blur-[2px] sm:px-8">
+          <table className="w-full min-w-[600px] text-left tabular-nums">
+            <thead>
+              <tr className="border-b text-sm text-gray-500">
+                {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h) => (
+                  <th key={h} scope="col" className="py-4 pr-4 font-normal">
+                    {h}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y">
+              {rows.map(({ label, stats }) => (
+                <tr key={label}>
+                  <th scope="row" className="py-4 pr-4 text-sm font-medium text-gray-900">
+                    {label}
+                  </th>
+                  {stats ? (
+                    <StatCells s={stats} />
+                  ) : (
+                    <td colSpan={6} className="text-sm text-gray-500">
+                      Not enough jungle games
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-      {pro && (
-        <>
-          <div className="mt-16 grid gap-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
-            <section>
-              <h2 className="text-2xl">Pro build</h2>
-              <p className="mt-1 text-sm text-gray-500">
-                How often each item was finished, across {pro.games} {pro.games === 1 ? "game" : "games"}.
-              </p>
-              <ProBuild stats={pro} className="mt-6" />
-            </section>
-            <section>
-              <h2 className="text-2xl">Played most by</h2>
-              <ul className="mt-5 divide-y">
-                {pro.players.map((p) => (
-                  <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
-                    <span className="font-medium text-gray-900">{p.name}</span>
-                    <span className="text-sm tabular-nums text-gray-500">
-                      {p.wins} of {p.games} won
+        {pro && (
+          <>
+            <div className="mt-16 grid gap-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
+              <section>
+                <h2 className="text-2xl">Pro build</h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  How often each item was finished, across {pro.games} {pro.games === 1 ? "game" : "games"}.
+                </p>
+                <ProBuild stats={pro} className="mt-6" />
+              </section>
+              <section>
+                <h2 className="text-2xl">Played most by</h2>
+                <ul className="mt-5 divide-y">
+                  {pro.players.map((p) => (
+                    <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
+                      <span className="font-medium text-gray-900">{p.name}</span>
+                      <span className="text-sm tabular-nums text-gray-500">
+                        {p.wins} of {p.games} won
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                {pro.runes.length > 0 && (
+                  <p className="mt-6 text-sm text-gray-500">
+                    Keystone: {pro.runes.map((r) => `${r.name} (${Math.round((r.games / pro.games) * 100)}%)`).join(", ")}
+                  </p>
+                )}
+              </section>
+            </div>
+
+            <section className="mt-16">
+              <h2 className="text-2xl">Latest pro games</h2>
+              <ul className="mt-5 divide-y border-y">
+                {games.map((g, i) => (
+                  <li key={i} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 text-sm">
+                    <span className={cn("w-10 font-medium", g.win ? "text-brushink" : "text-gray-500")}>
+                      {g.win ? "Won" : "Lost"}
                     </span>
+                    <span className="min-w-[9rem] flex-1">
+                      <span className="block font-medium text-gray-900">{g.player}</span>
+                      <span className="text-gray-500">
+                        {g.team} vs {g.vs}
+                      </span>
+                    </span>
+                    {g.enemy && (
+                      <span className="flex w-36 items-center gap-2 text-gray-600">
+                        <Portrait id={g.enemy} size={28} />
+                        <span className="truncate">into {getChampion(g.enemy).name}</span>
+                      </span>
+                    )}
+                    <span className="w-16 tabular-nums text-gray-600">{g.kda}</span>
+                    <span className="flex w-[148px] gap-1">
+                      {g.items.slice(0, 5).map((item) => (
+                        <ItemIcon key={item.id} id={item.id} name={item.name} size={26} />
+                      ))}
+                    </span>
+                    <span className="w-full text-gray-500 lg:w-44">{g.event}</span>
                   </li>
                 ))}
               </ul>
-              {pro.runes.length > 0 && (
-                <p className="mt-6 text-sm text-gray-500">
-                  Keystone: {pro.runes.map((r) => `${r.name} (${Math.round((r.games / pro.games) * 100)}%)`).join(", ")}
-                </p>
-              )}
             </section>
-          </div>
-
-          <section className="mt-16">
-            <h2 className="text-2xl">Latest pro games</h2>
-            <ul className="mt-5 divide-y border-y">
-              {games.map((g, i) => (
-                <li key={i} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 text-sm">
-                  <span className={cn("w-10 font-medium", g.win ? "text-brushink" : "text-gray-500")}>
-                    {g.win ? "Won" : "Lost"}
-                  </span>
-                  <span className="min-w-[9rem] flex-1">
-                    <span className="block font-medium text-gray-900">{g.player}</span>
-                    <span className="text-gray-500">
-                      {g.team} vs {g.vs}
-                    </span>
-                  </span>
-                  {g.enemy && (
-                    <span className="flex w-36 items-center gap-2 text-gray-600">
-                      <Portrait id={g.enemy} size={28} />
-                      <span className="truncate">into {getChampion(g.enemy).name}</span>
-                    </span>
-                  )}
-                  <span className="w-16 tabular-nums text-gray-600">{g.kda}</span>
-                  <span className="flex w-[148px] gap-1">
-                    {g.items.slice(0, 5).map((item) => (
-                      <ItemIcon key={item.id} id={item.id} name={item.name} size={26} />
-                    ))}
-                  </span>
-                  <span className="w-full text-gray-500 lg:w-44">{g.event}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        </>
-      )}
-    </>
+          </>
+        )}
+      </>
+    </PageTransition>
   )
 }
 

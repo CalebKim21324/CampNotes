@@ -1,8 +1,7 @@
-import Image from "next/image"
 import Link from "next/link"
 
+import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
-import { splashUrl } from "@/lib/champions"
 import type { Rising } from "@/lib/rising"
 
 const pct = (n: number) => `${n.toFixed(1)}%`
@@ -16,13 +15,7 @@ export default function RisingStar({ rising }: { rising: Rising }) {
         href={`/champions/${star.slug}`}
         className="group relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-xl bg-rift-deep text-white sm:min-h-[460px]"
       >
-        <Image
-          src={splashUrl(star.id)}
-          alt=""
-          fill
-          sizes="(min-width: 1024px) 620px, 100vw"
-          className="object-cover object-[50%_20%] transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
-        />
+        <SplashArt id={star.id} sizes="(min-width: 1024px) 620px, 100vw" className="object-[50%_20%]" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
         <span className="relative block p-6 sm:p-8">
           <span className="block font-display text-2xl font-bold tracking-tight sm:text-3xl">{star.name}</span>

@@ -36,12 +36,19 @@ jobs:
           RUN_MINUTES: ${{ inputs.minutes || '320' }}
           SUMMARY_FILE: ${{ runner.temp }}/summary.txt
 
+      - name: Update Caleb's rank for the About page
+        run: node scripts/fetch-owner.mjs
+        continue-on-error: true
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+
       - name: Commit and push
         run: |
           git config user.name "Caleb Kim"
           git config user.email "61635779+CalebKim21324@users.noreply.github.com"
           git add data/soloq-counts.json
           [ -f data/soloq.json ] && git add data/soloq.json
+          [ -f data/owner.json ] && git add data/owner.json
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -F "$RUNNER_TEMP/summary.txt"
           for attempt in 1 2 3; do

@@ -14,7 +14,9 @@ export default function ChampionHero({ id, name, children }: { id: string; name:
         aria-hidden="true"
       >
         <div className="hero-art absolute inset-y-0 right-0 w-full md:w-[78%]">
-          <Image src={splashUrl(id)} alt="" fill priority sizes="100vw" className="object-cover object-[50%_22%]" />
+          <div className="hero-drift absolute inset-0">
+            <Image src={splashUrl(id)} alt="" fill priority sizes="100vw" className="object-cover object-[50%_22%]" />
+          </div>
         </div>
       </div>
       <header className="dark relative flex min-h-[440px] flex-col justify-end pb-10 pt-64 sm:min-h-[540px] sm:pb-14">

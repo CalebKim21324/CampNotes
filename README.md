@@ -16,12 +16,14 @@ pnpm dev
 | Source | Used for |
 | --- | --- |
 | [Leaguepedia](https://lol.fandom.com) (CC BY-SA 3.0) | Pro picks, bans, results and items, and the featured junglers |
-| [Riot API](https://developer.riotgames.com) | Solo queue games: North America, Emerald and above |
+| [Riot API](https://developer.riotgames.com) | Solo queue games: North America, Emerald and above. Caleb's own rank on the About page |
 | [Data Dragon](https://developer.riotgames.com/docs/lol#data-dragon) | Champion and item names and images |
 
 `pnpm data:pro` refreshes `data/pro.json` and `data/champions.json`. The first patch to include is set at the top of `scripts/fetch-pro-data.mjs`.
 
 `pnpm data:soloq` samples ranked games played since its last run and rebuilds the solo queue tier list. It needs `RIOT_API_KEY` in `.env.local`. The [Solo queue data](.github/workflows/soloq-data.yml) workflow runs it every 6 hours with the key from the repo's secrets and pushes the result to `main`, so don't commit these files from a local run. `data/soloq-counts.json` holds per-champion totals for the last two patches, and `data/soloq.json` is the tier list the site reads. Until a patch has 10,000 games, the site shows the patch before, or pro play only. Scores and tiers follow [LOL.PS](https://lol.ps/en/statistics)'s; the details are at the top of `scripts/fetch-riot-soloq.mjs`.
+
+`pnpm data:owner` writes Caleb's rank and top champions to `data/owner.json` for the About page. The same workflow runs it after sampling; until then the page shows a snapshot from `lib/owner.ts`.
 
 `pnpm data:lolps` saves LOL.PS's own tier list to `data/lolps.json`, and `pnpm compare:lolps` lines it up against ours. Their numbers stay local and out of git.
 

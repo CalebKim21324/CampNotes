@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { PageTransition } from "@/components/motion"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
 import { getChampion } from "@/lib/champions"
 import { about, day } from "@/lib/format"
@@ -77,75 +78,77 @@ export default async function TierListPage({ params }: Props) {
   const solo = soloqSlice()
 
   return (
-    <>
-      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-        <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
-        <nav aria-label="Queue" className="inline-flex rounded-lg border bg-paper/70 p-1 backdrop-blur">
-          {queues.map((q) => (
-            <Link
-              key={q.slug}
-              href={`/tierlist/${q.slug}`}
-              aria-current={q.slug === queue ? "page" : undefined}
-              className={cn(
-                "flex h-10 items-center rounded px-5 text-sm transition-colors",
-                q.slug === queue ? "bg-brushink font-medium text-paper" : "text-gray-600 hover:text-gray-900",
-              )}
-            >
-              {q.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-
-      {queue === "pro" && <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} />}
-      {queue === "soloq" && solo && <TierBoard key="soloq" slices={[solo]} decimals={1} />}
-      {queue === "soloq" && !solo && (
-        <div className="mt-20 max-w-md">
-          <h2 className="text-2xl">Solo queue isn&apos;t live yet</h2>
-          <p className="mt-3 leading-relaxed text-gray-600">Until it is, the pro play list is the one to use.</p>
-          <Link
-            href="/tierlist/pro"
-            className="mt-6 inline-flex h-10 items-center rounded-lg border px-5 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
-          >
-            See pro play
-          </Link>
+    <PageTransition id={queue}>
+      <>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
+          <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
+          <nav aria-label="Queue" className="inline-flex rounded-lg border bg-paper/70 p-1 backdrop-blur">
+            {queues.map((q) => (
+              <Link
+                key={q.slug}
+                href={`/tierlist/${q.slug}`}
+                aria-current={q.slug === queue ? "page" : undefined}
+                className={cn(
+                  "flex h-10 items-center rounded px-5 text-sm transition-colors",
+                  q.slug === queue ? "bg-brushink font-medium text-paper" : "text-gray-600 hover:text-gray-900",
+                )}
+              >
+                {q.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-      )}
 
-      {(queue === "pro" || soloq) && (
-        <details className="mt-10 max-w-2xl text-sm leading-relaxed text-gray-600">
-          <summary className="cursor-pointer font-medium text-gray-900">How tiers are decided</summary>
-          {queue === "soloq" && soloq ? (
-            <>
-              <p className="mt-3">
-                Solo queue stats come from {soloq.region} ranked games, sampled from the{" "}
-                <a className={link} href={soloq.source}>
-                  Riot API
-                </a>{" "}
-                several times a day. A game counts when at least half its players are Emerald or above, and a champion
-                is listed once 0.5% of games have it in the jungle.
-              </p>
-              <p className="mt-3">
-                The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
-                barely count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
-                or below the average listed jungler. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="mt-3">
-                Pros show what they fear in draft, so the rating starts from how often a champion was picked jungle or
-                banned. Win rate then moves it up or down, with small samples pulled toward 50% so a few games can&apos;t
-                swing it. Champions need at least 3 jungle games, and have to be played jungle at least a quarter of the
-                time.
-              </p>
-              <p className="mt-3">
-                Data covers Worlds and the top leagues in every region. Last updated {day(updated)}, {updated.slice(0, 4)}.
-              </p>
-            </>
-          )}
-        </details>
-      )}
-    </>
+        {queue === "pro" && <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} />}
+        {queue === "soloq" && solo && <TierBoard key="soloq" slices={[solo]} decimals={1} />}
+        {queue === "soloq" && !solo && (
+          <div className="mt-20 max-w-md">
+            <h2 className="text-2xl">Solo queue isn&apos;t live yet</h2>
+            <p className="mt-3 leading-relaxed text-gray-600">Until it is, the pro play list is the one to use.</p>
+            <Link
+              href="/tierlist/pro"
+              className="mt-6 inline-flex h-10 items-center rounded-lg border px-5 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
+            >
+              See pro play
+            </Link>
+          </div>
+        )}
+
+        {(queue === "pro" || soloq) && (
+          <details className="mt-10 max-w-2xl text-sm leading-relaxed text-gray-600">
+            <summary className="cursor-pointer font-medium text-gray-900">How tiers are decided</summary>
+            {queue === "soloq" && soloq ? (
+              <>
+                <p className="mt-3">
+                  Solo queue stats come from {soloq.region} ranked games, sampled from the{" "}
+                  <a className={link} href={soloq.source}>
+                    Riot API
+                  </a>{" "}
+                  several times a day. A game counts when at least half its players are Emerald or above, and a champion
+                  is listed once 0.5% of games have it in the jungle.
+                </p>
+                <p className="mt-3">
+                  The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
+                  barely count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
+                  or below the average listed jungler. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="mt-3">
+                  Pros show what they fear in draft, so the rating starts from how often a champion was picked jungle or
+                  banned. Win rate then moves it up or down, with small samples pulled toward 50% so a few games can&apos;t
+                  swing it. Champions need at least 3 jungle games, and have to be played jungle at least a quarter of the
+                  time.
+                </p>
+                <p className="mt-3">
+                  Data covers Worlds and the top leagues in every region. Last updated {day(updated)}, {updated.slice(0, 4)}.
+                </p>
+              </>
+            )}
+          </details>
+        )}
+      </>
+    </PageTransition>
   )
 }
