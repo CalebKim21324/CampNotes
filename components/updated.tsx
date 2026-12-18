@@ -10,8 +10,8 @@ const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["hour", 3_600_000],
   ["minute", 60_000],
 ]
-/** Data that should refresh every 6 hours looks stale after this long. */
-const STALE_MS = 12 * 3_600_000
+/** Scheduled data that hasn't refreshed for this long (twice the solo queue's longest normal gap) stops looking live. */
+const STALE_MS = 4 * 3_600_000
 
 /** "3 hours ago" from milliseconds elapsed. */
 function ago(ms: number) {
@@ -35,7 +35,7 @@ export default function Updated({
 }: {
   at: string
   label?: string
-  /** How often the data refreshes, like "6 hours", for data updated on a schedule. */
+  /** How often the data refreshes, like "1–2 hours", for data updated on a schedule. */
   every?: string
   className?: string
 }) {

@@ -4,6 +4,12 @@ import path from "node:path"
 import { championSlug, getChampion } from "@/lib/champions"
 import { TIERS, type Tier } from "@/lib/tiers"
 
+/**
+ * How often new solo queue games reach the site. The data workflow starts a run every 6 hours and pushes what it has
+ * counted every 80 minutes, so about four updates in each 6 hours, never more than about 2 hours apart.
+ */
+export const SOLOQ_REFRESH = "1–2 hours"
+
 interface RawStats {
   id: string
   /** Tier, 1 (best) to 5, set the way LOL.PS sets its tiers (see scripts/fetch-riot-soloq.mjs). */

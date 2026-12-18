@@ -1,5 +1,6 @@
 // Builds the North America solo queue jungle tier list from the Riot API, modeled on LOL.PS's statistics page.
-// Run with: pnpm data:soloq (needs RIOT_API_KEY in .env.local or the environment). GitHub Actions runs it every 6 hours.
+// Run with: pnpm data:soloq (needs RIOT_API_KEY in .env.local or the environment). GitHub Actions starts it every 6 hours
+// and pushes its counts every 80 minutes (see .github/workflows/soloq-data.yml).
 //
 // Each run:
 //  1. Loads the Emerald-and-above ladder (LEAGUE-V4). It stays in memory and is never written anywhere.

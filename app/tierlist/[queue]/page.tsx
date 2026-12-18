@@ -8,7 +8,7 @@ import { archetypeOf } from "@/lib/archetypes"
 import { day } from "@/lib/format"
 import { getGuide } from "@/lib/guides"
 import { getSlice, updated, type SliceKey } from "@/lib/pro"
-import { soloq } from "@/lib/soloq"
+import { SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ queue: string }> }
@@ -85,7 +85,7 @@ export default async function TierListPage({ params }: Props) {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           <div>
             <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
-            {queue === "soloq" && soloq && <Updated at={soloq.updated} every="6 hours" className="mt-4" />}
+            {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
             {queue === "pro" && <Updated at={updated} className="mt-4" />}
           </div>
           <nav aria-label="Queue" className="inline-flex rounded-lg border bg-paper/70 p-1 backdrop-blur">
@@ -130,7 +130,7 @@ export default async function TierListPage({ params }: Props) {
                   <a className={link} href={soloq.source}>
                     Riot API
                   </a>{" "}
-                  every 6 hours. A game counts when at least half its players are Emerald or above, and a champion
+                  around the clock, with new games every {SOLOQ_REFRESH}. A game counts when at least half its players are Emerald or above, and a champion
                   is listed once 0.5% of games have it in the jungle.
                 </p>
                 <p className="mt-3">
