@@ -184,7 +184,6 @@ export const mapRules: MapRule[] = [
       "**Missing camps** show where they've been. Check their camps as you pass.",
       "**Ping your laners** before the gank lands, not after.",
     ],
-    draft: true,
   },
   {
     id: "ganking",
@@ -197,7 +196,6 @@ export const mapRules: MapRule[] = [
       "**Your laner has to follow up**, with health, mana and ideally some crowd control. Without them, you're fighting alone.",
       "**Count Flashes.** A laner without Flash is the easiest gank on the map.",
     ],
-    draft: true,
   },
   {
     id: "invading",
@@ -210,7 +208,6 @@ export const mapRules: MapRule[] = [
       { title: "You win the fight", text: "At your levels and items, if they show up. If not, **take camps, not fights**." },
     ],
     timer: { time: "5:00", text: "Buffs come back **5:00 after they die**. Note when theirs went down, and be there when it's back." },
-    draft: true,
   },
   {
     id: "recalling",
@@ -223,7 +220,6 @@ export const mapRules: MapRule[] = [
       "Resetting **during** an objective. Reset before it, and arrive with full health and Smite ready.",
       "Walking around **low**. A jungler on half health can't contest a crab or save a lane.",
     ],
-    draft: true,
   },
   {
     id: "trading",
@@ -237,7 +233,6 @@ export const mapRules: MapRule[] = [
       "**Start when they commit.** The trade works while they're busy, not once they're done.",
       "**Ping it.** Your team needs to know you're not coming.",
     ],
-    draft: true,
   },
   {
     id: "holding-smite",
@@ -247,6 +242,5 @@ export const mapRules: MapRule[] = [
     hold: "An **objective spawns soon**, or their jungler is close.",
     spend: "**Nothing is up.** Use it on a camp: Smite you never use is clear speed thrown away.",
     last: "Wait until the monster's health drops **below your Smite damage**: 600, 1,000 or 1,400, depending on how far your pet has grown.",
-    draft: true,
   },
 ]
