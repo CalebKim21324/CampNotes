@@ -172,3 +172,6 @@ export function ClassTagOverprint({ archetype, height = 27, className }: { arche
     </span>
   )
 }
+
+// For the share cards (lib/og.tsx), which redraw the Breakout badge outside the page's CSS.
+export { colorsOf as classColors, labelOf as classLabel, shapes as weaponShapes }

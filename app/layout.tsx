@@ -21,9 +21,12 @@ const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: 
 const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
 
 export const metadata: Metadata = {
+  // Share cards (opengraph-image.tsx) need absolute URLs.
+  metadataBase: new URL("https://campnotes.vercel.app"),
   title: { default: "Camp Notes", template: "%s | Camp Notes" },
   description,
-  openGraph: { title: "Camp Notes", description, siteName: "Camp Notes", type: "website" },
+  // No title or description here: link previews then use each page's own, not "Camp Notes" on every page.
+  openGraph: { siteName: "Camp Notes", type: "website" },
 }
 
 const footerLink = "underline underline-offset-2 hover:text-gray-900"
