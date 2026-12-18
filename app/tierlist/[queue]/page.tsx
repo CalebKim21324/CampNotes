@@ -126,8 +126,8 @@ export default async function TierListPage({ params }: Props) {
                 is listed once 0.5% of games have it in the jungle.
               </p>
               <p className="mt-3">
-                The rating follows LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans barely
-                count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
+                The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
+                barely count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
                 or below the average listed jungler. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
               </p>
             </>

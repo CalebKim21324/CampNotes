@@ -72,7 +72,8 @@ const count = (n) => n.toLocaleString("en-US")
 
 // ---- Rate limits ----
 // Riot counts each routing value (na1, americas) separately, so each host gets its own limiter.
-// Personal and development keys allow 20 requests a second and 100 every 2 minutes; stay just under.
+// Personal and development keys allow 20 requests a second and 100 every 2 minutes. Use at most 85 of those 100,
+// so the same key still works for local lookups while this runs.
 class Limiter {
   times = []
   async take() {
@@ -80,7 +81,7 @@ class Limiter {
       const now = Date.now()
       this.times = this.times.filter((t) => t > now - 120_000)
       const wait = Math.max(
-        this.times.length >= 98 ? this.times[this.times.length - 98] + 120_000 - now : 0,
+        this.times.length >= 85 ? this.times[this.times.length - 85] + 120_000 - now : 0,
         this.times.length >= 19 ? this.times[this.times.length - 19] + 1_000 - now : 0,
       )
       if (wait <= 0) return void this.times.push(now)
