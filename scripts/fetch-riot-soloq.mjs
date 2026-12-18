@@ -8,7 +8,7 @@
 //  3. Keeps games where at least half the players are Emerald or above, and adds each jungler's games and wins,
 //     and every champion's bans, to data/soloq-counts.json. That file holds per-champion totals only.
 //  4. Adds each jungler's runes, summoner spells and final items to data/soloq-builds.json, for the champion
-//     pages. For about a third of games it also reads the timeline (one more request), for starting items, the
+//     pages. For every game that counts it also reads the timeline (one more request), for starting items, the
 //     order of the first items, and skill order. Like LOL.PS, every option is counted with its games and wins.
 //  5. Rebuilds data/soloq.json, the tier list the site reads.
 //
@@ -19,7 +19,7 @@
 // Environment: RUN_MINUTES (how long to sample, default 10), DATA_DIR (default "data"),
 // SUMMARY_FILE (where to write a commit message), LADDER_PAGES (pages per division, for quick tests only),
 // MIN_MATCHES (games a patch needs before it is shown, for tests only), MIN_RANKED_PLAYERS (for tests with a short
-// ladder only), TIMELINE_SHARE (0 to 1, default 0.3),
+// ladder only), TIMELINE_SHARE (0 to 1, default 1),
 // REBUILD_ONLY ("true" remakes the tier list from the saved totals without sampling, and leaves the window alone),
 // PUSH_EVERY_MINUTES (GitHub Actions only: also push the counts this often with scripts/push-data.sh; off by default,
 // since local runs must never commit the data files).
@@ -48,8 +48,14 @@ const FIRST_WINDOW_DAYS = 7
  */
 const UNTRACKED_FIRST = 1796944699
 const KEEP_PATCHES = 2
-/** Share of kept games whose timeline is read too. Each one costs a request that could have read another game. */
-const TIMELINE_SHARE = process.env.TIMELINE_SHARE ? Number(process.env.TIMELINE_SHARE) : 0.3
+/**
+ * Share of kept games whose timeline is read too. Each one costs a request that could have read another game, so
+ * reading all of them samples about 13% fewer games. Worth it: core builds, starting items, first items and skill
+ * orders all come from timelines, and core builds need the most (three items in order split into many combinations).
+ * At 0.3 (until Dec 18, 2026) a day of games gave 9 of 62 junglers a core build; reading every timeline makes that
+ * about 31, with the rest filling in over the following days.
+ */
+const TIMELINE_SHARE = process.env.TIMELINE_SHARE ? Number(process.env.TIMELINE_SHARE) : 1
 /** Items bought in the first 90 seconds are the starting items. */
 const START_MS = 90_000
 /** Skill orders are compared over the first 15 levels. */
@@ -282,9 +288,21 @@ function readTimeline(timeline, junglers) {
 const pending = []
 const stats = { polls: 0, fetched: 0, games: 0, timelines: 0, skipped: 0 }
 
+/** Reads a game's timeline and keeps each jungler's skill order and purchases on the game. */
+async function addTimeline(id, game) {
+  const timeline = await riot(`${REGIONAL}/lol/match/v5/matches/${id}/timeline`, "timeline")
+  if (timeline) {
+    game.timeline = readTimeline(timeline, game.junglers)
+    stats.timelines++
+  }
+}
+
 async function sample(window, deadline, checkpoint) {
   const taken = new Set()
   const queue = []
+  // Games sampled while the ladder was still loading (the first half hour or so of a run), that can't be told to
+  // count yet. Their timelines are read once the ladder is known, so those games get builds too.
+  const later = []
   let last = Date.now()
   let nextPush = PUSH_EVERY_MINUTES ? Date.now() + PUSH_EVERY_MINUTES * 60_000 : Infinity
   while (Date.now() < deadline && !stopReason) {
@@ -292,12 +310,20 @@ async function sample(window, deadline, checkpoint) {
       last = Date.now()
       log(`${count(ladder.players.length)} players known${ladder.done ? "" : " so far"}, ${count(stats.polls)} histories read, ${count(stats.games)} games, ${count(stats.timelines)} timelines`)
     }
-    // Games can only be counted once the whole ladder is known. Skip a push that would come just before the last one.
-    if (Date.now() >= nextPush && ladder.done) {
+    // Games can only be counted once the whole ladder is known, and their late timelines read. Skip a push that would
+    // come just before the last one.
+    if (Date.now() >= nextPush && ladder.done && !later.length) {
       if (deadline - Date.now() > (PUSH_EVERY_MINUTES * 60_000) / 4) checkpoint()
       nextPush = Date.now() + PUSH_EVERY_MINUTES * 60_000
     }
     try {
+      if (ladder.done && later.length) {
+        if (!stats.later) log(`Ladder loaded: reading timelines for ${count(later.length)} games sampled before it was`)
+        stats.later = (stats.later ?? 0) + 1
+        const { id, game } = later.pop()
+        if (rankedPlayers(game) >= MIN_RANKED_PLAYERS) await addTimeline(id, game)
+        continue
+      }
       if (!queue.length) {
         const player = ladder.players.length ? pickPlayer() : null
         if (!player) {
@@ -323,12 +349,9 @@ async function sample(window, deadline, checkpoint) {
       pending.push(game)
       stats.games++
       // Only for games already known to count: the ladder only grows, so they can't drop out later.
-      if (Math.random() < TIMELINE_SHARE && rankedPlayers(game) >= MIN_RANKED_PLAYERS) {
-        const timeline = await riot(`${REGIONAL}/lol/match/v5/matches/${id}/timeline`, "timeline")
-        if (timeline) {
-          game.timeline = readTimeline(timeline, game.junglers)
-          stats.timelines++
-        }
+      if (Math.random() < TIMELINE_SHARE) {
+        if (rankedPlayers(game) >= MIN_RANKED_PLAYERS) await addTimeline(id, game)
+        else if (!ladder.done) later.push({ id, game })
       }
     } catch (error) {
       // riot() has already retried. Skip this one request (a timeline lost is only a game without one).
