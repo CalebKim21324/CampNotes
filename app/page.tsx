@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { PetStrip, Rules } from "@/components/fundamentals"
+import { FundamentalsPreview } from "@/components/fundamentals"
 import GuideCards from "@/components/guide-cards"
 import JungleMap from "@/components/jungle-map"
 import { PageTransition } from "@/components/motion"
@@ -10,6 +10,7 @@ import RisingStar from "@/components/rising-star"
 import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
+import { guidesLine } from "@/lib/guides"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
 import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
@@ -82,7 +83,7 @@ export default function Home() {
         <section>
           <h2 className="text-3xl sm:text-4xl">Guides from someone who plays them</h2>
           <p className="mb-10 mt-3 max-w-xl text-gray-500">
-            Nine champions, covered in depth by a Master jungler.
+            {guidesLine()}
           </p>
           <GuideCards />
           <OneTrickCall />
@@ -111,15 +112,12 @@ export default function Home() {
         <section>
           <h2 className="text-3xl sm:text-4xl">Jungle fundamentals</h2>
           <p className="mb-10 mt-3 max-w-xl text-gray-500">What to get right every game, whichever champion you play.</p>
-          <h3 className="mb-5 text-lg">Starter items</h3>
-          <PetStrip />
-          <hr className="my-12" />
-          <Rules />
+          <FundamentalsPreview />
           <Link
             href="/fundamentals"
-            className="press mt-12 inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
+            className="press mt-8 inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
           >
-            See the first six minutes on a timeline
+            Read the fundamentals
           </Link>
         </section>
 

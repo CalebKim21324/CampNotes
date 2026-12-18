@@ -11,7 +11,7 @@ import { framePath } from "@/lib/frame"
 import { cn } from "@/lib/utils"
 
 type Point = [number, number]
-type Start = "red" | "blue"
+type Start = "red" | "blue" | "raptors"
 type Camp = "red" | "krugs" | "raptors" | "wolves" | "blue" | "gromp"
 
 // Coordinates are pixels on the 1024 x 1024 map in public/rift.webp (see scripts/make-rift-map.py).
@@ -21,16 +21,52 @@ const CORNER = 16
 const FRAME = framePath(-9, -9, MAP + 18, CORNER + 9)
 
 const spots = routes.camps as unknown as Record<Camp | "top" | "bot", Point>
-const legs = routes.legs as unknown as Record<Start, Point[][]>
+const legs = routes.legs as unknown as Record<"red" | "blue", Point[][]>
+// The map is point-symmetric, so a spot on red side is the same spot on blue side turned around the center.
+const flip = ([x, y]: Point): Point => [MAP - x, MAP - y]
 
-const ORDER: Record<Start, Camp[]> = {
-  // Gromp before blue when finishing on that side, so Gromp respawns sooner.
-  red: ["red", "krugs", "raptors", "wolves", "gromp", "blue"],
-  blue: ["blue", "gromp", "wolves", "raptors", "red", "krugs"],
+interface Route {
+  order: Camp[]
+  /** The walk from each camp to the next, the last one to the scuttle crab. */
+  legs: Point[][]
+  /** Where each camp is: blue side's, or red side's for a route drawn there. */
+  camps: Record<Camp, Point>
+  scuttle: Point
+  /** Label placements that differ from LABELS, where camps sit closer together. */
+  labels?: Partial<Record<Camp, Omit<Label, "name">>>
 }
-const SCUTTLE: Record<Start, "top" | "bot"> = { red: "top", blue: "bot" }
 
-const LABELS: Record<Camp, { name: string; dx: number; dy: number; anchor: "start" | "middle" | "end" }> = {
+const ROUTES: Record<Start, Route> = {
+  // Gromp before blue when finishing on that side, so Gromp respawns sooner.
+  red: { order: ["red", "krugs", "raptors", "wolves", "gromp", "blue"], legs: legs.red, camps: spots, scuttle: spots.top },
+  blue: { order: ["blue", "gromp", "wolves", "raptors", "red", "krugs"], legs: legs.blue, camps: spots, scuttle: spots.bot },
+  // Raptors first, drawn on red side: there raptors are top side, and the clear ends at the bot scuttle. It reuses blue
+  // side's walks, turned around: raptors to red, then the red start's route, walking past raptors on to wolves.
+  raptors: {
+    order: ["raptors", "red", "krugs", "wolves", "gromp", "blue"],
+    legs: [legs.blue[3], legs.red[0], [...legs.red[1], ...legs.red[2].slice(1)], legs.red[3], legs.red[4], legs.red[5]].map((leg) =>
+      leg.map(flip),
+    ),
+    camps: Object.fromEntries(Object.entries(spots).map(([camp, p]) => [camp, flip(p)])) as Record<Camp, Point>,
+    scuttle: flip(spots.top),
+    labels: {
+      raptors: { dx: -34, dy: 10, anchor: "end" },
+      red: { dx: -34, dy: 10, anchor: "end" },
+      krugs: { dx: 0, dy: -46, anchor: "middle" },
+      blue: { dx: -34, dy: 10, anchor: "end" },
+      gromp: { dx: 0, dy: 62, anchor: "middle" },
+    },
+  },
+}
+
+interface Label {
+  name: string
+  dx: number
+  dy: number
+  anchor: "start" | "middle" | "end"
+}
+
+const LABELS: Record<Camp, Label> = {
   red: { name: "Red", dx: 34, dy: 10, anchor: "start" },
   krugs: { name: "Krugs", dx: 0, dy: 62, anchor: "middle" },
   raptors: { name: "Raptors", dx: 0, dy: -46, anchor: "middle" },
@@ -77,7 +113,7 @@ function buildTimeline(start: Start) {
   const segments: Segment[] = []
   let time = 0
   let walked = 0
-  legs[start].forEach((points, i) => {
+  ROUTES[start].legs.forEach((points, i) => {
     segments.push({ from: time, to: (time += CAMP_MS), camp: i, startLength: walked, endLength: walked })
     const lengths = [0]
     for (let k = 1; k < points.length; k++)
@@ -87,15 +123,16 @@ function buildTimeline(start: Start) {
   })
   return { segments, duration: time, length: walked }
 }
-const timelines = { red: buildTimeline("red"), blue: buildTimeline("blue") }
+const timelines = { red: buildTimeline("red"), blue: buildTimeline("blue"), raptors: buildTimeline("raptors") }
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const trail = (start: Start) =>
-  "M" + legs[start].flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
+  "M" + ROUTES[start].legs.flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
 
 /** With `champion` and `route`, the map shows that one clear and hides the pickers (guides use this). */
 export default function JungleMap({ champion, route }: { champion?: { id: string; name: string }; route?: Start } = {}) {
-  const [start, setStart] = useState<Start>(route ?? "red")
+  // Top side to bottom unless a guide says otherwise: most junglers end their clear at the bot river.
+  const [start, setStart] = useState<Start>(route ?? "blue")
   const [jungler, setJungler] = useState(champion ?? JUNGLERS[0])
   const [playing, setPlaying] = useState(true)
   const root = useRef<HTMLDivElement>(null)
@@ -128,7 +165,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
         pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
         walked += target
       } else {
-        pos = spots[ORDER[start][seg.camp!]]
+        pos = ROUTES[start].camps[ROUTES[start].order[seg.camp!]]
       }
       token.setAttribute("transform", `translate(${pos[0].toFixed(1)} ${pos[1].toFixed(1)})`)
       light.setAttribute("cx", pos[0].toFixed(1))
@@ -184,7 +221,8 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
     e.currentTarget.style.setProperty("--ry", "0deg")
   }
 
-  const end = spots[SCUTTLE[start]]
+  const { order, camps: at, scuttle: end } = ROUTES[start]
+  const first = at[order[0]]
 
   return (
     <figure className="flex flex-col items-center gap-6">
@@ -195,7 +233,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
             viewBox="-14 -14 1052 1052"
             className="block aspect-square w-full select-none"
             role="img"
-            aria-label={`Full clear on Summoner's Rift: ${ORDER[start].map((c) => LABELS[c].name).join(", ")}, then scuttle crab.`}
+            aria-label={`Full clear on Summoner's Rift${start === "raptors" ? ", on red side" : ""}: ${order.map((c) => LABELS[c].name).join(", ")}, then scuttle crab.`}
           >
             <defs>
               <clipPath id="rift-square">
@@ -215,18 +253,18 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
               </radialGradient>
               <mask id="rift-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
                 <rect width="1024" height="1024" fill="#fff" />
-                {ORDER[start].map((camp) => (
+                {order.map((camp) => (
                   <circle
                     key={camp}
                     data-camp-light
-                    cx={spots[camp][0]}
-                    cy={spots[camp][1]}
+                    cx={at[camp][0]}
+                    cy={at[camp][1]}
                     r="112"
                     fill="url(#rift-light)"
                     style={{ opacity: 0, transition: "opacity 0.6s" }}
                   />
                 ))}
-                <circle data-light cx={spots[start][0]} cy={spots[start][1]} r="190" fill="url(#rift-light)" />
+                <circle data-light cx={first[0]} cy={first[1]} r="190" fill="url(#rift-light)" />
               </mask>
             </defs>
 
@@ -285,9 +323,9 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
                 Scuttle
               </text>
             </g>
-            {ORDER[start].map((camp, i) => {
-              const [x, y] = spots[camp]
-              const label = LABELS[camp]
+            {order.map((camp, i) => {
+              const [x, y] = at[camp]
+              const label = { ...LABELS[camp], ...ROUTES[start].labels?.[camp] }
               return (
                 <g key={camp} data-camp data-state="next" className="rift-stop">
                   <rect x={x - 20} y={y - 20} width="40" height="40" rx="7" />
@@ -301,7 +339,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
               )
             })}
 
-            <g data-token transform={`translate(${spots[start].join(" ")})`}>
+            <g data-token transform={`translate(${first.join(" ")})`}>
               <rect x="-44" y="-44" width="88" height="88" rx="14" className="rift-pulse fill-rift-path" />
               <rect x="-34" y="-34" width="68" height="68" rx="11" className="fill-rift-path" />
               <image
@@ -356,8 +394,8 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
                 setStart(v)
               }}
               options={[
-                { value: "red", label: "Red start" },
                 { value: "blue", label: "Blue start" },
+                { value: "red", label: "Red start" },
               ]}
             />
           )}

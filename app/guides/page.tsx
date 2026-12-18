@@ -3,10 +3,11 @@ import type { Metadata } from "next"
 import GuideCards from "@/components/guide-cards"
 import { PageTransition } from "@/components/motion"
 import OneTrickCall from "@/components/one-trick-call"
+import { guidesLine } from "@/lib/guides"
 
 export const metadata: Metadata = {
   title: "Guides",
-  description: "In-depth jungle guides for nine champions by a Master jungler.",
+  description: "Jungle guides by a Master jungler: first clear, builds, matchups and teamfights, one champion at a time.",
 }
 
 export default function GuidesPage() {
@@ -15,7 +16,7 @@ export default function GuidesPage() {
       <>
         <h1 className="text-4xl sm:text-5xl">Champion guides</h1>
         <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-600">
-          Nine champions, covered in depth by a Master jungler.
+          {guidesLine()}
         </p>
         <GuideCards className="mt-14" />
         <OneTrickCall />

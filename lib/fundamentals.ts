@@ -1,3 +1,5 @@
+import { published } from "@/lib/drafts"
+
 /**
  * The jungle fundamentals, shared by the homepage and /fundamentals. The advice is Caleb's, except entries marked
  * `draft`: generic write-ups waiting for his own take, which never show on the live site (see SHOW_DRAFTS).
@@ -388,4 +390,21 @@ export const firstCamp: {
     lesson:
       "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. **Start at a buff**, and you're free to take that gank.",
   },
+}
+
+/** One numbered section of /fundamentals. */
+export interface Entry {
+  id: string
+  title: string
+  draft?: boolean
+}
+
+/** Both parts of /fundamentals and their sections, in the order and numbering the page uses (drafts only in previews). */
+export function contents(): { id: string; title: string; entries: Entry[] }[] {
+  const [start] = published([firstCamp])
+  const map = published(mapRules)
+  return [
+    { id: "first-six-minutes", title: "The first six minutes", entries: [{ id: "pets", title: "Pick your pet" }, ...(start ? [start] : []), ...rules] },
+    ...(map.length ? [{ id: "reading-the-map", title: "Reading the map", entries: map }] : []),
+  ]
 }

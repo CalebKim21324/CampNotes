@@ -20,9 +20,13 @@ export const pantheon: Written = {
     ],
   },
   "first-clear": {
-    summary: "Start at **Red** and clear toward a **gank**. Tap **Q** on camps: it refunds part of its cooldown.",
+    summary: "Start at a **buff** and clear toward a **gank**. Tap **Q** on camps: it refunds part of its cooldown.",
     parts: [
-      { kind: "clear", start: "red", caption: "Bottom side to top, shown on blue side: **Red** first, **Blue** last, then the top **scuttle**." },
+      {
+        kind: "clear",
+        start: "blue",
+        caption: "Top side to bottom, shown on blue side: **Blue** first, **Krugs** last, then the bottom **scuttle**. On red side, start at **Red**: it's the top-side buff there.",
+      },
       {
         kind: "points",
         items: [

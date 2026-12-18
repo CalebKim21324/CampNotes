@@ -4,7 +4,7 @@ import type { Written } from "@/lib/guides"
  * Shyvana, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. She was reworked
  * in 2026, and her kit here is from Riot's Data Dragon tooltips for 16.24.1. Runes, items and skill order are the
  * most common picks in the site's own NA Emerald+ solo queue data for patch 26.24 (181 games). Caleb counts her among
- * the tempo farmers who start raptors (see firstCamp in lib/fundamentals.ts).
+ * the tempo farmers who start raptors (see firstCamp in lib/fundamentals.ts), so her first clear is a raptor start.
  */
 export const shyvana: Written = {
   "win-condition": {
@@ -22,21 +22,26 @@ export const shyvana: Written = {
     ],
   },
   "first-clear": {
-    summary: "Clear fast, and keep clearing as camps come back. **Tempo** is her early game.",
+    summary: "**Start at raptors** for tempo, full clear, take scuttle, then go **straight back** to your raptors.",
     parts: [
-      { kind: "clear", start: "red", caption: "Bottom side to top, shown on blue side: **Red** first, **Blue** last, then the top **scuttle**." },
+      {
+        kind: "clear",
+        start: "raptors",
+        caption: "Raptor start, shown on red side, where raptors are **top side**: **Raptors** first, **Blue** last, then the bottom **scuttle**. On blue side your raptors are bottom side, so it ends at the top scuttle.",
+      },
       {
         kind: "points",
         items: [
+          "**Why raptors:** they respawn sooner. By the time you finish your clear and scuttle, they're **almost back**.",
           "**Q's passive**: your attacks deal bonus damage based on **max health** and lower Q's cooldown.",
           "**E** explodes on the big monster and **slows** it.",
-          "She's one of the champions who **start raptors** for tempo. Know [the risks](/fundamentals#first-camp) first.",
+          "Their jungler may **ward your raptors** and come to steal them. Know [the risks](/fundamentals#first-camp) first.",
         ],
       },
     ],
   },
   "early-game": {
-    summary: "Don't force ganks before **Dragon Form**. Farm, take scuttle, and farm again.",
+    summary: "Don't force ganks before **Dragon Form**. Clear, take scuttle, and get back to your **raptors** as they respawn.",
     parts: [
       { kind: "combo", keys: ["E", "W", "Auto", "Q", "Auto"] },
       {

@@ -1,12 +1,27 @@
 import Image from "next/image"
-import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
+import Link from "next/link"
+import { ArrowLeftRight, ArrowRight, Check, Play, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
 import { getChampion, itemUrl, portraitUrl, spellUrl } from "@/lib/champions"
-import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type ChampionGroup, type ClockEvent, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
+import {
+  contents,
+  crabOptions,
+  firstCamp,
+  mapRules,
+  opening,
+  pets,
+  published,
+  smiteStages,
+  type ChampionGroup,
+  type ClockEvent,
+  type MapRule,
+  type Rule,
+  type Start,
+} from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 /** The three jungle pets side by side, each framed in its own in-game color. */
@@ -38,24 +53,6 @@ export function Pets() {
 }
 
 /** Just the pets' names and what they give. Most junglers know them already. */
-export function PetStrip() {
-  return (
-    <ul className="grid gap-5 sm:grid-cols-3">
-      {pets.map((p) => (
-        <li key={p.itemId} className="flex items-center gap-4">
-          <span className="block h-14 w-14 shrink-0 rounded-lg border-2 p-0.5" style={{ borderColor: p.color }}>
-            <Image src={itemUrl(p.itemId)} alt="" width={56} height={56} className="h-full w-full rounded" />
-          </span>
-          <span>
-            <span className="block font-display font-bold tracking-tight text-gray-900">{p.name}</span>
-            <span className="block text-sm text-gray-600">{p.perk}</span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 /** Ten squares, one for each tenth of your time: seven on camps, three on lanes. */
 export function FarmSplit({ className }: { className?: string }) {
   return (
@@ -199,46 +196,6 @@ export function CrabOptions() {
   )
 }
 
-const VISUALS: Record<Rule["id"], React.ReactNode> = {
-  farm: <FarmSplit />,
-  "second-crab": (
-    <div className="flex items-center gap-5">
-      <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-brush font-display text-6xl font-bold text-gray-900">
-        6
-      </span>
-      <span className="text-gray-600">
-        Second crab at
-        <span className="block font-display text-3xl font-bold tabular-nums tracking-tight text-gray-900">about 5:45</span>
-      </span>
-    </div>
-  ),
-  smite: <SmiteStages stages={smiteStages.slice(0, 2)} />,
-}
-
-/** The three rules, one per row. */
-export function Rules() {
-  return (
-    <ul className="divide-y">
-      {rules.map((r) => (
-        <li key={r.id} className="py-10 first:pt-0 last:pb-0">
-          <div className="grid gap-x-16 gap-y-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <div className="md:pt-1.5">{VISUALS[r.id]}</div>
-            <div>
-              <h3 className="text-2xl">{r.title}</h3>
-              <RuleText rule={r} className="mt-3" />
-            </div>
-          </div>
-          {r.id === "second-crab" && (
-            <div className="mt-9">
-              <CrabOptions />
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 const card = "rounded-xl border bg-paper/70 backdrop-blur-[2px]"
 const pad = "p-6 sm:p-7"
 
@@ -296,38 +253,46 @@ const VISION = 150
 
 /** The Rift from blue side, darkened except where a ward on their raptors sees. */
 function WardMap() {
-  const [wx, wy] = WARD
   return (
     <div className="rounded-xl border-2 border-brush/50 bg-paper/60 p-1.5">
-      <svg
-        viewBox="0 0 1024 1024"
-        className="block aspect-square w-full select-none rounded-md"
-        role="img"
-        aria-label="Summoner's Rift with a ward on the enemy raptors, lighting up the camp and the paths around it."
-      >
-        <defs>
-          <radialGradient id="ward-light">
-            <stop offset="0" stopColor="#000" />
-            <stop offset="0.7" stopColor="#000" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#000" stopOpacity="0" />
-          </radialGradient>
-          <mask id="ward-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-            <rect width="1024" height="1024" fill="#fff" />
-            <circle cx={wx} cy={wy} r={VISION * 1.25} fill="url(#ward-light)" />
-          </mask>
-        </defs>
-        <image href="/rift.webp" width="1024" height="1024" />
-        <rect width="1024" height="1024" fill="#040c06" opacity="0.62" mask="url(#ward-fog)" />
-        <circle cx={wx} cy={wy} r={VISION} fill="none" stroke="#e4f5c4" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="4 12" />
-        <g transform={`translate(${wx} ${wy})`}>
-          <rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(45)" className="rift-pulse fill-rift-path" />
-          <rect x="-15" y="-15" width="30" height="30" rx="4" transform="rotate(45)" className="fill-rift-path" stroke="#040c06" strokeWidth="3" />
-          <text x="0" y="-44" textAnchor="middle" className="rift-label">
-            Their raptors
-          </text>
-        </g>
-      </svg>
+      <WardView className="aspect-square rounded-md" />
     </div>
+  )
+}
+
+/** The ward map's picture; `box` crops it to a part of the map. */
+function WardView({ box = "0 0 1024 1024", className }: { box?: string; className?: string }) {
+  const [wx, wy] = WARD
+  return (
+    <svg
+      viewBox={box}
+      preserveAspectRatio="xMidYMid slice"
+      className={cn("block w-full select-none", className)}
+      role="img"
+      aria-label="Summoner's Rift with a ward on the enemy raptors, lighting up the camp and the paths around it."
+    >
+      <defs>
+        <radialGradient id="ward-light">
+          <stop offset="0" stopColor="#000" />
+          <stop offset="0.7" stopColor="#000" stopOpacity="0.85" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <mask id="ward-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+          <rect width="1024" height="1024" fill="#fff" />
+          <circle cx={wx} cy={wy} r={VISION * 1.25} fill="url(#ward-light)" />
+        </mask>
+      </defs>
+      <image href="/rift.webp" width="1024" height="1024" />
+      <rect width="1024" height="1024" fill="#040c06" opacity="0.62" mask="url(#ward-fog)" />
+      <circle cx={wx} cy={wy} r={VISION} fill="none" stroke="#e4f5c4" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="4 12" />
+      <g transform={`translate(${wx} ${wy})`}>
+        <rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(45)" className="rift-pulse fill-rift-path" />
+        <rect x="-15" y="-15" width="30" height="30" rx="4" transform="rotate(45)" className="fill-rift-path" stroke="#040c06" strokeWidth="3" />
+        <text x="0" y="-44" textAnchor="middle" className="rift-label">
+          Their raptors
+        </text>
+      </g>
+    </svg>
   )
 }
 
@@ -961,5 +926,94 @@ export function FirstCampSection({ n }: { n: number }) {
         </p>
       </div>
     </section>
+  )
+}
+
+/** A highlight of /fundamentals for the homepage: its picture, which part it's from, and the point in a line. */
+function Feature({ href, part, n, title, text, children }: { href: string; part: string; n: number; title: string; text: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className={cn(card, "group block overflow-hidden transition-colors hover:border-brush/60")}>
+      <div className="relative aspect-[16/8] overflow-hidden bg-gray-900">{children}</div>
+      <div className={pad}>
+        <p className="text-sm font-medium text-gray-500">
+          {part} <span className="font-display font-bold tabular-nums text-brushink">{String(n).padStart(2, "0")}</span>
+        </p>
+        <h3 className="mt-1.5 flex items-center gap-2 text-2xl">
+          {title}
+          <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-brushink transition-transform group-hover:translate-x-1" />
+        </h3>
+        <p className="mt-2 leading-relaxed text-gray-700">
+          <Rich text={text} />
+        </p>
+      </div>
+    </Link>
+  )
+}
+
+/** The fundamentals in short, for the homepage: two highlights, then every section of both parts, linking in. */
+export function FundamentalsPreview() {
+  const parts = contents()
+  const [start] = published([firstCamp])
+  const tracking = published(mapRules).find((r) => r.id === "tracking")
+  const n = (id: string) => parts.flatMap((p) => p.entries.map((e, i) => [e.id, i + 1] as const)).find(([e]) => e === id)?.[1] ?? 1
+  const art = firstCamp.starts.flatMap((s) => s.art.slice(0, 1))
+  return (
+    <div>
+      <div className="grid gap-4 md:grid-cols-2">
+        {start && (
+          <Feature
+            href={`/fundamentals#${firstCamp.id}`}
+            part={parts[0].title}
+            n={n(firstCamp.id)}
+            title={firstCamp.title}
+            text="A buff start is **safe and simple**. A raptor start buys **tempo**, but ties you to your raptors."
+          >
+            <div role="img" aria-label={art.map((a) => a.alt).join(" and ")} className="flex h-full gap-px">
+              {art.map((a) => (
+                <span key={a.src} className="relative flex-1 overflow-hidden">
+                  <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 320px, 50vw" />
+                </span>
+              ))}
+            </div>
+          </Feature>
+        )}
+        {tracking && (
+          <Feature
+            href={`/fundamentals#${tracking.id}`}
+            part={parts[1]?.title ?? ""}
+            n={n(tracking.id)}
+            title={tracking.title}
+            text="**Ward their raptors**: it shows **where they started**, and so **where they'll be**."
+          >
+            <WardView box="265 235 560 280" className="h-full" />
+          </Feature>
+        )}
+      </div>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        {parts.map((part) => (
+          <nav key={part.id} aria-label={part.title} className={cn(card, "px-3 py-4 sm:px-4")}>
+            <Link href={`/fundamentals#${part.id}`} className="block px-3 pb-2 text-sm font-medium text-gray-500 hover:text-gray-900">
+              {part.title}
+            </Link>
+            <ol>
+              {part.entries.map((e, i) => (
+                <li key={e.id}>
+                  <Link
+                    href={`/fundamentals#${e.id}`}
+                    className="group flex items-baseline gap-3 rounded-md px-3 py-2 text-gray-900 transition-colors hover:bg-gray-100"
+                  >
+                    <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-brushink">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="flex-1">{e.title}</span>
+                    {e.draft && <DraftTag />}
+                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 self-center text-gray-400 opacity-0 transition group-hover:opacity-100" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        ))}
+      </div>
+    </div>
   )
 }

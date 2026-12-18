@@ -23,7 +23,11 @@ export const xinzhao: Written = {
   "first-clear": {
     summary: "Start at a **buff** and full clear, then look for a **gank**. **W** does most of your camp damage.",
     parts: [
-      { kind: "clear", start: "red", caption: "Bottom side to top, shown on blue side: **Red** first, **Blue** last, then the top **scuttle**." },
+      {
+        kind: "clear",
+        start: "blue",
+        caption: "Top side to bottom, shown on blue side: **Blue** first, **Krugs** last, then the bottom **scuttle**. On red side, start at **Red**: it's the top-side buff there.",
+      },
       {
         kind: "points",
         items: [

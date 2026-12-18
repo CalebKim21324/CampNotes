@@ -16,8 +16,11 @@ import { xinzhao } from "@/lib/written/xinzhao"
  */
 export type Part =
   | { kind: "points"; items: string[] }
-  /** The full clear on the map: "blue" goes top side to bottom (from blue side), "red" bottom to top. */
-  | { kind: "clear"; start: "blue" | "red"; caption: string }
+  /**
+   * The full clear on the map: "blue" goes top side to bottom (from blue side), the default; "red" bottom to top;
+   * "raptors" starts at raptors, drawn on red side where they're top side.
+   */
+  | { kind: "clear"; start: "blue" | "red" | "raptors"; caption: string }
   /** A route or any other order of steps; the last step is the goal. */
   | { kind: "steps"; steps: string[] }
   | { kind: "combo"; keys: (Key | "Auto")[] }
@@ -90,3 +93,12 @@ export const guides = [...mainGuides, ...moreGuides]
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
 export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.summary).length
+
+const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
+/** How far along the guides are, for the line under their headings: drafts count as not written yet. */
+export function guidesLine() {
+  const done = guides.filter((g) => !g.draft && chaptersWritten(g) > 0).length
+  const count = (WORDS[guides.length] ?? String(guides.length)).toLowerCase()
+  if (done === guides.length) return `${WORDS[done] ?? done} champions, covered in depth by a Master jungler.`
+  return `${WORDS[done] ?? done} of ${count} written so far, by a Master jungler. More on the way.`
+}

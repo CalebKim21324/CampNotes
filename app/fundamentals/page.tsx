@@ -14,12 +14,13 @@ import {
 } from "@/components/fundamentals"
 import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
-import { CHECKED_ON, firstCamp, mapRules, published, rules } from "@/lib/fundamentals"
+import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "Jungle fundamentals",
-  description: "Which jungle pet to pick, the 70/30 farming rule, the second scuttle crab, and 1,000 Smite by 5:30.",
+  description:
+    "The first six minutes, from your pet and a buff or raptor start to 1,000 Smite by 5:30, then reading the map: tracking, ganking, invading, recalling and trading.",
 }
 
 /** The title of one part of the page and what it covers, with its sections below. */
@@ -46,12 +47,6 @@ function Part({
       <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">{children}</div>
     </div>
   )
-}
-
-interface Entry {
-  id: string
-  title: string
-  draft?: boolean
 }
 
 /** Both parts and their numbered sections, linking down the page. */
@@ -91,14 +86,7 @@ export default function FundamentalsPage() {
   const [start] = published([firstCamp])
   // Sections after the first-camp comparison move down a number while it shows.
   const shift = start ? 1 : 0
-  const parts = [
-    {
-      id: "first-six-minutes",
-      title: "The first six minutes",
-      entries: [{ id: "pets", title: "Pick your pet" }, ...(start ? [start] : []), farm, crab, smite],
-    },
-    ...(map.length ? [{ id: "reading-the-map", title: "Reading the map", entries: map }] : []),
-  ]
+  const parts = contents()
   return (
     <PageTransition>
       <article className="space-y-20 sm:space-y-28">

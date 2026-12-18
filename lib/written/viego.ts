@@ -22,7 +22,11 @@ export const viego: Written = {
   "first-clear": {
     summary: "Start at a **buff** and full clear. Weave **Q** and autos: the first auto after an ability **hits twice**.",
     parts: [
-      { kind: "clear", start: "red", caption: "Bottom side to top, shown on blue side: **Red** first, **Blue** last, then the top **scuttle**." },
+      {
+        kind: "clear",
+        start: "blue",
+        caption: "Top side to bottom, shown on blue side: **Blue** first, **Krugs** last, then the bottom **scuttle**. On red side, start at **Red**: it's the top-side buff there.",
+      },
       { kind: "combo", keys: ["Q", "Auto", "W", "Auto", "Q", "Auto"] },
       {
         kind: "points",

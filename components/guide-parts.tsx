@@ -117,7 +117,7 @@ export function Steps({ steps }: { steps: string[] }) {
   )
 }
 
-function Clear({ championId, start, caption }: { championId: string; start: "blue" | "red"; caption: string }) {
+function Clear({ championId, start, caption }: { championId: string; start: "blue" | "red" | "raptors"; caption: string }) {
   return (
     <figure>
       <div className="max-w-[26rem]">
