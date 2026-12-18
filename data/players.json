@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "year": 2026,
  "players": [
   {
@@ -27,6 +27,19 @@
    ],
    "games": 118,
    "wins": 73
+  },
+  {
+   "name": "Inspired",
+   "channel": "https://www.twitch.tv/inspiredlol_",
+   "photo": "/players/inspired.webp",
+   "team": "LYON",
+   "favorites": [
+    "Khazix",
+    "LeeSin",
+    "Fiddlesticks"
+   ],
+   "games": 127,
+   "wins": 75
   },
   {
    "name": "NattyNatt",

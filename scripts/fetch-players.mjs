@@ -10,6 +10,7 @@ import { cargo, json, sleep } from "./leaguepedia.mjs"
 const FEATURED = [
   { name: "Canyon", channel: "https://www.sooplive.com/station/rjsqn0618", photo: "leaguepedia" },
   { name: "Sharvel", channel: "https://www.sooplive.com/station/sahkkk", photo: "leaguepedia" },
+  { name: "Inspired", channel: "https://www.twitch.tv/inspiredlol_", photo: "leaguepedia" },
   { name: "NattyNatt", channel: "https://www.twitch.tv/nattynattlol", photo: "channel" },
   { name: "Agurin", channel: "https://www.twitch.tv/agurin", photo: "channel" },
   { name: "Clid", channel: "https://www.youtube.com/@clid123", photo: "channel" },
@@ -69,7 +70,8 @@ for (const { name, channel, photo } of FEATURED) {
     name,
     channel,
     photo: `/players/${file}`,
-    team: p.team || null,
+    // Leaguepedia tells same-named teams apart with a note, like "LYON (2024 American Team)".
+    team: p.team?.replace(/\s*\(.*\)$/, "") || null,
     favorites: p.favorites.split(",").map((c) => idByName.get(c.trim())).filter(Boolean).slice(0, 4),
     games: played.length,
     wins: played.filter((g) => g.win === "Yes").length,
