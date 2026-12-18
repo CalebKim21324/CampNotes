@@ -10,6 +10,10 @@ on:
       minutes:
         description: How long to sample games, in minutes
         default: "320"
+      rebuild:
+        description: Only rebuild the tier list from the saved games (no sampling)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,6 +38,7 @@ jobs:
         env:
           RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
           RUN_MINUTES: ${{ inputs.minutes || '320' }}
+          REBUILD_ONLY: ${{ inputs.rebuild || false }}
           SUMMARY_FILE: ${{ runner.temp }}/summary.txt
 
       - name: Update Caleb's rank for the About page
@@ -51,6 +56,8 @@ jobs:
           [ -f data/soloq.json ] && git add data/soloq.json
           [ -f data/owner.json ] && git add data/owner.json
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          # A run that sampled nothing writes no summary, but Caleb's rank may still have changed.
+          [ -f "$RUNNER_TEMP/summary.txt" ] || echo "data: update Caleb's rank for the About page" > "$RUNNER_TEMP/summary.txt"
           git commit -F "$RUNNER_TEMP/summary.txt"
           for attempt in 1 2 3; do
             git pull --rebase origin main && git push origin HEAD:main && exit 0

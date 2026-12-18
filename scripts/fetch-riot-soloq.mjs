@@ -13,7 +13,8 @@
 //
 // Environment: RUN_MINUTES (how long to sample, default 10), DATA_DIR (default "data"),
 // SUMMARY_FILE (where to write a commit message), LADDER_PAGES (pages per division, for quick tests only),
-// MIN_MATCHES (games a patch needs before it is shown, for tests only), TIMELINE_SHARE (0 to 1, default 0.3).
+// MIN_MATCHES (games a patch needs before it is shown, for tests only), TIMELINE_SHARE (0 to 1, default 0.3),
+// REBUILD_ONLY ("true" remakes the tier list from the saved totals without sampling, and leaves the window alone).
 import { existsSync, readFileSync } from "node:fs"
 import { mkdir, writeFile } from "node:fs/promises"
 import path from "node:path"
@@ -46,8 +47,11 @@ const KEEP_OPTIONS = { runes: 30, shards: 12, spells: 8, items: 40, boots: 10, s
 // What gets shown, following LOL.PS.
 /** LOL.PS lists a champion in a lane from a 0.5% pick rate. */
 const MIN_PICK_RATE = 0.5
-/** A patch is shown once it has this many games; until then the patch before stays up. */
-const MIN_MATCHES = Number(process.env.MIN_MATCHES) || 10_000
+/**
+ * A patch is shown once it has this many games; until then the patch before stays up. At 5,000 games a jungler at the
+ * 0.5% pick rate floor has about 25, so the rarest picks' win rates are rough; common picks have hundreds.
+ */
+const MIN_MATCHES = Number(process.env.MIN_MATCHES) || 5_000
 /** In the score only, win rate is pulled toward 50% as if there were this many extra even games. */
 const PRIOR_GAMES = 50
 /**
@@ -394,17 +398,31 @@ function tierList(state, names) {
 
 // ---- Run ----
 const state = existsSync(COUNTS_FILE) ? JSON.parse(readFileSync(COUNTS_FILE, "utf8")) : { windowEnd: null, patches: {} }
+const versions = await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json()
+const dd = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)).json()
+const idByKey = new Map(Object.values(dd.data).map((c) => [Number(c.key), c.id]))
+const names = new Map(Object.values(dd.data).map((c) => [c.id, c.name]))
+
+if (process.env.REBUILD_ONLY === "true") {
+  const list = tierList(state, names)
+  const line = list ? `Showing patch ${list.patch}: ${list.champions.length} junglers from ${count(list.games)} games` : `No patch has ${count(MIN_MATCHES)} games yet`
+  log(`Rebuilt from saved totals. ${line}`)
+  if (list) {
+    await mkdir(DATA_DIR, { recursive: true })
+    await writeFile(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
+    if (process.env.SUMMARY_FILE) {
+      await writeFile(process.env.SUMMARY_FILE, `data: rebuild NA solo queue tier list for patch ${list.patch}\n\n- Rebuilt from the saved totals; no new games sampled\n- ${line}\n`)
+    }
+  }
+  process.exit(0)
+}
+
 const now = Math.floor(Date.now() / 1000)
 const window = { start: state.windowEnd ?? now - FIRST_WINDOW_DAYS * 86_400, end: now - SETTLE_HOURS * 3_600 }
 if (window.end <= window.start) {
   log("No new games to sample yet")
   process.exit(0)
 }
-
-const versions = await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json()
-const dd = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)).json()
-const idByKey = new Map(Object.values(dd.data).map((c) => [Number(c.key), c.id]))
-const names = new Map(Object.values(dd.data).map((c) => [c.id, c.name]))
 // Finished items for Summoner's Rift: nothing builds out of them and they cost 2,200 gold or more. Boots apart.
 const itemData = (await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/item.json`)).json()).data
 const isBoots = (id) => id !== 1001 && !!itemData[id]?.tags?.includes("Boots")
