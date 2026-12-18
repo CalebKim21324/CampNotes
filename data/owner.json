@@ -1,0 +1,40 @@
+{
+  "riotId": "Klove#Caleb",
+  "region": "NA",
+  "updated": "2026-12-18",
+  "rank": {
+    "tier": "MASTER",
+    "division": null,
+    "lp": 90,
+    "wins": 222,
+    "losses": 217
+  },
+  "peakLp": 240,
+  "champions": [
+    {
+      "id": "MonkeyKing",
+      "level": 153,
+      "points": 1654811
+    },
+    {
+      "id": "XinZhao",
+      "level": 127,
+      "points": 1363621
+    },
+    {
+      "id": "Naafiri",
+      "level": 43,
+      "points": 449032
+    },
+    {
+      "id": "Sett",
+      "level": 27,
+      "points": 265065
+    },
+    {
+      "id": "Riven",
+      "level": 22,
+      "points": 215572
+    }
+  ]
+}
