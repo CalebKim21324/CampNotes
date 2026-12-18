@@ -52,8 +52,14 @@ const MIN_PICK_RATE = 0.5
  * 0.5% pick rate floor has about 25, so the rarest picks' win rates are rough; common picks have hundreds.
  */
 const MIN_MATCHES = Number(process.env.MIN_MATCHES) || 5_000
-/** In the score only, win rate is pulled toward 50% as if there were this many extra even games. */
-const PRIOR_GAMES = 50
+/**
+ * In the score only, win rate is pulled toward 50% as if there were this many extra even games. Junglers' real win
+ * rates only spread about 1.5 points around 50%, while chance alone moves a 200-game win rate by 3.5, so a small
+ * sample mostly measures luck. 0.25 / 0.015² ≈ 1,000 is the standard (empirical Bayes) weight for that spread, and
+ * both our first 8,000 games and LOL.PS's far larger sample give about 1,000. As a patch's games pile up, the pull
+ * fades for every champion.
+ */
+const PRIOR_GAMES = 1_000
 /**
  * LOL.PS doesn't publish its PS Score formula. This one is fitted to their own NA Emerald+ jungle numbers
  * (patches 26.23 and 26.24, R² 0.92): win rate leads, popularity adds a little, bans barely count.
