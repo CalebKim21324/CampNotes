@@ -676,15 +676,16 @@ function StartCard({ start }: { start: Start }) {
 
 const subhead = "font-display text-xl font-bold tracking-tight text-gray-900 sm:text-2xl"
 
-// The example on public/rift.webp, from blue side (see WARD): you at the bot scuttle, their jungler at the top one.
+// The example on public/rift.webp, drawn from blue side as always (see WARD). You're red side, so your raptors are the
+// top-side camp; you're at the bot scuttle, their jungler at the top one, and the fight is where the river meets bot lane.
 const YOU: [number, number] = [723, 671]
 const THEM: [number, number] = [303, 368]
-const RAPTORS: [number, number] = [479, 654]
-const FIGHT: [number, number] = [845, 932]
+const RAPTORS: [number, number] = [1024 - 479, 1024 - 654]
+const FIGHT: [number, number] = [905, 865]
 const ROUTES = {
-  back: "M 700 652 Q 610 588 518 642",
-  gank: "M 736 712 Q 790 800 826 890",
-  steal: "M 322 408 Q 472 448 476 612",
+  back: "M 706 628 Q 612 522 556 414",
+  gank: "M 748 696 Q 820 760 868 828",
+  steal: "M 346 362 Q 430 328 500 362",
 }
 
 /** A champion's portrait on the map, framed in its side's color. */
@@ -717,12 +718,12 @@ function ExampleMap() {
   const { you, them } = firstCamp.scenario
   return (
     <div className="rounded-xl border-2 border-gray-300 bg-paper/60 p-1.5">
-      {/* Zoomed in on the middle and bottom of the map, where this plays out. */}
+      {/* Zoomed in on the middle of the map and bot lane, where this plays out. */}
       <svg
-        viewBox="200 224 800 800"
+        viewBox="224 200 800 800"
         className="block aspect-square w-full select-none rounded-md"
         role="img"
-        aria-label="Summoner's Rift: you at the bottom scuttle, with one route back to your raptors and one down to a fight in bot lane. Their jungler walks from the top scuttle to your raptors."
+        aria-label="Summoner's Rift, you on red side: you at the bottom scuttle, with one long route up to your raptors on the top side and one short route down to a fight in bot lane. Their jungler, at the top scuttle, walks straight into your raptors."
       >
         <defs>
           {[
@@ -748,7 +749,7 @@ function ExampleMap() {
           <text y="9" textAnchor="middle" fill="#fff" style={{ font: "600 24px var(--font-body), sans-serif" }}>
             3:30
           </text>
-          <text y="80" textAnchor="middle" className="rift-label">
+          <text y="-52" textAnchor="middle" className="rift-label">
             Your raptors
           </text>
         </g>
@@ -767,13 +768,13 @@ function ExampleMap() {
             <line x1="7" x2="4" y1="17" y2="20" />
             <line x1="3" x2="5" y1="19" y2="21" />
           </g>
-          <text x="-52" y="11" textAnchor="end" className="rift-label">
+          <text y="78" textAnchor="middle" className="rift-label">
             Fight
           </text>
         </g>
 
         <MapChampion id={them} at={THEM} className="stroke-danger" />
-        <text x={THEM[0]} y={THEM[1] - 58} textAnchor="middle" className="rift-label">
+        <text x={THEM[0]} y={THEM[1] + 78} textAnchor="middle" className="rift-label">
           Their jungler
         </text>
         <MapChampion id={you} at={YOU} className="stroke-brush" />
@@ -781,8 +782,8 @@ function ExampleMap() {
           You
         </text>
 
-        <MapBadge n={1} at={[609, 618]} className="fill-rift-path" textClass="fill-[#040c06]" />
-        <MapBadge n={2} at={[786, 800]} className="fill-brush" textClass="fill-white" />
+        <MapBadge n={1} at={[622, 522]} className="fill-rift-path" textClass="fill-[#040c06]" />
+        <MapBadge n={2} at={[814, 762]} className="fill-brush" textClass="fill-white" />
       </svg>
     </div>
   )

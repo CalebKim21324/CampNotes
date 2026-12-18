@@ -373,16 +373,17 @@ export const firstCamp: {
   },
   scenario: {
     title: "Bot lane needs you",
-    setup: "You're on **Shyvana**, and you started raptors. Their **Lee Sin** is on the other side of the map.",
+    setup:
+      "You're **Shyvana** on **red side**, so your raptors are **top side**. Your clear ends at the **bot scuttle**, the other side of the map. Their **Lee Sin** took the top one.",
     you: "Shyvana",
     them: "LeeSin",
     clock: [
-      { time: "0:55", title: "Raptors first", text: "You start at your raptors for **tempo**." },
-      { time: "3:20", title: "Clear done, scuttle taken", text: "Your raptors are back at **3:30**. Next stop: **your raptors**." },
-      { time: "3:22", title: "Bot lane starts a fight", text: "A **perfect gank angle**, right below you.", alert: true },
+      { time: "0:55", title: "Raptors first", text: "You start at your raptors, **top side**, for **tempo**." },
+      { time: "3:20", title: "Bot scuttle taken", text: "Your raptors are back at **3:30**. Next stop: **all the way back up** to them." },
+      { time: "3:22", title: "Bot lane starts a fight", text: "Right next to you. Without you, **they lose it**.", alert: true },
     ],
-    stay: "You keep your tempo, but **bot lane fights without you**.",
-    best: "**One or two kills.** But their jungler took the other scuttle and **your raptors**: a lasting **XP lead**, and they hit **level 6 first**.",
+    stay: "You keep your tempo, but **bot lane loses the fight** without you.",
+    best: "**One or two kills.** But their jungler, already top side, walked into **your raptors**: a lasting **XP lead**, and they hit **level 6 first**.",
     worst: "**They Flash away.** No kill, nothing, and when you recall, your **raptors are gone** too.",
     lesson:
       "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. **Start at a buff**, and you're free to take that gank.",
