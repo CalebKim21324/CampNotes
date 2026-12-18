@@ -259,6 +259,17 @@ export interface ChampionGroup {
   label: string
   text: string
   ids: string[]
+  /** An item each champion rushes, shown on their portrait: Data Dragon item id, its name, and who buys it. */
+  buys?: { item: string; name: string; champions: string[] }[]
+}
+
+/** One moment on the game clock in the first-camp example. */
+export interface ClockEvent {
+  time: string
+  title: string
+  text: string
+  /** The moment that forces the choice, marked in red. */
+  alert?: boolean
 }
 
 /** Buff start against raptor start, in Caleb's words (2026-12-18). */
@@ -269,7 +280,18 @@ export const firstCamp: {
   starts: Start[]
   who: ChampionGroup[]
   risk: { title: string; summary: string; groups: ChampionGroup[]; points: string[]; fix: string }
-  scenario: { title: string; setup: string; stay: string; best: string; worst: string; lesson: string }
+  scenario: {
+    title: string
+    setup: string
+    /** Champions on the map: you, and their jungler. */
+    you: string
+    them: string
+    clock: ClockEvent[]
+    stay: string
+    best: string
+    worst: string
+    lesson: string
+  }
   draft?: boolean
 } = {
   id: "first-camp",
@@ -301,11 +323,11 @@ export const firstCamp: {
       good: [
         "**Faster tempo.** By the time you finish your clear and scuttle, your raptors are **almost back**.",
         "**A level 3 gank**, top or bot. Laners expect a **level 4** full clear, so it catches them off guard.",
-        "**An early recall** when there's no gank angle: a **Long Sword** and a **Control Ward**. You still make it to scuttle in time, an item ahead.",
+        "**An early recall** when there's no gank angle: a **Long Sword** or **Amplifying Tome**, and a **Control Ward**. You still make it to scuttle in time, an item ahead.",
       ],
       bad: [
         "**Tied to your raptors.** To use the faster respawn, you have to go **straight back** to them.",
-        "**No room to help lanes**: a bot gank, a good recall timing, even a quick play mid.",
+        "**No room to help lanes**: a bot gank, a good recall timing, even a quick play mid. [See a real game](#raptor-example)",
       ],
       danger: [
         "**Your raptors get stolen.** They're warded almost every game, so the enemy knows where you started. [The biggest risk](#raptor-risk)",
@@ -320,8 +342,12 @@ export const firstCamp: {
     },
     {
       label: "Early recall",
-      text: "Fast on raptors. A **Long Sword** before scuttle wins **1v1s, 2v2s and 3v3s** there.",
+      text: "Fast on raptors, then **recall for one item**. Back at scuttle with it, they win **1v1s, 2v2s and 3v3s** there.",
       ids: ["LeeSin", "Qiyana", "Ekko", "Sylas"],
+      buys: [
+        { item: "1036", name: "Long Sword", champions: ["LeeSin", "Qiyana"] },
+        { item: "1052", name: "Amplifying Tome", champions: ["Ekko", "Sylas"] },
+      ],
     },
     {
       label: "Raptors most games",
@@ -346,12 +372,19 @@ export const firstCamp: {
     fix: "**Start at a buff, and there's nothing to invade.** Your raptors won't be back in time for them.",
   },
   scenario: {
-    title: "When bot lane needs you",
-    setup: "You started raptors, finished your clear and took scuttle. Your raptors are about to come back. Then **bot lane starts a fight**, with a perfect gank angle.",
+    title: "Bot lane needs you",
+    setup: "You're on **Shyvana**, and you started raptors. Their **Lee Sin** is on the other side of the map.",
+    you: "Shyvana",
+    them: "LeeSin",
+    clock: [
+      { time: "0:55", title: "Raptors first", text: "You start at your raptors for **tempo**." },
+      { time: "3:20", title: "Clear done, scuttle taken", text: "Your raptors are back at **3:30**. Next stop: **your raptors**." },
+      { time: "3:22", title: "Bot lane starts a fight", text: "A **perfect gank angle**, right below you.", alert: true },
+    ],
     stay: "You keep your tempo, but **bot lane fights without you**.",
     best: "**One or two kills.** But their jungler took the other scuttle and **your raptors**: a lasting **XP lead**, and they hit **level 6 first**.",
     worst: "**They Flash away.** No kill, nothing, and when you recall, your **raptors are gone** too.",
     lesson:
-      "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. Start at a buff, and you're free to take that gank.",
+      "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. **Start at a buff**, and you're free to take that gank.",
   },
 }

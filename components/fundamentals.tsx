@@ -1,12 +1,12 @@
 import Image from "next/image"
-import { ArrowLeftRight, Check, TriangleAlert, X } from "lucide-react"
+import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
-import { getChampion, itemUrl, spellUrl } from "@/lib/champions"
-import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type ChampionGroup, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
+import { getChampion, itemUrl, portraitUrl, spellUrl } from "@/lib/champions"
+import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type ChampionGroup, type ClockEvent, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 /** The three jungle pets side by side, each framed in its own in-game color. */
@@ -587,15 +587,25 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
 }
 
 /** Champions in a row, portrait over name. */
-function ChampionRow({ ids, danger, compact }: { ids: string[]; danger?: boolean; compact?: boolean }) {
+function ChampionRow({ ids, danger, compact, buys }: { ids: string[]; danger?: boolean; compact?: boolean; buys?: ChampionGroup["buys"] }) {
   return (
     <ul className={cn("flex flex-wrap", compact ? "gap-2" : "gap-3")}>
-      {ids.map((id) => (
-        <li key={id} className={cn("flex flex-col items-center gap-1.5 text-center", compact ? "w-12" : "w-14")}>
-          <Portrait id={id} size={compact ? 42 : 48} className={cn(danger && "rounded-[6px] ring-2 ring-danger ring-offset-2 ring-offset-paper")} />
-          <span className="text-xs leading-tight text-gray-700">{getChampion(id)?.name ?? id}</span>
-        </li>
-      ))}
+      {ids.map((id) => {
+        const buy = buys?.find((b) => b.champions.includes(id))
+        return (
+          <li key={id} className={cn("flex flex-col items-center gap-1.5 text-center", compact ? "w-12" : "w-14")}>
+            <span className="relative">
+              <Portrait id={id} size={compact ? 42 : 48} className={cn(danger && "rounded-[6px] ring-2 ring-danger ring-offset-2 ring-offset-paper")} />
+              {buy && (
+                <span className="absolute -bottom-1.5 -right-1.5 overflow-hidden rounded-[4px] ring-2 ring-paper" title={buy.name}>
+                  <Image src={itemUrl(buy.item)} alt={buy.name} width={20} height={20} className="block scale-[1.14]" />
+                </span>
+              )}
+            </span>
+            <span className="text-xs leading-tight text-gray-700">{getChampion(id)?.name ?? id}</span>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -607,7 +617,19 @@ function Group({ group, danger, compact }: { group: ChampionGroup; danger?: bool
       <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">
         <Rich text={group.text} />
       </p>
-      <ChampionRow ids={group.ids} danger={danger} compact={compact} />
+      {group.buys && (
+        <ul className="-mt-1 mb-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium text-gray-900">
+          {group.buys.map((b) => (
+            <li key={b.item} className="flex items-center gap-2">
+              <span className="overflow-hidden rounded-[4px]">
+                <Image src={itemUrl(b.item)} alt="" width={22} height={22} className="block scale-[1.14]" />
+              </span>
+              {b.name}
+            </li>
+          ))}
+        </ul>
+      )}
+      <ChampionRow ids={group.ids} danger={danger} compact={compact} buys={group.buys} />
     </div>
   )
 }
@@ -654,9 +676,224 @@ function StartCard({ start }: { start: Start }) {
 
 const subhead = "font-display text-xl font-bold tracking-tight text-gray-900 sm:text-2xl"
 
+// The example on public/rift.webp, from blue side (see WARD): you at the bot scuttle, their jungler at the top one.
+const YOU: [number, number] = [723, 671]
+const THEM: [number, number] = [303, 368]
+const RAPTORS: [number, number] = [479, 654]
+const FIGHT: [number, number] = [845, 932]
+const ROUTES = {
+  back: "M 700 652 Q 610 588 518 642",
+  gank: "M 736 712 Q 790 800 826 890",
+  steal: "M 322 408 Q 472 448 476 612",
+}
+
+/** A champion's portrait on the map, framed in its side's color. */
+function MapChampion({ id, at: [x, y], className }: { id: string; at: [number, number]; className: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <clipPath id={`map-${id}`}>
+        <rect x="-40" y="-40" width="80" height="80" rx="10" />
+      </clipPath>
+      <image href={portraitUrl(id)} x="-46" y="-46" width="92" height="92" clipPath={`url(#map-${id})`} />
+      <rect x="-40" y="-40" width="80" height="80" rx="10" fill="none" strokeWidth="6" className={className} />
+    </g>
+  )
+}
+
+/** A numbered choice on a route, matching the cards under the map. */
+function MapBadge({ n, at: [x, y], className, textClass }: { n: number; at: [number, number]; className: string; textClass: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect x="-23" y="-23" width="46" height="46" rx="8" className={className} stroke="#040c06" strokeWidth="3" />
+      <text y="10" textAnchor="middle" className={textClass} style={{ font: "700 28px var(--font-body), sans-serif" }}>
+        {n}
+      </text>
+    </g>
+  )
+}
+
+/** The moment it goes wrong: you at bot scuttle, your raptors about to respawn, a fight below, their jungler coming. */
+function ExampleMap() {
+  const { you, them } = firstCamp.scenario
+  return (
+    <div className="rounded-xl border-2 border-gray-300 bg-paper/60 p-1.5">
+      {/* Zoomed in on the middle and bottom of the map, where this plays out. */}
+      <svg
+        viewBox="200 224 800 800"
+        className="block aspect-square w-full select-none rounded-md"
+        role="img"
+        aria-label="Summoner's Rift: you at the bottom scuttle, with one route back to your raptors and one down to a fight in bot lane. Their jungler walks from the top scuttle to your raptors."
+      >
+        <defs>
+          {[
+            ["back", "fill-rift-path"],
+            ["gank", "fill-brush"],
+            ["steal", "fill-danger"],
+          ].map(([id, fill]) => (
+            <marker key={id} id={`arrow-${id}`} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" className={fill} />
+            </marker>
+          ))}
+        </defs>
+        <image href="/rift.webp" width="1024" height="1024" />
+        <rect width="1024" height="1024" fill="#040c06" opacity="0.4" />
+
+        <path d={ROUTES.steal} fill="none" strokeWidth="7" strokeDasharray="16 12" className="stroke-danger" markerEnd="url(#arrow-steal)" />
+        <path d={ROUTES.back} fill="none" strokeWidth="7" strokeDasharray="2 14" strokeLinecap="round" className="stroke-rift-path" markerEnd="url(#arrow-back)" />
+        <path d={ROUTES.gank} fill="none" strokeWidth="8" className="stroke-brush" markerEnd="url(#arrow-gank)" />
+
+        {/* Your raptors, empty and counting down. */}
+        <g transform={`translate(${RAPTORS[0]} ${RAPTORS[1]})`}>
+          <rect x="-34" y="-34" width="68" height="68" rx="10" fill="#040c06" fillOpacity="0.7" stroke="#e4f5c4" strokeWidth="4" strokeDasharray="10 7" />
+          <text y="9" textAnchor="middle" fill="#fff" style={{ font: "600 24px var(--font-body), sans-serif" }}>
+            3:30
+          </text>
+          <text y="80" textAnchor="middle" className="rift-label">
+            Your raptors
+          </text>
+        </g>
+
+        {/* The fight in bot lane. */}
+        <g transform={`translate(${FIGHT[0]} ${FIGHT[1]})`}>
+          <rect x="-36" y="-36" width="72" height="72" rx="12" className="rift-pulse fill-danger" />
+          <rect x="-30" y="-30" width="60" height="60" rx="10" className="fill-danger" stroke="#040c06" strokeWidth="3" />
+          <g transform="translate(-21 -21) scale(1.75)" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5" />
+            <line x1="13" x2="19" y1="19" y2="13" />
+            <line x1="16" x2="20" y1="16" y2="20" />
+            <line x1="19" x2="21" y1="21" y2="19" />
+            <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5" />
+            <line x1="5" x2="9" y1="14" y2="18" />
+            <line x1="7" x2="4" y1="17" y2="20" />
+            <line x1="3" x2="5" y1="19" y2="21" />
+          </g>
+          <text x="-52" y="11" textAnchor="end" className="rift-label">
+            Fight
+          </text>
+        </g>
+
+        <MapChampion id={them} at={THEM} className="stroke-danger" />
+        <text x={THEM[0]} y={THEM[1] - 58} textAnchor="middle" className="rift-label">
+          Their jungler
+        </text>
+        <MapChampion id={you} at={YOU} className="stroke-brush" />
+        <text x={YOU[0] + 58} y={YOU[1] + 11} className="rift-label">
+          You
+        </text>
+
+        <MapBadge n={1} at={[609, 618]} className="fill-rift-path" textClass="fill-[#040c06]" />
+        <MapBadge n={2} at={[786, 800]} className="fill-brush" textClass="fill-white" />
+      </svg>
+    </div>
+  )
+}
+
+/** The game clock down to the moment you have to choose. */
+function Clock({ events }: { events: ClockEvent[] }) {
+  return (
+    <ol className="space-y-6 border-l-2 border-gray-200 pl-6">
+      {events.map((e) => (
+        <li key={e.time} className="relative">
+          <span
+            aria-hidden
+            className={cn("absolute -left-[1.95rem] top-1.5 h-3 w-3 rounded-[3px] ring-4 ring-paper", e.alert ? "bg-danger" : "bg-gray-400")}
+          />
+          <span className={cn("text-sm font-semibold tabular-nums", e.alert ? "text-dangerink" : "text-brushink")}>{e.time}</span>
+          <p className="font-display text-lg font-bold tracking-tight text-gray-900">{e.title}</p>
+          <p className="mt-0.5 leading-snug text-gray-700">
+            <Rich text={e.text} />
+          </p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** A numbered choice, matching its badge on the map. */
+function Choice({ n, label, filled, children }: { n: number; label: string; filled?: boolean; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border bg-paper/60 p-5">
+      <p className="mb-4 flex items-center gap-2.5 font-semibold text-gray-900">
+        <span
+          className={cn(
+            "flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold",
+            filled ? "bg-brush text-white" : "bg-[#e4f5c4] text-[#040c06]",
+          )}
+        >
+          {n}
+        </span>
+        {label}
+      </p>
+      {children}
+    </div>
+  )
+}
+
+/** Caleb's example of the raptor start's real cost: you can't answer when a lane needs you. */
+function RealGame() {
+  const { scenario } = firstCamp
+  const last = scenario.clock[scenario.clock.length - 1]
+  return (
+    <div id="raptor-example" className={cn(card, "mt-14 scroll-mt-28 overflow-hidden")}>
+      <div className="flex items-center justify-between border-b px-6 py-3 sm:px-7">
+        <span className="flex items-center gap-2 text-sm font-semibold text-brushink">
+          <Play aria-hidden className="h-3.5 w-3.5 fill-current" />A real game
+        </span>
+        <span className="rounded-md bg-gray-900 px-2 py-0.5 text-sm font-semibold tabular-nums text-paper">{last.time}</span>
+      </div>
+      <div className={pad}>
+        <h4 className={subhead}>{scenario.title}</h4>
+        <p className="mt-2 max-w-2xl leading-relaxed text-gray-700">
+          <Rich text={scenario.setup} />
+        </p>
+        <div className="mt-7 grid items-center gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <ExampleMap />
+          <Clock events={scenario.clock} />
+        </div>
+
+        <p className="mt-10 font-display text-lg font-bold tracking-tight text-gray-900">What do you do?</p>
+        <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
+          <Choice n={1} label="Go back to raptors">
+            <p className="flex gap-3.5 leading-snug text-gray-700">
+              <Mark good={false} />
+              <span className="pt-0.5">
+                <Rich text={scenario.stay} />
+              </span>
+            </p>
+          </Choice>
+          <Choice n={2} label="Gank bot" filled>
+            <dl className="space-y-4">
+              {[
+                { label: "Best case", text: scenario.best, danger: false },
+                { label: "Worst case", text: scenario.worst, danger: true },
+              ].map((o) => (
+                <div key={o.label} className={cn("flex gap-3.5", o.danger && "risk")}>
+                  <Mark good={false} danger={o.danger} />
+                  <div className="leading-snug">
+                    <dt className={cn("font-semibold", o.danger ? "text-dangerink" : "text-gray-900")}>{o.label}</dt>
+                    <dd className="mt-0.5 text-gray-700">
+                      <Rich text={o.text} />
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </Choice>
+        </div>
+      </div>
+      <p className="flex gap-3.5 border-t bg-brush/10 px-6 py-5 leading-snug text-gray-900 sm:px-7">
+        <Mark good />
+        <span className="pt-0.5">
+          <Rich text={scenario.lesson} />
+        </span>
+      </p>
+    </div>
+  )
+}
+
 /** Buff start against raptor start: what each one wins and costs, who starts raptors, and how it goes wrong. */
 export function FirstCampSection({ n }: { n: number }) {
-  const { risk, scenario } = firstCamp
+  const { risk } = firstCamp
   return (
     <section id={firstCamp.id}>
       <SectionNumber n={n} draft={firstCamp.draft} />
@@ -679,6 +916,8 @@ export function FirstCampSection({ n }: { n: number }) {
           </div>
         ))}
       </div>
+
+      <RealGame />
 
       <div id="raptor-risk" className="mt-14 scroll-mt-28 overflow-hidden rounded-xl border-2 border-danger/60 bg-danger/[0.06]">
         {/* Caution tape along the top edge. */}
@@ -720,44 +959,6 @@ export function FirstCampSection({ n }: { n: number }) {
           </span>
         </p>
       </div>
-
-      <h4 className={cn(subhead, "mb-5 mt-14")}>{scenario.title}</h4>
-      <p className={cn(card, pad, "leading-relaxed text-gray-700")}>
-        <Rich text={scenario.setup} />
-      </p>
-      <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className={cn(card, pad)}>
-          <p className="text-sm font-semibold text-gray-500">Go back to raptors</p>
-          <p className="mt-3 flex gap-3.5 leading-snug text-gray-700">
-            <Mark good={false} />
-            <span className="pt-0.5">
-              <Rich text={scenario.stay} />
-            </span>
-          </p>
-        </div>
-        <div className={cn(card, pad)}>
-          <p className="text-sm font-semibold text-gray-500">Gank bot</p>
-          <dl className="mt-3 space-y-4">
-            {[
-              { label: "Best case", text: scenario.best, danger: false },
-              { label: "Worst case", text: scenario.worst, danger: true },
-            ].map((o) => (
-              <div key={o.label} className={cn("flex gap-3.5", o.danger && "risk")}>
-                <Mark good={false} danger={o.danger} />
-                <div className="leading-snug">
-                  <dt className={cn("font-semibold", o.danger ? "text-dangerink" : "text-gray-900")}>{o.label}</dt>
-                  <dd className="mt-0.5 text-gray-700">
-                    <Rich text={o.text} />
-                  </dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
-      <p className="mt-4 rounded-xl border-2 border-brush/50 bg-brush/10 p-6 leading-relaxed text-gray-900 sm:p-7">
-        <Rich text={scenario.lesson} />
-      </p>
     </section>
   )
 }
