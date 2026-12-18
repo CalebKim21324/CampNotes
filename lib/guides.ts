@@ -1,4 +1,6 @@
+import { SHOW_DRAFTS } from "@/lib/drafts"
 import type { Key, Shard } from "@/lib/guide-data"
+import { gwen } from "@/lib/written/gwen"
 import { naafiri } from "@/lib/written/naafiri"
 import { wukong } from "@/lib/written/wukong"
 
@@ -39,6 +41,8 @@ export interface Guide {
   championId: string
   author: { name: string; rank: string }
   chapters: Chapter[]
+  /** A generic write-up waiting for the author's own take. Only previews show it (see lib/drafts.ts). */
+  draft?: boolean
 }
 
 const outline = (): Chapter[] => [
@@ -55,13 +59,16 @@ const outline = (): Chapter[] => [
 /** Written chapters by champion, from the author's own answers. Everything else stays "Not written yet". */
 const written: Record<string, Written> = { MonkeyKing: wukong, Naafiri: naafiri }
 
+/** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
+const drafts: Record<string, Written> = { Gwen: gwen }
+
 const caleb = { name: "Caleb Kim", rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
-  ids.map((championId) => ({
-    championId,
-    author,
-    chapters: outline().map((c) => ({ ...c, ...written[championId]?.[c.id] })),
-  }))
+  ids.map((championId) => {
+    const draft = SHOW_DRAFTS && championId in drafts
+    const text = written[championId] ?? (draft ? drafts[championId] : undefined)
+    return { championId, author, draft, chapters: outline().map((c) => ({ ...c, ...text?.[c.id] })) }
+  })
 
 /** Caleb's main champions come first and get the big cards. Champions not listed here are open for one-tricks. */
 export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri", "Gwen"])

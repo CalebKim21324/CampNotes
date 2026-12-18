@@ -4,6 +4,7 @@ import {
   CrabOptions,
   DraftTag,
   FarmSplit,
+  FirstCampSection,
   MapRuleSection,
   OpeningTimeline,
   Pets,
@@ -13,7 +14,7 @@ import {
 } from "@/components/fundamentals"
 import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
-import { CHECKED_ON, mapRules, published, rules } from "@/lib/fundamentals"
+import { CHECKED_ON, firstCamp, mapRules, published, rules } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
@@ -87,11 +88,14 @@ function Contents({ parts }: { parts: { id: string; title: string; entries: Entr
 export default function FundamentalsPage() {
   const [farm, crab, smite] = rules
   const map = published(mapRules)
+  const [start] = published([firstCamp])
+  // Sections after the first-camp comparison move down a number while it shows.
+  const shift = start ? 1 : 0
   const parts = [
     {
       id: "first-six-minutes",
       title: "The first six minutes",
-      entries: [{ id: "pets", title: "Pick your pet" }, farm, crab, smite],
+      entries: [{ id: "pets", title: "Pick your pet" }, ...(start ? [start] : []), farm, crab, smite],
     },
     ...(map.length ? [{ id: "reading-the-map", title: "Reading the map", entries: map }] : []),
   ]
@@ -116,9 +120,11 @@ export default function FundamentalsPage() {
             <Pets />
           </section>
 
+          {start && <FirstCampSection n={2} />}
+
           <section id={farm.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <SectionNumber n={2} />
+              <SectionNumber n={2 + shift} />
               <h3 className="text-2xl sm:text-3xl">{farm.title}</h3>
               <RuleText rule={farm} full className="mt-4" />
             </div>
@@ -126,7 +132,7 @@ export default function FundamentalsPage() {
           </section>
 
           <section id={crab.id}>
-            <SectionNumber n={3} />
+            <SectionNumber n={3 + shift} />
             <h3 className="text-2xl sm:text-3xl">{crab.title}</h3>
             <RuleText rule={crab} full className="mb-8 mt-4 max-w-2xl" />
             <OpeningTimeline />
@@ -136,7 +142,7 @@ export default function FundamentalsPage() {
 
           <section id={smite.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <SectionNumber n={4} />
+              <SectionNumber n={4 + shift} />
               <h3 className="text-2xl sm:text-3xl">{smite.title}</h3>
               <RuleText rule={smite} full className="mt-4" />
             </div>

@@ -48,6 +48,13 @@ export default async function GuidePage({ params }: Props) {
           )}
         </ChampionHero>
 
+        {guide.draft && (
+          <p className="mt-10 max-w-2xl rounded-xl border-2 border-dashed border-gray-300 p-5 text-sm leading-relaxed text-gray-600">
+            <span className="font-medium text-gray-900">Draft.</span> A generic write-up, waiting on {guide.author.name}&apos;s
+            own take. It shows in previews only, never on the live site.
+          </p>
+        )}
+
         <div className="mt-14 grid gap-12 md:grid-cols-[200px_minmax(0,1fr)] md:gap-16">
           <nav aria-label="Chapters" className="hidden md:block">
             <ol className="sticky top-28 space-y-1 text-sm">

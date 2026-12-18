@@ -5,7 +5,7 @@ import { Points } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { itemUrl, spellUrl } from "@/lib/champions"
-import { crabOptions, opening, pets, rules, smiteStages, type MapRule, type Rule } from "@/lib/fundamentals"
+import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 /** The three jungle pets side by side, each framed in its own in-game color. */
@@ -582,4 +582,91 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
         </section>
       )
   }
+}
+
+/** One camp's number, drawn against the bigger of the two. */
+function Stat({ label, value, max, unit }: { label: string; value: number; max: number; unit: string }) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between text-sm">
+        <span className="text-gray-600">{label}</span>
+        <span className="font-display text-lg font-bold tabular-nums tracking-tight text-gray-900">
+          {value} <span className="font-sans text-xs font-normal text-gray-500">{unit}</span>
+        </span>
+      </div>
+      <span aria-hidden className="mt-1.5 block h-2 rounded-sm bg-gray-200">
+        <span className="block h-full rounded-sm bg-brush" style={{ width: `${(value / max) * 100}%` }} />
+      </span>
+    </div>
+  )
+}
+
+function StartCard({ start, max }: { start: Start; max: { gold: number; xp: number } }) {
+  return (
+    <li className={cn(card, "overflow-hidden", start.standard && "border-brush/60")}>
+      <div role="img" aria-label={start.art.map((a) => a.alt).join(" and ")} className="relative flex aspect-[16/7] gap-px bg-gray-900">
+        {start.art.map((a) => (
+          <span key={a.src} className="relative flex-1 overflow-hidden">
+            <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 520px, 100vw" />
+          </span>
+        ))}
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 pt-14">
+          {start.standard && <span className="mb-1 block text-xs font-semibold text-[#b5e08f]">The default</span>}
+          <span className="block font-display text-2xl font-bold tracking-tight text-white">{start.name}</span>
+          <span className="block text-sm text-white/75">{start.camp}</span>
+        </span>
+      </div>
+      <div className={cn(pad, "space-y-7")}>
+        <div className="space-y-3.5">
+          <Stat label="Gold" value={start.gold} max={max.gold} unit="gold" />
+          <Stat label="Experience" value={start.xp} max={max.xp} unit="XP" />
+          <div className="flex items-baseline justify-between text-sm">
+            <span className="text-gray-600">Back after</span>
+            <span className="font-display text-lg font-bold tabular-nums tracking-tight text-gray-900">{start.respawn}</span>
+          </div>
+        </div>
+        {[
+          { good: true, items: start.good },
+          { good: false, items: start.bad },
+        ].map((list) => (
+          <ul key={String(list.good)} className="space-y-3.5">
+            {list.items.map((item) => (
+              <li key={item} className="flex gap-3.5 leading-snug text-gray-700">
+                <Mark good={list.good} />
+                <span className="pt-0.5">
+                  <Rich text={item} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </li>
+  )
+}
+
+/** Buff start against raptor start: what each camp gives, and what each start wins and costs. */
+export function FirstCampSection({ n }: { n: number }) {
+  const max = {
+    gold: Math.max(...firstCamp.starts.map((s) => s.gold)),
+    xp: Math.max(...firstCamp.starts.map((s) => s.xp)),
+  }
+  return (
+    <section id={firstCamp.id}>
+      <SectionNumber n={n} draft={firstCamp.draft} />
+      <h3 className="text-2xl sm:text-3xl">{firstCamp.title}</h3>
+      <p className="mb-8 mt-3 max-w-2xl text-lg leading-snug text-gray-700">
+        <Rich text={firstCamp.summary} />
+      </p>
+      <ul className="grid items-start gap-4 md:grid-cols-2">
+        {firstCamp.starts.map((s) => (
+          <StartCard key={s.name} start={s} max={max} />
+        ))}
+      </ul>
+      <p className={cn(card, pad, "mt-4 leading-relaxed text-gray-700")}>
+        <Rich text={firstCamp.when} />
+      </p>
+      <p className="mt-3 text-xs text-gray-500">Gold and XP from the League of Legends Wiki, at monster level 1, before your pet&apos;s bonus.</p>
+    </section>
+  )
 }

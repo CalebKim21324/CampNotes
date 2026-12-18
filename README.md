@@ -31,7 +31,7 @@ pnpm dev
 
 `scripts/make-rift-map.py` redraws the homepage map from Riot's minimap. It only needs running if the map changes.
 
-Tier rules live in `lib/tiers.ts`. Guide chapters live in `lib/guides.ts`. Jungle fundamentals live in `lib/fundamentals.ts`, and the reasons behind a rising star in `lib/rising.ts`. A fundamental marked `draft: true` is a generic write-up waiting for Caleb's own take: it shows in `pnpm dev`, Vercel previews and local builds run with `SHOW_DRAFTS=1`, never on the live site. Check both when a new patch changes the jungle.
+Tier rules live in `lib/tiers.ts`. Guide chapters live in `lib/guides.ts`. Jungle fundamentals live in `lib/fundamentals.ts`, and the reasons behind a rising star in `lib/rising.ts`. A fundamental marked `draft: true`, or a guide listed in `drafts` in `lib/guides.ts`, is a generic write-up waiting for Caleb's own take: it shows in `pnpm dev`, Vercel previews and local builds run with `SHOW_DRAFTS=1`, never on the live site (`lib/drafts.ts`). Check both when a new patch changes the jungle.
 
 ## Legal
 

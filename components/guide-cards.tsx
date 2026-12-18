@@ -35,7 +35,7 @@ function Card({ guide, small }: { guide: Guide; small?: boolean }) {
           {c.name}
         </span>
         <span className={cn("block text-sm text-gray-500", !small && "mt-1")}>
-          {written > 0 ? `${written} of ${guide.chapters.length} chapters` : small ? "Up next" : "Being written"}
+          {guide.draft ? "Draft" : written > 0 ? `${written} of ${guide.chapters.length} chapters` : small ? "Up next" : "Being written"}
         </span>
       </Link>
     </li>

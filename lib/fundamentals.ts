@@ -138,14 +138,8 @@ export const crabOptions: Option[] = [
   },
 ]
 
-/**
- * Drafts show in `pnpm dev`, in Vercel preview builds and in local builds run with SHOW_DRAFTS=1, never on the live
- * site, so nothing goes out under Caleb's name before he has read it. Publishing one means deleting its `draft: true`.
- */
-export const SHOW_DRAFTS =
-  process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview" || process.env.SHOW_DRAFTS === "1"
-
-export const published = <T extends { draft?: boolean }>(list: T[]) => list.filter((x) => SHOW_DRAFTS || !x.draft)
+/** Publishing a draft means deleting its `draft: true` (see lib/drafts.ts). */
+export { published, SHOW_DRAFTS } from "@/lib/drafts"
 
 /**
  * How to read the game once the first clear is done. Each `kind` has its own layout on /fundamentals, so six rules in
@@ -244,3 +238,74 @@ export const mapRules: MapRule[] = [
     last: "Wait until the monster's health drops **below your Smite damage**: 600, 1,000 or 1,400, depending on how far your pet has grown.",
   },
 ]
+
+/** One way to start the game, for the comparison on /fundamentals. */
+export interface Start {
+  name: string
+  camp: string
+  art: Option["art"]
+  /** From the League of Legends Wiki, at monster level 1, before your pet's bonus. */
+  gold: number
+  xp: number
+  respawn: string
+  good: string[]
+  bad: string[]
+  /** The usual start, framed in the theme color. */
+  standard?: boolean
+}
+
+export const firstCamp: {
+  id: "first-camp"
+  title: string
+  summary: string
+  starts: Start[]
+  when: string
+  draft?: boolean
+} = {
+  id: "first-camp",
+  title: "Buff start or raptor start?",
+  summary: "Both spawn at **0:55**. A buff start is the default; a raptor start trades **safety and gank timings** for **faster respawns**.",
+  starts: [
+    {
+      name: "Buff start",
+      camp: "Red Brambleback or Blue Sentinel",
+      art: [
+        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
+        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+      ],
+      gold: 90,
+      xp: 95,
+      respawn: "5:00",
+      good: [
+        "**More gold and XP** from your first camp.",
+        "**The buff carries your clear**: Red adds damage to your attacks, Blue gives mana and ability haste.",
+        "**A full clear ends on the other side**, in time for the first crabs at **2:55**.",
+      ],
+      bad: [
+        "**Easy to read.** Most junglers start this way, so one sighting gives away your route.",
+        "**Your small camps come back later**, since they die later in the clear.",
+      ],
+      standard: true,
+    },
+    {
+      name: "Raptor start",
+      camp: "Crimson Raptor and five Raptors",
+      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor and Raptors", position: "55% 45%" }],
+      gold: 75,
+      xp: 70,
+      respawn: "2:15",
+      good: [
+        "**Raptors come back sooner**, and so do the camps you take right after them.",
+        "**A quick three-camp route**: Raptors, Red, Krugs, then **recall** for an early item.",
+      ],
+      bad: [
+        "**Spotted right away.** Warding their raptors is standard now, so a raptor start often shows them your route.",
+        "**Less gold and XP**, and **no buff** to help with the next camp.",
+        "**Built for a leash.** It used to lean on help from mid, and laners rarely leash now.",
+        "**Fewer gank timings**: an early recall leaves your lanes alone for longer.",
+      ],
+    },
+  ],
+  when: "Raptors make sense on **champions with fast area clears** that want an **early recall** for an item.",
+  draft: true,
+}
