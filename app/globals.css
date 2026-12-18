@@ -17,6 +17,8 @@
     --gray-900: 23 23 23;
     --brush: 84 146 58;
     --brush-ink: 52 104 34;
+    --danger: 214 59 50;
+    --danger-ink: 176 38 31;
     --canopy: 0.16;
   }
 
@@ -34,6 +36,8 @@
     --gray-900: 244 244 245;
     --brush: 118 178 86;
     --brush-ink: 151 204 119;
+    --danger: 232 84 72;
+    --danger-ink: 248 128 116;
     --canopy: 0.17;
   }
 
@@ -219,6 +223,11 @@ mark.hl {
   margin: 0 -0.04em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+}
+
+/* Inside a warning, the highlighter turns red. */
+.risk mark.hl {
+  background-image: linear-gradient(rgb(var(--danger) / 0.32), rgb(var(--danger) / 0.32));
 }
 
 /* ============ Motion ============

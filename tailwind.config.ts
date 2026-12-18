@@ -15,6 +15,9 @@ export default {
         // Brush green: `brush` for fills and rings, `brushink` for text.
         brush: "rgb(var(--brush) / <alpha-value>)",
         brushink: "rgb(var(--brush-ink) / <alpha-value>)",
+        // Red, only for warnings: `danger` for fills and rings, `dangerink` for text.
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        dangerink: "rgb(var(--danger-ink) / <alpha-value>)",
         rift: { ground: "#2b4a2d", deep: "#1b3220", lane: "#385a37", river: "#35646a", path: "#e4f5c4" },
       },
       // Platypi is tuned for this spacing; the defaults are too tight for a serif.

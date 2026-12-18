@@ -1,5 +1,5 @@
 import Image from "next/image"
-import { ArrowLeftRight, Check, X } from "lucide-react"
+import { ArrowLeftRight, Check, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
@@ -348,16 +348,17 @@ function Lane({ wave, good }: { wave: number; good: boolean }) {
   )
 }
 
-function Mark({ good }: { good: boolean }) {
-  const Icon = good ? Check : X
+/** A check, a cross, or, for real danger, a red warning sign. */
+function Mark({ good, danger }: { good: boolean; danger?: boolean }) {
+  const Icon = good ? Check : danger ? TriangleAlert : X
   return (
     <span
       className={cn(
         "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
-        good ? "bg-brush text-white" : "border-2 border-gray-300 text-gray-500",
+        good ? "bg-brush text-white" : danger ? "bg-danger text-white" : "border-2 border-gray-300 text-gray-500",
       )}
     >
-      <Icon aria-hidden className="h-4 w-4" strokeWidth={3} />
+      <Icon aria-hidden className="h-4 w-4" strokeWidth={good || !danger ? 3 : 2.5} />
     </span>
   )
 }
@@ -586,12 +587,12 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
 }
 
 /** Champions in a row, portrait over name. */
-function ChampionRow({ ids }: { ids: string[] }) {
+function ChampionRow({ ids, danger, compact }: { ids: string[]; danger?: boolean; compact?: boolean }) {
   return (
-    <ul className="flex flex-wrap gap-3">
+    <ul className={cn("flex flex-wrap", compact ? "gap-2" : "gap-3")}>
       {ids.map((id) => (
-        <li key={id} className="flex w-14 flex-col items-center gap-1.5 text-center">
-          <Portrait id={id} size={48} />
+        <li key={id} className={cn("flex flex-col items-center gap-1.5 text-center", compact ? "w-12" : "w-14")}>
+          <Portrait id={id} size={compact ? 42 : 48} className={cn(danger && "rounded-[6px] ring-2 ring-danger ring-offset-2 ring-offset-paper")} />
           <span className="text-xs leading-tight text-gray-700">{getChampion(id)?.name ?? id}</span>
         </li>
       ))}
@@ -599,24 +600,24 @@ function ChampionRow({ ids }: { ids: string[] }) {
   )
 }
 
-function Group({ group }: { group: ChampionGroup }) {
+function Group({ group, danger, compact }: { group: ChampionGroup; danger?: boolean; compact?: boolean }) {
   return (
     <div>
-      <p className="font-display text-lg font-bold tracking-tight text-gray-900">{group.label}</p>
+      <p className={cn("font-display text-lg font-bold tracking-tight", danger ? "text-dangerink" : "text-gray-900")}>{group.label}</p>
       <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">
         <Rich text={group.text} />
       </p>
-      <ChampionRow ids={group.ids} />
+      <ChampionRow ids={group.ids} danger={danger} compact={compact} />
     </div>
   )
 }
 
-function Checks({ good, items }: { good: boolean; items: string[] }) {
+function Checks({ good, danger, items }: { good: boolean; danger?: boolean; items: string[] }) {
   return (
-    <ul className="space-y-3.5">
+    <ul className={cn("space-y-3.5", danger && "risk")}>
       {items.map((item) => (
         <li key={item} className="flex gap-3.5 leading-snug text-gray-700">
-          <Mark good={good} />
+          <Mark good={good} danger={danger} />
           <span className="pt-0.5">
             <Rich text={item} />
           </span>
@@ -645,6 +646,7 @@ function StartCard({ start }: { start: Start }) {
         <Steps steps={start.route} />
         <Checks good items={start.good} />
         <Checks good={false} items={start.bad} />
+        {start.danger && <Checks good={false} danger items={start.danger} />}
       </div>
     </li>
   )
@@ -670,27 +672,53 @@ export function FirstCampSection({ n }: { n: number }) {
       </ul>
 
       <h4 className={cn(subhead, "mb-5 mt-14")}>Who starts raptors</h4>
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {firstCamp.who.map((g) => (
           <div key={g.label} className={cn(card, pad)}>
-            <Group group={g} />
+            <Group group={g} compact />
           </div>
         ))}
       </div>
 
-      <div className={cn(card, pad, "mt-14 border-gray-300")}>
-        <h4 className={subhead}>{risk.title}</h4>
-        <p className="mt-2 max-w-2xl leading-relaxed text-gray-700">
-          <Rich text={risk.summary} />
+      <div id="raptor-risk" className="mt-14 scroll-mt-28 overflow-hidden rounded-xl border-2 border-danger/60 bg-danger/[0.06]">
+        {/* Caution tape along the top edge. */}
+        <div
+          aria-hidden
+          className="h-2 opacity-80"
+          style={{ background: "repeating-linear-gradient(135deg, rgb(var(--danger)) 0 12px, transparent 12px 24px)" }}
+        />
+        <div className={cn(pad, "risk")}>
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-danger text-white">
+              <TriangleAlert aria-hidden className="h-5 w-5" strokeWidth={2.5} />
+            </span>
+            <h4 className={cn(subhead, "text-dangerink")}>{risk.title}</h4>
+          </div>
+          <p className="mt-3 max-w-2xl leading-relaxed text-gray-700">
+            <Rich text={risk.summary} />
+          </p>
+          <div className="mt-7 grid gap-8 md:grid-cols-2">
+            {risk.groups.map((g) => (
+              <Group key={g.label} group={g} danger />
+            ))}
+          </div>
+          <ul className="mt-8 space-y-3 border-t border-danger/30 pt-6 leading-relaxed text-gray-700">
+            {risk.points.map((p) => (
+              <li key={p} className="flex gap-3">
+                <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-danger" />
+                <span>
+                  <Rich text={p} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="flex gap-3.5 border-t border-danger/30 bg-paper/60 px-6 py-5 leading-snug text-gray-900 sm:px-7">
+          <Mark good />
+          <span className="pt-0.5">
+            <Rich text={risk.fix} />
+          </span>
         </p>
-        <div className="mt-7 grid gap-8 md:grid-cols-2">
-          {risk.groups.map((g) => (
-            <Group key={g.label} group={g} />
-          ))}
-        </div>
-        <div className="mt-8 border-t pt-6">
-          <Points items={risk.points} />
-        </div>
       </div>
 
       <h4 className={cn(subhead, "mb-5 mt-14")}>{scenario.title}</h4>
@@ -711,13 +739,13 @@ export function FirstCampSection({ n }: { n: number }) {
           <p className="text-sm font-semibold text-gray-500">Gank bot</p>
           <dl className="mt-3 space-y-4">
             {[
-              { label: "Best case", text: scenario.best },
-              { label: "Worst case", text: scenario.worst },
+              { label: "Best case", text: scenario.best, danger: false },
+              { label: "Worst case", text: scenario.worst, danger: true },
             ].map((o) => (
-              <div key={o.label} className="flex gap-3.5">
-                <Mark good={false} />
+              <div key={o.label} className={cn("flex gap-3.5", o.danger && "risk")}>
+                <Mark good={false} danger={o.danger} />
                 <div className="leading-snug">
-                  <dt className="font-semibold text-gray-900">{o.label}</dt>
+                  <dt className={cn("font-semibold", o.danger ? "text-dangerink" : "text-gray-900")}>{o.label}</dt>
                   <dd className="mt-0.5 text-gray-700">
                     <Rich text={o.text} />
                   </dd>

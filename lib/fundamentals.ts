@@ -248,6 +248,8 @@ export interface Start {
   route: string[]
   good: string[]
   bad: string[]
+  /** Downsides bad enough to flag in red. */
+  danger?: string[]
   /** The usual start, framed in the theme color. */
   standard?: boolean
 }
@@ -266,7 +268,7 @@ export const firstCamp: {
   summary: string
   starts: Start[]
   who: ChampionGroup[]
-  risk: { title: string; summary: string; groups: ChampionGroup[]; points: string[] }
+  risk: { title: string; summary: string; groups: ChampionGroup[]; points: string[]; fix: string }
   scenario: { title: string; setup: string; stay: string; best: string; worst: string; lesson: string }
   draft?: boolean
 } = {
@@ -304,7 +306,9 @@ export const firstCamp: {
       bad: [
         "**Tied to your raptors.** To use the faster respawn, you have to go **straight back** to them.",
         "**No room to help lanes**: a bot gank, a good recall timing, even a quick play mid.",
-        "**Your raptors get stolen.** They're warded almost every game, so the enemy knows where you started.",
+      ],
+      danger: [
+        "**Your raptors get stolen.** They're warded almost every game, so the enemy knows where you started. [The biggest risk](#raptor-risk)",
       ],
     },
   ],
@@ -317,7 +321,12 @@ export const firstCamp: {
     {
       label: "Early recall",
       text: "Fast on raptors. A **Long Sword** before scuttle wins **1v1s, 2v2s and 3v3s** there.",
-      ids: ["LeeSin", "Qiyana"],
+      ids: ["LeeSin", "Qiyana", "Ekko", "Sylas"],
+    },
+    {
+      label: "Raptors most games",
+      text: "Quick on raptors at level 1, they **start there more often than not**.",
+      ids: ["Talon", "Belveth", "Kayn"],
     },
   ],
   risk: {
@@ -333,8 +342,8 @@ export const firstCamp: {
     ],
     points: [
       "**Steal theirs back** if you can: it's the right play. But if their **support defends** or your mid has **no priority**, it's risky and can wreck your tempo.",
-      "**Start at a buff, and there's nothing to invade.** Your raptors won't be back in time for them.",
     ],
+    fix: "**Start at a buff, and there's nothing to invade.** Your raptors won't be back in time for them.",
   },
   scenario: {
     title: "When bot lane needs you",

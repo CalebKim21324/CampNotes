@@ -1,7 +1,8 @@
 import type { Written } from "@/lib/guides"
 
 /**
- * Xin Zhao, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. His kit is
+ * Xin Zhao, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. The "save E
+ * for the chase" tech is Caleb's (he's a Xin Zhao expert). His kit is
  * from Riot's Data Dragon tooltips for 16.24.1. Runes, items and skill order are the most common picks in the site's
  * own NA Emerald+ solo queue data for patch 26.24 (66 games), and match the big build sites.
  */
@@ -34,13 +35,14 @@ export const xinzhao: Written = {
     ],
   },
   "early-game": {
-    summary: "Gank early and often: **W** first, **E** in, then **Q** to knock them up.",
+    summary: "Gank early and often: **walk up**, **W** and **Q** to knock them up, and **save E** for when they run.",
     parts: [
-      { kind: "combo", keys: ["W", "E", "Q", "Auto", "Auto", "Auto"] },
+      { kind: "combo", keys: ["W", "Q", "Auto", "Auto", "Auto", "E"] },
       {
         kind: "points",
         items: [
-          "**W first** from range: its thrust marks them **Challenged**, which gives **E** extra range.",
+          "**Walk up if you can.** Keep **E** for when they **Flash or dash** away: it's your gap closer.",
+          "**W first** from range: its thrust marks them **Challenged**, which gives **E** extra range for the chase.",
           "Your **third Q hit knocks up**. Land it before they Flash.",
           "Lanes with **crowd control** turn his ganks into kills. Start there.",
         ],
@@ -68,7 +70,7 @@ export const xinzhao: Written = {
       {
         kind: "points",
         items: [
-          "**Titanic Hydra** resets your attack: **E, Auto, Q, Auto, Hydra, Auto** knocks them up in a blink.",
+          "**Titanic Hydra** resets your attack: **Auto, Q, Auto, Hydra, Auto** knocks them up in a blink.",
           "This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data.",
         ],
       },
@@ -114,11 +116,12 @@ export const xinzhao: Written = {
     ],
   },
   mistakes: {
-    summary: "Letting the game go long, and pressing **R** before hitting your target.",
+    summary: "**Wasting E** instead of saving it for the chase, letting the game go long, and pressing **R** before hitting your target.",
     parts: [
       {
         kind: "points",
         items: [
+          "**Wasting E.** Its cooldown is long early, even with Q cutting it. If you can **walk up**, walk up. Use E **in reaction** to their **Flash, dash or escape**: it's the most fundamental Xin Zhao habit.",
           "**R first** knocks your target away too: hit them first, so they're Challenged.",
           "**Farming while ahead.** His lead fades if you don't use it.",
           "**Wasting Q** on a target that can Flash away from the third hit.",
