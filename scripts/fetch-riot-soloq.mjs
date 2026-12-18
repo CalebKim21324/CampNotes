@@ -11,12 +11,19 @@
 //     order of the first items, and skill order. Like LOL.PS, every option is counted with its games and wins.
 //  5. Rebuilds data/soloq.json, the tier list the site reads.
 //
+// A run lasts hours, so it is built not to lose them. A request that keeps failing is skipped rather than ending the
+// run. Games are counted into the files at every checkpoint push, at the end, and if the run crashes or is stopped
+// (SIGINT or SIGTERM, as GitHub Actions sends on a cancel or timeout), so the workflow can still push what was counted.
+//
 // Environment: RUN_MINUTES (how long to sample, default 10), DATA_DIR (default "data"),
 // SUMMARY_FILE (where to write a commit message), LADDER_PAGES (pages per division, for quick tests only),
-// MIN_MATCHES (games a patch needs before it is shown, for tests only), TIMELINE_SHARE (0 to 1, default 0.3),
-// REBUILD_ONLY ("true" remakes the tier list from the saved totals without sampling, and leaves the window alone).
-import { existsSync, readFileSync } from "node:fs"
-import { mkdir, writeFile } from "node:fs/promises"
+// MIN_MATCHES (games a patch needs before it is shown, for tests only), MIN_RANKED_PLAYERS (for tests with a short
+// ladder only), TIMELINE_SHARE (0 to 1, default 0.3),
+// REBUILD_ONLY ("true" remakes the tier list from the saved totals without sampling, and leaves the window alone),
+// PUSH_EVERY_MINUTES (GitHub Actions only: also push the counts this often with scripts/push-data.sh; off by default,
+// since local runs must never commit the data files).
+import { execFileSync } from "node:child_process"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 
 const PLATFORM = "https://na1.api.riotgames.com"
@@ -27,7 +34,7 @@ const APEX = ["challenger", "grandmaster", "master"]
 const DIVISIONS = ["DIAMOND", "EMERALD"].flatMap((tier) => ["I", "II", "III", "IV"].map((division) => ({ tier, division })))
 
 /** A game counts as Emerald and above when at least this many of its 10 players are. */
-const MIN_RANKED_PLAYERS = 5
+const MIN_RANKED_PLAYERS = process.env.MIN_RANKED_PLAYERS ? Number(process.env.MIN_RANKED_PLAYERS) : 5
 /** Most games taken from one player's history per run, so no single champion pool dominates the sample. */
 const GAMES_PER_PLAYER = 3
 /** Only games that started at least this long ago, so they are over. */
@@ -77,6 +84,7 @@ const psScore = (winRate, pickRate, banRate) => -32.8 + 1.58 * winRate + 3.22 * 
 const TIER_CUTS = [1.3, 0.5, -0.1, -1.25]
 
 const RUN_MINUTES = Number(process.env.RUN_MINUTES) || 10
+const PUSH_EVERY_MINUTES = Number(process.env.PUSH_EVERY_MINUTES) || 0
 const DATA_DIR = process.env.DATA_DIR || "data"
 const LADDER_PAGES = Number(process.env.LADDER_PAGES) || Infinity
 const COUNTS_FILE = path.join(DATA_DIR, "soloq-counts.json")
@@ -118,6 +126,9 @@ class Limiter {
 }
 const limiters = new Map()
 
+/** Set when the Riot API refuses the key itself: nothing more can be read, so the run saves what it has and stops. */
+let stopReason = null
+
 /** GET from the Riot API. Returns null for 404. `label` is what gets logged, so player ids never reach the logs. */
 async function riot(url, label) {
   const host = new URL(url).host
@@ -144,12 +155,30 @@ async function riot(url, label) {
       await sleep(5_000 * attempt)
       continue
     }
+    if (res.status === 401 || res.status === 403) stopReason ??= `Riot API refused the key (${res.status})`
     throw new Error(`${label}: Riot API answered ${res.status}`)
   }
 }
 
 // ---- Ladder ----
-const ladder = { puuids: new Set(), players: [], maxWeight: 1, done: false, error: null }
+const ladder = { puuids: new Set(), players: [], maxWeight: 1, done: false, stop: false }
+
+/**
+ * A ladder request that keeps failing is tried again each minute for a few minutes (Riot's outages are usually short),
+ * then skipped. Returns undefined when skipped: missing one page only leaves out a few hundred players' games.
+ */
+async function ladderRequest(url, label) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      return await riot(url, label)
+    } catch (error) {
+      if (stopReason || ladder.stop) throw error
+      log(`${error.message}${attempt < 5 ? ", trying again in a minute" : ", skipped"}`)
+      if (attempt < 5) await sleep(60_000)
+    }
+  }
+  return undefined
+}
 
 function addToLadder(entry) {
   if (!entry.puuid || ladder.puuids.has(entry.puuid)) return
@@ -163,15 +192,18 @@ function addToLadder(entry) {
 
 async function loadLadder() {
   for (const tier of APEX) {
-    const league = await riot(`${PLATFORM}/lol/league/v4/${tier}leagues/by-queue/${QUEUE}`, `${tier} league`)
+    if (ladder.stop) return
+    const league = await ladderRequest(`${PLATFORM}/lol/league/v4/${tier}leagues/by-queue/${QUEUE}`, `${tier} league`)
     league?.entries.forEach(addToLadder)
   }
   // Page through the divisions in turn, so the players known early in a run come from every rank.
   let open = DIVISIONS.map((d) => ({ ...d, page: 1 }))
   while (open.length) {
     for (const d of open) {
-      const entries = await riot(`${PLATFORM}/lol/league/v4/entries/${QUEUE}/${d.tier}/${d.division}?page=${d.page}`, `${d.tier} ${d.division} page ${d.page}`)
-      if (!entries?.length || d.page >= LADDER_PAGES) d.done = true
+      if (ladder.stop) return
+      const entries = await ladderRequest(`${PLATFORM}/lol/league/v4/entries/${QUEUE}/${d.tier}/${d.division}?page=${d.page}`, `${d.tier} ${d.division} page ${d.page}`)
+      // A skipped page (undefined) moves on to the next one; an empty page is the end of the division.
+      if (entries !== undefined && (!entries?.length || d.page >= LADDER_PAGES)) d.done = true
       entries?.forEach(addToLadder)
       d.page++
     }
@@ -245,51 +277,65 @@ function readTimeline(timeline, junglers) {
   return out
 }
 
-async function sample(window, deadline) {
+/** Games sampled but not yet counted into the totals; checkpoint() and the end of the run count them. */
+const pending = []
+const stats = { polls: 0, fetched: 0, games: 0, timelines: 0, skipped: 0 }
+
+async function sample(window, deadline, checkpoint) {
   const taken = new Set()
   const queue = []
-  const games = []
-  let polls = 0
-  let timelines = 0
   let last = Date.now()
-  while (Date.now() < deadline) {
-    if (ladder.error) throw ladder.error
+  let nextPush = PUSH_EVERY_MINUTES ? Date.now() + PUSH_EVERY_MINUTES * 60_000 : Infinity
+  while (Date.now() < deadline && !stopReason) {
     if (Date.now() - last > 10 * 60_000) {
       last = Date.now()
-      log(`${count(ladder.players.length)} players known${ladder.done ? "" : " so far"}, ${count(polls)} histories read, ${count(games.length)} games, ${count(timelines)} timelines`)
+      log(`${count(ladder.players.length)} players known${ladder.done ? "" : " so far"}, ${count(stats.polls)} histories read, ${count(stats.games)} games, ${count(stats.timelines)} timelines`)
     }
-    if (!queue.length) {
-      const player = ladder.players.length ? pickPlayer() : null
-      if (!player) {
-        if (ladder.done) break
-        await sleep(2_000)
+    // Games can only be counted once the whole ladder is known. Skip a push that would come just before the last one.
+    if (Date.now() >= nextPush && ladder.done) {
+      if (deadline - Date.now() > (PUSH_EVERY_MINUTES * 60_000) / 4) checkpoint()
+      nextPush = Date.now() + PUSH_EVERY_MINUTES * 60_000
+    }
+    try {
+      if (!queue.length) {
+        const player = ladder.players.length ? pickPlayer() : null
+        if (!player) {
+          if (ladder.done) break
+          await sleep(2_000)
+          continue
+        }
+        stats.polls++
+        const ids = await riot(
+          `${REGIONAL}/lol/match/v5/matches/by-puuid/${player.puuid}/ids?queue=${QUEUE_ID}&type=ranked&startTime=${window.start}&endTime=${window.end}&count=100`,
+          "match history",
+        )
+        const fresh = shuffle((ids ?? []).filter((id) => !taken.has(id))).slice(0, GAMES_PER_PLAYER)
+        fresh.forEach((id) => taken.add(id))
+        queue.push(...fresh)
         continue
       }
-      polls++
-      const ids = await riot(
-        `${REGIONAL}/lol/match/v5/matches/by-puuid/${player.puuid}/ids?queue=${QUEUE_ID}&type=ranked&startTime=${window.start}&endTime=${window.end}&count=100`,
-        "match history",
-      )
-      const fresh = shuffle((ids ?? []).filter((id) => !taken.has(id))).slice(0, GAMES_PER_PLAYER)
-      fresh.forEach((id) => taken.add(id))
-      queue.push(...fresh)
-      continue
-    }
-    const id = queue.pop()
-    const match = await riot(`${REGIONAL}/lol/match/v5/matches/${id}`, "match")
-    const game = match && extract(match)
-    if (!game) continue
-    games.push(game)
-    // Only for games already known to count: the ladder only grows, so they can't drop out later.
-    if (Math.random() < TIMELINE_SHARE && rankedPlayers(game) >= MIN_RANKED_PLAYERS) {
-      const timeline = await riot(`${REGIONAL}/lol/match/v5/matches/${id}/timeline`, "timeline")
-      if (timeline) {
-        game.timeline = readTimeline(timeline, game.junglers)
-        timelines++
+      const id = queue.pop()
+      const match = await riot(`${REGIONAL}/lol/match/v5/matches/${id}`, "match")
+      if (match) stats.fetched++
+      const game = match && extract(match)
+      if (!game) continue
+      pending.push(game)
+      stats.games++
+      // Only for games already known to count: the ladder only grows, so they can't drop out later.
+      if (Math.random() < TIMELINE_SHARE && rankedPlayers(game) >= MIN_RANKED_PLAYERS) {
+        const timeline = await riot(`${REGIONAL}/lol/match/v5/matches/${id}/timeline`, "timeline")
+        if (timeline) {
+          game.timeline = readTimeline(timeline, game.junglers)
+          stats.timelines++
+        }
       }
+    } catch (error) {
+      // riot() has already retried. Skip this one request (a timeline lost is only a game without one).
+      if (stopReason) break
+      stats.skipped++
+      if (stats.skipped <= 20 || stats.skipped % 100 === 0) log(`Skipped ${error.message}; ${count(stats.skipped)} skipped so far`)
     }
   }
-  return { games, polls, timelines, fetched: taken.size - queue.length }
 }
 
 const rankedPlayers = (game) => game.players.filter((p) => ladder.puuids.has(p)).length
@@ -441,8 +487,21 @@ for (const bucket of Object.values(state.patches)) {
     bucket.last = state.windowEnd
   }
 }
-const versions = await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json()
-const dd = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)).json()
+/** Data Dragon JSON, tried a few times: a hiccup there shouldn't cost a whole run. */
+async function getJson(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(url)
+      if (res.ok) return await res.json()
+      throw new Error(`${url} answered ${res.status}`)
+    } catch (error) {
+      if (attempt >= 4) throw error
+      await sleep(15_000 * attempt)
+    }
+  }
+}
+const versions = await getJson("https://ddragon.leagueoflegends.com/api/versions.json")
+const dd = await getJson(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)
 const idByKey = new Map(Object.values(dd.data).map((c) => [Number(c.key), c.id]))
 const names = new Map(Object.values(dd.data).map((c) => [c.id, c.name]))
 
@@ -451,10 +510,10 @@ if (process.env.REBUILD_ONLY === "true") {
   const line = list ? `Showing patch ${list.patch}: ${list.champions.length} junglers from ${count(list.games)} games` : `No patch has ${count(MIN_MATCHES)} games yet`
   log(`Rebuilt from saved totals. ${line}`)
   if (list) {
-    await mkdir(DATA_DIR, { recursive: true })
-    await writeFile(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
+    mkdirSync(DATA_DIR, { recursive: true })
+    writeFileSync(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
     if (process.env.SUMMARY_FILE) {
-      await writeFile(process.env.SUMMARY_FILE, `data: rebuild NA solo queue tier list for patch ${list.patch}\n\n- Rebuilt from the saved totals; no new games sampled\n- ${line}\n`)
+      writeFileSync(process.env.SUMMARY_FILE, `data: rebuild NA solo queue tier list for patch ${list.patch}\n\n- Rebuilt from the saved totals; no new games sampled\n- ${line}\n`)
     }
   }
   process.exit(0)
@@ -467,7 +526,7 @@ if (window.end <= window.start) {
   process.exit(0)
 }
 // Finished items for Summoner's Rift: nothing builds out of them and they cost 2,200 gold or more. Boots apart.
-const itemData = (await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/item.json`)).json()).data
+const itemData = (await getJson(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/item.json`)).data
 const isBoots = (id) => id !== 1001 && !!itemData[id]?.tags?.includes("Boots")
 const item = {
   boots: isBoots,
@@ -477,64 +536,123 @@ const item = {
     return !!it && !it.into?.length && (it.gold?.total ?? 0) >= 2200 && it.maps?.["11"] !== false && !isBoots(id) && !it.tags?.includes("Consumable")
   },
 }
-
-log(`Sampling games from ${new Date(window.start * 1000).toISOString()} to ${new Date(window.end * 1000).toISOString()} for ${RUN_MINUTES} minutes`)
-const ladderLoad = loadLadder().catch((error) => (ladder.error = error))
-const { games, polls, timelines, fetched } = await sample(window, Date.now() + RUN_MINUTES * 60_000)
-await ladderLoad
-if (ladder.error) throw ladder.error
-log(`Ladder: ${count(ladder.puuids.size)} Emerald+ players. Read ${count(polls)} histories, ${count(fetched)} games and ${count(timelines)} timelines.`)
 const builds = existsSync(BUILDS_FILE) ? JSON.parse(readFileSync(BUILDS_FILE, "utf8")) : { patches: {} }
+/** Games counted this run, and how many of them the last push didn't include (for the commit message). */
+const run = { added: 0, addedByPatch: {}, unpushed: 0 }
 
-let added = 0
-const addedByPatch = {}
-for (const game of games) {
-  if (rankedPlayers(game) < MIN_RANKED_PLAYERS) continue
-  const bucket = (state.patches[game.patch] ??= { matches: 0, champions: {} })
-  const champion = (key) => {
-    const id = idByKey.get(key)
-    return id && (bucket.champions[id] ??= { games: 0, wins: 0, bans: 0 })
-  }
-  bucket.matches++
-  bucket.first = Math.min(bucket.first ?? game.start, game.start)
-  bucket.last = Math.max(bucket.last ?? game.start, game.start)
-  added++
-  addedByPatch[game.patch] = (addedByPatch[game.patch] ?? 0) + 1
-  const buildBucket = (builds.patches[game.patch] ??= { champions: {} })
-  for (const j of game.junglers) {
-    const c = champion(j.champion)
-    if (c) {
-      c.games++
-      if (j.win) c.wins++
-      addBuild((buildBucket.champions[idByKey.get(j.champion)] ??= {}), j, game.timeline?.get(j.participantId), item)
+/** Counts the pending games into the totals and builds, each checked against the ladder as far as it is known. */
+function merge() {
+  for (const game of pending.splice(0)) {
+    if (rankedPlayers(game) < MIN_RANKED_PLAYERS) continue
+    const bucket = (state.patches[game.patch] ??= { matches: 0, champions: {} })
+    const champion = (key) => {
+      const id = idByKey.get(key)
+      return id && (bucket.champions[id] ??= { games: 0, wins: 0, bans: 0 })
+    }
+    bucket.matches++
+    bucket.first = Math.min(bucket.first ?? game.start, game.start)
+    bucket.last = Math.max(bucket.last ?? game.start, game.start)
+    run.added++
+    run.unpushed++
+    run.addedByPatch[game.patch] = (run.addedByPatch[game.patch] ?? 0) + 1
+    const buildBucket = (builds.patches[game.patch] ??= { champions: {} })
+    for (const j of game.junglers) {
+      const c = champion(j.champion)
+      if (c) {
+        c.games++
+        if (j.win) c.wins++
+        addBuild((buildBucket.champions[idByKey.get(j.champion)] ??= {}), j, game.timeline?.get(j.participantId), item)
+      }
+    }
+    for (const key of game.bans) {
+      const c = champion(key)
+      if (c) c.bans++
     }
   }
-  for (const key of game.bans) {
-    const c = champion(key)
-    if (c) c.bans++
+}
+
+/**
+ * Counts the pending games and writes the three data files and the commit message. Synchronous, so it also works in a
+ * signal handler. Returns null, writing nothing, while no game has been counted: then the window stays where it was
+ * and the next run samples it. Once games are counted the window has to move on with them, or a later run could
+ * count the same games again.
+ */
+function save() {
+  merge()
+  if (!run.added) return null
+  for (const old of Object.keys(state.patches).sort(byPatch).slice(KEEP_PATCHES)) delete state.patches[old]
+  for (const old of Object.keys(builds.patches)) if (!state.patches[old]) delete builds.patches[old]
+  state.windowEnd = window.end
+  mkdirSync(DATA_DIR, { recursive: true })
+  writeFileSync(COUNTS_FILE, JSON.stringify(state) + "\n")
+  // Trim a copy: the full counts stay in memory until the run ends, so a later checkpoint ranks options fairly.
+  const trimmed = structuredClone(builds)
+  trimBuilds(trimmed)
+  writeFileSync(BUILDS_FILE, JSON.stringify(trimmed) + "\n")
+  const list = tierList(state, names)
+  if (list) writeFileSync(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
+
+  const totals = Object.keys(state.patches)
+    .sort(byPatch)
+    .map((p) => `${p}: ${count(state.patches[p].matches)} games`)
+    .join(", ")
+  const shownLine = list ? `Showing patch ${list.patch}: ${list.champions.length} junglers from ${count(list.games)} games` : `No patch has ${count(MIN_MATCHES)} games yet, so the tier list is unchanged`
+  if (process.env.SUMMARY_FILE) {
+    const subject = list ? `data: update NA solo queue stats for patch ${list.patch}` : "data: add NA solo queue games"
+    const body = [`- ${count(run.unpushed)} new Emerald+ ranked games from the Riot API`, `- Totals ${totals}`, `- ${shownLine}`]
+    writeFileSync(process.env.SUMMARY_FILE, `${subject}\n\n${body.join("\n")}\n`)
+  }
+  return { totals, shownLine }
+}
+
+/** Saves and pushes what has been counted so far, so a run that dies later keeps it and the site shows it sooner. */
+function checkpoint() {
+  const saved = save()
+  if (!saved) return
+  log(`Checkpoint: ${count(run.added)} games counted so far. ${saved.shownLine}. Pushing.`)
+  try {
+    execFileSync("bash", [path.join("scripts", "push-data.sh"), process.env.SUMMARY_FILE ?? ""], { stdio: "inherit", timeout: 5 * 60_000 })
+    run.unpushed = 0
+  } catch (error) {
+    log(`The checkpoint push failed (${error.message}); the next push will include these games`)
   }
 }
-for (const old of Object.keys(state.patches).sort(byPatch).slice(KEEP_PATCHES)) delete state.patches[old]
-for (const old of Object.keys(builds.patches)) if (!state.patches[old]) delete builds.patches[old]
-trimBuilds(builds)
-state.windowEnd = window.end
 
-await mkdir(DATA_DIR, { recursive: true })
-await writeFile(COUNTS_FILE, JSON.stringify(state) + "\n")
-await writeFile(BUILDS_FILE, JSON.stringify(builds) + "\n")
-const list = tierList(state, names)
-if (list) await writeFile(OUT_FILE, JSON.stringify(list, null, 1) + "\n")
-
-const totals = Object.keys(state.patches)
-  .sort(byPatch)
-  .map((p) => `${p}: ${count(state.patches[p].matches)} games`)
-  .join(", ")
-const shownLine = list ? `Showing patch ${list.patch}: ${list.champions.length} junglers from ${count(list.games)} games` : `No patch has ${count(MIN_MATCHES)} games yet, so the tier list is unchanged`
-log(`Added ${count(added)} Emerald+ games (${Object.entries(addedByPatch).map(([p, n]) => `${p}: ${count(n)}`).join(", ") || "none"}). Totals ${totals}.`)
-log(shownLine)
-
-if (process.env.SUMMARY_FILE) {
-  const subject = list ? `data: update NA solo queue stats for patch ${list.patch}` : "data: add NA solo queue games"
-  const body = [`- ${count(added)} new Emerald+ ranked games from the Riot API`, `- Totals ${totals}`, `- ${shownLine}`]
-  await writeFile(process.env.SUMMARY_FILE, `${subject}\n\n${body.join("\n")}\n`)
+// Cancelling a run in GitHub Actions, or hitting its time limit, sends SIGINT and then SIGTERM.
+let stopping = false
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.on(signal, () => {
+    if (stopping) return
+    stopping = true
+    log(`${signal}: saving the games counted so far, then stopping`)
+    save()
+    process.exit(1)
+  })
 }
+
+log(`Sampling games from ${new Date(window.start * 1000).toISOString()} to ${new Date(window.end * 1000).toISOString()} for ${RUN_MINUTES} minutes`)
+const ladderLoad = loadLadder().catch((error) => log(`The ladder stopped loading: ${error.message}`))
+let failure = null
+try {
+  await sample(window, Date.now() + RUN_MINUTES * 60_000, checkpoint)
+} catch (error) {
+  // A bug, not a Riot API error (those are skipped): still count and save everything sampled until now.
+  failure = error
+  log(`Sampling stopped early: ${error.stack ?? error.message}`)
+}
+ladder.stop = true
+await ladderLoad
+if (stopReason) log(`Stopped early: ${stopReason}`)
+log(
+  `Ladder: ${count(ladder.puuids.size)} Emerald+ players${ladder.done ? "" : " (not fully loaded)"}. Read ${count(stats.polls)} histories, ${count(stats.fetched)} games and ${count(stats.timelines)} timelines` +
+    (stats.skipped ? `; skipped ${count(stats.skipped)} requests that kept failing.` : "."),
+)
+const saved = save()
+if (saved) {
+  log(`Added ${count(run.added)} Emerald+ games (${Object.entries(run.addedByPatch).map(([p, n]) => `${p}: ${count(n)}`).join(", ")}). Totals ${saved.totals}.`)
+  log(saved.shownLine)
+} else {
+  log("No Emerald+ games were counted, so the files and the sampling window are unchanged")
+}
+// The workflow still pushes what was saved; the failed status is there so someone looks.
+if (failure || stopReason) process.exitCode = 1
