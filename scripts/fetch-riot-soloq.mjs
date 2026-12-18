@@ -34,6 +34,11 @@ const GAMES_PER_PLAYER = 3
 const SETTLE_HOURS = 2
 /** How far back the very first run looks. */
 const FIRST_WINDOW_DAYS = 7
+/**
+ * Patches sampled before the first and last game times were recorded started at the first run's window, which opened
+ * on Dec 10, 2026. Their newest game is no later than the end of the last window.
+ */
+const UNTRACKED_FIRST = 1796944699
 const KEEP_PATCHES = 2
 /** Share of kept games whose timeline is read too. Each one costs a request that could have read another game. */
 const TIMELINE_SHARE = process.env.TIMELINE_SHARE ? Number(process.env.TIMELINE_SHARE) : 0.3
@@ -207,6 +212,7 @@ function extract({ info }) {
   return {
     // Riot's game version 16.24 is patch 26.24.
     patch: `${major + 10}.${minor}`,
+    start: Math.floor((info.gameStartTimestamp ?? info.gameCreation) / 1000),
     players: info.participants.map((p) => p.puuid),
     junglers: junglers.map((p) => ({
       participantId: p.participantId,
@@ -353,6 +359,8 @@ const byPatch = (a, b) => {
 }
 const rate = (n, of) => Math.round((n / of) * 10_000) / 100
 
+const easternDay = (seconds) => new Date(seconds * 1000).toLocaleDateString("en-CA", { timeZone: "America/New_York" })
+
 function tierList(state, names) {
   const patches = Object.keys(state.patches).sort(byPatch)
   const shown = patches.find((p) => state.patches[p].matches >= MIN_MATCHES)
@@ -391,7 +399,10 @@ function tierList(state, names) {
     rank: "Emerald and above",
     patch: shown,
     ...(last && { lastPatch: before }),
-    updated: new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
+    updated: new Date().toISOString(),
+    // The days its games were played, in North American (Eastern) time.
+    from: easternDay(bucket.first ?? UNTRACKED_FIRST),
+    to: easternDay(bucket.last ?? state.windowEnd),
     games: bucket.matches,
     champions: champions.map((c, i) => {
       const z = (c.score - mean) / sd
@@ -404,6 +415,13 @@ function tierList(state, names) {
 
 // ---- Run ----
 const state = existsSync(COUNTS_FILE) ? JSON.parse(readFileSync(COUNTS_FILE, "utf8")) : { windowEnd: null, patches: {} }
+// Start the time range of patches saved before it was recorded, so their first game isn't mistaken for a new one.
+for (const bucket of Object.values(state.patches)) {
+  if (bucket.matches && bucket.first == null) {
+    bucket.first = UNTRACKED_FIRST
+    bucket.last = state.windowEnd
+  }
+}
 const versions = await (await fetch("https://ddragon.leagueoflegends.com/api/versions.json")).json()
 const dd = await (await fetch(`https://ddragon.leagueoflegends.com/cdn/${versions[0]}/data/en_US/champion.json`)).json()
 const idByKey = new Map(Object.values(dd.data).map((c) => [Number(c.key), c.id]))
@@ -459,6 +477,8 @@ for (const game of games) {
     return id && (bucket.champions[id] ??= { games: 0, wins: 0, bans: 0 })
   }
   bucket.matches++
+  bucket.first = Math.min(bucket.first ?? game.start, game.start)
+  bucket.last = Math.max(bucket.last ?? game.start, game.start)
   added++
   addedByPatch[game.patch] = (addedByPatch[game.patch] ?? 0) + 1
   const buildBucket = (builds.patches[game.patch] ??= { champions: {} })
