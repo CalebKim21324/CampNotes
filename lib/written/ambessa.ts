@@ -1,7 +1,7 @@
 import type { Written } from "@/lib/guides"
 
 /**
- * Ambessa, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. Her kit is from
+ * Ambessa, researched on 2026-12-18 and approved by Caleb the same day. Her kit is from
  * Riot's Data Dragon tooltips for 16.24.1. Runes, items and skill order are the most common picks in the site's own
  * NA Emerald+ solo queue data for patch 26.24 (51 games; her full builds are a smaller sample).
  */

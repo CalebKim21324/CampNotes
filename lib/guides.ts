@@ -66,17 +66,20 @@ const outline = (): Chapter[] => [
 ]
 
 /** Written chapters by champion: the author's own answers, or research he has read and approved. Everything else stays "Not written yet". */
-const written: Record<string, Written> = { MonkeyKing: wukong, Naafiri: naafiri, Gwen: gwen }
-
-/** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
-const drafts: Record<string, Written> = {
+const written: Record<string, Written> = {
+  MonkeyKing: wukong,
   XinZhao: xinzhao,
+  Naafiri: naafiri,
+  Gwen: gwen,
   Aatrox: aatrox,
   Ambessa: ambessa,
   Viego: viego,
   Pantheon: pantheon,
   Shyvana: shyvana,
 }
+
+/** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
+const drafts: Record<string, Written> = {}
 
 const caleb = { name: "Caleb Kim", rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>

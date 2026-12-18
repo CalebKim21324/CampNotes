@@ -1,7 +1,7 @@
 import type { Written } from "@/lib/guides"
 
 /**
- * Pantheon, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. His kit is
+ * Pantheon, researched on 2026-12-18 and approved by Caleb the same day. His kit is
  * from Riot's Data Dragon tooltips for 16.24.1. He's rare in the jungle: only 28 NA Emerald+ games this patch in the
  * site's own data, so the build is the most common one there, cross-checked against the big build sites.
  */

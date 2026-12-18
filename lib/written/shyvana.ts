@@ -1,7 +1,7 @@
 import type { Written } from "@/lib/guides"
 
 /**
- * Shyvana, a DRAFT (2026-12-18) researched for Caleb to review: listed in `drafts` in lib/guides.ts. She was reworked
+ * Shyvana, researched on 2026-12-18 and approved by Caleb the same day. She was reworked
  * in 2026, and her kit here is from Riot's Data Dragon tooltips for 16.24.1. Runes, items and skill order are the
  * most common picks in the site's own NA Emerald+ solo queue data for patch 26.24 (181 games). Caleb counts her among
  * the tempo farmers who start raptors (see firstCamp in lib/fundamentals.ts), so her first clear is a raptor start.
