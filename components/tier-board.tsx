@@ -19,6 +19,8 @@ export interface BoardChampion {
   slug: string
   archetype: Archetype
   tier: Tier
+  /** Tier on the patch before: null if it wasn't listed then, missing if there's no patch to compare with. */
+  lastTier?: Tier | null
   games: number
   winRate: number
   pickRate: number
@@ -32,8 +34,12 @@ export interface BoardSlice {
   key: string
   label: string
   caption: string
+  /** The patch lastTier comes from. */
+  lastPatch?: string
   champions: BoardChampion[]
 }
+
+const kindKey = (a: Archetype) => `${a.kind}${a.damage ?? ""}`
 
 // Portraits shrink down the tiers, so the board reads at a glance.
 const SIZES: Record<Tier, number> = { S: 104, A: 84, B: 76, C: 68, D: 62 }
@@ -41,11 +47,11 @@ const SIZES: Record<Tier, number> = { S: 104, A: 84, B: 76, C: 68, D: 62 }
 export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; decimals: number }) {
   const [key, setKey] = useState(slices[0].key)
   const [view, setView] = useState<"tiers" | "table">("tiers")
-  const [role, setRole] = useState("All")
+  // The class key doubles as the filter: one badge per class and damage type on this list.
+  const [only, setOnly] = useState<string | null>(null)
   const slice = slices.find((s) => s.key === key)!
-  const champions = role === "All" ? slice.champions : slice.champions.filter((c) => c.archetype.kind === role)
-  // One badge per class and damage type on this list, for the key.
-  const legend = [...new Map(slice.champions.map((c) => [`${c.archetype.kind}${c.archetype.damage ?? ""}`, c.archetype])).values()].sort(
+  const champions = only ? slice.champions.filter((c) => kindKey(c.archetype) === only) : slice.champions
+  const legend = [...new Map(slice.champions.map((c) => [kindKey(c.archetype), c.archetype])).values()].sort(
     (a, b) => KINDS.findIndex((k) => k.kind === a.kind) - KINDS.findIndex((k) => k.kind === b.kind) || (a.damage ?? "").localeCompare(b.damage ?? ""),
   )
 
@@ -58,7 +64,7 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
             value={key}
             onChange={(k) => {
               setKey(k)
-              setRole("All")
+              setOnly(null)
             }}
             options={slices.map((s) => ({ value: s.key, label: s.label }))}
           />
@@ -72,40 +78,76 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
             { value: "table", label: "Table" },
           ]}
         />
-        <Segmented
-          label="Class"
-          value={role}
-          onChange={setRole}
-          options={[
-            { value: "All", label: "All classes" },
-            ...KINDS.filter(({ kind }) => slice.champions.some((c) => c.archetype.kind === kind)).map(({ kind, plural }) => ({ value: kind, label: plural })),
-          ]}
-        />
       </div>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-500">
         {slice.caption}
         {view === "tiers" && " The green border shows how often a champion is picked or banned."}
       </p>
-      {view === "tiers" && (
-        <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3" aria-label="Class badges">
-          {legend.map((a) => (
-            <li key={`${a.kind}${a.damage ?? ""}`} className="flex">
-              <ClassTag archetype={a} height={17} withDamage />
-            </li>
-          ))}
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3">
+        <ul className="contents" aria-label="Filter by class">
+          {legend.map((a) => {
+            const k = kindKey(a)
+            const on = only === k
+            return (
+              <li key={k} className="flex">
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setOnly(on ? null : k)}
+                  className={cn(
+                    "press flex rounded-[3px] transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brush",
+                    only && !on ? "opacity-30 hover:opacity-70" : "hover:opacity-80",
+                  )}
+                >
+                  <ClassTag archetype={a} height={17} withDamage />
+                </button>
+              </li>
+            )
+          })}
         </ul>
-      )}
+        {only ? (
+          <button type="button" onClick={() => setOnly(null)} className="text-xs font-medium text-gray-900 underline underline-offset-4">
+            Show all
+          </button>
+        ) : (
+          <span className="text-xs text-gray-400 max-sm:hidden">Pick a class to filter</span>
+        )}
+      </div>
 
       {view === "tiers" ? (
-        <Tiers key={`${key}${role}`} champions={champions} decimals={decimals} />
+        <Tiers key={`${key}${only}`} champions={champions} decimals={decimals} lastPatch={slice.lastPatch} />
       ) : (
-        <Table champions={champions} />
+        <Table champions={champions} lastPatch={slice.lastPatch} />
       )}
     </div>
   )
 }
 
-function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: number }) {
+/** How far a champion moved since the last patch: an up or down arrow, or "New" if it wasn't listed then. */
+function Move({ c, lastPatch }: { c: BoardChampion; lastPatch?: string }) {
+  if (c.lastTier === undefined || !lastPatch) return null
+  if (c.lastTier === null) {
+    return (
+      <span title={`Not listed on patch ${lastPatch}`} className="font-tough text-[11px] uppercase leading-none tracking-[0.05em] text-brushink">
+        New
+      </span>
+    )
+  }
+  const by = TIERS.indexOf(c.lastTier) - TIERS.indexOf(c.tier)
+  if (!by) return null
+  const words = `${by > 0 ? "Up" : "Down"} from ${c.lastTier} tier on patch ${lastPatch}`
+  return (
+    <span title={words} className={cn("inline-flex items-center gap-0.5 text-[11px] font-semibold leading-none", by > 0 ? "text-brushink" : "text-red-600 dark:text-red-400")}>
+      <svg viewBox="0 0 10 8" className={cn("h-[7px] w-[9px] fill-current", by < 0 && "rotate-180")} aria-hidden>
+        <path d="M5 0 10 8H0Z" />
+      </svg>
+      {Math.abs(by) > 1 && Math.abs(by)}
+      <span className="sr-only">{words}</span>
+    </span>
+  )
+}
+
+function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[]; decimals: number; lastPatch?: string }) {
   let index = 0
   return (
     <div className="mt-8 space-y-3">
@@ -154,7 +196,10 @@ function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: 
                     <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
                       {c.name}
                     </span>
-                    <span className="mt-0.5 text-xs tabular-nums text-gray-500">{c.winRate.toFixed(decimals)}% WR</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-xs tabular-nums text-gray-500">
+                      {c.winRate.toFixed(decimals)}% WR
+                      <Move c={c} lastPatch={lastPatch} />
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -175,7 +220,7 @@ const columns: { key: SortKey; label: string }[] = [
   { key: "banRate", label: "Banned" },
 ]
 
-function Table({ champions }: { champions: BoardChampion[] }) {
+function Table({ champions, lastPatch }: { champions: BoardChampion[]; lastPatch?: string }) {
   // Champions arrive in rating order, which is also tier order.
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({ key: "tier", desc: true })
   const rows = useMemo(() => {
@@ -243,7 +288,12 @@ function Table({ champions }: { champions: BoardChampion[] }) {
                   c.tier === "S" ? "text-brushink" : "text-gray-900",
                 )}
               >
-                {c.tier}
+                <span className="flex items-center gap-2">
+                  {c.tier}
+                  <span className="font-sans">
+                    <Move c={c} lastPatch={lastPatch} />
+                  </span>
+                </span>
               </td>
               <td className="px-3">{c.winRate.toFixed(1)}%</td>
               <td className="px-3">{c.games.toLocaleString("en-US")}</td>

@@ -14,13 +14,17 @@ interface RawStats {
   pickRate: number
   /** Pick rate on the patch before, or null if too few people played it. */
   lastPickRate?: number | null
+  /** Tier and rank on the patch before, null if it wasn't listed then. Only there when lastPatch is. */
+  lastTier?: number | null
+  lastRank?: number | null
   banRate: number
 }
 
-export interface SoloqStats extends Omit<RawStats, "tier"> {
+export interface SoloqStats extends Omit<RawStats, "tier" | "lastTier"> {
   name: string
   slug: string
   tier: Tier
+  lastTier?: Tier | null
   presence: number
 }
 
@@ -47,11 +51,12 @@ function load(): Soloq | null {
   return {
     ...data,
     // A champion released after data/champions.json was last refreshed waits for pnpm data:pro.
-    champions: data.champions.filter((c) => getChampion(c.id)).map((c) => ({
+    champions: data.champions.filter((c) => getChampion(c.id)).map(({ lastTier, ...c }) => ({
       ...c,
       name: getChampion(c.id).name,
       slug: championSlug(c.id),
       tier: TIERS[c.tier - 1],
+      ...(lastTier !== undefined && { lastTier: lastTier === null ? null : TIERS[lastTier - 1] }),
       presence: Math.min(100, c.pickRate + c.banRate),
     })),
   }

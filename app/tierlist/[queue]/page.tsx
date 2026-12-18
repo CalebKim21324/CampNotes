@@ -65,9 +65,10 @@ const soloqSlice = (): BoardSlice | null =>
   soloq && {
     key: "soloq",
     label: "Solo queue",
+    lastPatch: soloq.lastPatch,
     caption: `${soloq.games.toLocaleString("en-US")} ranked games${soloq.from && soloq.to ? ` from ${day(soloq.from)} to ${day(soloq.to)}` : ""} in ${soloq.region}, ${soloq.rank}, on patch ${soloq.patch}.`,
-    champions: soloq.champions.map(({ id, name, slug, tier, games, winRate, pickRate, banRate, presence }) => ({
-      id, name, slug, tier, games, winRate, pickRate, banRate, presence,
+    champions: soloq.champions.map(({ id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence }) => ({
+      id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence,
       ...shared(id),
     })),
   }
