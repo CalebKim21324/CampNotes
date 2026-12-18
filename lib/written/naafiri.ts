@@ -43,7 +43,7 @@ export const naafiri: Written = {
     parts: [
       { kind: "build", slots: [[{ id: "6699" }], [{ id: "3071" }], [{ id: "6333" }]] },
       { kind: "points", items: ["I've also been experimenting with **Hubris**."] },
-      { kind: "runes", primary: [8010, 9111, 9104, 8014], secondary: [8143, 8135], shards: ["attackSpeed", "adaptiveForce", "health"] },
+      { kind: "runes", primary: [8010, 9111, 9104, 8014], secondary: [8143, 8135], shards: ["adaptiveForce", "adaptiveForce", "health"] },
       { kind: "skills", max: ["Q", "E", "W"], levels: "QEWQQRQEQEREEWWRWW" },
     ],
   },
