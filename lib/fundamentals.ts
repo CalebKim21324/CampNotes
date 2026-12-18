@@ -147,133 +147,106 @@ export const SHOW_DRAFTS =
 
 export const published = <T extends { draft?: boolean }>(list: T[]) => list.filter((x) => SHOW_DRAFTS || !x.draft)
 
-/** The picture beside each map rule. All its words live here too, so the copy is in one file. */
-export type MapVisual =
-  /** Numbered steps; the last one is where it leads. */
-  | { kind: "route"; steps: string[] }
-  /** Two lanes: the wave on your side (gank) and at their tower (skip). */
-  | { kind: "waves"; gank: string; skip: string }
-  /** Conditions that all have to hold, and what to do when one doesn't. */
-  | { kind: "checklist"; items: string[]; otherwise: string }
-  /** What they take, and what you take instead. */
-  | { kind: "trade"; theirs: string; yours: string }
-  /** When to keep Smite ready, and when to spend it. */
-  | { kind: "smite"; hold: string; spend: string }
-
-/** How to read the game once the first clear is done. */
-export interface MapRule {
+/**
+ * How to read the game once the first clear is done. Each `kind` has its own layout on /fundamentals, so six rules in
+ * a row don't all look alike, and its picture carries part of the rule instead of repeating the text beside it.
+ */
+export type MapRule = {
   id: "tracking" | "ganking" | "invading" | "recalling" | "trading" | "holding-smite"
   title: string
   /** The rule in one line. */
   summary: string
-  points: string[]
-  visual: MapVisual
   draft?: boolean
-}
+} & (
+  /** The Rift with a ward on their raptors, beside the points. */
+  | { kind: "ward"; points: string[] }
+  /** Two lanes, the wave on your side (gank) and at their tower (skip), then the other things a gank needs. */
+  | { kind: "waves"; gank: string; skip: string; tips: string[] }
+  /** Conditions that all have to hold, and a timer worth knowing. */
+  | { kind: "checks"; checks: { title: string; text: string }[]; timer: { time: string; text: string } }
+  /** What to do, in order, and what to avoid. */
+  | { kind: "plan"; steps: string[]; avoid: string[] }
+  /** What they take, what you take instead, and how. */
+  | { kind: "trade"; theirs: string; yours: string; points: string[] }
+  /** When to keep Smite ready, when to spend it, and when to press it. */
+  | { kind: "smite"; hold: string; spend: string; last: string }
+)
 
 export const mapRules: MapRule[] = [
   {
     id: "tracking",
     title: "Track the enemy jungler",
     summary: "Know **where they started**, and you know **where they'll be** when their first clear ends.",
+    kind: "ward",
     points: [
-      "**Watch level 1.** An enemy laner who reaches lane late was helping their jungler, so that's **the side they started on**.",
+      "**Ward their raptors.** It happens almost every game now: you place it, or ask your **mid laner** to. It catches them mid-clear, and the way they walk tells you **where they started**.",
       "**A full clear ends on the other side**, around the first crabs. Expect them there, ready to **gank that side** or fight for crab.",
-      "**Missing camps** show where they've been. Check their camps as you pass, and **ward the side they'll end on**.",
+      "**Missing camps** show where they've been. Check their camps as you pass.",
       "**Ping your laners** before the gank lands, not after.",
     ],
-    visual: {
-      kind: "route",
-      steps: [
-        "Their bot laner is **late to lane**",
-        "Their jungler **started bot side** and full clears",
-        "They end **top side**, at the first crabs",
-      ],
-    },
     draft: true,
   },
   {
     id: "ganking",
     title: "Gank where the wave helps you",
-    summary: "Gank lanes where the wave sits **on your side**. The enemy laner has a long walk home.",
-    points: [
-      "**Wave on your side:** they're far from their tower, with nowhere to run.",
-      "**Wave at their tower:** they're safe, and you risk a dive. Wait for it to **bounce back**, or go somewhere else.",
+    summary: "A gank works when **the wave**, **your laner** and **their Flash** all line up.",
+    kind: "waves",
+    gank: "The wave is **on your side**. They have a long walk to safety.",
+    skip: "The wave is **at their tower**. They're safe, and you risk a dive. Wait for it to **bounce back**.",
+    tips: [
       "**Your laner has to follow up**, with health, mana and ideally some crowd control. Without them, you're fighting alone.",
       "**Count Flashes.** A laner without Flash is the easiest gank on the map.",
     ],
-    visual: {
-      kind: "waves",
-      gank: "The wave is **on your side**. They have a long walk to safety.",
-      skip: "The wave is **at their tower**. They're safe, and you risk a dive.",
-    },
     draft: true,
   },
   {
     id: "invading",
     title: "Invade with information",
-    summary: "Take their camps when you **know where they are**, and your lanes can **move first**.",
-    points: [
-      "**Invade the side they're not on.** Their last sighting tells you which side that is.",
-      "**Lanes with priority** reach a fight before theirs. If your lanes nearby are pushed in, stay home.",
-      "**Take camps, not fights,** unless you win the fight at your levels and items.",
-      "**Buffs come back 5:00 after they die.** Note when theirs went down, and be there when it's back.",
+    summary: "Take their camps when **all three** are true. Missing one? Stay on your side and farm.",
+    kind: "checks",
+    checks: [
+      { title: "You know where their jungler is", text: "Invade the side they're **not on**. Their last sighting tells you which side that is." },
+      { title: "Your lanes can move first", text: "Lanes with **priority** reach a fight before theirs. If yours are pushed in, stay home." },
+      { title: "You win the fight", text: "At your levels and items, if they show up. If not, **take camps, not fights**." },
     ],
-    visual: {
-      kind: "checklist",
-      items: ["You know where **their jungler** is", "Your lanes nearby can **move first**", "You **win the fight** if they show up"],
-      otherwise: "Missing one? Stay on your side and farm.",
-    },
+    timer: { time: "5:00", text: "Buffs come back **5:00 after they die**. Note when theirs went down, and be there when it's back." },
     draft: true,
   },
   {
     id: "recalling",
     title: "Recall with a plan",
     summary: "Back when your **camps are down** and you have **gold to spend**, so the trip costs you nothing.",
-    points: [
-      "**Clear, then back.** Your camps respawn while you shop, and they're up when you return.",
-      "**Have something to buy.** A back with too little gold is a long walk for nothing.",
-      "**Reset before an objective, not during it.** Arrive with full health, Smite ready and a **Control Ward**.",
-      "**Don't walk around low.** A jungler on half health can't contest a crab or save a lane.",
+    kind: "plan",
+    steps: ["**Clear** your camps", "**Recall** and buy, with a Control Ward", "Walk back as your camps **respawn**"],
+    avoid: [
+      "Backing with **too little gold**: a long walk for nothing.",
+      "Resetting **during** an objective. Reset before it, and arrive with full health and Smite ready.",
+      "Walking around **low**. A jungler on half health can't contest a crab or save a lane.",
     ],
-    visual: {
-      kind: "route",
-      steps: ["**Clear** your camps", "**Recall** and buy, with a Control Ward", "Walk back as your camps **respawn**"],
-    },
     draft: true,
   },
   {
     id: "trading",
     title: "Trade across the map",
     summary: "When they take something you **can't contest**, take something **on the other side**.",
+    kind: "trade",
+    theirs: "Drake, with their bot lane",
+    yours: "Their top side camps, and the crab",
     points: [
-      "**Don't fight a lost objective.** If they're on Drake with their bot lane, walking in alone hands them a kill too.",
-      "**Take the other side:** their camps, the crab, or a tower with your laner.",
+      "**Don't fight a lost objective.** Walking in alone hands them a kill too.",
       "**Start when they commit.** The trade works while they're busy, not once they're done.",
       "**Ping it.** Your team needs to know you're not coming.",
     ],
-    visual: {
-      kind: "trade",
-      theirs: "**Drake**, with their bot lane there",
-      yours: "**Their camps** on the top side, and the crab",
-    },
     draft: true,
   },
   {
     id: "holding-smite",
     title: "Hold Smite for objectives",
-    summary: "Spend Smite on camps while nothing is up. **Keep it ready** when an objective is near.",
-    points: [
-      "**Objective soon, or their jungler close?** Keep Smite ready. Losing Drake to a Smite you spent on wolves hurts.",
-      "**Nothing up?** Use it on camps. Smite you never use is clear speed thrown away.",
-      "**Smite last.** Wait until the monster's health is **below your Smite damage**, then press it.",
-      "**Know your number:** **600, 1,000 or 1,400**, depending on how far your pet has grown.",
-    ],
-    visual: {
-      kind: "smite",
-      hold: "An **objective spawns soon**, or their jungler is close",
-      spend: "**Nothing is up**: use it on a camp",
-    },
+    summary: "Smite decides objectives. **Keep it ready** for them, and **press it last**.",
+    kind: "smite",
+    hold: "An **objective spawns soon**, or their jungler is close.",
+    spend: "**Nothing is up.** Use it on a camp: Smite you never use is clear speed thrown away.",
+    last: "Wait until the monster's health drops **below your Smite damage**: 600, 1,000 or 1,400, depending on how far your pet has grown.",
     draft: true,
   },
 ]

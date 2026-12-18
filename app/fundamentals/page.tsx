@@ -1,6 +1,16 @@
 import type { Metadata } from "next"
 
-import { CrabOptions, FarmSplit, MapRuleSection, OpeningTimeline, Pets, RuleText, SmiteStages } from "@/components/fundamentals"
+import {
+  CrabOptions,
+  DraftTag,
+  FarmSplit,
+  MapRuleSection,
+  OpeningTimeline,
+  Pets,
+  RuleText,
+  SectionNumber,
+  SmiteStages,
+} from "@/components/fundamentals"
 import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, mapRules, published, rules } from "@/lib/fundamentals"
@@ -37,9 +47,54 @@ function Part({
   )
 }
 
+interface Entry {
+  id: string
+  title: string
+  draft?: boolean
+}
+
+/** Both parts and their numbered sections, linking down the page. */
+function Contents({ parts }: { parts: { id: string; title: string; entries: Entry[] }[] }) {
+  return (
+    <nav aria-label="On this page" className={cn("mt-10 grid gap-x-12 gap-y-8 border-t pt-8", parts.length > 1 && "sm:grid-cols-2")}>
+      {parts.map((part) => (
+        <div key={part.id}>
+          <a href={`#${part.id}`} className="text-sm font-medium text-gray-500 hover:text-gray-900">
+            {part.title}
+          </a>
+          <ol className="mt-3 space-y-0.5">
+            {part.entries.map((e, i) => (
+              <li key={e.id}>
+                <a
+                  href={`#${e.id}`}
+                  className="flex items-baseline gap-3 rounded-md py-1.5 text-gray-900 transition-colors hover:text-brushink"
+                >
+                  <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-brushink">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span>{e.title}</span>
+                  {e.draft && <DraftTag />}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </nav>
+  )
+}
+
 export default function FundamentalsPage() {
   const [farm, crab, smite] = rules
   const map = published(mapRules)
+  const parts = [
+    {
+      id: "first-six-minutes",
+      title: "The first six minutes",
+      entries: [{ id: "pets", title: "Pick your pet" }, farm, crab, smite],
+    },
+    ...(map.length ? [{ id: "reading-the-map", title: "Reading the map", entries: map }] : []),
+  ]
   return (
     <PageTransition>
       <article className="space-y-20 sm:space-y-28">
@@ -48,10 +103,12 @@ export default function FundamentalsPage() {
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-600">
             What to get right every game, whichever champion you play. By Caleb Kim, Master jungler.
           </p>
+          <Contents parts={parts} />
         </header>
 
         <Part id="first-six-minutes" title="The first six minutes" intro="Your pet, your farm, and the fight for level 6.">
           <section id="pets">
+            <SectionNumber n={1} />
             <h3 className="text-2xl sm:text-3xl">Pick your pet</h3>
             <p className="mb-8 mt-3 max-w-2xl leading-relaxed text-gray-700">
               <Rich text="All three clear the same and upgrade your Smite the same. What differs is the **bonus once your pet is fully grown**, so pick the one that **fits your champion**." />
@@ -61,6 +118,7 @@ export default function FundamentalsPage() {
 
           <section id={farm.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
+              <SectionNumber n={2} />
               <h3 className="text-2xl sm:text-3xl">{farm.title}</h3>
               <RuleText rule={farm} full className="mt-4" />
             </div>
@@ -68,6 +126,7 @@ export default function FundamentalsPage() {
           </section>
 
           <section id={crab.id}>
+            <SectionNumber n={3} />
             <h3 className="text-2xl sm:text-3xl">{crab.title}</h3>
             <RuleText rule={crab} full className="mb-8 mt-4 max-w-2xl" />
             <OpeningTimeline />
@@ -77,6 +136,7 @@ export default function FundamentalsPage() {
 
           <section id={smite.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
+              <SectionNumber n={4} />
               <h3 className="text-2xl sm:text-3xl">{smite.title}</h3>
               <RuleText rule={smite} full className="mt-4" />
             </div>
@@ -99,8 +159,8 @@ export default function FundamentalsPage() {
               )
             }
           >
-            {map.map((rule) => (
-              <MapRuleSection key={rule.id} rule={rule} />
+            {map.map((rule, i) => (
+              <MapRuleSection key={rule.id} rule={rule} n={i + 1} />
             ))}
           </Part>
         )}

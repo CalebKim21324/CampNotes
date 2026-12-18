@@ -1,11 +1,11 @@
 import Image from "next/image"
-import { Check } from "lucide-react"
+import { ArrowLeftRight, Check, X } from "lucide-react"
 
 import { Points } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { itemUrl, spellUrl } from "@/lib/champions"
-import { crabOptions, opening, pets, rules, smiteStages, type MapRule, type MapVisual, type Rule } from "@/lib/fundamentals"
+import { crabOptions, opening, pets, rules, smiteStages, type MapRule, type Rule } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 /** The three jungle pets side by side, each framed in its own in-game color. */
@@ -238,13 +238,125 @@ export function Rules() {
   )
 }
 
-const card = "rounded-xl border bg-paper/70 p-6 backdrop-blur-[2px] sm:p-7"
+const card = "rounded-xl border bg-paper/70 backdrop-blur-[2px]"
+const pad = "p-6 sm:p-7"
 
 /** Marks a fundamental that is still a generic draft. Drafts only show in previews, never on the live site. */
 export function DraftTag() {
   return (
-    <span className="rounded border border-dashed border-gray-400 px-2 py-0.5 text-xs font-medium text-gray-600">
+    <span className="rounded border border-dashed border-gray-400 px-2 py-0.5 font-sans text-xs font-medium text-gray-600">
       Draft
+    </span>
+  )
+}
+
+/** A section's number within its part, like "03", and a Draft mark while it is one. */
+export function SectionNumber({ n, draft }: { n: number; draft?: boolean }) {
+  return (
+    <p className="mb-3 flex items-center gap-3 font-display text-sm font-bold tabular-nums tracking-tight text-brushink">
+      {String(n).padStart(2, "0")}
+      {draft && <DraftTag />}
+    </p>
+  )
+}
+
+function RuleHeader({ rule, n, className }: { rule: MapRule; n: number; className?: string }) {
+  return (
+    <div className={className}>
+      <SectionNumber n={n} draft={rule.draft} />
+      <h3 className="text-2xl sm:text-3xl">{rule.title}</h3>
+      <p className="mt-3 max-w-2xl text-lg leading-snug text-gray-700">
+        <Rich text={rule.summary} />
+      </p>
+    </div>
+  )
+}
+
+/** Short points side by side, for a row under a wide picture. */
+function PointRow({ items, className }: { items: string[]; className?: string }) {
+  return (
+    <ul className={cn("grid gap-x-8 gap-y-4 leading-relaxed text-gray-700", className)}>
+      {items.map((item) => (
+        <li key={item} className="flex gap-3">
+          <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-[2px] bg-brush" />
+          <span>
+            <Rich text={item} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// Pixels on the 1024 x 1024 map in public/rift.webp, seen from blue side. The map is point-symmetric, so red side's
+// raptors sit opposite blue side's (data/rift-routes.json), and the ward goes right on them.
+const WARD: [number, number] = [1024 - 479, 1024 - 654]
+const VISION = 150
+
+/** The Rift from blue side, darkened except where a ward on their raptors sees. */
+function WardMap() {
+  const [wx, wy] = WARD
+  return (
+    <div className="rounded-xl border-2 border-brush/50 bg-paper/60 p-1.5">
+      <svg
+        viewBox="0 0 1024 1024"
+        className="block aspect-square w-full select-none rounded-md"
+        role="img"
+        aria-label="Summoner's Rift with a ward on the enemy raptors, lighting up the camp and the paths around it."
+      >
+        <defs>
+          <radialGradient id="ward-light">
+            <stop offset="0" stopColor="#000" />
+            <stop offset="0.7" stopColor="#000" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+          <mask id="ward-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+            <rect width="1024" height="1024" fill="#fff" />
+            <circle cx={wx} cy={wy} r={VISION * 1.25} fill="url(#ward-light)" />
+          </mask>
+        </defs>
+        <image href="/rift.webp" width="1024" height="1024" />
+        <rect width="1024" height="1024" fill="#040c06" opacity="0.62" mask="url(#ward-fog)" />
+        <circle cx={wx} cy={wy} r={VISION} fill="none" stroke="#e4f5c4" strokeOpacity="0.6" strokeWidth="3" strokeDasharray="4 12" />
+        <g transform={`translate(${wx} ${wy})`}>
+          <rect x="-22" y="-22" width="44" height="44" rx="6" transform="rotate(45)" className="rift-pulse fill-rift-path" />
+          <rect x="-15" y="-15" width="30" height="30" rx="4" transform="rotate(45)" className="fill-rift-path" stroke="#040c06" strokeWidth="3" />
+          <text x="0" y="-44" textAnchor="middle" className="rift-label">
+            Their raptors
+          </text>
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+/** One lane from your tower to theirs, with the wave drawn where it sits (0 is your tower, 1 theirs). */
+function Lane({ wave, good }: { wave: number; good: boolean }) {
+  const tower = "absolute top-1/2 h-7 w-7 -translate-y-1/2 rounded-md border-2 bg-paper"
+  return (
+    <div aria-hidden className="relative h-7">
+      <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-sm bg-gray-200" />
+      <span className={cn(tower, "left-0 border-brush")} />
+      <span className={cn(tower, "right-0 border-gray-900")} />
+      <span className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 gap-1" style={{ left: `${wave * 100}%` }}>
+        {[0, 1, 2].map((i) => (
+          <span key={i} className={cn("h-3.5 w-3.5 rounded-[3px]", good ? "bg-brush" : "bg-gray-400")} />
+        ))}
+      </span>
+    </div>
+  )
+}
+
+function Mark({ good }: { good: boolean }) {
+  const Icon = good ? Check : X
+  return (
+    <span
+      className={cn(
+        "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+        good ? "bg-brush text-white" : "border-2 border-gray-300 text-gray-500",
+      )}
+    >
+      <Icon aria-hidden className="h-4 w-4" strokeWidth={3} />
     </span>
   )
 }
@@ -252,7 +364,7 @@ export function DraftTag() {
 /** Numbered steps down a line; the last one, where they lead, is filled in. */
 function Route({ steps }: { steps: string[] }) {
   return (
-    <ol className={card}>
+    <ol>
       {steps.map((step, i) => {
         const last = i === steps.length - 1
         return (
@@ -276,177 +388,198 @@ function Route({ steps }: { steps: string[] }) {
   )
 }
 
-/** One lane from your tower to theirs, with the wave drawn where it sits (0 is your tower, 1 theirs). */
-function Lane({ wave, good }: { wave: number; good: boolean }) {
-  const tower = "absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-[5px] border-2 bg-paper"
+/** Monster art filling its frame, with a caption over the bottom like the S tier cards. */
+function ArtPanel({ art, label, text, ours }: { art: { src: string; alt: string; position: string }[]; label: string; text: string; ours?: boolean }) {
   return (
-    <div aria-hidden className="relative h-6">
-      <span className="absolute inset-x-3 top-1/2 h-1.5 -translate-y-1/2 rounded-sm bg-gray-200" />
-      <span className={cn(tower, "left-0 border-brush")} />
-      <span className={cn(tower, "right-0 border-gray-900")} />
-      <span className="absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 gap-1" style={{ left: `${wave * 100}%` }}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={cn("h-3 w-3 rounded-[3px]", good ? "bg-brush" : "bg-gray-400")} />
+    <div className={cn("rounded-xl border-2 bg-paper/60 p-1.5", ours ? "border-brush/60" : "border-gray-300")}>
+      <div
+        role="img"
+        aria-label={`${label}: ${text}`}
+        className="relative flex aspect-[16/9] gap-px overflow-hidden rounded-md bg-gray-900 sm:aspect-[4/3]"
+      >
+        {art.map((a) => (
+          <span key={a.src} className={cn("relative flex-1 overflow-hidden", !ours && "grayscale-[0.5]")}>
+            <SplashArt src={a.src} position={a.position} sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw" />
+          </span>
         ))}
-      </span>
-    </div>
-  )
-}
-
-function Waves({ gank, skip }: { gank: string; skip: string }) {
-  const lanes = [
-    { label: "Gank", text: gank, wave: 0.32, good: true },
-    { label: "Skip", text: skip, wave: 0.84, good: false },
-  ]
-  return (
-    <div className={card}>
-      <div className="mb-5 flex justify-between text-xs text-gray-500">
-        <span>Your tower</span>
-        <span>Their tower</span>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-16 sm:p-5 sm:pt-20">
+          <span className={cn("block text-sm font-semibold", ours ? "text-[#b5e08f]" : "text-white/70")}>{label}</span>
+          <span className="mt-0.5 block font-display text-lg font-bold leading-snug tracking-tight text-white sm:text-2xl">{text}</span>
+        </span>
       </div>
-      <ul className="space-y-7">
-        {lanes.map((l) => (
-          <li key={l.label}>
-            <Lane wave={l.wave} good={l.good} />
-            <p className="mt-3 text-sm leading-relaxed text-gray-600">
-              <span className={cn("font-semibold", l.good ? "text-brushink" : "text-gray-900")}>{l.label}.</span>{" "}
-              <Rich text={l.text} />
+    </div>
+  )
+}
+
+/** One way to read the map. Each kind gets its own layout. */
+export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
+  switch (rule.kind) {
+    case "ward":
+      return (
+        <section id={rule.id} className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+          <div className="lg:order-2">
+            <RuleHeader rule={rule} n={n} className="mb-6" />
+            <Points items={rule.points} />
+          </div>
+          <div className="mx-auto w-full max-w-md lg:order-1 lg:max-w-none">
+            <WardMap />
+          </div>
+        </section>
+      )
+
+    case "waves":
+      return (
+        <section id={rule.id}>
+          <RuleHeader rule={rule} n={n} className="mb-8" />
+          <div className={cn(card, "divide-y")}>
+            {[
+              { label: "Gank", text: rule.gank, wave: 0.3, good: true },
+              { label: "Skip", text: rule.skip, wave: 0.76, good: false },
+            ].map((l) => (
+              <div key={l.label} className={cn(pad, "grid items-center gap-5 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-12")}>
+                <div>
+                  <div className="mb-3 flex justify-between text-xs text-gray-500">
+                    <span>Your tower</span>
+                    <span>Their tower</span>
+                  </div>
+                  <Lane wave={l.wave} good={l.good} />
+                </div>
+                <p className="flex gap-3.5 leading-relaxed text-gray-700">
+                  <Mark good={l.good} />
+                  <span>
+                    <span className={cn("font-semibold", l.good ? "text-brushink" : "text-gray-900")}>{l.label}.</span>{" "}
+                    <Rich text={l.text} />
+                  </span>
+                </p>
+              </div>
+            ))}
+          </div>
+          <PointRow items={rule.tips} className="mt-8 md:grid-cols-2" />
+        </section>
+      )
+
+    case "checks":
+      return (
+        <section id={rule.id}>
+          <RuleHeader rule={rule} n={n} className="mb-8" />
+          <ol className="grid gap-4 md:grid-cols-3">
+            {rule.checks.map((c) => (
+              <li key={c.title} className={cn(card, pad)}>
+                <Mark good />
+                <p className="mt-5 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">{c.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                  <Rich text={c.text} />
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className={cn(card, pad, "mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-8")}>
+            <span className="font-display text-5xl font-bold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
+            <p className="leading-relaxed text-gray-700">
+              <Rich text={rule.timer.text} />
             </p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
+          </div>
+        </section>
+      )
 
-function Checklist({ items, otherwise }: { items: string[]; otherwise: string }) {
-  return (
-    <div className={card}>
-      <ul className="space-y-4">
-        {items.map((item) => (
-          <li key={item} className="flex items-center gap-3.5 leading-snug text-gray-700">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brush text-white">
-              <Check aria-hidden className="h-4 w-4" strokeWidth={3} />
-            </span>
-            <span>
-              <Rich text={item} />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-6 border-t pt-4 text-sm text-gray-500">{otherwise}</p>
-    </div>
-  )
-}
-
-/** What they take, and what you take on the other side, under the monsters, framed like the crab plays. */
-function Trade({ theirs, yours }: { theirs: string; yours: string }) {
-  const sides = [
-    { label: "They take", text: theirs, art: [{ src: "/monsters/dragon.webp", alt: "Dragon", position: "100% 45%" }] },
-    {
-      label: "You take",
-      text: yours,
-      art: [
-        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
-      ],
-    },
-  ]
-  return (
-    <ul className="grid grid-cols-2 gap-4">
-      {sides.map((side, i) => (
-        <li key={side.label}>
-          <div className={cn("rounded-xl border-2 bg-paper/60 p-1.5", i ? "border-brush/50" : "border-gray-300")}>
-            <div
-              role="img"
-              aria-label={side.art.map((a) => a.alt).join(" and ")}
-              className="relative flex aspect-[4/3] gap-px overflow-hidden rounded-md bg-gray-300"
-            >
-              {side.art.map((a) => (
-                <span key={a.src} className={cn("relative flex-1 overflow-hidden bg-gray-900", !i && "grayscale-[0.6]")}>
-                  <SplashArt src={a.src} position={a.position} sizes="(min-width: 1024px) 240px, 50vw" />
-                </span>
-              ))}
+    case "plan":
+      return (
+        <section id={rule.id}>
+          <RuleHeader rule={rule} n={n} className="mb-8" />
+          <div className={cn(card, "grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0")}>
+            <div className={pad}>
+              <p className="mb-6 text-sm font-semibold text-brushink">Do</p>
+              <Route steps={rule.steps} />
+            </div>
+            <div className={pad}>
+              <p className="mb-6 text-sm font-semibold text-gray-900">Avoid</p>
+              <ul className="space-y-5">
+                {rule.avoid.map((a) => (
+                  <li key={a} className="flex gap-4 leading-snug text-gray-700">
+                    <Mark good={false} />
+                    <span className="pt-0.5">
+                      <Rich text={a} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
-          <p className={cn("mt-3 text-sm font-semibold", i ? "text-brushink" : "text-gray-500")}>{side.label}</p>
-          <p className="mt-0.5 text-sm leading-relaxed text-gray-700">
-            <Rich text={side.text} />
-          </p>
-        </li>
-      ))}
-    </ul>
-  )
-}
+        </section>
+      )
 
-function SmiteHold({ hold, spend }: { hold: string; spend: string }) {
-  const rows = [
-    { label: "Hold it", text: hold, ready: true },
-    { label: "Spend it", text: spend, ready: false },
-  ]
-  return (
-    <ul className={cn(card, "space-y-5")}>
-      {rows.map((r) => (
-        <li key={r.label} className="flex items-center gap-4">
-          <span
-            className={cn("block h-14 w-14 shrink-0 rounded-lg border-2 p-0.5", r.ready ? "border-brush" : "border-gray-300")}
-          >
-            <Image
-              src={spellUrl("SummonerSmite.png")}
-              alt=""
-              width={56}
-              height={56}
-              className={cn("h-full w-full rounded", !r.ready && "opacity-60 grayscale")}
-            />
-          </span>
-          <span className="leading-snug">
-            <span className={cn("block font-display font-bold tracking-tight", r.ready ? "text-brushink" : "text-gray-900")}>
-              {r.label}
-            </span>
-            <span className="text-sm text-gray-600">
-              <Rich text={r.text} />
-            </span>
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function MapVisualFor({ visual }: { visual: MapVisual }) {
-  switch (visual.kind) {
-    case "route":
-      return <Route steps={visual.steps} />
-    case "waves":
-      return <Waves gank={visual.gank} skip={visual.skip} />
-    case "checklist":
-      return <Checklist items={visual.items} otherwise={visual.otherwise} />
     case "trade":
-      return <Trade theirs={visual.theirs} yours={visual.yours} />
-    case "smite":
-      return <SmiteHold hold={visual.hold} spend={visual.spend} />
-  }
-}
-
-/** One way to read the map: the rule and its points beside a picture of it. */
-export function MapRuleSection({ rule }: { rule: MapRule }) {
-  return (
-    <section id={rule.id} className="grid scroll-mt-28 gap-10 lg:grid-cols-2 lg:gap-16">
-      <div>
-        {rule.draft && (
-          <div className="mb-3">
-            <DraftTag />
+      return (
+        <section id={rule.id}>
+          <RuleHeader rule={rule} n={n} className="mb-8" />
+          <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-5">
+            <ArtPanel art={[{ src: "/monsters/dragon.webp", alt: "Dragon", position: "100% 45%" }]} label="They take" text={rule.theirs} />
+            <span className="flex h-9 w-9 items-center justify-center justify-self-center rounded-md border bg-paper text-gray-700 sm:h-11 sm:w-11">
+              <ArrowLeftRight aria-hidden className="h-4 w-4 rotate-90 sm:h-5 sm:w-5 sm:rotate-0" />
+            </span>
+            <ArtPanel
+              art={[
+                { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
+                { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+              ]}
+              label="You take"
+              text={rule.yours}
+              ours
+            />
           </div>
-        )}
-        <h3 className="text-2xl sm:text-3xl">{rule.title}</h3>
-        <p className="mb-5 mt-4 text-lg leading-snug text-gray-900">
-          <Rich text={rule.summary} />
-        </p>
-        <Points items={rule.points} />
-      </div>
-      <div className="self-center">
-        <MapVisualFor visual={rule.visual} />
-      </div>
-    </section>
-  )
+          <PointRow items={rule.points} className="mt-8 md:grid-cols-3" />
+        </section>
+      )
+
+    case "smite":
+      return (
+        <section id={rule.id}>
+          <RuleHeader rule={rule} n={n} className="mb-8" />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <div className={cn(card, pad)}>
+              <p className="font-display text-xl font-bold tracking-tight text-gray-900">Press it last</p>
+              <div className="relative mb-3 mt-12" aria-hidden>
+                <span className="absolute bottom-full left-[30%] mb-2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-brushink">
+                  Your Smite
+                </span>
+                <div className="h-5 overflow-hidden rounded-md bg-gray-200">
+                  <div className="h-full w-[24%] bg-brush" />
+                </div>
+                <span className="absolute -bottom-1.5 -top-1.5 left-[30%] w-0.5 -translate-x-1/2 rounded-sm bg-gray-900" />
+              </div>
+              <p className="text-xs text-gray-500">Monster health</p>
+              <p className="mt-5 leading-relaxed text-gray-700">
+                <Rich text={rule.last} />
+              </p>
+            </div>
+            <ul className="grid gap-4">
+              {[
+                { label: "Hold it", text: rule.hold, ready: true },
+                { label: "Spend it", text: rule.spend, ready: false },
+              ].map((r) => (
+                <li key={r.label} className={cn(card, pad, "flex items-center gap-5")}>
+                  <span className={cn("block h-14 w-14 shrink-0 rounded-lg border-2 p-0.5", r.ready ? "border-brush" : "border-gray-300")}>
+                    <Image
+                      src={spellUrl("SummonerSmite.png")}
+                      alt=""
+                      width={56}
+                      height={56}
+                      className={cn("h-full w-full rounded", !r.ready && "opacity-60 grayscale")}
+                    />
+                  </span>
+                  <span className="leading-snug">
+                    <span className={cn("block font-display text-lg font-bold tracking-tight", r.ready ? "text-brushink" : "text-gray-900")}>
+                      {r.label}
+                    </span>
+                    <span className="text-sm text-gray-600">
+                      <Rich text={r.text} />
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+  }
 }
