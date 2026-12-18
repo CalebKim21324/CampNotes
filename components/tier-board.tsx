@@ -118,9 +118,16 @@ function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: 
               {tier}
               <span className="sr-only"> tier</span>
             </h2>
-            <ul className="grid grid-cols-3 gap-x-1 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-3">
+            {/* Even columns, so every champion in a row lines up. A to D share one width and line up with each other too;
+                long names like Nunu & Willump spill a little into the gap rather than widen their column. */}
+            <ul
+              className={cn(
+                "grid grid-cols-3 gap-x-1 gap-y-6 sm:gap-x-3",
+                top ? "sm:grid-cols-[repeat(auto-fill,minmax(116px,1fr))]" : "sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))]",
+              )}
+            >
               {row.map((c) => (
-                <li key={c.id} className="sm:min-w-[84px]">
+                <li key={c.id} className="min-w-0">
                   <Link href={`/champions/${c.slug}`} className="group flex flex-col items-center text-center sm:px-1.5">
                     <span className="relative">
                       <Portrait id={c.id} size={SIZES[tier]} ring={c.presence} index={index++} className="max-sm:[zoom:0.74]" />
@@ -131,7 +138,7 @@ function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: 
                         </span>
                       )}
                     </span>
-                    <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline">
+                    <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
                       {c.name}
                     </span>
                     <span className="mt-0.5 text-xs tabular-nums text-gray-500">{c.winRate.toFixed(decimals)}% won</span>
