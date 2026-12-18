@@ -26,15 +26,13 @@ const CLIMB = [
 ]
 
 const masteryPoints = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1e3)}K`)
-const longDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })
 
 const button = "press inline-flex h-12 items-center rounded-lg px-7 text-sm font-medium"
 
-/** A dark banner like the champion pages': who Caleb is, his rank with its emblem, and his photo. */
+/** A dark banner like the champion pages': who Caleb is, his rank with its emblem, and his photo. Just the rank and
+ * peak, no current LP or record: Caleb finds those too much detail. */
 function Banner() {
   const rank = owner.rank
-  const games = rank ? rank.wins + rank.losses : 0
-  const winRate = rank && games ? Math.round((rank.wins / games) * 100) : 0
   return (
     <div className="relative -mt-28 sm:-mt-32">
       <div
@@ -57,14 +55,9 @@ function Banner() {
               <div>
                 <p className="font-display text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
                   {rankName(rank.tier)}
-                  {rank.division && ` ${rank.division}`} <span className="tabular-nums">{rank.lp} LP</span>
+                  {rank.division && ` ${rank.division}`}
                 </p>
-                <p className="mt-1.5 text-sm tabular-nums text-gray-700">
-                  Peak {owner.peakLp} LP. {rank.wins}W {rank.losses}L this season, {winRate}% WR.
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  {owner.riotId}, {owner.region} solo queue. Updated {longDate(owner.updated)}.
-                </p>
+                <p className="mt-1.5 text-sm tabular-nums text-gray-700">Peak {owner.peakLp} LP</p>
               </div>
             </div>
           )}
