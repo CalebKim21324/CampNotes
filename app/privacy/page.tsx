@@ -1,0 +1,60 @@
+import type { Metadata } from "next"
+import Link from "next/link"
+
+import { LegalPage, Section } from "@/components/legal-page"
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "What Camp Notes collects: no accounts, no ads, no analytics, no cookies.",
+}
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy Policy"
+      updated="December 17, 2026"
+      lead="Camp Notes has no accounts, no ads, no analytics and no cookies. Here is everything the site touches."
+    >
+      <Section title="What your browser keeps">
+        <p>
+          If you switch between light and dark mode, your browser remembers the choice in its local storage, so the next
+          page opens the same way. Nothing is sent to us, and clearing your browser data removes it.
+        </p>
+      </Section>
+
+      <Section title="What our hosting sees">
+        <p>
+          Camp Notes is hosted on Vercel. Like any web server, it handles request details such as your IP address and
+          browser type to deliver pages and keep the site secure. We don&apos;t use them to track you. See{" "}
+          <a href="https://vercel.com/legal/privacy-policy">Vercel&apos;s privacy policy</a>.
+        </p>
+      </Section>
+
+      <Section title="Images from Riot Games">
+        <p>
+          Champion, item and rune images load from Riot Games&apos; servers, so your browser connects to Riot to fetch
+          them. <a href="https://www.riotgames.com/en/privacy-notice">Riot&apos;s privacy notice</a> covers those
+          requests.
+        </p>
+      </Section>
+
+      <Section title="Data from the Riot Games API">
+        <p>
+          To build the tier lists and champion stats, we read ranked games from the Riot Games API. We keep only totals
+          for each champion: games, wins, bans, and how often each rune page, item and skill order is used. We don&apos;t
+          store or show other players&apos; names, Riot IDs or match histories.
+        </p>
+        <p>
+          The <Link href="/about">About page</Link> shows the site owner&apos;s own rank and most-played champions.
+        </p>
+        <p>If we add a player lookup, this policy will be updated before it goes live.</p>
+      </Section>
+
+      <Section title="Contact">
+        <p>
+          Questions about your data? Reach Caleb Kim through <a href="https://kimcaleb.com">kimcaleb.com</a>.
+        </p>
+      </Section>
+    </LegalPage>
+  )
+}

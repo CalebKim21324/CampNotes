@@ -70,6 +70,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link className={footerLink} href="/about">
                   Caleb Kim
                 </Link>
+                . See the{" "}
+                <Link className={footerLink} href="/terms">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link className={footerLink} href="/privacy">
+                  Privacy Policy
+                </Link>
                 .
               </p>
               <p className="max-w-3xl">
