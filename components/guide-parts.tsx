@@ -80,7 +80,8 @@ export function LevelGrid({ levels }: { levels: string }) {
   )
 }
 
-function Points({ items }: { items: string[] }) {
+/** Short points, each with its key terms highlighted. Also used by the fundamentals. */
+export function Points({ items }: { items: string[] }) {
   return (
     <ul className="space-y-2.5 leading-relaxed text-gray-700">
       {items.map((item) => (
