@@ -17,6 +17,19 @@ export const ITEMS: Record<string, { name: string; gold: number }> = {
   "3157": { name: "Zhonya's Hourglass", gold: 3250 },
   "3135": { name: "Void Staff", gold: 3000 },
   "3020": { name: "Sorcerer's Shoes", gold: 1100 },
+  "3047": { name: "Plated Steelcaps", gold: 1200 },
+  "3111": { name: "Mercury's Treads", gold: 1250 },
+  "3748": { name: "Titanic Hydra", gold: 3300 },
+  "6610": { name: "Sundered Sky", gold: 3100 },
+  "6698": { name: "Profane Hydra", gold: 2850 },
+  "2517": { name: "Endless Hunger", gold: 3100 },
+  "6672": { name: "Kraken Slayer", gold: 3000 },
+  "6676": { name: "The Collector", gold: 3000 },
+  "6673": { name: "Immortal Shieldbow", gold: 3000 },
+  "3036": { name: "Lord Dominik's Regards", gold: 3300 },
+  "3031": { name: "Infinity Edge", gold: 3500 },
+  "3161": { name: "Spear of Shojin", gold: 3100 },
+  "6665": { name: "Jak'Sho, The Protean", gold: 3200 },
 }
 
 export const RUNE_TREES: Record<number, { name: string; icon: string }> = {
@@ -36,6 +49,10 @@ export const RUNES: Record<number, { name: string; icon: string; tree: number }>
   8299: { name: "Last Stand", icon: "perk-images/Styles/Sorcery/LastStand/LastStand.png", tree: 8000 },
   8347: { name: "Cosmic Insight", icon: "perk-images/Styles/Inspiration/CosmicInsight/CosmicInsight.png", tree: 8300 },
   8304: { name: "Magical Footwear", icon: "perk-images/Styles/Inspiration/MagicalFootwear/MagicalFootwear.png", tree: 8300 },
+  8005: { name: "Press the Attack", icon: "perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png", tree: 8000 },
+  9105: { name: "Legend: Haste", icon: "perk-images/Styles/Precision/LegendHaste/LegendHaste.png", tree: 8000 },
+  9923: { name: "Hail of Blades", icon: "perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png", tree: 8100 },
+  8137: { name: "Sixth Sense", icon: "perk-images/Styles/Domination/SixthSense/SixthSense.png", tree: 8100 },
 }
 
 export const SHARDS = {
@@ -67,5 +84,41 @@ export const SPELLS: Record<string, Record<Key, { name: string; image: string }>
     W: { name: "Hallowed Mist", image: "GwenW.png" },
     E: { name: "Skip 'n Slash", image: "GwenE.png" },
     R: { name: "Needlework", image: "GwenR.png" },
+  },
+  XinZhao: {
+    Q: { name: "Three Talon Strike", image: "XinZhaoQ.png" },
+    W: { name: "Wind Becomes Lightning", image: "XinZhaoW.png" },
+    E: { name: "Audacious Charge", image: "XinZhaoE.png" },
+    R: { name: "Crescent Guard", image: "XinZhaoR.png" },
+  },
+  Aatrox: {
+    Q: { name: "The Darkin Blade", image: "AatroxQ.png" },
+    W: { name: "Infernal Chains", image: "AatroxW.png" },
+    E: { name: "Umbral Dash", image: "AatroxE.png" },
+    R: { name: "World Ender", image: "AatroxR.png" },
+  },
+  Ambessa: {
+    Q: { name: "Cunning Sweep", image: "AmbessaQ.png" },
+    W: { name: "Repudiation", image: "AmbessaW.png" },
+    E: { name: "Lacerate", image: "AmbessaE.png" },
+    R: { name: "Public Execution", image: "AmbessaR.png" },
+  },
+  Viego: {
+    Q: { name: "Blade of the Ruined King", image: "ViegoQ.png" },
+    W: { name: "Spectral Maw", image: "ViegoW.png" },
+    E: { name: "Harrowed Path", image: "ViegoE.png" },
+    R: { name: "Heartbreaker", image: "ViegoR.png" },
+  },
+  Pantheon: {
+    Q: { name: "Comet Spear", image: "PantheonQ.png" },
+    W: { name: "Shield Vault", image: "PantheonW.png" },
+    E: { name: "Aegis Assault", image: "PantheonE.png" },
+    R: { name: "Grand Starfall", image: "PantheonR.png" },
+  },
+  Shyvana: {
+    Q: { name: "Emberstrike", image: "ShyvanaQ.png" },
+    W: { name: "Inferno Aegis", image: "ShyvanaW.png" },
+    E: { name: "Molten Burst", image: "ShyvanaE.png" },
+    R: { name: "Dragon's Descent", image: "ShyvanaR.png" },
   },
 }

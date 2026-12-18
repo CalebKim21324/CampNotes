@@ -1,8 +1,14 @@
 import { SHOW_DRAFTS } from "@/lib/drafts"
 import type { Key, Shard } from "@/lib/guide-data"
+import { aatrox } from "@/lib/written/aatrox"
+import { ambessa } from "@/lib/written/ambessa"
 import { gwen } from "@/lib/written/gwen"
 import { naafiri } from "@/lib/written/naafiri"
+import { pantheon } from "@/lib/written/pantheon"
+import { shyvana } from "@/lib/written/shyvana"
+import { viego } from "@/lib/written/viego"
 import { wukong } from "@/lib/written/wukong"
+import { xinzhao } from "@/lib/written/xinzhao"
 
 /**
  * One piece of a chapter. Text can mark key terms with **double asterisks**; they show highlighted.
@@ -60,7 +66,14 @@ const outline = (): Chapter[] => [
 const written: Record<string, Written> = { MonkeyKing: wukong, Naafiri: naafiri, Gwen: gwen }
 
 /** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
-const drafts: Record<string, Written> = {}
+const drafts: Record<string, Written> = {
+  XinZhao: xinzhao,
+  Aatrox: aatrox,
+  Ambessa: ambessa,
+  Viego: viego,
+  Pantheon: pantheon,
+  Shyvana: shyvana,
+}
 
 const caleb = { name: "Caleb Kim", rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
