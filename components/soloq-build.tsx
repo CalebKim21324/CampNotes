@@ -142,6 +142,17 @@ export default async function SoloqBuild({ championId, name }: { championId: str
       </Panel>
     ),
   ].filter(Boolean)
+  // Runes fill two cells and every other panel but the last one cell. With an odd count of single panels the last one
+  // would sit alone next to an empty cell (say Boots, when there are no core builds yet), so it takes the full row.
+  const singles = panels.length - Number(Boolean(build.runes)) - Number(Boolean(others?.options.length))
+  const lastSingle = panels.length - 1 - Number(Boolean(others?.options.length))
+  if (singles % 2 === 1 && panels[lastSingle]) {
+    panels[lastSingle] = (
+      <div key="wide" className="md:col-span-2">
+        {panels[lastSingle]}
+      </div>
+    )
+  }
 
   return (
     <section className="mt-16">

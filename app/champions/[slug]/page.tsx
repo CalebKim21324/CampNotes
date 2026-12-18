@@ -13,7 +13,7 @@ import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
 import { getSlice, recentGames } from "@/lib/pro"
 import { roster } from "@/lib/roster"
-import { getSoloq, soloq } from "@/lib/soloq"
+import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import type { Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
 
@@ -41,10 +41,11 @@ export default async function ChampionPage({ params }: Props) {
   const games = recentGames(c.id)
   const guide = getGuide(c.id)
 
+  // Each row's name on two lines, so the table fits a phone without squeezing it into four.
   const rows = [
-    ...(soloq ? [{ label: `Solo queue, patch ${soloq.patch}`, stats: solo && { ...solo, kda: null } }] : []),
-    { label: `Pro play, ${worlds.label}`, stats: worlds.champions.find((s) => s.id === c.id) },
-    { label: `Pro play, ${major.label.toLowerCase()}`, stats: pro },
+    ...(soloq ? [{ label: "Solo queue", detail: `Patch ${soloq.patch}`, stats: solo && { ...solo, kda: null } }] : []),
+    { label: "Pro play", detail: worlds.label, stats: worlds.champions.find((s) => s.id === c.id) },
+    { label: "Pro play", detail: major.label, stats: pro },
   ]
 
   return (
@@ -66,22 +67,23 @@ export default async function ChampionPage({ params }: Props) {
           )}
         </ChampionHero>
 
-        <div className="overflow-x-auto rounded-xl border bg-paper/70 px-5 backdrop-blur-[2px] sm:px-8">
-          <table className="w-full min-w-[600px] text-left tabular-nums">
+        <div className="overflow-x-auto rounded-xl border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
+          <table className="w-full text-left tabular-nums sm:min-w-[600px]">
             <thead>
               <tr className="border-b text-sm text-gray-500">
-                {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h) => (
-                  <th key={h} scope="col" className="py-4 pr-4 font-normal">
+                {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h, i) => (
+                  <th key={h} scope="col" className={cn("py-4 pr-3 sm:pr-4 font-normal", i >= PHONE_COLUMNS && "max-sm:hidden")}>
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y">
-              {rows.map(({ label, stats }) => (
-                <tr key={label}>
-                  <th scope="row" className="py-4 pr-4 text-sm font-medium text-gray-900">
+              {rows.map(({ label, detail, stats }) => (
+                <tr key={`${label} ${detail}`}>
+                  <th scope="row" className="py-4 pr-3 sm:pr-4 text-sm font-medium text-gray-900">
                     {label}
+                    <span className="block text-xs font-normal text-gray-500">{detail}</span>
                   </th>
                   {stats ? (
                     <StatCells s={stats} />
@@ -95,7 +97,7 @@ export default async function ChampionPage({ params }: Props) {
             </tbody>
           </table>
         </div>
-        {soloq && <Updated at={soloq.updated} label="Solo queue updated" every="6 hours" className="mt-4" />}
+        {soloq && <Updated at={soloq.updated} label="Solo queue updated" every={SOLOQ_REFRESH} className="mt-4" />}
 
         <SoloqBuild championId={c.id} name={c.name} />
 
@@ -116,7 +118,7 @@ export default async function ChampionPage({ params }: Props) {
                     <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
                       <span className="font-medium text-gray-900">{p.name}</span>
                       <span className="text-sm tabular-nums text-gray-500">
-                        {p.games} games, {Math.round((p.wins / p.games) * 100)}% WR
+                        {p.games} {p.games === 1 ? "game" : "games"}, {Math.round((p.wins / p.games) * 100)}% WR
                       </span>
                     </li>
                   ))}
@@ -167,6 +169,9 @@ export default async function ChampionPage({ params }: Props) {
   )
 }
 
+/** Phones show the first five columns (to Picked), so the table fits without scrolling sideways. */
+const PHONE_COLUMNS = 5
+
 interface RowStats {
   tier: Tier | null
   winRate: number
@@ -188,15 +193,23 @@ function StatCells({ s }: { s: RowStats }) {
     <>
       <td
         className={cn(
-          "py-4 pr-4",
+          "py-4 pr-3 sm:pr-4",
           s.tier ? "font-display text-xl font-bold" : "text-sm text-gray-500",
           s.tier === "S" && "text-brushink",
         )}
       >
-        {s.tier ?? "Unranked"}
+        {s.tier ?? (
+          <>
+            {/* A dash on phones leaves the row names room; screen readers still hear "Unranked". */}
+            <span aria-hidden="true" className="sm:hidden">
+              –
+            </span>
+            <span className="max-sm:sr-only">Unranked</span>
+          </>
+        )}
       </td>
       {cells.map((v, i) => (
-        <td key={i} className="py-4 pr-4 text-gray-900">
+        <td key={i} className={cn("py-4 pr-3 sm:pr-4 text-gray-900", i + 2 >= PHONE_COLUMNS && "max-sm:hidden")}>
           {v}
         </td>
       ))}
