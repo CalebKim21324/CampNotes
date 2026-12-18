@@ -5,23 +5,13 @@ import { ChevronRight } from "lucide-react"
 import ItemIcon from "@/components/item-icon"
 import JungleMap from "@/components/jungle-map"
 import Portrait from "@/components/portrait"
+import { Rich } from "@/components/rich"
 import { getChampion, perkUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, RUNE_TREES, RUNES, SHARDS, SPELLS, type Key } from "@/lib/guide-data"
 import type { Part } from "@/lib/guides"
 import { cn } from "@/lib/utils"
 
-/** Text with **key terms** shown highlighted. */
-export function Rich({ text }: { text: string }) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((piece, i) =>
-    piece.startsWith("**") ? (
-      <mark key={i} className="hl">
-        {piece.slice(2, -2)}
-      </mark>
-    ) : (
-      <Fragment key={i}>{piece}</Fragment>
-    ),
-  )
-}
+export { Rich }
 
 const Arrow = () => <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-gray-400" />
 const Heading = ({ children }: { children: React.ReactNode }) => <h3 className="text-base">{children}</h3>

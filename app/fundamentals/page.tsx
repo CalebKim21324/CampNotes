@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { CrabOptions, FarmSplit, OpeningTimeline, Pets, RuleText, SmiteStages } from "@/components/fundamentals"
 import { PageTransition } from "@/components/motion"
+import { Rich } from "@/components/rich"
 import { CHECKED_ON, rules } from "@/lib/fundamentals"
 
 export const metadata: Metadata = {
@@ -24,8 +25,7 @@ export default function FundamentalsPage() {
         <section id="pets">
           <h2 className="text-3xl">Pick your pet</h2>
           <p className="mb-8 mt-3 max-w-2xl leading-relaxed text-gray-700">
-            All three clear the same and upgrade your Smite the same. What differs is the bonus you get once the pet is fully
-            grown, so pick the one that fits your champion.
+            <Rich text="All three clear the same and upgrade your Smite the same. What differs is the **bonus once your pet is fully grown**, so pick the one that **fits your champion**." />
           </p>
           <Pets />
         </section>

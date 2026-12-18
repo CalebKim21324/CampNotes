@@ -16,16 +16,33 @@ export function PageTransition({ id, children }: { id?: string; children: React.
   )
 }
 
-/** Splash art filling its frame, drifting a little as the page scrolls past. The frame needs `relative` and rounded corners. */
-export function SplashArt({ id, sizes, className }: { id: string; sizes: string; className?: string }) {
+/**
+ * Splash art filling its frame, drifting a little as the page scrolls past: a champion's by `id`, or any other by `src`.
+ * The frame needs `relative` and rounded corners.
+ */
+export function SplashArt({
+  id,
+  src,
+  sizes,
+  position,
+  className,
+}: {
+  id?: string
+  src?: string
+  sizes: string
+  /** CSS object-position, to keep the subject in frame. */
+  position?: string
+  className?: string
+}) {
   return (
     <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
       <span className="drift absolute inset-x-0 -inset-y-[6%]">
         <Image
-          src={splashUrl(id)}
+          src={src ?? splashUrl(id!)}
           alt=""
           fill
           sizes={sizes}
+          style={position ? { objectPosition: position } : undefined}
           className={cn(
             "object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none",
             className,

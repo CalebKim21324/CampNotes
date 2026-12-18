@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { SplashArt } from "@/components/motion"
+import { Rich } from "@/components/rich"
 import { itemUrl } from "@/lib/champions"
 import { crabOptions, opening, pets, rules, smiteStages, type Rule } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
@@ -19,9 +21,11 @@ export function Pets() {
           <div className="md:mt-5">
             <h3 className="text-xl">{p.name}</h3>
             <p className="mt-0.5 font-medium text-gray-900">{p.perk}</p>
-            <p className="mt-3 text-sm leading-relaxed text-gray-600">{p.effect}</p>
             <p className="mt-3 text-sm leading-relaxed text-gray-600">
-              <span className="font-medium text-gray-900">Good for:</span> {p.goodFor.charAt(0).toLowerCase() + p.goodFor.slice(1)}
+              <Rich text={p.effect} />
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-gray-600">
+              <span className="font-medium text-gray-900">Good for:</span> <Rich text={p.goodFor} />
             </p>
           </div>
         </li>
@@ -114,7 +118,9 @@ export function OpeningTimeline() {
             <span className="font-medium tabular-nums text-brushink">{m.time}</span>
             <span>
               <span className="block font-medium text-gray-900">{m.title}</span>
-              <span className="block text-sm text-gray-600">{m.detail}</span>
+              <span className="block text-sm text-gray-600">
+                <Rich text={m.detail} />
+              </span>
             </span>
           </li>
         ))}
@@ -137,7 +143,9 @@ export function OpeningTimeline() {
             <li key={m.at} className={cn("absolute w-44 border-gray-400", PLACE[m.at])} style={{ left: at(m.at) }}>
               <span className="block text-sm font-medium tabular-nums text-brushink">{m.time}</span>
               <span className="block font-display font-bold tracking-tight text-gray-900">{m.title}</span>
-              <span className="mt-0.5 block text-sm leading-snug text-gray-600">{m.detail}</span>
+              <span className="mt-0.5 block text-sm leading-snug text-gray-600">
+                <Rich text={m.detail} />
+              </span>
             </li>
           ))}
         </ol>
@@ -151,23 +159,40 @@ export function RuleText({ rule, full, className }: { rule: Rule; full?: boolean
   return (
     <div className={cn("space-y-4 leading-relaxed text-gray-700", className)}>
       {[...rule.body, ...((full && rule.more) || [])].map((p) => (
-        <p key={p}>{p}</p>
+        <p key={p}>
+          <Rich text={p} />
+        </p>
       ))}
     </div>
   )
 }
 
-/** The three ways to play the second crab. */
+/** The three ways to play the second crab, each under the monster it's about, framed like the guide cards. */
 export function CrabOptions() {
   return (
-    <dl className="grid gap-8 md:grid-cols-3">
+    <ul className="grid gap-x-6 gap-y-10 md:grid-cols-3">
       {crabOptions.map((o) => (
-        <div key={o.title} className="border-t-2 border-brush pt-4">
-          <dt className="font-medium text-gray-900">{o.title}</dt>
-          <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">{o.when}</dd>
-        </div>
+        <li key={o.title}>
+          <div className="rounded-xl border-2 border-brush/50 bg-paper/60 p-1.5">
+            <div
+              role="img"
+              aria-label={o.art.map((a) => a.alt).join(" and ")}
+              className="relative flex aspect-[16/10] gap-px overflow-hidden rounded-md border border-brush/40 bg-brush/40"
+            >
+              {o.art.map((a) => (
+                <span key={a.src} className="relative flex-1 overflow-hidden bg-gray-900">
+                  <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 340px, 100vw" />
+                </span>
+              ))}
+            </div>
+          </div>
+          <h4 className="mt-4 font-display text-xl font-bold tracking-tight text-gray-900">{o.title}</h4>
+          <p className="mt-1.5 leading-relaxed text-gray-600">
+            <Rich text={o.when} />
+          </p>
+        </li>
       ))}
-    </dl>
+    </ul>
   )
 }
 
