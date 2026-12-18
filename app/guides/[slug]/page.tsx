@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import ChampionHero from "@/components/champion-hero"
+import { GuidePart, Rich } from "@/components/guide-parts"
 import ProBuild from "@/components/pro-build"
 import { championBySlug, championSlug } from "@/lib/champions"
 import { getGuide, guides } from "@/lib/guides"
@@ -60,12 +61,19 @@ export default async function GuidePage({ params }: Props) {
           {guide.chapters.map((ch) => (
             <section key={ch.id} id={ch.id} className="py-9 first:pt-0">
               <h2 className="text-2xl">{ch.title}</h2>
-              {ch.body ? (
-                <div className="mt-4 space-y-4 leading-relaxed text-gray-700">
-                  {ch.body.map((p) => (
-                    <p key={p}>{p}</p>
-                  ))}
-                </div>
+              {ch.summary ? (
+                <>
+                  <p className="mt-3 text-lg leading-snug text-gray-900 sm:text-xl">
+                    <Rich text={ch.summary} />
+                  </p>
+                  {ch.parts && (
+                    <div className="mt-6 space-y-8">
+                      {ch.parts.map((part, i) => (
+                        <GuidePart key={i} part={part} championId={c.id} />
+                      ))}
+                    </div>
+                  )}
+                </>
               ) : (
                 <p className="mt-2 text-gray-500">{ch.about} Not written yet.</p>
               )}

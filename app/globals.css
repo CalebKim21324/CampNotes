@@ -201,3 +201,13 @@
     mask: linear-gradient(to top, transparent 26%, #000 72%);
   }
 }
+
+/* Key terms in guides: a brush-green highlighter stroke, like marked-up camp notes. */
+mark.hl {
+  @apply font-semibold text-gray-900;
+  background: linear-gradient(transparent 56%, rgb(var(--brush) / 0.3) 56%, rgb(var(--brush) / 0.3) 94%, transparent 94%);
+  padding: 0 0.12em;
+  margin: 0 -0.04em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

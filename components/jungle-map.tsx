@@ -93,9 +93,10 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const trail = (start: Start) =>
   "M" + legs[start].flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
 
-export default function JungleMap() {
-  const [start, setStart] = useState<Start>("red")
-  const [jungler, setJungler] = useState(JUNGLERS[0])
+/** With `champion` and `route`, the map shows that one clear and hides the pickers (guides use this). */
+export default function JungleMap({ champion, route }: { champion?: { id: string; name: string }; route?: Start } = {}) {
+  const [start, setStart] = useState<Start>(route ?? "red")
+  const [jungler, setJungler] = useState(champion ?? JUNGLERS[0])
   const [playing, setPlaying] = useState(true)
   const root = useRef<HTMLDivElement>(null)
   const clock = useRef(0)
@@ -325,37 +326,43 @@ export default function JungleMap() {
         </button>
       </div>
 
-      <figcaption className="flex flex-wrap items-center justify-center gap-3">
-        <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
-          {JUNGLERS.map((j) => (
-            <button
-              key={j.id}
-              type="button"
-              aria-label={j.name}
-              aria-pressed={j.id === jungler.id}
-              onClick={() => setJungler(j)}
-              className={cn(
-                "h-8 w-8 overflow-hidden rounded transition",
-                j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
-              )}
-            >
-              <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
-            </button>
-          ))}
-        </div>
-        <Segmented
-          label="Where the clear starts"
-          value={start}
-          onChange={(v) => {
-            clock.current = 0
-            setStart(v)
-          }}
-          options={[
-            { value: "red", label: "Red start" },
-            { value: "blue", label: "Blue start" },
-          ]}
-        />
-      </figcaption>
+      {!(champion && route) && (
+        <figcaption className="flex flex-wrap items-center justify-center gap-3">
+          {!champion && (
+            <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
+              {JUNGLERS.map((j) => (
+                <button
+                  key={j.id}
+                  type="button"
+                  aria-label={j.name}
+                  aria-pressed={j.id === jungler.id}
+                  onClick={() => setJungler(j)}
+                  className={cn(
+                    "h-8 w-8 overflow-hidden rounded transition",
+                    j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
+                  )}
+                >
+                  <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+                </button>
+              ))}
+            </div>
+          )}
+          {!route && (
+            <Segmented
+              label="Where the clear starts"
+              value={start}
+              onChange={(v) => {
+                clock.current = 0
+                setStart(v)
+              }}
+              options={[
+                { value: "red", label: "Red start" },
+                { value: "blue", label: "Blue start" },
+              ]}
+            />
+          )}
+        </figcaption>
+      )}
     </figure>
   )
 }

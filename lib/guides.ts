@@ -1,12 +1,39 @@
+import type { Key, Shard } from "@/lib/guide-data"
+import { naafiri } from "@/lib/written/naafiri"
+import { wukong } from "@/lib/written/wukong"
+
+/**
+ * One piece of a chapter. Text can mark key terms with **double asterisks**; they show highlighted.
+ * Keep text short: a summary line, then a few tight points, with icons doing the rest.
+ */
+export type Part =
+  | { kind: "points"; items: string[] }
+  /** The full clear on the map: "blue" goes top side to bottom (from blue side), "red" bottom to top. */
+  | { kind: "clear"; start: "blue" | "red"; caption: string }
+  /** A route or any other order of steps; the last step is the goal. */
+  | { kind: "steps"; steps: string[] }
+  | { kind: "combo"; keys: (Key | "Auto")[] }
+  /** An item the author builds instead of the usual one (item ids). */
+  | { kind: "swap"; from: string; to: string }
+  /** Item ids in build order. A slot with several items is a choice, each with when to pick it. */
+  | { kind: "build"; slots: { id: string; when?: string }[][]; then?: { label: string; ids: string[] } }
+  | { kind: "runes"; primary: number[]; secondary: number[]; shards: Shard[] }
+  /** `levels` is the ability taken at each level, 1 to 18, like "EQWQQRQEQ...". Leave it out to show only the max order. */
+  | { kind: "skills"; max: Key[]; levels?: string }
+  | { kind: "champions"; label: string; ids: string[] }
+
 /** Champion guides. Chapters stay empty until their author has written them. */
 export interface Chapter {
   id: string
   title: string
   /** What the chapter answers, shown in the outline. */
   about: string
-  /** Paragraphs. Leave undefined until written. */
-  body?: string[]
+  /** The chapter in one or two lines. Leave undefined until written. */
+  summary?: string
+  parts?: Part[]
 }
+
+export type Written = Record<string, Pick<Chapter, "summary" | "parts">>
 
 export interface Guide {
   championId: string
@@ -25,9 +52,16 @@ const outline = (): Chapter[] => [
   { id: "mistakes", title: "Common mistakes", about: "What separates a Diamond game from a Master one." },
 ]
 
+/** Written chapters by champion, from the author's own answers. Everything else stays "Not written yet". */
+const written: Record<string, Written> = { MonkeyKing: wukong, Naafiri: naafiri }
+
 const caleb = { name: "Caleb Kim", rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
-  ids.map((championId) => ({ championId, author, chapters: outline() }))
+  ids.map((championId) => ({
+    championId,
+    author,
+    chapters: outline().map((c) => ({ ...c, ...written[championId]?.[c.id] })),
+  }))
 
 /** Caleb's main champions come first and get the big cards. Champions not listed here are open for one-tricks. */
 export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri"])
@@ -35,4 +69,4 @@ export const moreGuides = by(caleb, ["Gwen", "Aatrox", "Ambessa", "Viego", "Pant
 export const guides = [...mainGuides, ...moreGuides]
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
-export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.body?.length).length
+export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.summary).length

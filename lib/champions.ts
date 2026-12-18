@@ -21,3 +21,6 @@ export const championBySlug = (slug: string) => Object.values(champions).find((c
 export const portraitUrl = (id: string) => `${CDN}/${data.version}/img/champion/${id}.png`
 export const splashUrl = (id: string) => `${CDN}/img/champion/centered/${id}_0.jpg`
 export const itemUrl = (id: string) => `${CDN}/${data.version}/img/item/${id}.png`
+export const spellUrl = (image: string) => `${CDN}/${data.version}/img/spell/${image}`
+/** Rune and shard icons, from the paths in lib/guide-data.ts. */
+export const perkUrl = (icon: string) => `${CDN}/img/${icon}`
