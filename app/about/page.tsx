@@ -60,7 +60,7 @@ function Banner() {
                   {rank.division && ` ${rank.division}`} <span className="tabular-nums">{rank.lp} LP</span>
                 </p>
                 <p className="mt-1.5 text-sm tabular-nums text-gray-700">
-                  Peak {owner.peakLp} LP. {rank.wins}W {rank.losses}L this season, {winRate}% won.
+                  Peak {owner.peakLp} LP. {rank.wins}W {rank.losses}L this season, {winRate}% WR.
                 </p>
                 <p className="mt-1 text-xs text-gray-500">
                   {owner.riotId}, {owner.region} solo queue. Updated {longDate(owner.updated)}.

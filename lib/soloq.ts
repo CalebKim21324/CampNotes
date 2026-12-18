@@ -30,7 +30,11 @@ export interface Soloq {
   rank: string
   patch: string
   lastPatch?: string
+  /** When the list was rebuilt: a full ISO time, or a bare date in files written before times were kept. */
   updated: string
+  /** First and last days its games were played, Eastern time. Missing in files written before they were kept. */
+  from?: string
+  to?: string
   games: number
   champions: SoloqStats[]
 }

@@ -7,6 +7,7 @@ import ItemIcon from "@/components/item-icon"
 import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
+import Updated from "@/components/updated"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
 import { getSlice, recentGames } from "@/lib/pro"
@@ -93,6 +94,7 @@ export default async function ChampionPage({ params }: Props) {
             </tbody>
           </table>
         </div>
+        {soloq && <Updated at={soloq.updated} label="Solo queue updated" every="6 hours" className="mt-4" />}
 
         {pro && (
           <>
@@ -111,7 +113,7 @@ export default async function ChampionPage({ params }: Props) {
                     <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
                       <span className="font-medium text-gray-900">{p.name}</span>
                       <span className="text-sm tabular-nums text-gray-500">
-                        {p.wins} of {p.games} won
+                        {p.games} games, {Math.round((p.wins / p.games) * 100)}% WR
                       </span>
                     </li>
                   ))}

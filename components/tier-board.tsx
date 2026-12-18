@@ -87,11 +87,10 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
         {view === "tiers" && " The green border shows how often a champion is picked or banned."}
       </p>
       {view === "tiers" && (
-        <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5" aria-label="Class badges">
+        <ul className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3" aria-label="Class badges">
           {legend.map((a) => (
-            <li key={`${a.kind}${a.damage ?? ""}`} className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
-              <ClassTag archetype={a} height={17} />
-              {a.damage?.toUpperCase()}
+            <li key={`${a.kind}${a.damage ?? ""}`} className="flex">
+              <ClassTag archetype={a} height={17} withDamage />
             </li>
           ))}
         </ul>
@@ -155,7 +154,7 @@ function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: 
                     <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
                       {c.name}
                     </span>
-                    <span className="mt-0.5 text-xs tabular-nums text-gray-500">{c.winRate.toFixed(decimals)}% won</span>
+                    <span className="mt-0.5 text-xs tabular-nums text-gray-500">{c.winRate.toFixed(decimals)}% WR</span>
                   </Link>
                 </li>
               ))}

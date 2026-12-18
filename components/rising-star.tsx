@@ -29,7 +29,7 @@ export default function RisingStar({ rising }: { rising: Rising }) {
             <span className="text-6xl text-rift-path sm:text-7xl">{pct(star.to)}</span>
           </span>
           <span className="mt-3 block text-sm text-white/85">
-            {caption} Winning {pct(star.winRate)} of games.
+            {caption} {pct(star.winRate)} WR.
           </span>
           {star.note && <span className="mt-2 block max-w-lg text-sm leading-relaxed text-white/85">{star.note}</span>}
         </span>

@@ -117,11 +117,14 @@ export default function ClassTag({
   archetype,
   height = 19,
   onArt,
+  withDamage,
   className,
 }: {
   archetype: Archetype
   height?: number
   onArt?: boolean
+  /** Print AD or AP before the class, as the key on the tier list does. */
+  withDamage?: boolean
   className?: string
 }) {
   const { color, ink } = colorsOf(archetype)
@@ -143,7 +146,7 @@ export default function ClassTag({
           boxShadow: onArt ? `0 0 0 2px ${PAPER}` : undefined,
         }}
       >
-        <span style={{ paddingTop: "0.08em" }}>{labelOf(archetype)}</span>
+        <span style={{ paddingTop: "0.08em" }}>{withDamage && archetype.damage ? `${archetype.damage} ${labelOf(archetype)}` : labelOf(archetype)}</span>
       </span>
       <Weapon kind={archetype.kind} color={color} className="absolute right-0" style={{ top: "-0.54em", width: "1.77em", height: "1.77em" }} />
     </span>

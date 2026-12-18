@@ -3,8 +3,9 @@ import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
+import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
-import { about, day } from "@/lib/format"
+import { day } from "@/lib/format"
 import { getGuide } from "@/lib/guides"
 import { getSlice, updated, type SliceKey } from "@/lib/pro"
 import { soloq } from "@/lib/soloq"
@@ -64,7 +65,7 @@ const soloqSlice = (): BoardSlice | null =>
   soloq && {
     key: "soloq",
     label: "Solo queue",
-    caption: `${soloq.region}, ${soloq.rank}, patch ${soloq.patch}. From ${about(soloq.games)} ranked games.`,
+    caption: `${soloq.games.toLocaleString("en-US")} ranked games${soloq.from && soloq.to ? ` from ${day(soloq.from)} to ${day(soloq.to)}` : ""} in ${soloq.region}, ${soloq.rank}, on patch ${soloq.patch}.`,
     champions: soloq.champions.map(({ id, name, slug, tier, games, winRate, pickRate, banRate, presence }) => ({
       id, name, slug, tier, games, winRate, pickRate, banRate, presence,
       ...shared(id),
@@ -81,7 +82,11 @@ export default async function TierListPage({ params }: Props) {
     <PageTransition id={queue}>
       <>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-          <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
+          <div>
+            <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
+            {queue === "soloq" && soloq && <Updated at={soloq.updated} every="6 hours" className="mt-4" />}
+            {queue === "pro" && <Updated at={updated} className="mt-4" />}
+          </div>
           <nav aria-label="Queue" className="inline-flex rounded-lg border bg-paper/70 p-1 backdrop-blur">
             {queues.map((q) => (
               <Link
@@ -124,13 +129,13 @@ export default async function TierListPage({ params }: Props) {
                   <a className={link} href={soloq.source}>
                     Riot API
                   </a>{" "}
-                  several times a day. A game counts when at least half its players are Emerald or above, and a champion
+                  every 6 hours. A game counts when at least half its players are Emerald or above, and a champion
                   is listed once 0.5% of games have it in the jungle.
                 </p>
                 <p className="mt-3">
                   The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
                   barely count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
-                  or below the average listed jungler. Last updated {day(soloq.updated)}, {soloq.updated.slice(0, 4)}.
+                  or below the average listed jungler.
                 </p>
               </>
             ) : (
@@ -142,7 +147,7 @@ export default async function TierListPage({ params }: Props) {
                   time.
                 </p>
                 <p className="mt-3">
-                  Data covers Worlds and the top leagues in every region. Last updated {day(updated)}, {updated.slice(0, 4)}.
+                  Data covers Worlds and the top leagues in every region.
                 </p>
               </>
             )}

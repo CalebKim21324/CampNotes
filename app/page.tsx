@@ -9,6 +9,7 @@ import PlayersToWatch from "@/components/players-to-watch"
 import RisingStar from "@/components/rising-star"
 import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
+import Updated from "@/components/updated"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
 import { getSoloq, soloq } from "@/lib/soloq"
@@ -66,11 +67,14 @@ export default function Home() {
 
         <section>
           <h2 className="text-3xl sm:text-4xl">{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
-          <p className="mb-9 mt-3 max-w-xl text-gray-500">
-            {soloq
-              ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
-              : `The junglers pros fought over most, across ${pro.games} games.`}
-          </p>
+          <div className="mb-9 mt-3">
+            <p className="max-w-xl text-gray-500">
+              {soloq
+                ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
+                : `The junglers pros fought over most, across ${pro.games} games.`}
+            </p>
+            {soloq && <Updated at={soloq.updated} every="6 hours" className="mt-3" />}
+          </div>
           <STierRow champions={top} />
         </section>
 

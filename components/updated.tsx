@@ -1,0 +1,71 @@
+"use client"
+
+import { useEffect, useState } from "react"
+
+import { cn } from "@/lib/utils"
+
+const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ["day", 86_400_000],
+  ["hour", 3_600_000],
+  ["minute", 60_000],
+]
+/** Data that should refresh every 6 hours looks stale after this long. */
+const STALE_MS = 12 * 3_600_000
+
+/** "3 hours ago" from milliseconds elapsed. */
+function ago(ms: number) {
+  for (const [unit, size] of STEPS) if (ms >= size) return rtf.format(-Math.floor(ms / size), unit)
+  return "just now"
+}
+
+/** "Dec 18, 1:12 AM ET". */
+const exactTime = (d: Date) =>
+  `${d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })} ET`
+
+/**
+ * When a data set was last refreshed. `at` is a full ISO time, or a bare date for data stamped by day.
+ * The page is built ahead of time, so the "3 hours ago" part is worked out in the browser.
+ */
+export default function Updated({
+  at,
+  label = "Updated",
+  every,
+  className,
+}: {
+  at: string
+  label?: string
+  /** How often the data refreshes, like "6 hours", for data updated on a schedule. */
+  every?: string
+  className?: string
+}) {
+  const exact = at.length > 10
+  const time = new Date(exact ? at : `${at}T12:00:00Z`)
+  const [now, setNow] = useState<number | null>(null)
+
+  useEffect(() => {
+    if (!exact) return
+    setNow(Date.now())
+    const timer = setInterval(() => setNow(Date.now()), 60_000)
+    return () => clearInterval(timer)
+  }, [exact])
+
+  const day = time.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: exact ? "America/New_York" : "UTC" })
+  const live = Boolean(every) && exact && (now === null || now - time.getTime() < STALE_MS)
+
+  return (
+    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", className)}>
+      <span className="relative flex size-2 shrink-0" aria-hidden>
+        {live && <span className="absolute inset-0 rounded-full bg-brush opacity-60 motion-safe:animate-ping" />}
+        <span className={cn("relative size-2 rounded-full", live ? "bg-brush" : "bg-gray-400")} />
+      </span>
+      <span className="font-medium text-gray-900">
+        {label}{" "}
+        <time dateTime={at} title={exact ? exactTime(time) : undefined}>
+          {exact ? (now === null ? exactTime(time) : ago(now - time.getTime())) : day}
+        </time>
+      </span>
+      {every && <span className="text-gray-500">Refreshed every {every}</span>}
+    </p>
+  )
+}
