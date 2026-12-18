@@ -96,7 +96,8 @@ export function Points({ items }: { items: string[] }) {
   )
 }
 
-function Steps({ steps }: { steps: string[] }) {
+/** A route or other order of steps; the last one, the goal, is filled in. Also used by the fundamentals. */
+export function Steps({ steps }: { steps: string[] }) {
   return (
     <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm">
       {steps.map((step, i) => (

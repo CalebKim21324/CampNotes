@@ -23,7 +23,7 @@ export const wukong: Written = {
     summary: "Start at a **buff** and full clear, usually from **top side to bottom**. Nothing fancy.",
     parts: [
       { kind: "clear", start: "blue", caption: "Top side to bottom, shown on blue side: **Blue** first, **Krugs** last, then the bottom **scuttle**." },
-      { kind: "points", items: ["**Don't start raptors.** He isn't fast on them, and raptor starts come with a lot of downsides."] },
+      { kind: "points", items: ["**Don't start raptors.** He isn't fast on them, and raptor starts come with [a lot of downsides](/fundamentals#first-camp)."] },
     ],
   },
   builds: {

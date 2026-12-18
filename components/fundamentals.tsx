@@ -1,11 +1,12 @@
 import Image from "next/image"
 import { ArrowLeftRight, Check, X } from "lucide-react"
 
-import { Points } from "@/components/guide-parts"
+import { Points, Steps } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
+import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
-import { itemUrl, spellUrl } from "@/lib/champions"
-import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
+import { getChampion, itemUrl, spellUrl } from "@/lib/champions"
+import { crabOptions, firstCamp, opening, pets, rules, smiteStages, type ChampionGroup, type MapRule, type Rule, type Start } from "@/lib/fundamentals"
 import { cn } from "@/lib/utils"
 
 /** The three jungle pets side by side, each framed in its own in-game color. */
@@ -584,24 +585,48 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
   }
 }
 
-/** One camp's number, drawn against the bigger of the two. */
-function Stat({ label, value, max, unit }: { label: string; value: number; max: number; unit: string }) {
+/** Champions in a row, portrait over name. */
+function ChampionRow({ ids }: { ids: string[] }) {
+  return (
+    <ul className="flex flex-wrap gap-3">
+      {ids.map((id) => (
+        <li key={id} className="flex w-14 flex-col items-center gap-1.5 text-center">
+          <Portrait id={id} size={48} />
+          <span className="text-xs leading-tight text-gray-700">{getChampion(id)?.name ?? id}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Group({ group }: { group: ChampionGroup }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="text-gray-600">{label}</span>
-        <span className="font-display text-lg font-bold tabular-nums tracking-tight text-gray-900">
-          {value} <span className="font-sans text-xs font-normal text-gray-500">{unit}</span>
-        </span>
-      </div>
-      <span aria-hidden className="mt-1.5 block h-2 rounded-sm bg-gray-200">
-        <span className="block h-full rounded-sm bg-brush" style={{ width: `${(value / max) * 100}%` }} />
-      </span>
+      <p className="font-display text-lg font-bold tracking-tight text-gray-900">{group.label}</p>
+      <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">
+        <Rich text={group.text} />
+      </p>
+      <ChampionRow ids={group.ids} />
     </div>
   )
 }
 
-function StartCard({ start, max }: { start: Start; max: { gold: number; xp: number } }) {
+function Checks({ good, items }: { good: boolean; items: string[] }) {
+  return (
+    <ul className="space-y-3.5">
+      {items.map((item) => (
+        <li key={item} className="flex gap-3.5 leading-snug text-gray-700">
+          <Mark good={good} />
+          <span className="pt-0.5">
+            <Rich text={item} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function StartCard({ start }: { start: Start }) {
   return (
     <li className={cn(card, "overflow-hidden", start.standard && "border-brush/60")}>
       <div role="img" aria-label={start.art.map((a) => a.alt).join(" and ")} className="relative flex aspect-[16/7] gap-px bg-gray-900">
@@ -617,40 +642,19 @@ function StartCard({ start, max }: { start: Start; max: { gold: number; xp: numb
         </span>
       </div>
       <div className={cn(pad, "space-y-7")}>
-        <div className="space-y-3.5">
-          <Stat label="Gold" value={start.gold} max={max.gold} unit="gold" />
-          <Stat label="Experience" value={start.xp} max={max.xp} unit="XP" />
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="text-gray-600">Back after</span>
-            <span className="font-display text-lg font-bold tabular-nums tracking-tight text-gray-900">{start.respawn}</span>
-          </div>
-        </div>
-        {[
-          { good: true, items: start.good },
-          { good: false, items: start.bad },
-        ].map((list) => (
-          <ul key={String(list.good)} className="space-y-3.5">
-            {list.items.map((item) => (
-              <li key={item} className="flex gap-3.5 leading-snug text-gray-700">
-                <Mark good={list.good} />
-                <span className="pt-0.5">
-                  <Rich text={item} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        ))}
+        <Steps steps={start.route} />
+        <Checks good items={start.good} />
+        <Checks good={false} items={start.bad} />
       </div>
     </li>
   )
 }
 
-/** Buff start against raptor start: what each camp gives, and what each start wins and costs. */
+const subhead = "font-display text-xl font-bold tracking-tight text-gray-900 sm:text-2xl"
+
+/** Buff start against raptor start: what each one wins and costs, who starts raptors, and how it goes wrong. */
 export function FirstCampSection({ n }: { n: number }) {
-  const max = {
-    gold: Math.max(...firstCamp.starts.map((s) => s.gold)),
-    xp: Math.max(...firstCamp.starts.map((s) => s.xp)),
-  }
+  const { risk, scenario } = firstCamp
   return (
     <section id={firstCamp.id}>
       <SectionNumber n={n} draft={firstCamp.draft} />
@@ -658,15 +662,74 @@ export function FirstCampSection({ n }: { n: number }) {
       <p className="mb-8 mt-3 max-w-2xl text-lg leading-snug text-gray-700">
         <Rich text={firstCamp.summary} />
       </p>
+
       <ul className="grid items-start gap-4 md:grid-cols-2">
         {firstCamp.starts.map((s) => (
-          <StartCard key={s.name} start={s} max={max} />
+          <StartCard key={s.name} start={s} />
         ))}
       </ul>
-      <p className={cn(card, pad, "mt-4 leading-relaxed text-gray-700")}>
-        <Rich text={firstCamp.when} />
+
+      <h4 className={cn(subhead, "mb-5 mt-14")}>Who starts raptors</h4>
+      <div className="grid gap-4 md:grid-cols-2">
+        {firstCamp.who.map((g) => (
+          <div key={g.label} className={cn(card, pad)}>
+            <Group group={g} />
+          </div>
+        ))}
+      </div>
+
+      <div className={cn(card, pad, "mt-14 border-gray-300")}>
+        <h4 className={subhead}>{risk.title}</h4>
+        <p className="mt-2 max-w-2xl leading-relaxed text-gray-700">
+          <Rich text={risk.summary} />
+        </p>
+        <div className="mt-7 grid gap-8 md:grid-cols-2">
+          {risk.groups.map((g) => (
+            <Group key={g.label} group={g} />
+          ))}
+        </div>
+        <div className="mt-8 border-t pt-6">
+          <Points items={risk.points} />
+        </div>
+      </div>
+
+      <h4 className={cn(subhead, "mb-5 mt-14")}>{scenario.title}</h4>
+      <p className={cn(card, pad, "leading-relaxed text-gray-700")}>
+        <Rich text={scenario.setup} />
       </p>
-      <p className="mt-3 text-xs text-gray-500">Gold and XP from the League of Legends Wiki, at monster level 1, before your pet&apos;s bonus.</p>
+      <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className={cn(card, pad)}>
+          <p className="text-sm font-semibold text-gray-500">Go back to raptors</p>
+          <p className="mt-3 flex gap-3.5 leading-snug text-gray-700">
+            <Mark good={false} />
+            <span className="pt-0.5">
+              <Rich text={scenario.stay} />
+            </span>
+          </p>
+        </div>
+        <div className={cn(card, pad)}>
+          <p className="text-sm font-semibold text-gray-500">Gank bot</p>
+          <dl className="mt-3 space-y-4">
+            {[
+              { label: "Best case", text: scenario.best },
+              { label: "Worst case", text: scenario.worst },
+            ].map((o) => (
+              <div key={o.label} className="flex gap-3.5">
+                <Mark good={false} />
+                <div className="leading-snug">
+                  <dt className="font-semibold text-gray-900">{o.label}</dt>
+                  <dd className="mt-0.5 text-gray-700">
+                    <Rich text={o.text} />
+                  </dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+      <p className="mt-4 rounded-xl border-2 border-brush/50 bg-brush/10 p-6 leading-relaxed text-gray-900 sm:p-7">
+        <Rich text={scenario.lesson} />
+      </p>
     </section>
   )
 }

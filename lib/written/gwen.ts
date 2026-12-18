@@ -1,20 +1,19 @@
 import type { Written } from "@/lib/guides"
 
 /**
- * Gwen, a DRAFT (2026-12-18): a generic write-up for Caleb to correct and add his own take to. It is listed in
- * `drafts` in lib/guides.ts, so it only shows in previews (lib/drafts.ts). Her kit is from Riot's Data Dragon
- * tooltips for 16.24.1. Runes, items, spells and skill order are the most common picks in the site's own NA
+ * Gwen, researched for Caleb and approved by him on 2026-12-18, with his note that she's weak until her first or
+ * second item. Her kit is from Riot's Data Dragon tooltips for 16.24.1. Runes, items, spells and skill order are the most common picks in the site's own NA
  * Emerald+ solo queue data for patch 26.24 (42 games), so check them again as more games come in.
  */
 export const gwen: Written = {
   "win-condition": {
-    summary: "A **scaling skirmisher**: farm to **level 6** and **Dusk and Dawn**, then win fights inside your **Hallowed Mist**.",
+    summary: "A **scaling skirmisher**: farm safely until your **first or second item**, then win fights inside your **Hallowed Mist**.",
     parts: [
       {
         kind: "points",
         items: [
-          "**Weak before 6.** She has no crowd control until R, so the early game is about **farming** and **not losing**.",
-          "**Level 6** and **Dusk and Dawn** are your first big spikes. From there, look for **skirmishes**.",
+          "**Weak until her first or second item.** Before that she's **extremely underwhelming**: farm safely and don't force fights.",
+          "**No crowd control until R.** Don't count on early ganks.",
           "**Hallowed Mist (W)** makes you untargetable to anyone **outside it**. Ranged champions have to walk in to hit you.",
           "She **scales hard**: every item makes **Q** and **R** hit harder.",
         ],
@@ -32,6 +31,7 @@ export const gwen: Written = {
           "**Every auto adds a stack**, up to 4. Q then snips **six times** instead of two.",
           "Keep the big monster in the **center** of Q: the center deals **true damage**.",
           "**E** gives attack speed and range, and its **first hit refunds** part of the cooldown, so it's up for every camp.",
+          "Some Gwen players **start raptors** for tempo, since she can't gank before 6 anyway. Know [the risks](/fundamentals#first-camp) first.",
         ],
       },
     ],

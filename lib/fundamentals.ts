@@ -244,27 +244,36 @@ export interface Start {
   name: string
   camp: string
   art: Option["art"]
-  /** From the League of Legends Wiki, at monster level 1, before your pet's bonus. */
-  gold: number
-  xp: number
-  respawn: string
+  /** The first camps in order; the last step is where it leads. */
+  route: string[]
   good: string[]
   bad: string[]
   /** The usual start, framed in the theme color. */
   standard?: boolean
 }
 
+/** Champions, as Data Dragon ids, under a label. */
+export interface ChampionGroup {
+  label: string
+  text: string
+  ids: string[]
+}
+
+/** Buff start against raptor start, in Caleb's words (2026-12-18). */
 export const firstCamp: {
   id: "first-camp"
   title: string
   summary: string
   starts: Start[]
-  when: string
+  who: ChampionGroup[]
+  risk: { title: string; summary: string; groups: ChampionGroup[]; points: string[] }
+  scenario: { title: string; setup: string; stay: string; best: string; worst: string; lesson: string }
   draft?: boolean
 } = {
   id: "first-camp",
   title: "Buff start or raptor start?",
-  summary: "Both spawn at **0:55**. A buff start is the default; a raptor start trades **safety and gank timings** for **faster respawns**.",
+  summary:
+    "Both spawn at **0:55**, and either one gets you **level 2**. A buff start is **safe and simple**. A raptor start buys **tempo**, but ties you to your raptors.",
   starts: [
     {
       name: "Buff start",
@@ -273,39 +282,67 @@ export const firstCamp: {
         { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
         { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
       ],
-      gold: 90,
-      xp: 95,
-      respawn: "5:00",
+      route: ["Red", "Krugs", "Raptors", "Wolves", "Gromp", "Blue"],
       good: [
-        "**More gold and XP** from your first camp.",
-        "**The buff carries your clear**: Red adds damage to your attacks, Blue gives mana and ability haste.",
-        "**A full clear ends on the other side**, in time for the first crabs at **2:55**.",
+        "**Reliable and safe.** It gives the enemy nothing to punish.",
+        "**Simple pathing**: one direction, no confusing route.",
+        "**Free after your clear** to go wherever the game needs you.",
       ],
-      bad: [
-        "**Easy to read.** Most junglers start this way, so one sighting gives away your route.",
-        "**Your small camps come back later**, since they die later in the clear.",
-      ],
+      bad: ["**Slower tempo.** Your camps come back later than after a raptor start."],
       standard: true,
     },
     {
       name: "Raptor start",
       camp: "Crimson Raptor and five Raptors",
       art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor and Raptors", position: "55% 45%" }],
-      gold: 75,
-      xp: 70,
-      respawn: "2:15",
+      route: ["Raptors", "Red", "Krugs", "Gank or recall"],
       good: [
-        "**Raptors come back sooner**, and so do the camps you take right after them.",
-        "**A quick three-camp route**: Raptors, Red, Krugs, then **recall** for an early item.",
+        "**Faster tempo.** By the time you finish your clear and scuttle, your raptors are **almost back**.",
+        "**A level 3 gank**, top or bot. Laners expect a **level 4** full clear, so it catches them off guard.",
+        "**An early recall** when there's no gank angle: a **Long Sword** and a **Control Ward**. You still make it to scuttle in time, an item ahead.",
       ],
       bad: [
-        "**Spotted right away.** Warding their raptors is standard now, so a raptor start often shows them your route.",
-        "**Less gold and XP**, and **no buff** to help with the next camp.",
-        "**Built for a leash.** It used to lean on help from mid, and laners rarely leash now.",
-        "**Fewer gank timings**: an early recall leaves your lanes alone for longer.",
+        "**Tied to your raptors.** To use the faster respawn, you have to go **straight back** to them.",
+        "**No room to help lanes**: a bot gank, a good recall timing, even a quick play mid.",
+        "**Your raptors get stolen.** They're warded almost every game, so the enemy knows where you started.",
       ],
     },
   ],
-  when: "Raptors make sense on **champions with fast area clears** that want an **early recall** for an item.",
-  draft: true,
+  who: [
+    {
+      label: "Tempo farmers",
+      text: "Weak in early skirmishes and bad at ganking before 6, so they **only care about clearing**.",
+      ids: ["Shyvana", "Lillia", "Gwen"],
+    },
+    {
+      label: "Early recall",
+      text: "Fast on raptors. A **Long Sword** before scuttle wins **1v1s, 2v2s and 3v3s** there.",
+      ids: ["LeeSin", "Qiyana"],
+    },
+  ],
+  risk: {
+    title: "The biggest risk: stolen raptors",
+    summary: "Your raptors are warded, so they know you'll come back. **The higher the elo, the more often they're waiting.**",
+    groups: [
+      { label: "Their jungler is an early bully", text: "They'll invade, and win the fight.", ids: ["LeeSin", "Graves", "Elise", "Rengar"] },
+      {
+        label: "Your mid can't contest early",
+        text: "Their mid pushes in and **joins the invade**.",
+        ids: ["Viktor", "Veigar", "AurelionSol", "Kassadin"],
+      },
+    ],
+    points: [
+      "**Steal theirs back** if you can: it's the right play. But if their **support defends** or your mid has **no priority**, it's risky and can wreck your tempo.",
+      "**Start at a buff, and there's nothing to invade.** Your raptors won't be back in time for them.",
+    ],
+  },
+  scenario: {
+    title: "When bot lane needs you",
+    setup: "You started raptors, finished your clear and took scuttle. Your raptors are about to come back. Then **bot lane starts a fight**, with a perfect gank angle.",
+    stay: "You keep your tempo, but **bot lane fights without you**.",
+    best: "**One or two kills.** But their jungler took the other scuttle and **your raptors**: a lasting **XP lead**, and they hit **level 6 first**.",
+    worst: "**They Flash away.** No kill, nothing, and when you recall, your **raptors are gone** too.",
+    lesson:
+      "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. Start at a buff, and you're free to take that gank.",
+  },
 }
