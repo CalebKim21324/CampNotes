@@ -1,10 +1,11 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Barlow_Condensed, Hanken_Grotesk, Platypi } from "next/font/google"
 import Link from "next/link"
 import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
 import Canopy from "@/components/canopy"
+import Logo from "@/components/logo"
 import Navbar from "@/components/navbar"
 import Search, { type SearchEntry } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
@@ -29,7 +30,38 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Camp Notes", type: "website" },
 }
 
+// The browser's own bars on phones match the page (the theme follows the system unless the toggle overrides it).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fdfefc" },
+    { media: "(prefers-color-scheme: dark)", color: "#090c0a" },
+  ],
+}
+
 const footerLink = "underline underline-offset-2 hover:text-gray-900"
+
+/** Every page in one place. Phones have no room for About in the top bar, so this is where they find it. */
+const footerNav = [
+  {
+    title: "Tier lists",
+    links: [...(soloq ? [{ href: "/tierlist/soloq", label: "Solo queue" }] : []), { href: "/tierlist/pro", label: "Pro play" }],
+  },
+  {
+    title: "Learn",
+    links: [
+      { href: "/guides", label: "Champion guides" },
+      { href: "/fundamentals", label: "Fundamentals" },
+    ],
+  },
+  {
+    title: "Camp Notes",
+    links: [
+      { href: "/about", label: "About" },
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
+    ],
+  },
+]
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const entries: SearchEntry[] = roster.map((c) => ({
@@ -53,45 +85,64 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Navbar />
           <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
           <footer className="border-t bg-paper/60">
-            <div className="mx-auto max-w-5xl space-y-3 px-5 py-10 text-xs leading-relaxed text-gray-500 sm:px-8">
-              <p>
-                Pro match data from{" "}
-                <a className={footerLink} href="https://lol.fandom.com">
-                  Leaguepedia
-                </a>
-                , licensed{" "}
-                <a className={footerLink} href="https://creativecommons.org/licenses/by-sa/3.0/">
-                  CC BY-SA 3.0
-                </a>
-                .{" "}
-                {soloq && (
-                  <>
-                    Solo queue stats from the{" "}
-                    <a className={footerLink} href={soloq.source}>
-                      Riot API
-                    </a>
-                    .{" "}
-                  </>
-                )}
-                Built by{" "}
-                <Link className={footerLink} href="/about">
-                  Caleb Kim
-                </Link>
-                . See the{" "}
-                <Link className={footerLink} href="/terms">
-                  Terms
-                </Link>{" "}
-                and{" "}
-                <Link className={footerLink} href="/privacy">
-                  Privacy Policy
-                </Link>
-                .
-              </p>
-              <p className="max-w-3xl">
-                Camp Notes isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
-                anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
-                properties are trademarks or registered trademarks of Riot Games, Inc.
-              </p>
+            <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-14">
+              <div className="flex flex-col gap-10 md:flex-row md:justify-between">
+                <div className="max-w-xs">
+                  <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
+                    <Logo className="h-5 w-5 text-brush" />
+                    <span className="font-display text-base font-bold tracking-tight">Camp Notes</span>
+                  </Link>
+                  <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
+                </div>
+                <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-8 text-sm sm:grid-cols-3">
+                  {footerNav.map((group) => (
+                    <div key={group.title}>
+                      <p className="font-medium text-gray-900">{group.title}</p>
+                      <ul className="mt-3 space-y-2.5">
+                        {group.links.map((l) => (
+                          <li key={l.href}>
+                            <Link href={l.href} className="text-gray-500 transition-colors hover:text-gray-900">
+                              {l.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </nav>
+              </div>
+              <div className="mt-12 space-y-3 border-t pt-8 text-xs leading-relaxed text-gray-500">
+                <p>
+                  Pro match data from{" "}
+                  <a className={footerLink} href="https://lol.fandom.com">
+                    Leaguepedia
+                  </a>
+                  , licensed{" "}
+                  <a className={footerLink} href="https://creativecommons.org/licenses/by-sa/3.0/">
+                    CC BY-SA 3.0
+                  </a>
+                  .{" "}
+                  {soloq && (
+                    <>
+                      Solo queue stats from the{" "}
+                      <a className={footerLink} href={soloq.source}>
+                        Riot API
+                      </a>
+                      .{" "}
+                    </>
+                  )}
+                  Built by{" "}
+                  <Link className={footerLink} href="/about">
+                    Caleb Kim
+                  </Link>
+                  .
+                </p>
+                <p className="max-w-3xl">
+                  Camp Notes isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
+                  anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
+                  properties are trademarks or registered trademarks of Riot Games, Inc.
+                </p>
+              </div>
             </div>
           </footer>
           <Search entries={entries} />

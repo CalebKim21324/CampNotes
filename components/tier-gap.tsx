@@ -18,7 +18,8 @@ const column = (t: Tier) => TIERS.indexOf(t) + 1
 const dot = "relative z-10 flex h-8 w-8 items-center justify-center justify-self-center rounded font-display text-sm font-bold"
 const soloDot = "border-2 border-gray-900 bg-paper text-gray-900"
 const proDot = "bg-brushink text-paper"
-const grid = "grid grid-cols-[minmax(104px,1.1fr)_repeat(5,minmax(34px,1fr))] items-center"
+// The name column fits a portrait, a two-word name and its class badge on one line from the sm breakpoint.
+const grid = "grid grid-cols-[minmax(104px,1.1fr)_repeat(5,minmax(34px,1fr))] items-center sm:grid-cols-[minmax(236px,1.6fr)_repeat(5,minmax(34px,1fr))]"
 
 /** Each champion's solo queue tier and pro tier on one scale, joined by a line. */
 export default function TierGap({ gaps }: { gaps: Gap[] }) {
@@ -42,7 +43,7 @@ export default function TierGap({ gaps }: { gaps: Gap[] }) {
                 className="group flex items-center gap-3 text-sm font-medium text-gray-900 underline-offset-4 hover:underline sm:text-base"
               >
                 <Portrait id={g.id} size={40} className="max-sm:hidden" />
-                {g.name}
+                <span className="whitespace-nowrap">{g.name}</span>
                 <ClassTag archetype={archetypeOf(g.id)} height={18} className="max-sm:hidden" />
               </Link>
               <span

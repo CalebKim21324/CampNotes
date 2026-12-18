@@ -12,7 +12,7 @@ import TierGap, { type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
-import { getSoloq, soloq } from "@/lib/soloq"
+import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import { TIERS } from "@/lib/tiers"
 
 /** Champions whose solo queue and pro tiers are furthest apart. */
@@ -73,9 +73,19 @@ export default function Home() {
                 ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
                 : `The junglers pros fought over most, across ${pro.games} games.`}
             </p>
-            {soloq && <Updated at={soloq.updated} every="6 hours" className="mt-3" />}
+            {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3" />}
           </div>
           <STierRow champions={top} />
+        </section>
+
+        {/* Right after the tier list, in the same order as the two buttons above. */}
+        <section>
+          <h2 className="text-3xl sm:text-4xl">Guides from someone who plays them</h2>
+          <p className="mb-10 mt-3 max-w-xl text-gray-500">
+            Nine champions, covered in depth by a Master jungler.
+          </p>
+          <GuideCards />
+          <OneTrickCall />
         </section>
 
         {rising && (
@@ -85,6 +95,16 @@ export default function Home() {
               {rising.intro}
             </p>
             <RisingStar rising={rising} />
+          </section>
+        )}
+
+        {gaps.length > 0 && (
+          <section>
+            <h2 className="text-3xl sm:text-4xl">Where pros and solo queue disagree</h2>
+            <p className="mb-9 mt-3 max-w-xl text-gray-500">
+              The junglers whose tier changes most between the two.
+            </p>
+            <TierGap gaps={gaps} />
           </section>
         )}
 
@@ -101,25 +121,6 @@ export default function Home() {
           >
             See the first six minutes on a timeline
           </Link>
-        </section>
-
-        {gaps.length > 0 && (
-          <section>
-            <h2 className="text-3xl sm:text-4xl">Where pros and solo queue disagree</h2>
-            <p className="mb-9 mt-3 max-w-xl text-gray-500">
-              The junglers whose tier changes most between the two.
-            </p>
-            <TierGap gaps={gaps} />
-          </section>
-        )}
-
-        <section>
-          <h2 className="text-3xl sm:text-4xl">Guides from someone who plays them</h2>
-          <p className="mb-10 mt-3 max-w-xl text-gray-500">
-            Nine champions, covered in depth by a Master jungler.
-          </p>
-          <GuideCards />
-          <OneTrickCall />
         </section>
 
         <section>
