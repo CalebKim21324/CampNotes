@@ -7,6 +7,7 @@ import ItemIcon from "@/components/item-icon"
 import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
+import SoloqBuild from "@/components/soloq-build"
 import Updated from "@/components/updated"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
@@ -95,6 +96,8 @@ export default async function ChampionPage({ params }: Props) {
           </table>
         </div>
         {soloq && <Updated at={soloq.updated} label="Solo queue updated" every="6 hours" className="mt-4" />}
+
+        <SoloqBuild championId={c.id} name={c.name} />
 
         {pro && (
           <>

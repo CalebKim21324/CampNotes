@@ -16,26 +16,67 @@ export { Rich }
 const Arrow = () => <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-gray-400" />
 const Heading = ({ children }: { children: React.ReactNode }) => <h3 className="text-base">{children}</h3>
 
-/** Rune art is drawn for Riot's dark client, so it sits on a dark tile. */
-function PerkTile({ icon, name, size }: { icon: string; name: string; size: number }) {
+/** Rune art is drawn for Riot's dark client, so it sits on a dark tile. Champion pages use it too. */
+export function RuneTile({ src, name, size }: { src: string; name: string; size: number }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-md bg-black" style={{ width: size, height: size }}>
-      <Image src={perkUrl(icon)} alt={name} width={size} height={size} className="h-[82%] w-[82%]" />
+    <span className="grid shrink-0 place-items-center rounded-md bg-black" style={{ width: size, height: size }} title={name}>
+      {src && <Image src={src} alt={name} width={size} height={size} className="h-[82%] w-[82%]" />}
+    </span>
+  )
+}
+
+const PerkTile = ({ icon, name, size }: { icon: string; name: string; size: number }) => (
+  <RuneTile src={perkUrl(icon)} name={name} size={size} />
+)
+
+/** An ability icon with its key in the corner. Champion pages use it too. */
+export function AbilityTile({ label, name, src, size = 40 }: { label: Key; name?: string; src?: string; size?: number }) {
+  return (
+    <span className="relative block shrink-0" style={{ width: size, height: size }} title={name ? `${label}: ${name}` : label}>
+      <span className="block h-full w-full overflow-hidden rounded-md bg-gray-900">
+        {src && <Image src={src} alt={name ?? label} width={size} height={size} className="scale-[1.08]" />}
+      </span>
+      <span className="absolute -bottom-1 -right-1 rounded-[4px] bg-paper px-1 text-[11px] font-semibold leading-4 text-gray-900 shadow-[0_0_0_1px_rgb(var(--gray-200))]">
+        {label}
+      </span>
     </span>
   )
 }
 
 function SpellIcon({ championId, spell, size = 40 }: { championId: string; spell: Key; size?: number }) {
   const s = SPELLS[championId]?.[spell]
+  return <AbilityTile label={spell} name={s?.name} src={s && spellUrl(s.image)} size={size} />
+}
+
+/** Which ability was taken at each level, one column per level. Champion pages use it too. */
+export function LevelGrid({ levels }: { levels: string }) {
   return (
-    <span className="relative block shrink-0" style={{ width: size, height: size }} title={s ? `${spell}: ${s.name}` : spell}>
-      <span className="block h-full w-full overflow-hidden rounded-md bg-gray-900">
-        {s && <Image src={spellUrl(s.image)} alt={s.name} width={size} height={size} className="scale-[1.08]" />}
-      </span>
-      <span className="absolute -bottom-1 -right-1 rounded-[4px] bg-paper px-1 text-[11px] font-semibold leading-4 text-gray-900 shadow-[0_0_0_1px_rgb(var(--gray-200))]">
-        {spell}
-      </span>
-    </span>
+    <div
+      className="grid gap-[3px] text-[10px] sm:text-[11px]"
+      style={{ gridTemplateColumns: `1.5rem repeat(${levels.length}, minmax(0, 1fr))` }}
+      role="table"
+      aria-label="Ability taken at each level"
+    >
+      {(["Q", "W", "E", "R"] as Key[]).map((key) => (
+        <Fragment key={key}>
+          <span role="rowheader" className="grid place-items-center font-semibold text-gray-900">
+            {key}
+          </span>
+          {[...levels].map((taken, level) => (
+            <span
+              key={level}
+              role="cell"
+              className={cn(
+                "grid aspect-square place-items-center rounded-[3px] tabular-nums",
+                taken === key ? "bg-brush font-semibold text-white" : "bg-gray-100",
+              )}
+            >
+              {taken === key ? level + 1 : ""}
+            </span>
+          ))}
+        </Fragment>
+      ))}
+    </div>
   )
 }
 
@@ -252,30 +293,8 @@ function Skills({ championId, max, levels }: { championId: string; max: Key[]; l
         ))}
       </div>
       {levels && (
-        <div
-          className="mt-5 grid grid-cols-[1.5rem_repeat(18,minmax(0,1fr))] gap-[3px] text-[10px] sm:text-[11px]"
-          role="table"
-          aria-label="Ability taken at each level"
-        >
-          {(["Q", "W", "E", "R"] as Key[]).map((key) => (
-            <Fragment key={key}>
-              <span role="rowheader" className="grid place-items-center font-semibold text-gray-900">
-                {key}
-              </span>
-              {[...levels].map((taken, level) => (
-                <span
-                  key={level}
-                  role="cell"
-                  className={cn(
-                    "grid aspect-square place-items-center rounded-[3px] tabular-nums",
-                    taken === key ? "bg-brush font-semibold text-white" : "bg-gray-100",
-                  )}
-                >
-                  {taken === key ? level + 1 : ""}
-                </span>
-              ))}
-            </Fragment>
-          ))}
+        <div className="mt-5">
+          <LevelGrid levels={levels} />
         </div>
       )}
     </div>
