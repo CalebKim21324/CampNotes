@@ -3,7 +3,7 @@ import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
-import { getChampion } from "@/lib/champions"
+import { archetypeOf } from "@/lib/archetypes"
 import { about, day } from "@/lib/format"
 import { getGuide } from "@/lib/guides"
 import { getSlice, updated, type SliceKey } from "@/lib/pro"
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-const shared = (id: string) => ({ role: getChampion(id).tags[0], hasGuide: Boolean(getGuide(id)) })
+const shared = (id: string) => ({ archetype: archetypeOf(id), hasGuide: Boolean(getGuide(id)) })
 
 /** Only what the board renders, so the client bundle doesn't carry the full data. */
 function proSlice(key: SliceKey): BoardSlice {

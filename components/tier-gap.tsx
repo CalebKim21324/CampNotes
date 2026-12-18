@@ -1,6 +1,8 @@
 import Link from "next/link"
 
+import ClassTag from "@/components/class-tag"
 import Portrait from "@/components/portrait"
+import { archetypeOf } from "@/lib/archetypes"
 import { TIERS, type Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
 
@@ -41,6 +43,7 @@ export default function TierGap({ gaps }: { gaps: Gap[] }) {
               >
                 <Portrait id={g.id} size={40} className="max-sm:hidden" />
                 {g.name}
+                <ClassTag archetype={archetypeOf(g.id)} height={18} className="max-sm:hidden" />
               </Link>
               <span
                 aria-hidden="true"

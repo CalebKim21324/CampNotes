@@ -4,10 +4,12 @@ import { useMemo, useState } from "react"
 import Link from "next/link"
 import { ArrowDown, ArrowUp } from "lucide-react"
 
+import ClassTag from "@/components/class-tag"
 import ItemIcon from "@/components/item-icon"
 import Logo from "@/components/logo"
 import Portrait from "@/components/portrait"
 import Segmented from "@/components/segmented"
+import { KINDS, type Archetype } from "@/lib/archetypes"
 import { TIERS, type Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
 
@@ -15,7 +17,7 @@ export interface BoardChampion {
   id: string
   name: string
   slug: string
-  role: string
+  archetype: Archetype
   tier: Tier
   games: number
   winRate: number
@@ -33,14 +35,6 @@ export interface BoardSlice {
   champions: BoardChampion[]
 }
 
-const CLASSES = [
-  { tag: "Fighter", label: "Fighters" },
-  { tag: "Assassin", label: "Assassins" },
-  { tag: "Tank", label: "Tanks" },
-  { tag: "Mage", label: "Mages" },
-  { tag: "Marksman", label: "Marksmen" },
-]
-
 // Portraits shrink down the tiers, so the board reads at a glance.
 const SIZES: Record<Tier, number> = { S: 104, A: 84, B: 76, C: 68, D: 62 }
 
@@ -49,7 +43,11 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
   const [view, setView] = useState<"tiers" | "table">("tiers")
   const [role, setRole] = useState("All")
   const slice = slices.find((s) => s.key === key)!
-  const champions = role === "All" ? slice.champions : slice.champions.filter((c) => c.role === role)
+  const champions = role === "All" ? slice.champions : slice.champions.filter((c) => c.archetype.kind === role)
+  // One badge per class and damage type on this list, for the key.
+  const legend = [...new Map(slice.champions.map((c) => [`${c.archetype.kind}${c.archetype.damage ?? ""}`, c.archetype])).values()].sort(
+    (a, b) => KINDS.findIndex((k) => k.kind === a.kind) - KINDS.findIndex((k) => k.kind === b.kind) || (a.damage ?? "").localeCompare(b.damage ?? ""),
+  )
 
   return (
     <div className="mt-8">
@@ -80,7 +78,7 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
           onChange={setRole}
           options={[
             { value: "All", label: "All classes" },
-            ...CLASSES.filter(({ tag }) => slice.champions.some((c) => c.role === tag)).map(({ tag, label }) => ({ value: tag, label })),
+            ...KINDS.filter(({ kind }) => slice.champions.some((c) => c.archetype.kind === kind)).map(({ kind, plural }) => ({ value: kind, label: plural })),
           ]}
         />
       </div>
@@ -88,6 +86,16 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
         {slice.caption}
         {view === "tiers" && " The green border shows how often a champion is picked or banned."}
       </p>
+      {view === "tiers" && (
+        <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2.5" aria-label="Class badges">
+          {legend.map((a) => (
+            <li key={`${a.kind}${a.damage ?? ""}`} className="flex items-center gap-1.5 text-xs font-medium text-gray-500">
+              <ClassTag archetype={a} height={17} />
+              {a.damage?.toUpperCase()}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {view === "tiers" ? (
         <Tiers key={`${key}${role}`} champions={champions} decimals={decimals} />
@@ -131,8 +139,14 @@ function Tiers({ champions, decimals }: { champions: BoardChampion[]; decimals: 
                   <Link href={`/champions/${c.slug}`} className="group flex flex-col items-center text-center sm:px-1.5">
                     <span className="relative">
                       <Portrait id={c.id} size={SIZES[tier]} ring={c.presence} index={index++} className="max-sm:[zoom:0.74]" />
+                      <ClassTag
+                        archetype={c.archetype}
+                        height={top ? 19 : 17}
+                        onArt
+                        className="absolute -bottom-1.5 -right-2.5 max-sm:[zoom:0.8]"
+                      />
                       {c.hasGuide && (
-                        <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded border-2 border-paper bg-brushink text-paper">
+                        <span className="absolute -left-1 -top-1 flex h-6 w-6 items-center justify-center rounded border-2 border-paper bg-brushink text-paper max-sm:[zoom:0.8]">
                           <Logo className="h-3 w-3" />
                           <span className="sr-only">Has a guide</span>
                         </span>
@@ -221,6 +235,7 @@ function Table({ champions }: { champions: BoardChampion[] }) {
                 >
                   <Portrait id={c.id} size={40} />
                   {c.name}
+                  <ClassTag archetype={c.archetype} height={18} />
                 </Link>
               </td>
               <td

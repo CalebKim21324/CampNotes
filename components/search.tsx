@@ -5,6 +5,9 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Command } from "cmdk"
 
+import ClassTag from "@/components/class-tag"
+import type { Archetype } from "@/lib/archetypes"
+
 const OPEN = "open-search"
 export const openSearch = () => window.dispatchEvent(new Event(OPEN))
 
@@ -12,6 +15,7 @@ export interface SearchEntry {
   name: string
   href: string
   portrait: string
+  archetype: Archetype
   hint?: string
 }
 
@@ -67,7 +71,10 @@ export default function Search({ entries }: { entries: SearchEntry[] }) {
             <span className="h-8 w-8 overflow-hidden rounded bg-gray-100">
               <Image src={e.portrait} alt="" width={32} height={32} className="scale-[1.14]" />
             </span>
-            <span className="flex-1">{e.name}</span>
+            <span className="flex flex-1 items-center gap-2">
+              {e.name}
+              <ClassTag archetype={e.archetype} height={17} />
+            </span>
             {e.hint && <span className="text-xs text-gray-500">{e.hint}</span>}
           </Command.Item>
         ))}

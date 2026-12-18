@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Hanken_Grotesk, Platypi } from "next/font/google"
+import { Barlow_Condensed, Hanken_Grotesk, Platypi } from "next/font/google"
 import Link from "next/link"
 import { ThemeProvider } from "next-themes"
 
@@ -7,6 +7,7 @@ import "./globals.css"
 import Canopy from "@/components/canopy"
 import Navbar from "@/components/navbar"
 import Search, { type SearchEntry } from "@/components/search"
+import { archetypeOf } from "@/lib/archetypes"
 import { portraitUrl } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
 import { roster } from "@/lib/roster"
@@ -14,6 +15,8 @@ import { soloq } from "@/lib/soloq"
 
 const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" })
 const display = Platypi({ subsets: ["latin"], weight: ["700"], variable: "--font-display" })
+// Only the class badges use it.
+const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
 const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
 
@@ -30,13 +33,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     name: c.name,
     href: `/champions/${c.slug}`,
     portrait: portraitUrl(c.id),
+    archetype: archetypeOf(c.id),
     hint: getGuide(c.id) ? "Guide" : undefined,
   }))
 
   return (
     <html
       lang="en"
-      className={`${body.variable} ${display.variable}`}
+      className={`${body.variable} ${display.variable} ${tough.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

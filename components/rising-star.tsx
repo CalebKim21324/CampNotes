@@ -1,7 +1,9 @@
 import Link from "next/link"
 
+import ClassTag from "@/components/class-tag"
 import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
+import { archetypeOf } from "@/lib/archetypes"
 import type { Rising } from "@/lib/rising"
 
 const pct = (n: number) => `${n.toFixed(1)}%`
@@ -18,6 +20,7 @@ export default function RisingStar({ rising }: { rising: Rising }) {
         <SplashArt id={star.id} sizes="(min-width: 1024px) 620px, 100vw" className="object-[50%_20%]" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
         <span className="relative block p-6 sm:p-8">
+          <ClassTag archetype={archetypeOf(star.id)} height={20} className="dark mb-3" />
           <span className="block font-display text-2xl font-bold tracking-tight sm:text-3xl">{star.name}</span>
           {/* The type grows with the pick rate. */}
           <span className="mt-2 flex items-baseline gap-3 font-display font-bold tabular-nums tracking-tighter">
@@ -40,7 +43,10 @@ export default function RisingStar({ rising }: { rising: Rising }) {
               <Link href={`/champions/${c.slug}`} className="group flex items-center gap-4 py-4">
                 <Portrait id={c.id} size={52} />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-gray-900 underline-offset-4 group-hover:underline">{c.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="font-medium text-gray-900 underline-offset-4 group-hover:underline">{c.name}</span>
+                    <ClassTag archetype={archetypeOf(c.id)} height={17} />
+                  </span>
                   {c.note && <span className="block text-sm text-gray-500">{c.note}</span>}
                 </span>
                 <span className="text-right tabular-nums">

@@ -22,6 +22,7 @@ export default {
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
         display: ["var(--font-display)", "Georgia", "serif"],
+        tough: ["var(--font-tough)", "system-ui", "sans-serif"],
       },
     },
   },
