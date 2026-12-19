@@ -19,7 +19,6 @@
     --brush-ink: 52 104 34;
     --danger: 214 59 50;
     --danger-ink: 176 38 31;
-    --canopy: 0.16;
   }
 
   .dark {
@@ -38,7 +37,6 @@
     --brush-ink: 151 204 119;
     --danger: 232 84 72;
     --danger-ink: 248 128 116;
-    --canopy: 0.17;
   }
 
   * {
@@ -85,20 +83,7 @@
   }
 }
 
-/* ---- Page background ---- */
-.canopy {
-  background:
-    radial-gradient(90% 60% at 50% -12%, rgb(var(--brush) / var(--canopy)), transparent 70%),
-    radial-gradient(60% 50% at 100% 100%, rgb(var(--brush) / calc(var(--canopy) * 0.55)), transparent 70%);
-}
-.rift-lines {
-  background: rgb(var(--brush));
-  mask: url("/rift-lines.svg") center / cover no-repeat;
-}
-.vision {
-  border-radius: 9999px;
-  mask: radial-gradient(circle closest-side, #000, transparent);
-}
+/* ---- Page background: components/terrain.tsx draws it on a canvas ---- */
 
 /* ---- Jungle map ---- */
 .rift-tilt {
