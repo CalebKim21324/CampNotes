@@ -81,7 +81,7 @@ const written: Record<string, Written> = {
 /** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
 const drafts: Record<string, Written> = {}
 
-const caleb = { name: "Caleb Kim", rank: "Master jungler" }
+export const caleb = { name: "Caleb Kim", rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
   ids.map((championId) => {
     const draft = SHOW_DRAFTS && championId in drafts
@@ -96,6 +96,18 @@ export const guides = [...mainGuides, ...moreGuides]
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
 export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.summary).length
+
+/** A guide at a glance, for its card: the win condition in a line, then the keystone, core build and skill max. */
+export function glance(g: Guide) {
+  const parts = g.chapters.flatMap((c) => c.parts ?? [])
+  const find = <K extends Part["kind"]>(kind: K) => parts.find((p): p is Extract<Part, { kind: K }> => p.kind === kind)
+  return {
+    hook: g.chapters.find((c) => c.id === "win-condition")?.summary,
+    keystone: find("runes")?.primary[0],
+    items: find("build")?.slots.map((options) => options[0].id) ?? [],
+    max: find("skills")?.max ?? [],
+  }
+}
 
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
 /** How far along the guides are, for the line under their headings: drafts count as not written yet. */
