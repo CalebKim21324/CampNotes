@@ -87,8 +87,8 @@ export function Fireflies({ only }: { only?: number[] }) {
 }
 
 /**
- * The site's background in a `size` square at (`left`, `top`): Summoner's Rift in thin lines (lib/rift-lines.ts),
- * both clears dashed along their paths, with one camp on each lit as on the site.
+ * A `size` square at (`left`, `top`): Summoner's Rift in thin lines (lib/rift-lines.ts), both clears dashed along
+ * their paths, with one camp on each lit. It was the site's page background until Dec 19, 2026.
  */
 export function Scene({ left, top, size, opacity = 1 }: { left: number; top: number; size: number; opacity?: number }) {
   const w = 2.4 * (1024 / size)

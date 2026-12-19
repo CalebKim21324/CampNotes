@@ -75,80 +75,18 @@
   }
 }
 
-/* ---- Page background (components/backdrop.tsx): transform and opacity only, so the GPU runs it ---- */
-.backdrop {
-  --bd: var(--brush);
+/* ---- Page background: a dot grid drawn on <body> itself, so it scrolls with the page ----
+   Static on purpose. The old map sat in a fixed full-screen layer, which resizes when a phone's address bar shows or
+   hides, so it jumped on mobile. Picked over a plain page, a line grid (kimcaleb.com already has one) and green glows. */
+:root {
+  --bg-dot: rgb(var(--ink) / 0.13);
 }
-.bd-line {
-  color: rgb(var(--bd));
+.dark {
+  --bg-dot: rgb(var(--ink) / 0.11);
 }
-.bd-camp {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  margin: -6px 0 0 -6px;
-  border: 1.5px solid rgb(var(--bd));
-  border-radius: 3px;
-  opacity: 0.3;
-  animation: bd-clear 14s ease-in-out infinite both;
-  will-change: transform, opacity;
-}
-@keyframes bd-clear {
-  0%, 16%, 100% { opacity: 0.3; transform: scale(1); }
-  4%, 10% { opacity: 0.95; transform: scale(1.45); }
-}
-/* The map, square and centered: as tall as the window on wide screens, a little larger on phones, where it
-   overflows the sides. */
-.bd-rift {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(min(100vh, 100vw), 70vh);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-.bd-scuttle {
-  position: absolute;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border: 1.5px solid rgb(var(--bd));
-  border-radius: 2px;
-  opacity: 0.3;
-  transform: rotate(45deg);
-}
-.bd-fly {
-  position: absolute;
-  animation: bd-drift linear infinite alternate;
-  will-change: transform;
-}
-.bd-fly > span {
-  display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 9999px;
-  background: rgb(var(--bd));
-  animation: bd-blink ease-in-out infinite alternate;
-  will-change: opacity;
-}
-.dark .bd-fly > span {
-  background: #e4f5c4;
-  box-shadow: 0 0 10px 3px rgb(var(--brush) / 0.55);
-}
-@keyframes bd-drift {
-  0% { transform: translate(0, 0); }
-  33% { transform: translate(var(--x1), var(--y1)); }
-  66% { transform: translate(var(--x2), var(--y2)); }
-  100% { transform: translate(var(--x3), var(--y3)); }
-}
-@keyframes bd-blink {
-  0%, 20% { opacity: 0.15; }
-  100% { opacity: 0.9; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .backdrop * {
-    animation: none !important;
-  }
+body {
+  background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.5px);
+  background-size: 28px 28px;
 }
 
 /* ---- Jungle map ---- */
