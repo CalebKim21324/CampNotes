@@ -256,14 +256,10 @@ export default function AboutPage() {
       <article>
         <header className="grid gap-12 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_280px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="md:self-center">
-            {/* Each sentence starts its own line, so neither breaks across the other. */}
-            <h1 className="settle text-[2.25rem] leading-[1.06] tracking-tighter min-[400px]:text-[2.5rem] sm:text-[3.5rem]">
-              <span className="block">I climbed to Master in the jungle.</span> <span className="block">These are my notes.</span>
-            </h1>
+            <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-[4rem]">Hi, I&apos;m Caleb.</h1>
             <p className="settle mt-6 max-w-xl text-lg leading-relaxed text-gray-600 [--d:90ms]">
-              I&apos;m Caleb, a {rankName(owner.rank?.tier ?? "MASTER")} jungler on NA. Camp Notes is where I share what got
-              me there: guides to the champions I play, the fundamentals that matter on any champion, and tier lists built on
-              real games.
+              I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me: guides to the
+              champions I play, the fundamentals that matter on any champion, and tier lists built on real games.
             </p>
             <div className="settle mt-9 flex flex-wrap gap-3 [--d:150ms]">
               <Link href="/guides" className={primary}>
