@@ -1,7 +1,7 @@
 /**
- * Caleb's own solo queue rank and most-played champions, for the About page. Writes data/owner.json.
+ * Caleb's own solo queue rank, profile icon and most-played champions, for the About page. Writes data/owner.json.
  *
- * Three requests, so the soloq-data workflow runs it after sampling, every six hours. Locally: pnpm data:owner
+ * Four requests, so the soloq-data workflow runs it after sampling, every six hours. Locally: pnpm data:owner
  * (the key comes from RIOT_API_KEY or .env.local). The account id is looked up each run and never written down.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -44,6 +44,7 @@ const account = await riot(
   `${REGIONAL}/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(GAME_NAME)}/${encodeURIComponent(TAG_LINE)}`,
   "account",
 )
+const summoner = await riot(`${PLATFORM}/lol/summoner/v4/summoners/by-puuid/${account.puuid}`, "summoner")
 const entries = await riot(`${PLATFORM}/lol/league/v4/entries/by-puuid/${account.puuid}`, "rank")
 const mastery = await riot(`${PLATFORM}/lol/champion-mastery/v4/champion-masteries/by-puuid/${account.puuid}/top?count=5`, "mastery")
 
@@ -59,6 +60,7 @@ const previous = existsSync(OUT_FILE) ? JSON.parse(readFileSync(OUT_FILE, "utf8"
 const owner = {
   riotId: `${GAME_NAME}#${TAG_LINE}`,
   region: "NA",
+  profileIcon: summoner.profileIconId,
   updated: new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }),
   rank: solo
     ? { tier: solo.tier, division: apex ? null : solo.rank, lp: solo.leaguePoints, wins: solo.wins, losses: solo.losses }

@@ -4,6 +4,8 @@ import path from "node:path"
 export interface Owner {
   riotId: string
   region: string
+  /** League profile icon id (Data Dragon). Missing in files written before it was kept. */
+  profileIcon?: number
   /** Date of the last update, like 2026-12-17. */
   updated: string
   rank: { tier: string; division: string | null; lp: number; wins: number; losses: number } | null
@@ -16,6 +18,8 @@ export interface Owner {
 const SNAPSHOT: Owner = {
   riotId: "Klove#Caleb",
   region: "NA",
+  // HEARTSTEEL Live My Life Yone Border Icon, from the Riot API on 2026-12-18.
+  profileIcon: 7311,
   updated: "2026-12-17",
   rank: { tier: "MASTER", division: null, lp: 90, wins: 222, losses: 217 },
   peakLp: 240,
@@ -28,7 +32,9 @@ const SNAPSHOT: Owner = {
 
 function load(): Owner {
   const file = path.join(process.cwd(), "data", "owner.json")
-  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Owner) : SNAPSHOT
+  if (!existsSync(file)) return SNAPSHOT
+  // Files from before the icon was kept fall back to the snapshot's icon.
+  return { profileIcon: SNAPSHOT.profileIcon, ...(JSON.parse(readFileSync(file, "utf8")) as Owner) }
 }
 
 /** Caleb's solo queue rank and top champions, refreshed with the solo queue data. */

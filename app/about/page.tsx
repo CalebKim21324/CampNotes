@@ -4,7 +4,7 @@ import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
 import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
-import { championSlug, getChampion, itemUrl, portraitUrl } from "@/lib/champions"
+import { championSlug, getChampion, itemUrl, loadingUrl, portraitUrl, profileIconUrl } from "@/lib/champions"
 import { pets } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
 import { climbedOn, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
@@ -56,15 +56,50 @@ function Section({ title, intro, children, wide }: { title: string; intro?: stri
   )
 }
 
-/** Caleb's photo and the facts that back the page up, like a player profile. Rank and peak only: no current LP. */
-function Profile() {
+/** Caleb's favorite skin: the card shows it instead of a photo (he'd rather not show his face). */
+const FAVORITE = { champion: "Riven", skin: 55, name: "Broken Covenant Riven" }
+
+/**
+ * A loading-screen card: Caleb's favorite skin in the Master border from League's loading screen (game files, via
+ * CommunityDragon). The art sits inside the border's opening, measured on the 440 x 748 frame: 20px in at the sides,
+ * 14px at the top, 8px at the bottom, so its edges hide under the border while the crest and corner pieces overlap
+ * it, as they do in game. The loading art's own shape (308 x 560) matches the opening.
+ */
+function LoadingCard({ className }: { className?: string }) {
+  return (
+    <figure className={className}>
+      <div className="relative aspect-[440/748]">
+        <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-gray-100">
+          <Image
+            src={loadingUrl(FAVORITE.champion, FAVORITE.skin)}
+            alt={FAVORITE.name}
+            fill
+            priority
+            sizes="(min-width: 768px) 280px, 200px"
+            className="object-cover"
+          />
+        </span>
+        <Image src="/frames/master.png" alt="" fill priority sizes="(min-width: 768px) 280px, 200px" className="pointer-events-none select-none" />
+      </div>
+      <figcaption className="mt-3 text-center text-sm text-gray-500">{FAVORITE.name}, my favorite skin</figcaption>
+    </figure>
+  )
+}
+
+/** The facts that back the page up, like a player profile. Rank and peak only: no current LP. */
+function Profile({ className }: { className?: string }) {
   const rank = owner.rank
   const rows: [string, React.ReactNode][] = [
     [
       "Riot ID",
-      <a key="id" href={OPGG_URL} className={link}>
-        {owner.riotId}
-      </a>,
+      <span key="id" className="inline-flex items-center gap-2">
+        {owner.profileIcon !== undefined && (
+          <Image src={profileIconUrl(owner.profileIcon)} alt="" width={24} height={24} className="h-6 w-6 rounded-[4px] border" />
+        )}
+        <a href={OPGG_URL} className={link}>
+          {owner.riotId}
+        </a>
+      </span>,
     ],
     ...(rank
       ? ([
@@ -81,24 +116,22 @@ function Profile() {
     ["Peak", `${owner.peakLp} LP`],
     ["Server", owner.region === "NA" ? "North America" : owner.region],
     ["Role", "Jungle only"],
+    [
+      "Portfolio",
+      <a key="site" href={PORTFOLIO_URL} className={link}>
+        kimcaleb.com
+      </a>,
+    ],
   ]
   return (
-    <aside
-      aria-label="Caleb's profile"
-      className="settle grid grid-cols-[128px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 md:block [--d:60ms]"
-    >
-      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg border bg-gray-100">
-        <Image src="/caleb.jpg" alt="Caleb Kim" fill priority sizes="(min-width: 768px) 300px, 168px" className="object-cover object-[58%_40%]" />
-      </span>
-      <dl className="divide-y border-y text-sm md:mt-5">
+    <dl aria-label="Caleb's profile" className={cn("divide-y border-y text-sm", className)}>
         {rows.map(([term, value]) => (
           <div key={term} className="flex min-h-11 items-center justify-between gap-4 py-2">
             <dt className="text-gray-500">{term}</dt>
             <dd className="text-right font-medium text-gray-900">{value}</dd>
           </div>
         ))}
-      </dl>
-    </aside>
+    </dl>
   )
 }
 
@@ -254,8 +287,9 @@ export default function AboutPage() {
   return (
     <PageTransition>
       <article>
-        <header className="grid gap-12 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_280px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="md:self-center">
+        <header className="grid gap-10 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_250px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
+          <LoadingCard className="settle w-[200px] max-md:order-first sm:w-[220px] md:w-full [--d:60ms]" />
+          <div className="md:order-first md:self-center">
             <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-[4rem]">About me</h1>
             <p className="settle mt-6 max-w-xl text-lg leading-relaxed text-gray-600 [--d:90ms]">
               I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me:
@@ -270,8 +304,8 @@ export default function AboutPage() {
                 OP.GG profile
               </a>
             </div>
+            <Profile className="settle mt-10 max-w-md [--d:200ms]" />
           </div>
-          <Profile />
         </header>
 
         <div className="space-y-20 sm:space-y-28">
