@@ -40,13 +40,19 @@ const ROUTES: Record<Start, Route> = {
   // Gromp before blue when finishing on that side, so Gromp respawns sooner.
   red: { order: ["red", "krugs", "raptors", "wolves", "gromp", "blue"], legs: legs.red, camps: spots, scuttle: spots.top },
   blue: { order: ["blue", "gromp", "wolves", "raptors", "red", "krugs"], legs: legs.blue, camps: spots, scuttle: spots.bot },
-  // Raptors first, drawn on red side: there raptors are top side, and the clear ends at the bot scuttle. It reuses blue
-  // side's walks, turned around: raptors to red, then the red start's route, walking past raptors on to wolves.
+  // Raptors first, then Krugs and Red, and across to Wolves, Gromp and Blue (Caleb's full clear from raptors). Drawn on
+  // red side: there raptors are top side, and the clear ends at the bot scuttle. It reuses blue side's walks, some
+  // reversed, all turned around to red side; Red to Wolves walks back past raptors.
   raptors: {
-    order: ["raptors", "red", "krugs", "wolves", "gromp", "blue"],
-    legs: [legs.blue[3], legs.red[0], [...legs.red[1], ...legs.red[2].slice(1)], legs.red[3], legs.red[4], legs.red[5]].map((leg) =>
-      leg.map(flip),
-    ),
+    order: ["raptors", "krugs", "red", "wolves", "gromp", "blue"],
+    legs: [
+      [...legs.red[1]].reverse(),
+      [...legs.red[0]].reverse(),
+      [...[...legs.blue[3]].reverse(), ...legs.red[2].slice(1)],
+      legs.red[3],
+      legs.red[4],
+      legs.red[5],
+    ].map((leg) => leg.map(flip)),
     camps: Object.fromEntries(Object.entries(spots).map(([camp, p]) => [camp, flip(p)])) as Record<Camp, Point>,
     scuttle: flip(spots.top),
     labels: {
