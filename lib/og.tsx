@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
-import { BLUE_ROUTE, BUSH, flip, type Point, WARDS } from "@/components/backdrop"
 import { classColors, classLabel, weaponShapes } from "@/components/class-tag"
 import { rankName } from "@/components/rank-emblem"
 import type { Archetype } from "@/lib/archetypes"
 import { owner } from "@/lib/owner"
+import { BANKS, BASES, CAMPS, LANES, NEXUS, PITS, RIVER, SCUTTLES, TRAILS } from "@/lib/rift-lines"
 
 /*
  * Shared parts of the share cards (opengraph-image.tsx files): fonts, colors, the logo and the class badge.
@@ -87,38 +87,48 @@ export function Fireflies({ only }: { only?: number[] }) {
 }
 
 /**
- * The site's background scene in a box: both clear routes as dashed lines between their camps, the camps, and the
- * river wards standing in their bushes. `width` x `height` at (`left`, `top`).
+ * The site's background in a `size` square at (`left`, `top`): Summoner's Rift in thin lines (lib/rift-lines.ts),
+ * both clears dashed along their paths, with one camp on each lit as on the site.
  */
-export function Scene({ left, top, width, height, opacity = 1 }: { left: number; top: number; width: number; height: number; opacity?: number }) {
-  // The map's jungle, 100 to 924 across and 150 to 880 down, stretched to the box like the site's background.
-  const at = ([x, y]: Point): Point => [((x - 100) / 824) * width, ((y - 150) / 730) * height]
-  const routes = [BLUE_ROUTE, BLUE_ROUTE.map(flip)].map((r) => r.map(at))
-  const lit = [routes[0][2], routes[1][4]]
+export function Scene({ left, top, size, opacity = 1 }: { left: number; top: number; size: number; opacity?: number }) {
+  const w = 2.4 * (1024 / size)
+  const line = { fill: "none", stroke: DARK.brush, strokeWidth: w, strokeLinecap: "round", strokeLinejoin: "round" } as const
+  const lit = [CAMPS[0][2], CAMPS[1][4]]
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} style={{ position: "absolute", left, top, opacity }}>
-      {routes.map((r, i) => (
-        <polyline key={i} points={r.map((p) => p.join(",")).join(" ")} fill="none" stroke={DARK.brush} strokeOpacity={0.4} strokeWidth={2.5} strokeDasharray="5 12" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 1024 1024" style={{ position: "absolute", left, top, opacity }}>
+      <g opacity={0.45}>
+        {LANES.map((d) => (
+          <path key={d} d={d} {...line} />
+        ))}
+      </g>
+      <g opacity={0.38}>
+        {RIVER.flatMap((d) => BANKS.map((bank) => <path key={d + bank} d={d} transform={bank} {...line} />))}
+        {PITS.map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r={34} {...line} />
+        ))}
+      </g>
+      <g opacity={0.3}>
+        {BASES.map((d) => (
+          <path key={d} d={d} {...line} />
+        ))}
+        {NEXUS.map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r={30} {...line} />
+        ))}
+      </g>
+      <g opacity={0.6}>
+        {TRAILS.map((d) => (
+          <path key={d} d={d} {...line} strokeDasharray={`${w * 1.6} ${w * 4.5}`} />
+        ))}
+      </g>
+      {CAMPS.flat().map(([x, y]) => (
+        <rect key={`${x},${y}`} x={x - 14} y={y - 14} width={28} height={28} rx={5} {...line} strokeOpacity={0.7} />
       ))}
-      {routes.flat().map(([x, y], i) => (
-        <rect key={i} x={x - 9} y={y - 9} width={18} height={18} rx={3} fill="none" stroke={DARK.brush} strokeOpacity={0.55} strokeWidth={2.5} />
+      {SCUTTLES.map(([x, y]) => (
+        <rect key={`${x},${y}`} x={x - 11} y={y - 11} width={22} height={22} rx={4} transform={`rotate(45 ${x} ${y})`} {...line} strokeOpacity={0.6} />
       ))}
-      {lit.map(([x, y], i) => (
-        <rect key={i} x={x - 12} y={y - 12} width={24} height={24} rx={4} fill={DARK.brush} />
+      {lit.map(([x, y]) => (
+        <rect key={`${x},${y}`} x={x - 18} y={y - 18} width={36} height={36} rx={6} fill={DARK.brush} />
       ))}
-      {WARDS.slice(2).map((w, i) => {
-        const [x, y] = at(w)
-        return (
-          <g key={i}>
-            <circle cx={x} cy={y} r={118} fill="none" stroke={DARK.brush} strokeOpacity={0.22} strokeWidth={2} strokeDasharray="6 10" />
-            <g transform={`translate(${x - 46} ${y - 38}) scale(1.28)`} fill={DARK.brush} opacity={0.5}>
-              <path d={BUSH.back} opacity={0.5} />
-              <path d={BUSH.front} />
-            </g>
-            <rect x={x - 9} y={y - 9} width={18} height={18} rx={3} fill={DARK.brush} transform={`rotate(45 ${x} ${y})`} />
-          </g>
-        )
-      })}
     </svg>
   )
 }

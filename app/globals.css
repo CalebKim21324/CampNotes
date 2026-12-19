@@ -97,37 +97,25 @@
   0%, 16%, 100% { opacity: 0.3; transform: scale(1); }
   4%, 10% { opacity: 0.95; transform: scale(1.45); }
 }
-.bd-ward {
+/* The map, square and centered: as tall as the window on wide screens, a little larger on phones, where it
+   overflows the sides. */
+.bd-rift {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(min(100vh, 100vw), 70vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.bd-scuttle {
   position: absolute;
   width: 9px;
   height: 9px;
   margin: -4.5px 0 0 -4.5px;
+  border: 1.5px solid rgb(var(--bd));
   border-radius: 2px;
-  background: rgb(var(--bd));
-  opacity: 0.6;
+  opacity: 0.3;
   transform: rotate(45deg);
-}
-.bd-reach,
-.bd-ring {
-  position: absolute;
-  width: 260px;
-  height: 260px;
-  margin: -130px 0 0 -130px;
-  border: 1px solid rgb(var(--bd));
-  border-radius: 9999px;
-}
-.bd-reach {
-  border-style: dashed;
-  opacity: 0.12;
-}
-.bd-ring {
-  opacity: 0;
-  animation: bd-ping 10.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
-  will-change: transform, opacity;
-}
-@keyframes bd-ping {
-  0% { opacity: 0.5; transform: scale(0.1); }
-  60%, 100% { opacity: 0; transform: scale(1); }
 }
 .bd-fly {
   position: absolute;
@@ -157,27 +145,9 @@
   0%, 20% { opacity: 0.15; }
   100% { opacity: 0.9; }
 }
-/* 58 x 32, with the ward in front of it, low on the bush. */
-.bd-bush {
-  position: absolute;
-  width: 58px;
-  height: 32px;
-  margin: -25px 0 0 -29px;
-  opacity: 0.32;
-  transform-origin: 50% 100%;
-  animation: bd-rustle 7s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes bd-rustle {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
-}
 @media (prefers-reduced-motion: reduce) {
   .backdrop * {
     animation: none !important;
-  }
-  .bd-ring {
-    display: none;
   }
 }
 

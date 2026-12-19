@@ -1,34 +1,15 @@
-import routes from "@/data/rift-routes.json"
+import { BANKS, BASES, CAMPS, LANES, NEXUS, PITS, RIVER, SCUTTLES, TRAILS } from "@/lib/rift-lines"
 
 /*
- * Page background: one quiet jungle scene in four layers, all on the same map, in the same green and the same thin lines.
- *   1. The map: both junglers' full clears as dashed routes; camps light up in clear order, the enemy half a beat behind.
- *   2. Vision: wards on the river spots of that map, each with its reach and a slow ping, in front of a bush (wards sit
- *      in bushes in game). The bush is drawn like the jungle role mark in the logo: solid blades that arch to sharp tips.
- *   3. Fireflies drifting over it.
- * Cheap on purpose: static shapes plus CSS animations of transform and opacity only (keyframes in globals.css under
+ * Page background: Summoner's Rift in thin lines, square and centered, with fireflies drifting over it.
+ *   - The map (lib/rift-lines.ts): lanes, river and pits, bases, and both junglers' full clears along their real
+ *     paths. Each side's camps light up in clear order, the enemy half a beat behind.
+ *   - Fireflies.
+ * Cheap on purpose: static lines plus CSS animations of transform and opacity only (keyframes in globals.css under
  * "Page background"), which the GPU runs with no JavaScript per frame. Reduced motion stops them.
  */
 
-export type Point = [number, number]
-const camps = routes.camps as unknown as Record<string, Point>
-/** Red side is blue side turned half a circle on the 1024 map. */
-export const flip = ([x, y]: Point): Point => [1024 - x, 1024 - y]
-/** Spreads the jungle (about x 100-924, y 150-880 on the 1024 map) across the viewport, as percentages. */
-const place = ([x, y]: Point): Point => [6 + ((x - 100) / 824) * 88, 10 + ((y - 150) / 730) * 82]
-
-/** The usual blue-side full clear, top side to bottom, then the bottom scuttle; red side mirrors it. */
-export const BLUE_ROUTE = (["blue", "gromp", "wolves", "raptors", "red", "krugs", "bot"] as const).map((c) => camps[c])
-const ROUTES = [BLUE_ROUTE, BLUE_ROUTE.map(flip)]
 const CLEAR_SECONDS = 14
-
-/** River ward spots, both sides: the top and bottom river bushes and the two pixel brushes. */
-export const WARDS: Point[] = [
-  [318, 352],
-  [700, 690],
-  [445, 455],
-  [588, 575],
-]
 
 /** A small seeded random, so the server and the browser draw the same fireflies. */
 function seeded(seed: number) {
@@ -50,75 +31,51 @@ const FLIES = (() => {
   }))
 })()
 
-/**
- * One blade, on a 72 x 40 bush: from a base `w` wide either side of `bx`, along an arch that rises and then bends to a
- * sharp tip at (tx, ty). Both edges follow the arch, so the blade tapers like a crescent.
- */
-function blade(bx: number, w: number, tx: number, ty: number) {
-  const cx = bx + (tx - bx) * 0.12
-  const cy = 40 - (40 - ty) * 0.72
-  const f = (n: number) => n.toFixed(1)
-  return `M${f(bx - w)},40 Q${f(cx - w * 0.7)},${f(cy)} ${f(tx)},${f(ty)} Q${f(cx + w * 0.7)},${f(cy)} ${f(bx + w)},40Z`
-}
-/** A back row, lighter, and a front row fanning out from the middle. */
-export const BUSH = {
-  back: [blade(18, 2.6, 3, 20), blade(27, 2.8, 20, 6), blade(45, 2.8, 53, 7), blade(54, 2.6, 70, 21)].join(""),
-  front: [blade(23, 3, 9, 13), blade(31, 3.2, 29, 1), blade(36, 3, 41, 4), blade(42, 3.2, 50, 2), blade(49, 3, 64, 15)].join(""),
-}
+/** A point on the 1024 map as a position inside the map's square. */
+const at = ([x, y]: [number, number]) => ({ left: `${(x / 1024) * 100}%`, top: `${(y / 1024) * 100}%` })
 
 export default function Backdrop() {
-  const step = CLEAR_SECONDS / BLUE_ROUTE.length
+  const step = CLEAR_SECONDS / CAMPS[0].length
+  const line = { fill: "none", stroke: "currentColor", strokeWidth: 1.25, vectorEffect: "non-scaling-stroke" } as const
   return (
     <div aria-hidden="true" className="backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      {/* 1. The map */}
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="bd-line absolute inset-0 h-full w-full">
-        {ROUTES.map((route, i) => (
-          <polyline
-            key={i}
-            points={route.map((p) => place(p).join(",")).join(" ")}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.25}
-            strokeDasharray="3 7"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            opacity={0.3}
-          />
+      <div className="bd-rift bd-line">
+        <svg viewBox="0 0 1024 1024" className="absolute inset-0 h-full w-full" strokeLinecap="round" strokeLinejoin="round">
+          <g opacity={0.24}>
+            {LANES.map((d) => (
+              <path key={d} d={d} {...line} />
+            ))}
+          </g>
+          <g opacity={0.2}>
+            {RIVER.flatMap((d) => BANKS.map((bank) => <path key={d + bank} d={d} transform={bank} {...line} />))}
+            {PITS.map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r={34} {...line} />
+            ))}
+          </g>
+          <g opacity={0.16}>
+            {BASES.map((d) => (
+              <path key={d} d={d} {...line} />
+            ))}
+            {NEXUS.map(([x, y]) => (
+              <circle key={x} cx={x} cy={y} r={30} {...line} />
+            ))}
+          </g>
+          <g opacity={0.34}>
+            {TRAILS.map((d) => (
+              <path key={d} d={d} {...line} strokeDasharray="2 6" />
+            ))}
+          </g>
+        </svg>
+        {CAMPS.map((camps, side) =>
+          camps.map((p, i) => (
+            <span key={`${side}-${i}`} className="bd-camp" style={{ ...at(p), animationDelay: `${i * step + side * (step / 2)}s` }} />
+          )),
+        )}
+        {SCUTTLES.map((p) => (
+          <span key={p.join()} className="bd-scuttle" style={at(p)} />
         ))}
-      </svg>
-      {ROUTES.map((route, side) =>
-        route.map((p, i) => {
-          const [left, top] = place(p)
-          return (
-            <span
-              key={`${side}-${i}`}
-              className="bd-camp"
-              style={{ left: `${left}%`, top: `${top}%`, animationDelay: `${i * step + side * (step / 2)}s` }}
-            />
-          )
-        }),
-      )}
+      </div>
 
-      {/* 2. Vision */}
-      {WARDS.map((p, i) => {
-        const [left, top] = place(p)
-        return (
-          <span key={i} className="absolute" style={{ left: `${left}%`, top: `${top}%` }}>
-            <svg viewBox="0 0 72 40" className="bd-line bd-bush" style={{ animationDelay: `${-i * 1.7}s` }}>
-              {/* Every other bush is mirrored, so they don't look stamped. */}
-              <g transform={i % 2 ? "translate(72 0) scale(-1 1)" : undefined} fill="currentColor">
-                <path d={BUSH.back} opacity={0.5} />
-                <path d={BUSH.front} />
-              </g>
-            </svg>
-            <span className="bd-reach" />
-            <span className="bd-ring" style={{ animationDelay: `${2 + i * 2.6}s` }} />
-            <span className="bd-ward" />
-          </span>
-        )
-      })}
-
-      {/* 3. Fireflies */}
       {FLIES.map((f, i) => (
         <span
           key={i}
@@ -141,7 +98,6 @@ export default function Backdrop() {
           <span style={{ animationDuration: `${f.blink}s`, animationDelay: `${f.delay / 3}s` }} />
         </span>
       ))}
-
     </div>
   )
 }

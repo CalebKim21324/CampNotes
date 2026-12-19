@@ -9,7 +9,7 @@ export const alt = "Jungle fundamentals on Camp Notes"
 export default function Image() {
   const aside = (
     <>
-      <Scene left={660} top={44} width={480} height={540} opacity={0.85} />
+      <Scene left={640} top={50} size={530} />
       <Fireflies only={[0, 1, 2, 3, 4, 7]} />
     </>
   )
