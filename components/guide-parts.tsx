@@ -68,7 +68,7 @@ export function LevelGrid({ levels }: { levels: string }) {
               role="cell"
               className={cn(
                 "grid aspect-square place-items-center rounded-[3px] tabular-nums",
-                taken === key ? "bg-brush font-semibold text-onbrush" : "bg-gray-100",
+                taken === key ? "bg-brush font-semibold text-white" : "bg-gray-100",
               )}
             >
               {taken === key ? level + 1 : ""}
@@ -106,7 +106,7 @@ export function Steps({ steps }: { steps: string[] }) {
           <span
             className={cn(
               "rounded-md border px-2.5 py-1",
-              i === steps.length - 1 ? "border-brush bg-brush font-semibold text-onbrush" : "bg-paper text-gray-900",
+              i === steps.length - 1 ? "border-brush bg-brush font-semibold text-white" : "bg-paper text-gray-900",
             )}
           >
             {step}

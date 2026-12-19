@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --paper: 255 255 255;
+    --paper: 253 254 252;
     --ink: 10 10 10;
     --gray-50: 250 250 250;
     --gray-100: 244 244 244;
@@ -15,16 +15,14 @@
     --gray-600: 82 82 82;
     --gray-700: 64 64 64;
     --gray-900: 23 23 23;
-    /* Sharp lime: fills and lines; text on a lime fill is near-black (--on-brush), lime text uses --brush-ink. */
-    --brush: 163 230 53;
-    --brush-ink: 77 124 15;
-    --on-brush: 10 10 10;
+    --brush: 84 146 58;
+    --brush-ink: 52 104 34;
     --danger: 214 59 50;
     --danger-ink: 176 38 31;
   }
 
   .dark {
-    --paper: 10 10 10;
+    --paper: 9 12 10;
     --ink: 245 245 245;
     --gray-50: 20 20 21;
     --gray-100: 28 28 30;
@@ -35,9 +33,8 @@
     --gray-600: 186 186 189;
     --gray-700: 212 212 214;
     --gray-900: 244 244 245;
-    --brush: 190 242 50;
-    --brush-ink: 205 245 100;
-    --on-brush: 10 10 10;
+    --brush: 118 178 86;
+    --brush-ink: 151 204 119;
     --danger: 232 84 72;
     --danger-ink: 248 128 116;
   }
@@ -81,17 +78,13 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid rgb(var(--brush-ink));
+    outline: 2px solid rgb(var(--brush));
     outline-offset: 3px;
   }
 }
 
 /* ---- Page background (components/backdrop.tsx): transform and opacity only, so the GPU runs it ---- */
-/* Lines in dark lime on white, bright lime on black. */
 .backdrop {
-  --bd: var(--brush-ink);
-}
-.dark .backdrop {
   --bd: var(--brush);
 }
 .bd-line {
@@ -159,8 +152,8 @@
   will-change: opacity;
 }
 .dark .bd-fly > span {
-  background: #f1ffc8;
-  box-shadow: 0 0 10px 3px rgb(var(--brush) / 0.5);
+  background: #e4f5c4;
+  box-shadow: 0 0 10px 3px rgb(var(--brush) / 0.55);
 }
 @keyframes bd-drift {
   0% { transform: translate(0, 0); }
@@ -172,14 +165,19 @@
   0%, 20% { opacity: 0.15; }
   100% { opacity: 0.9; }
 }
-.bd-sway {
+.bd-tuft {
+  position: absolute;
+  width: 44px;
+  height: 30px;
+  margin: -24px 0 0 -22px;
+  opacity: 0.4;
   transform-origin: 50% 100%;
-  animation: bd-sway ease-in-out infinite alternate;
+  animation: bd-rustle 7s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes bd-sway {
-  from { transform: rotate(-1.2deg); }
-  to { transform: rotate(1.2deg); }
+@keyframes bd-rustle {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .backdrop * {

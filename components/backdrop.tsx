@@ -1,12 +1,11 @@
 import routes from "@/data/rift-routes.json"
-import { cn } from "@/lib/utils"
 
 /*
- * Page background: one quiet jungle scene in four layers, all on the same map and in the same lime.
+ * Page background: one quiet jungle scene in four layers, all on the same map, in the same green and the same thin lines.
  *   1. The map: both junglers' full clears as dashed routes; camps light up in clear order, the enemy half a beat behind.
- *   2. Vision: wards on the river spots of that map, each with its reach and a slow ping.
+ *   2. Vision: wards on the river spots of that map, each with its reach and a slow ping, standing in a tuft of brush
+ *      drawn in single strokes (wards sit in bushes in game).
  *   3. Fireflies drifting over it.
- *   4. Brush: tall grass swaying in the bottom corners, in front; large screens only, where the corners are empty.
  * Cheap on purpose: static shapes plus CSS animations of transform and opacity only (keyframes in globals.css under
  * "Page background"), which the GPU runs with no JavaScript per frame. Reduced motion stops them.
  */
@@ -51,18 +50,17 @@ const FLIES = (() => {
   }))
 })()
 
-/** One clump of tall grass: tapered blades leaning a little either way, 260 wide and up to `tall` high. */
-function grass(seed: number, count: number, tall: number) {
+/** A tuft of brush in single strokes, 44 x 30: blades fanning out from the ground, each its own curve. */
+function tuft(seed: number) {
   const r = seeded(seed)
-  return Array.from({ length: count }, () => {
-    const x = 10 + r() * 240
-    const h = tall * (0.45 + r() * 0.55)
-    const lean = (r() - 0.5) * 0.9 * h
-    const half = 3 + r() * 3.5
-    return `M${x - half},160 Q${x + lean * 0.35 - half * 0.3},${160 - h * 0.6} ${x + lean},${160 - h} Q${x + lean * 0.35 + half * 0.3},${160 - h * 0.6} ${x + half},160Z`
+  return Array.from({ length: 8 }, (_, i) => {
+    const x = 6 + i * 4.6 + (r() - 0.5) * 2
+    const h = 12 + r() * 15
+    const lean = (x - 22) * 0.45 + (r() - 0.5) * 5
+    return `M${x.toFixed(1)},30 Q${(x + lean * 0.25).toFixed(1)},${(30 - h * 0.6).toFixed(1)} ${(x + lean).toFixed(1)},${(30 - h).toFixed(1)}`
   }).join("")
 }
-const CLUMPS = { back: grass(3, 26, 150), front: grass(11, 22, 105) }
+const TUFTS = WARDS.map((_, i) => tuft(5 + i * 3))
 
 export default function Backdrop() {
   const step = CLEAR_SECONDS / BLUE_ROUTE.length
@@ -102,6 +100,9 @@ export default function Backdrop() {
         const [left, top] = place(p)
         return (
           <span key={i} className="absolute" style={{ left: `${left}%`, top: `${top}%` }}>
+            <svg viewBox="0 0 44 30" className="bd-line bd-tuft" style={{ animationDelay: `${-i * 1.7}s` }}>
+              <path d={TUFTS[i]} fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </svg>
             <span className="bd-reach" />
             <span className="bd-ring" style={{ animationDelay: `${2 + i * 2.6}s` }} />
             <span className="bd-ward" />
@@ -133,17 +134,6 @@ export default function Backdrop() {
         </span>
       ))}
 
-      {/* 4. Brush */}
-      {(["left", "right"] as const).map((side) => (
-        <div key={side} className={cn("bd-line absolute bottom-0 hidden w-[200px] lg:block xl:w-[240px]", side === "left" ? "left-0" : "right-0 -scale-x-100")}>
-          <svg viewBox="0 0 260 160" className="bd-sway block w-full" style={{ animationDuration: "9s" }}>
-            <path d={CLUMPS.back} fill="currentColor" opacity={0.12} />
-          </svg>
-          <svg viewBox="0 0 260 160" className="bd-sway absolute inset-0 block w-full" style={{ animationDuration: "7s", animationDelay: "-2s" }}>
-            <path d={CLUMPS.front} fill="currentColor" opacity={0.2} />
-          </svg>
-        </div>
-      ))}
     </div>
   )
 }
