@@ -165,19 +165,20 @@
   0%, 20% { opacity: 0.15; }
   100% { opacity: 0.9; }
 }
-.bd-tuft {
+/* 58 x 32, with the ward in front of it, low on the bush. */
+.bd-bush {
   position: absolute;
-  width: 44px;
-  height: 30px;
-  margin: -24px 0 0 -22px;
-  opacity: 0.4;
+  width: 58px;
+  height: 32px;
+  margin: -25px 0 0 -29px;
+  opacity: 0.32;
   transform-origin: 50% 100%;
   animation: bd-rustle 7s ease-in-out infinite alternate;
   will-change: transform;
 }
 @keyframes bd-rustle {
-  from { transform: rotate(-2deg); }
-  to { transform: rotate(2deg); }
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .backdrop * {

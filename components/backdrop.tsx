@@ -3,8 +3,8 @@ import routes from "@/data/rift-routes.json"
 /*
  * Page background: one quiet jungle scene in four layers, all on the same map, in the same green and the same thin lines.
  *   1. The map: both junglers' full clears as dashed routes; camps light up in clear order, the enemy half a beat behind.
- *   2. Vision: wards on the river spots of that map, each with its reach and a slow ping, standing in a tuft of brush
- *      drawn in single strokes (wards sit in bushes in game).
+ *   2. Vision: wards on the river spots of that map, each with its reach and a slow ping, in front of a bush (wards sit
+ *      in bushes in game). The bush is drawn like the jungle role mark in the logo: solid blades that arch to sharp tips.
  *   3. Fireflies drifting over it.
  * Cheap on purpose: static shapes plus CSS animations of transform and opacity only (keyframes in globals.css under
  * "Page background"), which the GPU runs with no JavaScript per frame. Reduced motion stops them.
@@ -30,7 +30,7 @@ const WARDS: Point[] = [
   [588, 575],
 ]
 
-/** A small seeded random, so the server and the browser draw the same fireflies and grass. */
+/** A small seeded random, so the server and the browser draw the same fireflies. */
 function seeded(seed: number) {
   return () => {
     seed = (seed * 16807) % 2147483647
@@ -50,17 +50,21 @@ const FLIES = (() => {
   }))
 })()
 
-/** A tuft of brush in single strokes, 44 x 30: blades fanning out from the ground, each its own curve. */
-function tuft(seed: number) {
-  const r = seeded(seed)
-  return Array.from({ length: 8 }, (_, i) => {
-    const x = 6 + i * 4.6 + (r() - 0.5) * 2
-    const h = 12 + r() * 15
-    const lean = (x - 22) * 0.45 + (r() - 0.5) * 5
-    return `M${x.toFixed(1)},30 Q${(x + lean * 0.25).toFixed(1)},${(30 - h * 0.6).toFixed(1)} ${(x + lean).toFixed(1)},${(30 - h).toFixed(1)}`
-  }).join("")
+/**
+ * One blade, on a 72 x 40 bush: from a base `w` wide either side of `bx`, along an arch that rises and then bends to a
+ * sharp tip at (tx, ty). Both edges follow the arch, so the blade tapers like a crescent.
+ */
+function blade(bx: number, w: number, tx: number, ty: number) {
+  const cx = bx + (tx - bx) * 0.12
+  const cy = 40 - (40 - ty) * 0.72
+  const f = (n: number) => n.toFixed(1)
+  return `M${f(bx - w)},40 Q${f(cx - w * 0.7)},${f(cy)} ${f(tx)},${f(ty)} Q${f(cx + w * 0.7)},${f(cy)} ${f(bx + w)},40Z`
 }
-const TUFTS = WARDS.map((_, i) => tuft(5 + i * 3))
+/** A back row, lighter, and a front row fanning out from the middle. */
+const BUSH = {
+  back: [blade(18, 2.6, 3, 20), blade(27, 2.8, 20, 6), blade(45, 2.8, 53, 7), blade(54, 2.6, 70, 21)].join(""),
+  front: [blade(23, 3, 9, 13), blade(31, 3.2, 29, 1), blade(36, 3, 41, 4), blade(42, 3.2, 50, 2), blade(49, 3, 64, 15)].join(""),
+}
 
 export default function Backdrop() {
   const step = CLEAR_SECONDS / BLUE_ROUTE.length
@@ -100,8 +104,12 @@ export default function Backdrop() {
         const [left, top] = place(p)
         return (
           <span key={i} className="absolute" style={{ left: `${left}%`, top: `${top}%` }}>
-            <svg viewBox="0 0 44 30" className="bd-line bd-tuft" style={{ animationDelay: `${-i * 1.7}s` }}>
-              <path d={TUFTS[i]} fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            <svg viewBox="0 0 72 40" className="bd-line bd-bush" style={{ animationDelay: `${-i * 1.7}s` }}>
+              {/* Every other bush is mirrored, so they don't look stamped. */}
+              <g transform={i % 2 ? "translate(72 0) scale(-1 1)" : undefined} fill="currentColor">
+                <path d={BUSH.back} opacity={0.5} />
+                <path d={BUSH.front} />
+              </g>
             </svg>
             <span className="bd-reach" />
             <span className="bd-ring" style={{ animationDelay: `${2 + i * 2.6}s` }} />
