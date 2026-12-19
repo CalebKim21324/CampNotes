@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
-import Terrain from "@/components/terrain"
+import Backdrop from "@/components/backdrop"
 import Logo from "@/components/logo"
 import Navbar from "@/components/navbar"
 import Search, { type SearchEntry } from "@/components/search"
@@ -81,7 +81,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Terrain />
+          <Backdrop />
           <Navbar />
           <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
           <footer className="border-t bg-paper/60">
