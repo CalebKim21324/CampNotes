@@ -1,5 +1,5 @@
 import { SHOW_DRAFTS } from "@/lib/drafts"
-import type { Key, Shard } from "@/lib/guide-data"
+import { BOOTS, type Key, type Shard } from "@/lib/guide-data"
 import { aatrox } from "@/lib/written/aatrox"
 import { ambessa } from "@/lib/written/ambessa"
 import { gwen } from "@/lib/written/gwen"
@@ -97,14 +97,14 @@ export const guides = [...mainGuides, ...moreGuides]
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
 export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.summary).length
 
-/** A guide at a glance, for its card: the win condition in a line, then the keystone, core build and skill max. */
+/** A guide at a glance, for its card: the win condition in a line, the core build without boots, and the skill max. */
 export function glance(g: Guide) {
   const parts = g.chapters.flatMap((c) => c.parts ?? [])
   const find = <K extends Part["kind"]>(kind: K) => parts.find((p): p is Extract<Part, { kind: K }> => p.kind === kind)
   return {
     hook: g.chapters.find((c) => c.id === "win-condition")?.summary,
-    keystone: find("runes")?.primary[0],
-    items: find("build")?.slots.map((options) => options[0].id) ?? [],
+    /** The core legendary items alone: the build without its boots. */
+    core: (find("build")?.slots.map((options) => options[0].id) ?? []).filter((id) => !BOOTS.has(id)),
     max: find("skills")?.max ?? [],
   }
 }

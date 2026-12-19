@@ -5,17 +5,18 @@ import ClassTag from "@/components/class-tag"
 import { DraftTag } from "@/components/fundamentals"
 import { SplashArt } from "@/components/motion"
 import { archetypeOf } from "@/lib/archetypes"
-import { championSlug, getChampion, itemUrl, perkUrl, spellUrl } from "@/lib/champions"
-import { ITEMS, RUNES, SPELLS } from "@/lib/guide-data"
+import { championSlug, getChampion, itemUrl, spellUrl } from "@/lib/champions"
+import { ITEMS, SPELLS } from "@/lib/guide-data"
 import { glance, mainGuides, moreGuides, type Guide } from "@/lib/guides"
 import { owner } from "@/lib/owner"
 import { getSoloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
 /*
- * Guide cards read like a champion's loadout screen: the art, the class, where it stands in solo queue, the plan in
- * one line, and the build as a row of slots along the bottom, the way the item bar sits at the bottom of the game.
- * Flat panels only: no gradients, no shadows.
+ * Guide cards read like a champion's loadout screen: the art, the class, its solo queue tier, the plan in one line,
+ * and the build as a row of slots along the bottom, the way the item bar sits at the bottom of the game. Only the core
+ * legendary items: no keystone, no boots, no win rate (Caleb keeps the cards simple). Flat panels only: no gradients,
+ * no shadows.
  */
 
 /** The win condition's first sentence, without its highlight marks. */
@@ -23,20 +24,12 @@ const hookOf = (text: string) => text.replace(/\*\*/g, "").split(/(?<=[.!?])\s/)
 /** Data Dragon writes some titles in lowercase ("the Monkey King"): start them all with a capital. */
 const titleOf = (title: string) => title.charAt(0).toUpperCase() + title.slice(1)
 
-/** One square slot: an item, the keystone or an ability. */
-function Slot({ src, name, size, rune, label }: { src: string; name: string; size: number; rune?: boolean; label?: string }) {
+/** One square slot: an item or an ability. */
+function Slot({ src, name, size, label }: { src: string; name: string; size: number; label?: string }) {
   return (
-    <span
-      className={cn(
-        "relative block shrink-0 overflow-hidden rounded-[5px] border",
-        // Rune icons are pale gold with no background of their own, so they sit on a dark slot in both themes.
-        rune ? "border-white/10 bg-[#1a201b]" : "bg-gray-100",
-      )}
-      style={{ width: size, height: size }}
-      title={name}
-    >
-      {/* Item and ability icons have a rim, so they're zoomed past it; rune icons float on their own. */}
-      <Image src={src} alt={name} width={size} height={size} className={cn("block", rune ? "scale-[1.08]" : "scale-[1.14]")} />
+    <span className="relative block shrink-0 overflow-hidden rounded-[5px] border bg-gray-100" style={{ width: size, height: size }} title={name}>
+      {/* The icons have a rim of their own, so they're zoomed past it. */}
+      <Image src={src} alt={name} width={size} height={size} className="block scale-[1.14]" />
       {label && (
         <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-[3px] text-[9px] font-semibold leading-[13px] text-white">
           {label}
@@ -46,63 +39,59 @@ function Slot({ src, name, size, rune, label }: { src: string; name: string; siz
   )
 }
 
-/** Caleb's mastery points on a champion, short: 1.65M, 449K. Only his most-played champions have them. */
+/**
+ * Caleb's mastery points on a champion, kept to two figures and rounded down so it never says more than he has:
+ * 1.6M, 440K. Only his most-played champions have them.
+ */
 function masteryOf(id: string) {
   const points = owner.champions.find((c) => c.id === id)?.points
   if (!points) return null
-  return points >= 1e6 ? `${(points / 1e6).toFixed(2)}M` : `${Math.round(points / 1e3)}K`
+  const scale = 10 ** (Math.floor(Math.log10(points)) - 1)
+  const shown = Math.floor(points / scale) * scale
+  return shown >= 1e6 ? `${shown / 1e6}M` : `${shown / 1e3}K`
 }
 
-/** The champion's solo queue tier as a tile, and its win rate. */
-function Standing({ id, small }: { id: string; small?: boolean }) {
-  const s = getSoloq(id)
-  if (!s) return null
+/** The champion's solo queue tier: its letter on a tile, then the word. */
+function Tier({ id, small }: { id: string; small?: boolean }) {
+  const tier = getSoloq(id)?.tier
+  if (!tier) return null
   return (
-    <span className="flex shrink-0 items-center gap-2 text-sm tabular-nums text-gray-600">
-      {!small && <span>{s.winRate.toFixed(1)}% WR</span>}
+    <span className={cn("flex shrink-0 items-center gap-1.5 text-gray-600", small ? "text-xs" : "text-sm")} title="Solo queue tier this patch">
       <span
-        title={`${s.tier} tier in solo queue`}
         className={cn(
           "flex items-center justify-center rounded-[5px] font-display font-bold leading-none",
           small ? "h-6 w-6 text-sm" : "h-7 w-7 text-base",
-          s.tier === "S" ? "bg-brush text-white" : s.tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
+          tier === "S" ? "bg-brush text-white" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
         )}
       >
-        <span className="sr-only">Tier </span>
-        {s.tier}
+        {tier}
       </span>
+      tier
     </span>
   )
 }
 
-/** The build along the bottom of a main card: keystone, core items in order, and which ability to max first. */
+/** The build along the bottom of a main card: the core items in order, and which ability to max first. */
 function Loadout({ guide }: { guide: Guide }) {
-  const { keystone, items, max } = glance(guide)
-  const rune = keystone ? RUNES[keystone] : undefined
+  const { core, max } = glance(guide)
   const spells = SPELLS[guide.championId]
-  if (!rune && !items.length) return null
+  if (!core.length && !max.length) return null
   const group = "flex flex-col gap-1.5"
   const label = "text-xs text-gray-500"
   return (
-    <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-      {rune && (
-        <div className={group}>
-          <span className={label}>Keystone</span>
-          <Slot src={perkUrl(rune.icon)} name={rune.name} size={34} rune />
-        </div>
-      )}
-      {items.length > 0 && (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      {core.length > 0 && (
         <div className={group}>
           <span className={label}>Core build</span>
           <span className="flex gap-1">
-            {items.map((id, i) => (
+            {core.map((id, i) => (
               <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={34} />
             ))}
           </span>
         </div>
       )}
       {spells && max.length > 0 && (
-        <div className={cn(group, "sm:ml-auto")}>
+        <div className={group}>
           <span className={label}>Skill order</span>
           <span className="flex gap-1" aria-label={`Max ${max.join(", then ")}`}>
             {max.map((key) => (
@@ -132,17 +121,16 @@ function MainCard({ guide }: { guide: Guide }) {
             {mastery && (
               <span
                 title={`${guide.author.name}'s mastery points on ${c.name}`}
-                className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-[#090c0a]/85 px-2 py-1.5 leading-none text-white backdrop-blur-sm"
+                className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-[#090c0a]/85 px-2 py-1 text-xs text-white/75 backdrop-blur-sm"
               >
-                <span className="block font-display text-base font-bold tabular-nums">{mastery}</span>
-                <span className="mt-0.5 block text-[11px] text-white/70">mastery</span>
+                <span className="font-display text-sm font-bold tabular-nums text-white">{mastery}</span> mastery
               </span>
             )}
           </div>
           <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
             <div className="flex min-h-7 items-center justify-between gap-3">
               <ClassTag archetype={archetypeOf(c.id)} height={18} />
-              <Standing id={c.id} />
+              <Tier id={c.id} />
             </div>
             <h3 className="mt-5 text-[1.75rem] leading-none sm:text-3xl">{c.name}</h3>
             <p className="mt-1.5 text-sm text-gray-500">{titleOf(c.title)}</p>
@@ -160,12 +148,10 @@ function MainCard({ guide }: { guide: Guide }) {
   )
 }
 
-/** Another champion in Caleb's pool: a smaller card with the keystone and the first items. */
+/** Another champion in Caleb's pool: a smaller card with its tier and core items. */
 function PoolCard({ guide }: { guide: Guide }) {
   const c = getChampion(guide.championId)
-  const { keystone, items } = glance(guide)
-  const rune = keystone ? RUNES[keystone] : undefined
-  const winRate = getSoloq(c.id)?.winRate
+  const { core } = glance(guide)
   return (
     <li>
       <Link
@@ -176,18 +162,14 @@ function PoolCard({ guide }: { guide: Guide }) {
           <SplashArt id={c.id} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
         </div>
         <div className="flex flex-1 flex-col p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="truncate text-xl leading-tight">{c.name}</h3>
-            <Standing id={c.id} small />
-          </div>
+          <h3 className="truncate text-xl leading-tight">{c.name}</h3>
           <div className="mt-2.5 flex items-center justify-between gap-2">
             <ClassTag archetype={archetypeOf(c.id)} height={15} />
-            {winRate !== undefined && <span className="text-xs tabular-nums text-gray-500">{winRate.toFixed(1)}% WR</span>}
+            <Tier id={c.id} small />
           </div>
           {guide.draft && <DraftTag />}
           <span className="mt-auto flex gap-1 pt-4">
-            {rune && <Slot src={perkUrl(rune.icon)} name={rune.name} size={26} rune />}
-            {items.slice(0, 3).map((id, i) => (
+            {core.slice(0, 3).map((id, i) => (
               <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={26} />
             ))}
           </span>

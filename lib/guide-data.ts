@@ -32,6 +32,9 @@ export const ITEMS: Record<string, { name: string; gold: number }> = {
   "6665": { name: "Jak'Sho, The Protean", gold: 3200 },
 }
 
+/** Boots: guide cards leave them out and show only the core legendary items. */
+export const BOOTS = new Set(["1001", "3006", "3009", "3020", "3047", "3111", "3117", "3158"])
+
 export const RUNE_TREES: Record<number, { name: string; icon: string }> = {
   8000: { name: "Precision", icon: "perk-images/Styles/7201_Precision.png" },
   8100: { name: "Domination", icon: "perk-images/Styles/7200_Domination.png" },
