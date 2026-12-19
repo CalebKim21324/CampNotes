@@ -47,7 +47,7 @@ function Tier({ id, small }: { id: string; small?: boolean }) {
     <span className={cn("flex shrink-0 items-center gap-1.5 text-gray-600", small ? "text-xs" : "text-sm")} title="Solo queue tier this patch">
       <span
         className={cn(
-          "flex items-center justify-center rounded-[5px] font-display font-bold leading-none",
+          "flex items-center justify-center rounded-[5px] font-display font-semibold leading-none",
           small ? "h-6 w-6 text-sm" : "h-7 w-7 text-base",
           tier === "S" ? "bg-brush text-white" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
         )}
@@ -111,7 +111,7 @@ function MainCard({ guide }: { guide: Guide }) {
                 title={`My mastery points on ${c.name}`}
                 className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-[#090c0a]/85 px-2 py-1 text-xs text-white/75 backdrop-blur-sm"
               >
-                <span className="font-display text-sm font-bold tabular-nums text-white">{mastery}</span> mastery
+                <span className="font-display text-sm font-semibold tabular-nums text-white">{mastery}</span> mastery
               </span>
             )}
           </div>
@@ -120,7 +120,7 @@ function MainCard({ guide }: { guide: Guide }) {
               <ClassTag archetype={archetypeOf(c.id)} height={18} />
               <Tier id={c.id} />
             </div>
-            <h3 className="mt-5 text-[1.75rem] leading-none sm:text-3xl">{c.name}</h3>
+            <h3 className="mt-5 text-2xl leading-none">{c.name}</h3>
             <p className="mt-1.5 text-sm text-gray-500">{titleOf(c.title)}</p>
             <p className="mt-4 line-clamp-4 leading-relaxed text-gray-700">
               {hook ? hookOf(hook) : "Being written."}

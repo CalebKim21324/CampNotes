@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Barlow_Condensed, Hanken_Grotesk, Platypi } from "next/font/google"
+import { Barlow_Condensed, Manrope } from "next/font/google"
 import Link from "next/link"
 import { ThemeProvider } from "next-themes"
 
@@ -14,8 +14,8 @@ import { getGuide } from "@/lib/guides"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
 
-const body = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-body" })
-const display = Platypi({ subsets: ["latin"], weight: ["700"], variable: "--font-display" })
+// One variable font for headings and text.
+const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${body.variable} ${display.variable} ${tough.variable}`}
+      className={`${body.variable} ${tough.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -90,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <div className="max-w-xs">
                   <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
                     <Logo className="h-5 w-5 text-brush" />
-                    <span className="font-display text-base font-bold tracking-tight">Camp Notes</span>
+                    <span className="font-display text-base font-semibold tracking-tight">Camp Notes</span>
                   </Link>
                   <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
                 </div>

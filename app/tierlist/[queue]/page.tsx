@@ -84,7 +84,7 @@ export default async function TierListPage({ params }: Props) {
       <>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
           <div>
-            <h1 className="text-4xl sm:text-6xl">Jungle tier list</h1>
+            <h1 className="text-[2rem] sm:text-[2.5rem]">Jungle tier list</h1>
             {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
             {queue === "pro" && <Updated at={updated} className="mt-4" />}
           </div>

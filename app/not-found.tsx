@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <PageTransition>
       <div className="max-w-md pt-10">
-        <h1 className="text-4xl">Nothing at this address</h1>
+        <h1 className="text-[2rem]">Nothing at this address</h1>
         <p className="mt-4 text-gray-600">
           If you were looking for a champion, it may not be played in the jungle often enough to rank. The tier list shows every one that is.
         </p>

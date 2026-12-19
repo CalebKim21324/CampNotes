@@ -40,10 +40,10 @@ export default function Home() {
       <div className="space-y-24 sm:space-y-36">
         <section className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10 lg:-mr-10">
           <div>
-            <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-6xl lg:text-[5.25rem]">
+            <h1 className="settle text-[2.5rem] leading-[1.05] tracking-tighter sm:text-5xl lg:text-[3.5rem]">
               Camp Notes
             </h1>
-            <p className="settle mt-6 max-w-sm text-lg leading-relaxed text-gray-600 [--d:90ms]">
+            <p className="settle mt-6 max-w-sm text-base leading-relaxed text-gray-600 [--d:90ms]">
               Jungle tier lists built on real games, and guides to the champions I play at Master.
             </p>
             <div className="settle mt-8 flex flex-wrap gap-3 [--d:170ms]">
@@ -67,7 +67,7 @@ export default function Home() {
         </section>
 
         <section>
-          <h2 className="text-3xl sm:text-4xl">{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
+          <h2 className="text-2xl sm:text-[1.75rem]">{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
           <div className="mb-9 mt-3">
             <p className="max-w-xl text-gray-500">
               {soloq
@@ -81,7 +81,7 @@ export default function Home() {
 
         {/* Right after the tier list, in the same order as the two buttons above. */}
         <section>
-          <h2 className="text-3xl sm:text-4xl">Guides from someone who plays them</h2>
+          <h2 className="text-2xl sm:text-[1.75rem]">Guides from someone who plays them</h2>
           <p className="mb-10 mt-3 max-w-xl text-gray-500">
             {guidesLine()}
           </p>
@@ -91,7 +91,7 @@ export default function Home() {
 
         {rising && (
           <section>
-            <h2 className="text-3xl sm:text-4xl">Rising star</h2>
+            <h2 className="text-2xl sm:text-[1.75rem]">Rising star</h2>
             <p className="mb-9 mt-3 max-w-xl text-gray-500">
               {rising.intro}
             </p>
@@ -101,7 +101,7 @@ export default function Home() {
 
         {gaps.length > 0 && (
           <section>
-            <h2 className="text-3xl sm:text-4xl">Where pros and solo queue disagree</h2>
+            <h2 className="text-2xl sm:text-[1.75rem]">Where pros and solo queue disagree</h2>
             <p className="mb-9 mt-3 max-w-xl text-gray-500">
               The junglers whose tier changes most between the two.
             </p>
@@ -110,7 +110,7 @@ export default function Home() {
         )}
 
         <section>
-          <h2 className="text-3xl sm:text-4xl">Jungle fundamentals</h2>
+          <h2 className="text-2xl sm:text-[1.75rem]">Jungle fundamentals</h2>
           <p className="mb-10 mt-3 max-w-xl text-gray-500">What to get right every game, whichever champion you play.</p>
           <FundamentalsPreview />
           <Link
@@ -122,7 +122,7 @@ export default function Home() {
         </section>
 
         <section>
-          <h2 className="text-3xl sm:text-4xl">Best junglers to learn from</h2>
+          <h2 className="text-2xl sm:text-[1.75rem]">Best junglers to learn from</h2>
           <p className="mb-9 mt-3 max-w-xl text-gray-500">Pros and streamers worth watching, with the champions they play most.</p>
           <PlayersToWatch />
         </section>

@@ -76,7 +76,7 @@ export default async function GuidePage({ params }: Props) {
                 <h2 className="text-2xl">{ch.title}</h2>
                 {ch.summary ? (
                   <>
-                    <p className="mt-3 text-lg leading-snug text-gray-900 sm:text-xl">
+                    <p className="mt-3 text-base leading-snug text-gray-900 sm:text-lg">
                       <Rich text={ch.summary} />
                     </p>
                     {ch.parts && (

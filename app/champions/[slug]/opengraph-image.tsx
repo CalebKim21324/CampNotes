@@ -65,7 +65,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <Badge archetype={archetypeOf(c.id)} height={34} cut={DARK.paper} />
-            <div style={{ fontFamily: "Platypi", fontSize: 116, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 18 }}>{c.name}</div>
+            <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 116, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 18 }}>{c.name}</div>
             {s && (
               <div style={{ display: "flex", alignItems: "center", gap: 24, marginTop: 30 }}>
                 {s.tier && (
@@ -79,7 +79,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                       borderRadius: 12,
                       background: s.tier === "S" ? DARK.brush : DARK.ink,
                       color: DARK.paper,
-                      fontFamily: "Platypi",
+                      fontFamily: "Manrope", fontWeight: 600,
                       fontSize: 62,
                       paddingBottom: 6,
                     }}
@@ -87,7 +87,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
                     {s.tier}
                   </div>
                 )}
-                <div style={{ display: "flex", flexDirection: "column", fontFamily: "Hanken Grotesk" }}>
+                <div style={{ display: "flex", flexDirection: "column", fontFamily: "Manrope" }}>
                   <div style={{ fontSize: 44, lineHeight: 1.1 }}>{`${s.winRate.toFixed(1)}% WR`}</div>
                   <div style={{ fontSize: 26, color: DARK.gray, marginTop: 8 }}>{s.tier ? `${s.tier} tier in ${s.where}` : s.where.replace(/^./, (l) => l.toUpperCase())}</div>
                 </div>

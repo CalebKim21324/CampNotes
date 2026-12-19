@@ -15,8 +15,8 @@ export default function GuidesPage() {
   return (
     <PageTransition>
       <>
-        <h1 className="text-4xl sm:text-5xl">Champion guides</h1>
-        <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-600">
+        <h1 className="text-[2rem] sm:text-[2.5rem]">Champion guides</h1>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
           {guidesLine()}
         </p>
         <AuthorLine className="mt-7" />

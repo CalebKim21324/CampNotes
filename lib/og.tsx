@@ -14,16 +14,17 @@ import type { Archetype } from "@/lib/archetypes"
 export const LIGHT = { paper: "#FDFEFC", ink: "#0A0A0A", gray: "#6B6B6B", brush: "#54923A", brushInk: "#346822" }
 export const DARK = { paper: "#090C0A", ink: "#F5F5F5", gray: "#A1A1A4", brush: "#76B256", brushInk: "#97CC77" }
 
-// Static TTFs from Google Fonts (next/og can't read WOFF2). All three are under the SIL Open Font License 1.1.
+// Static TTFs from Google Fonts (next/og can't read WOFF2), all under the SIL Open Font License 1.1. Text without a
+// weight gets Manrope Medium; headings ask for 600.
 const fontsDir = path.join(process.cwd(), "assets/fonts")
-const [platypi, barlow, hanken] = ["Platypi-Bold.ttf", "BarlowCondensed-Bold.ttf", "HankenGrotesk-Medium.ttf"].map((f) =>
+const [semibold, medium, barlow] = ["Manrope-SemiBold.ttf", "Manrope-Medium.ttf", "BarlowCondensed-Bold.ttf"].map((f) =>
   readFileSync(path.join(fontsDir, f)),
 )
 
 export const fonts = [
-  { name: "Platypi", data: platypi, weight: 700 as const, style: "normal" as const },
+  { name: "Manrope", data: semibold, weight: 600 as const, style: "normal" as const },
+  { name: "Manrope", data: medium, weight: 500 as const, style: "normal" as const },
   { name: "Barlow Condensed", data: barlow, weight: 700 as const, style: "normal" as const },
-  { name: "Hanken Grotesk", data: hanken, weight: 500 as const, style: "normal" as const },
 ]
 
 const lines = readFileSync(path.join(process.cwd(), "public/rift-lines.svg"), "utf8")
@@ -48,7 +49,7 @@ export function Brand({ color, mark, scale = 1 }: { color: string; mark: string;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 * scale }}>
       <LogoMark size={44 * scale} color={mark} />
-      <div style={{ fontFamily: "Platypi", fontSize: 32 * scale, color, letterSpacing: "-0.02em" }}>Camp Notes</div>
+      <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 32 * scale, color, letterSpacing: "-0.02em" }}>Camp Notes</div>
     </div>
   )
 }

@@ -21,12 +21,12 @@ export default function RisingStar({ rising }: { rising: Rising }) {
         <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
         <span className="relative block p-6 sm:p-8">
           <ClassTag archetype={archetypeOf(star.id)} height={20} className="dark mb-3" />
-          <span className="block font-display text-2xl font-bold tracking-tight sm:text-3xl">{star.name}</span>
+          <span className="block font-display text-xl font-semibold tracking-tight sm:text-2xl">{star.name}</span>
           {/* The type grows with the pick rate. */}
-          <span className="mt-2 flex items-baseline gap-3 font-display font-bold tabular-nums tracking-tighter">
+          <span className="mt-2 flex items-baseline gap-3 font-display font-semibold tabular-nums tracking-tighter">
             <span className="text-2xl text-white/70 sm:text-3xl">{pct(star.from)}</span>
             <span className="font-sans text-base font-normal tracking-normal text-white/70">to</span>
-            <span className="text-6xl text-rift-path sm:text-7xl">{pct(star.to)}</span>
+            <span className="text-5xl text-rift-path sm:text-[3.5rem]">{pct(star.to)}</span>
           </span>
           <span className="mt-3 block text-sm text-white/85">
             {caption} {pct(star.winRate)} WR.

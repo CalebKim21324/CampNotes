@@ -63,16 +63,8 @@
   h1,
   h2,
   h3 {
-    @apply font-display font-bold tracking-tight text-gray-900;
+    @apply font-display font-semibold tracking-tight text-gray-900;
     text-wrap: balance;
-  }
-  /* Platypi's capitals are short for its size, so scale it to match the body text. Lining figures keep numbers even. */
-  h1,
-  h2,
-  h3,
-  .font-display {
-    font-size-adjust: cap-height 0.68;
-    font-feature-settings: "lnum";
   }
   p {
     text-wrap: pretty;
@@ -203,7 +195,7 @@
   paint-order: stroke;
 }
 .rift-number {
-  font: 700 24px var(--font-display), serif;
+  font: 700 24px var(--font-body), sans-serif;
   font-feature-settings: "lnum";
   fill: #e4f5c4;
 }

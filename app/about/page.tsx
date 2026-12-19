@@ -45,9 +45,9 @@ function Section({ title, intro, children, wide }: { title: string; intro?: stri
   return (
     <section className="border-t pt-10 sm:pt-12">
       <div className="grid gap-x-12 gap-y-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <h2 className="text-3xl leading-tight sm:text-[2.125rem]">{title}</h2>
+        <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{title}</h2>
         <div className="min-w-0">
-          {intro && <p className="max-w-xl text-lg leading-relaxed text-gray-600">{intro}</p>}
+          {intro && <p className="max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>}
           {children}
         </div>
       </div>
@@ -154,7 +154,7 @@ function Stairs() {
             )}
             style={{ "--h": `${s.height}px`, background: s.goal ? undefined : `rgb(var(--brush) / ${s.tint})` } as React.CSSProperties}
           >
-            <span className="font-display text-[12px] font-bold tracking-tight sm:text-xl">{rankName(s.tier)}</span>
+            <span className="font-display text-[12px] font-semibold tracking-tight sm:text-xl">{rankName(s.tier)}</span>
             <span className={cn("text-[10px] leading-tight tabular-nums sm:text-sm", s.goal ? "text-paper/75 dark:text-gray-700" : "text-gray-600")}>
               {s.when}
             </span>
@@ -186,7 +186,7 @@ function ClimbedOn() {
               >
                 <Image src={portraitUrl(c.id)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-[5px] border" />
                 <span className="min-w-0 leading-tight">
-                  <span className="block font-display text-lg font-bold tracking-tight text-gray-900">{getChampion(c.id).name}</span>
+                  <span className="block font-display text-lg font-semibold tracking-tight text-gray-900">{getChampion(c.id).name}</span>
                   <span className="mt-0.5 block text-sm text-gray-500">
                     {c.role}
                     {mastery && `, ${mastery} mastery`}
@@ -242,7 +242,7 @@ function Offers() {
         <li key={r.href}>
           <Link href={r.href} className="group grid gap-x-8 gap-y-4 py-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <span>
-              <span className="block font-display text-xl font-bold tracking-tight text-gray-900 transition-colors group-hover:text-brushink">
+              <span className="block font-display text-xl font-semibold tracking-tight text-gray-900 transition-colors group-hover:text-brushink">
                 {r.title}
               </span>
               <span className="mt-1.5 block max-w-lg leading-relaxed text-gray-600">{r.text}</span>
@@ -293,8 +293,8 @@ export default function AboutPage() {
         <header className="grid gap-10 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_250px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
           <LoadingCard className="settle w-[200px] max-md:order-first sm:w-[220px] md:w-full [--d:60ms]" />
           <div className="md:order-first md:self-center">
-            <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-[4rem]">About me</h1>
-            <p className="settle mt-6 max-w-xl text-lg leading-relaxed text-gray-600 [--d:90ms]">
+            <h1 className="settle text-[2.5rem] leading-[1.05] tracking-tighter sm:text-5xl">About me</h1>
+            <p className="settle mt-6 max-w-xl text-base leading-relaxed text-gray-600 [--d:90ms]">
               I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me:
               guides to the champions I play, the fundamentals that matter on any champion, and tier lists built on real
               games.
@@ -325,10 +325,10 @@ export default function AboutPage() {
 
           <Section title="Why jungle">
             <blockquote>
-              <p className="max-w-3xl font-display text-2xl font-bold leading-snug tracking-tight text-gray-900 sm:text-[2.125rem] sm:leading-tight">
+              <p className="max-w-3xl font-display text-xl font-semibold leading-snug tracking-tight text-gray-900 sm:text-2xl">
                 Jungle is the most impactful role in the game. With macro alone, you control how the game goes.
               </p>
-              <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-gray-600">
                 Most of the time, anyway. When a lane loses too hard, there&apos;s only so much one jungler can do.
               </p>
             </blockquote>
@@ -339,7 +339,7 @@ export default function AboutPage() {
             <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-3">
               {PRINCIPLES.map((p) => (
                 <div key={p.title}>
-                  <dt className="font-display text-lg font-bold leading-snug tracking-tight text-gray-900">{p.title}</dt>
+                  <dt className="font-display text-lg font-semibold leading-snug tracking-tight text-gray-900">{p.title}</dt>
                   <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">{p.text}</dd>
                 </div>
               ))}

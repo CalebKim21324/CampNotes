@@ -12,7 +12,7 @@ function Row({ p }: { p: Player }) {
       </span>
       <div className="lg:grid lg:grid-cols-[11rem_minmax(0,1fr)] lg:items-center lg:gap-x-7">
         <div>
-          <p className="font-display text-2xl font-bold tracking-tight text-gray-900">{p.name}</p>
+          <p className="font-display text-2xl font-semibold tracking-tight text-gray-900">{p.name}</p>
           {p.team && <p className="text-sm text-gray-500">{p.team}</p>}
         </div>
         <div className="mt-2 text-sm leading-relaxed text-gray-600 lg:mt-0">

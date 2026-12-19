@@ -194,7 +194,7 @@ function StatCells({ s }: { s: RowStats }) {
       <td
         className={cn(
           "py-4 pr-3 sm:pr-4",
-          s.tier ? "font-display text-xl font-bold" : "text-sm text-gray-500",
+          s.tier ? "font-display text-xl font-semibold" : "text-sm text-gray-500",
           s.tier === "S" && "text-brushink",
         )}
       >

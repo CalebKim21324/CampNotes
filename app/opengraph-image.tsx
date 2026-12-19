@@ -13,8 +13,8 @@ export default function Image() {
         <img src={riftLines(LIGHT.brush)} width={980} height={980} style={{ position: "absolute", right: -260, top: -200, opacity: 0.16 }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 88px", width: "100%" }}>
           <LogoMark size={104} color={LIGHT.brush} />
-          <div style={{ fontFamily: "Platypi", fontSize: 150, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 28 }}>Camp Notes</div>
-          <div style={{ fontFamily: "Hanken Grotesk", fontSize: 38, lineHeight: 1.35, color: LIGHT.gray, marginTop: 28, maxWidth: 820 }}>
+          <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 150, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 28 }}>Camp Notes</div>
+          <div style={{ fontFamily: "Manrope", fontSize: 38, lineHeight: 1.35, color: LIGHT.gray, marginTop: 28, maxWidth: 820 }}>
             Jungle tier lists built on real games, and champion guides by a Master jungler.
           </div>
         </div>

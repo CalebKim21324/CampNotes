@@ -27,7 +27,7 @@ export default function STierRow({ champions }: { champions: Capsule[] }) {
             <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
             <span className="absolute inset-x-0 bottom-0 flex flex-col px-5 pb-5">
               <ClassTag archetype={archetypeOf(c.id)} height={18} className="dark mb-2.5 self-start" />
-              <span className="font-display text-xl font-bold tracking-tight">{c.name}</span>
+              <span className="font-display text-xl font-semibold tracking-tight">{c.name}</span>
               <span className="mt-1 text-sm tabular-nums text-white/85">{c.winRate.toFixed(1)}% WR</span>
               <span className="capsule-more mt-1 hidden whitespace-nowrap text-sm tabular-nums text-white/75 md:block">
                 Picked {c.pickRate.toFixed(1)}%, banned {c.banRate.toFixed(1)}%

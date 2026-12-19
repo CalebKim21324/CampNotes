@@ -41,13 +41,13 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
         <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "56px 64px", width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Brand color={LIGHT.ink} mark={LIGHT.brush} />
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Hanken Grotesk", fontSize: 24, color: LIGHT.gray }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Manrope", fontSize: 24, color: LIGHT.gray }}>
               <div style={{ width: 12, height: 12, borderRadius: 6, background: live ? LIGHT.brush : "#A3A3A3" }} />
               {`Updated ${day(at)}`}
             </div>
           </div>
-          <div style={{ fontFamily: "Platypi", fontSize: 92, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 40 }}>Jungle tier list</div>
-          <div style={{ fontFamily: "Hanken Grotesk", fontSize: 30, color: LIGHT.gray, marginTop: 14 }}>{line}</div>
+          <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 92, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 40 }}>Jungle tier list</div>
+          <div style={{ fontFamily: "Manrope", fontSize: 30, color: LIGHT.gray, marginTop: 14 }}>{line}</div>
 
           <div
             style={{
@@ -60,7 +60,7 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
               border: `2px solid rgba(84,146,58,0.4)`,
             }}
           >
-            <div style={{ fontFamily: "Platypi", fontSize: 104, lineHeight: 1, color: LIGHT.brushInk, width: 112, paddingBottom: 10 }}>S</div>
+            <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 104, lineHeight: 1, color: LIGHT.brushInk, width: 112, paddingBottom: 10 }}>S</div>
             <div style={{ display: "flex", gap: 34 }}>
               {shown.map((c) => (
                 <div key={c.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 124 }}>
@@ -70,8 +70,8 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
                       <Badge archetype={archetypeOf(c.id)} height={21} cut={PANEL} ring />
                     </div>
                   </div>
-                  <div style={{ fontFamily: "Hanken Grotesk", fontSize: 22, marginTop: 16, whiteSpace: "nowrap" }}>{getChampion(c.id).name}</div>
-                  <div style={{ fontFamily: "Hanken Grotesk", fontSize: 18, color: LIGHT.gray, marginTop: 2 }}>{`${c.winRate.toFixed(1)}% WR`}</div>
+                  <div style={{ fontFamily: "Manrope", fontSize: 22, marginTop: 16, whiteSpace: "nowrap" }}>{getChampion(c.id).name}</div>
+                  <div style={{ fontFamily: "Manrope", fontSize: 18, color: LIGHT.gray, marginTop: 2 }}>{`${c.winRate.toFixed(1)}% WR`}</div>
                 </div>
               ))}
             </div>

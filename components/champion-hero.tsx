@@ -23,7 +23,7 @@ export default function ChampionHero({ id, name, children }: { id: string; name:
       </div>
       <header className="dark relative flex min-h-[440px] flex-col justify-end pb-10 pt-64 sm:min-h-[540px] sm:pb-14">
         <ClassTag archetype={archetypeOf(id)} height={26} className="mb-4 self-start" />
-        <h1 className="text-5xl tracking-tighter sm:text-8xl">{name}</h1>
+        <h1 className="text-[2.5rem] tracking-tighter sm:text-[3.5rem]">{name}</h1>
         {children}
       </header>
     </div>

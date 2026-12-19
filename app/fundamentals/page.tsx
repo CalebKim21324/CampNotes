@@ -42,8 +42,8 @@ function Part({
 }) {
   return (
     <div id={id} className={cn("scroll-mt-28", divider && "border-t pt-14 sm:pt-20")}>
-      <h2 className="text-3xl sm:text-4xl">{title}</h2>
-      <p className="mt-3 max-w-xl text-lg leading-relaxed text-gray-600">{intro}</p>
+      <h2 className="text-2xl sm:text-[1.75rem]">{title}</h2>
+      <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>
       {note}
       <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">{children}</div>
     </div>
@@ -66,7 +66,7 @@ function Contents({ parts }: { parts: { id: string; title: string; entries: Entr
                   href={`#${e.id}`}
                   className="flex items-baseline gap-3 rounded-md py-1.5 text-gray-900 transition-colors hover:text-brushink"
                 >
-                  <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-brushink">
+                  <span className="w-5 shrink-0 font-display text-sm font-semibold tabular-nums text-brushink">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span>{e.title}</span>
@@ -92,8 +92,8 @@ export default function FundamentalsPage() {
     <PageTransition>
       <article className="space-y-20 sm:space-y-28">
         <header>
-          <h1 className="text-4xl sm:text-5xl">Jungle fundamentals</h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-600">
+          <h1 className="text-[2rem] sm:text-[2.5rem]">Jungle fundamentals</h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
             What to get right every game, whichever champion you play.
           </p>
           <AuthorLine className="mt-6" />
@@ -103,7 +103,7 @@ export default function FundamentalsPage() {
         <Part id="first-six-minutes" title="The first six minutes" intro="Your pet, your farm, and the fight for level 6.">
           <section id="pets">
             <SectionNumber n={1} />
-            <h3 className="text-2xl sm:text-3xl">Pick your pet</h3>
+            <h3 className="text-xl sm:text-2xl">Pick your pet</h3>
             <p className="mb-8 mt-3 max-w-2xl leading-relaxed text-gray-700">
               <Rich text="All three clear the same and upgrade your Smite the same. What differs is the **bonus once your pet is fully grown**, so pick the one that **fits your champion**." />
             </p>
@@ -115,7 +115,7 @@ export default function FundamentalsPage() {
           <section id={farm.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
               <SectionNumber n={2 + shift} />
-              <h3 className="text-2xl sm:text-3xl">{farm.title}</h3>
+              <h3 className="text-xl sm:text-2xl">{farm.title}</h3>
               <RuleText rule={farm} full className="mt-4" />
             </div>
             <FarmSplit className="self-center" />
@@ -123,17 +123,17 @@ export default function FundamentalsPage() {
 
           <section id={crab.id}>
             <SectionNumber n={3 + shift} />
-            <h3 className="text-2xl sm:text-3xl">{crab.title}</h3>
+            <h3 className="text-xl sm:text-2xl">{crab.title}</h3>
             <RuleText rule={crab} full className="mb-8 mt-4 max-w-2xl" />
             <OpeningTimeline />
-            <h4 className="mb-5 mt-12 font-display text-xl font-bold tracking-tight text-gray-900">Your three plays</h4>
+            <h4 className="mb-5 mt-12 font-display text-xl font-semibold tracking-tight text-gray-900">Your three plays</h4>
             <CrabOptions />
           </section>
 
           <section id={smite.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
               <SectionNumber n={4 + shift} />
-              <h3 className="text-2xl sm:text-3xl">{smite.title}</h3>
+              <h3 className="text-xl sm:text-2xl">{smite.title}</h3>
               <RuleText rule={smite} full className="mt-4" />
             </div>
             <SmiteStages className="self-center" />

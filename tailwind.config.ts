@@ -20,11 +20,11 @@ export default {
         dangerink: "rgb(var(--danger-ink) / <alpha-value>)",
         rift: { ground: "#2b4a2d", deep: "#1b3220", lane: "#385a37", river: "#35646a", path: "#e4f5c4" },
       },
-      // Platypi is tuned for this spacing; the defaults are too tight for a serif.
-      letterSpacing: { tighter: "-0.035em", tight: "-0.03em" },
+      // Headings in Manrope: a little tighter than the default, a little more for the largest titles.
+      letterSpacing: { tighter: "-0.03em", tight: "-0.02em" },
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Georgia", "serif"],
+        display: ["var(--font-body)", "system-ui", "sans-serif"],
         tough: ["var(--font-tough)", "system-ui", "sans-serif"],
       },
     },

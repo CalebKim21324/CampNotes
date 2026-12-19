@@ -78,7 +78,7 @@ export function SmiteStages({ stages = smiteStages, className }: { stages?: type
       {stages.map((s) => (
         <li key={s.damage}>
           <div className="flex items-baseline justify-between gap-4 text-sm">
-            <span className="font-display text-lg font-bold tabular-nums tracking-tight text-gray-900">
+            <span className="font-display text-lg font-semibold tabular-nums tracking-tight text-gray-900">
               {s.damage.toLocaleString("en-US")}
             </span>
             <span className="text-gray-600">{s.treats ? `${s.treats} treats` : "From the start"}</span>
@@ -142,7 +142,7 @@ export function OpeningTimeline() {
           {opening.map((m) => (
             <li key={m.at} className={cn("absolute w-44 border-gray-400", PLACE[m.at])} style={{ left: at(m.at) }}>
               <span className="block text-sm font-medium tabular-nums text-brushink">{m.time}</span>
-              <span className="block font-display font-bold tracking-tight text-gray-900">{m.title}</span>
+              <span className="block font-display font-semibold tracking-tight text-gray-900">{m.title}</span>
               <span className="mt-0.5 block text-sm leading-snug text-gray-600">
                 <Rich text={m.detail} />
               </span>
@@ -186,7 +186,7 @@ export function CrabOptions() {
               ))}
             </div>
           </div>
-          <h4 className="mt-4 font-display text-xl font-bold tracking-tight text-gray-900">{o.title}</h4>
+          <h4 className="mt-4 font-display text-xl font-semibold tracking-tight text-gray-900">{o.title}</h4>
           <p className="mt-1.5 leading-relaxed text-gray-600">
             <Rich text={o.when} />
           </p>
@@ -211,7 +211,7 @@ export function DraftTag() {
 /** A section's number within its part, like "03", and a Draft mark while it is one. */
 export function SectionNumber({ n, draft }: { n: number; draft?: boolean }) {
   return (
-    <p className="mb-3 flex items-center gap-3 font-display text-sm font-bold tabular-nums tracking-tight text-brushink">
+    <p className="mb-3 flex items-center gap-3 font-display text-sm font-semibold tabular-nums tracking-tight text-brushink">
       {String(n).padStart(2, "0")}
       {draft && <DraftTag />}
     </p>
@@ -222,8 +222,8 @@ function RuleHeader({ rule, n, className }: { rule: MapRule; n: number; classNam
   return (
     <div className={className}>
       <SectionNumber n={n} draft={rule.draft} />
-      <h3 className="text-2xl sm:text-3xl">{rule.title}</h3>
-      <p className="mt-3 max-w-2xl text-lg leading-snug text-gray-700">
+      <h3 className="text-xl sm:text-2xl">{rule.title}</h3>
+      <p className="mt-3 max-w-2xl text-base leading-snug text-gray-700">
         <Rich text={rule.summary} />
       </p>
     </div>
@@ -339,7 +339,7 @@ function Route({ steps }: { steps: string[] }) {
             {!last && <span aria-hidden className="absolute bottom-0 left-[15px] top-9 w-0.5 rounded-sm bg-gray-200" />}
             <span
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 font-display text-sm font-bold",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 font-display text-sm font-semibold",
                 last ? "border-brush bg-brush text-white" : "border-gray-300 bg-paper text-gray-900",
               )}
             >
@@ -371,7 +371,7 @@ function ArtPanel({ art, label, text, ours }: { art: { src: string; alt: string;
         ))}
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-16 sm:p-5 sm:pt-20">
           <span className={cn("block text-sm font-semibold", ours ? "text-[#b5e08f]" : "text-white/70")}>{label}</span>
-          <span className="mt-0.5 block font-display text-lg font-bold leading-snug tracking-tight text-white sm:text-2xl">{text}</span>
+          <span className="mt-0.5 block font-display text-lg font-semibold leading-snug tracking-tight text-white sm:text-xl">{text}</span>
         </span>
       </div>
     </div>
@@ -433,7 +433,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
             {rule.checks.map((c) => (
               <li key={c.title} className={cn(card, pad)}>
                 <Mark good />
-                <p className="mt-5 font-display text-xl font-bold leading-snug tracking-tight text-gray-900">{c.title}</p>
+                <p className="mt-5 font-display text-xl font-semibold leading-snug tracking-tight text-gray-900">{c.title}</p>
                 <p className="mt-2 text-sm leading-relaxed text-gray-600">
                   <Rich text={c.text} />
                 </p>
@@ -441,7 +441,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
             ))}
           </ol>
           <div className={cn(card, pad, "mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-8")}>
-            <span className="font-display text-5xl font-bold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
+            <span className="font-display text-4xl font-semibold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
             <p className="leading-relaxed text-gray-700">
               <Rich text={rule.timer.text} />
             </p>
@@ -504,7 +504,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <RuleHeader rule={rule} n={n} className="mb-8" />
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div className={cn(card, pad)}>
-              <p className="font-display text-xl font-bold tracking-tight text-gray-900">Press it last</p>
+              <p className="font-display text-xl font-semibold tracking-tight text-gray-900">Press it last</p>
               <div className="relative mb-3 mt-12" aria-hidden>
                 <span className="absolute bottom-full left-[30%] mb-2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-brushink">
                   Your Smite
@@ -535,7 +535,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
                     />
                   </span>
                   <span className="leading-snug">
-                    <span className={cn("block font-display text-lg font-bold tracking-tight", r.ready ? "text-brushink" : "text-gray-900")}>
+                    <span className={cn("block font-display text-lg font-semibold tracking-tight", r.ready ? "text-brushink" : "text-gray-900")}>
                       {r.label}
                     </span>
                     <span className="text-sm text-gray-600">
@@ -578,7 +578,7 @@ function ChampionRow({ ids, danger, compact, buys }: { ids: string[]; danger?: b
 function Group({ group, danger, compact }: { group: ChampionGroup; danger?: boolean; compact?: boolean }) {
   return (
     <div>
-      <p className={cn("font-display text-lg font-bold tracking-tight", danger ? "text-dangerink" : "text-gray-900")}>{group.label}</p>
+      <p className={cn("font-display text-lg font-semibold tracking-tight", danger ? "text-dangerink" : "text-gray-900")}>{group.label}</p>
       <p className="mb-4 mt-1 text-sm leading-relaxed text-gray-600">
         <Rich text={group.text} />
       </p>
@@ -625,7 +625,7 @@ function StartCard({ start }: { start: Start }) {
         ))}
         <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 pt-14">
           {start.standard && <span className="mb-1 block text-xs font-semibold text-[#b5e08f]">The default</span>}
-          <span className="block font-display text-2xl font-bold tracking-tight text-white">{start.name}</span>
+          <span className="block font-display text-2xl font-semibold tracking-tight text-white">{start.name}</span>
           <span className="block text-sm text-white/75">{start.camp}</span>
         </span>
       </div>
@@ -639,7 +639,7 @@ function StartCard({ start }: { start: Start }) {
   )
 }
 
-const subhead = "font-display text-xl font-bold tracking-tight text-gray-900 sm:text-2xl"
+const subhead = "font-display text-lg font-semibold tracking-tight text-gray-900 sm:text-xl"
 
 // The example on public/rift.webp, drawn from blue side as always (see WARD). You're red side, so your raptors are the
 // top-side camp; you're at the bot scuttle, their jungler at the top one, and the fight is where the river meets bot lane.
@@ -765,7 +765,7 @@ function Clock({ events }: { events: ClockEvent[] }) {
             className={cn("absolute -left-[1.95rem] top-1.5 h-3 w-3 rounded-[3px] ring-4 ring-paper", e.alert ? "bg-danger" : "bg-gray-400")}
           />
           <span className={cn("text-sm font-semibold tabular-nums", e.alert ? "text-dangerink" : "text-brushink")}>{e.time}</span>
-          <p className="font-display text-lg font-bold tracking-tight text-gray-900">{e.title}</p>
+          <p className="font-display text-lg font-semibold tracking-tight text-gray-900">{e.title}</p>
           <p className="mt-0.5 leading-snug text-gray-700">
             <Rich text={e.text} />
           </p>
@@ -817,7 +817,7 @@ function RealGame() {
           <Clock events={scenario.clock} />
         </div>
 
-        <p className="mt-10 font-display text-lg font-bold tracking-tight text-gray-900">What do you do?</p>
+        <p className="mt-10 font-display text-lg font-semibold tracking-tight text-gray-900">What do you do?</p>
         <div className="mt-4 grid items-start gap-4 md:grid-cols-2">
           <Choice n={1} label="Go back to raptors">
             <p className="flex gap-3.5 leading-snug text-gray-700">
@@ -863,8 +863,8 @@ export function FirstCampSection({ n }: { n: number }) {
   return (
     <section id={firstCamp.id}>
       <SectionNumber n={n} draft={firstCamp.draft} />
-      <h3 className="text-2xl sm:text-3xl">{firstCamp.title}</h3>
-      <p className="mb-8 mt-3 max-w-2xl text-lg leading-snug text-gray-700">
+      <h3 className="text-xl sm:text-2xl">{firstCamp.title}</h3>
+      <p className="mb-8 mt-3 max-w-2xl text-base leading-snug text-gray-700">
         <Rich text={firstCamp.summary} />
       </p>
 
@@ -936,7 +936,7 @@ function Feature({ href, part, n, title, text, children }: { href: string; part:
       <div className="relative aspect-[16/8] overflow-hidden bg-gray-900">{children}</div>
       <div className={pad}>
         <p className="text-sm font-medium text-gray-500">
-          {part} <span className="font-display font-bold tabular-nums text-brushink">{String(n).padStart(2, "0")}</span>
+          {part} <span className="font-display font-semibold tabular-nums text-brushink">{String(n).padStart(2, "0")}</span>
         </p>
         <h3 className="mt-1.5 flex items-center gap-2 text-2xl">
           {title}
@@ -1003,7 +1003,7 @@ export function FundamentalsPreview() {
                     href={`/fundamentals#${e.id}`}
                     className="group flex items-baseline gap-3 rounded-md px-3 py-2 text-gray-900 transition-colors hover:bg-gray-100"
                   >
-                    <span className="w-5 shrink-0 font-display text-sm font-bold tabular-nums text-brushink">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="w-5 shrink-0 font-display text-sm font-semibold tabular-nums text-brushink">{String(i + 1).padStart(2, "0")}</span>
                     <span className="flex-1">{e.title}</span>
                     {e.draft && <DraftTag />}
                     <ArrowRight aria-hidden className="h-4 w-4 shrink-0 self-center text-gray-400 opacity-0 transition group-hover:opacity-100" />

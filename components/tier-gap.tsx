@@ -15,7 +15,7 @@ export interface Gap {
 }
 
 const column = (t: Tier) => TIERS.indexOf(t) + 1
-const dot = "relative z-10 flex h-8 w-8 items-center justify-center justify-self-center rounded font-display text-sm font-bold"
+const dot = "relative z-10 flex h-8 w-8 items-center justify-center justify-self-center rounded font-display text-sm font-semibold"
 const soloDot = "border-2 border-gray-900 bg-paper text-gray-900"
 const proDot = "bg-brushink text-paper"
 // The name column fits a portrait, a two-word name and its class badge on one line from the sm breakpoint.
