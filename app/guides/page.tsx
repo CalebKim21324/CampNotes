@@ -5,11 +5,12 @@ import GuideCards from "@/components/guide-cards"
 import { PageTransition } from "@/components/motion"
 import OneTrickCall from "@/components/one-trick-call"
 import { guidesLine } from "@/lib/guides"
+import { pageMeta } from "@/lib/meta"
 
-export const metadata: Metadata = {
-  title: "Guides",
-  description: "Jungle guides by a Master jungler: first clear, builds, matchups and teamfights, one champion at a time.",
-}
+export const metadata: Metadata = pageMeta(
+  "Champion guides",
+  "Guides to the champions I play at Master: first clear, builds, matchups and teamfights.",
+)
 
 export default function GuidesPage() {
   return (

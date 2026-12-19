@@ -2,11 +2,9 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage, Section } from "@/components/legal-page"
+import { pageMeta } from "@/lib/meta"
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
-  description: "The terms for using Camp Notes.",
-}
+export const metadata: Metadata = pageMeta("Terms of Service", "The terms for using Camp Notes.", { siteCard: true })
 
 export default function TermsPage() {
   return (

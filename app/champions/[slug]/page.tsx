@@ -11,6 +11,7 @@ import SoloqBuild from "@/components/soloq-build"
 import Updated from "@/components/updated"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
+import { pageMeta } from "@/lib/meta"
 import { getSlice, recentGames } from "@/lib/pro"
 import { roster } from "@/lib/roster"
 import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
@@ -24,10 +25,10 @@ export const generateStaticParams = () => roster.map(({ slug }) => ({ slug }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = championBySlug((await params).slug)
-  return {
-    title: `${c?.name} jungle stats and build`,
-    description: `${c?.name} jungle in solo queue and pro play: tier, win rate, build and recent games.`,
-  }
+  return pageMeta(
+    `${c?.name} jungle stats and build`,
+    `${c?.name} jungle in solo queue and pro play: tier, win rate, build and recent games.`,
+  )
 }
 
 export default async function ChampionPage({ params }: Props) {

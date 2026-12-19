@@ -7,15 +7,15 @@ import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
 import { championSlug, getChampion, itemUrl, loadingUrl, portraitUrl, profileIconUrl } from "@/lib/champions"
 import { pets } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
-import { climbedOn, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
+import { pageMeta } from "@/lib/meta"
+import { climbedOn, FAVORITE, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
 import { soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Who makes Camp Notes and why: a Master jungler on NA, and the guides, fundamentals and tier lists he built for junglers climbing to Master.",
-}
+export const metadata: Metadata = pageMeta(
+  "About me",
+  "I'm Caleb, a Master jungler on NA. Why I built Camp Notes, and who it's for.",
+)
 
 /*
  * Laid out like the strongest about pages: a one-line statement of who and why, the person with proof beside it, the
@@ -55,9 +55,6 @@ function Section({ title, intro, children, wide }: { title: string; intro?: stri
     </section>
   )
 }
-
-/** Caleb's favorite skin: the card shows it instead of a photo (he'd rather not show his face). */
-const FAVORITE = { champion: "Riven", skin: 55, name: "Broken Covenant Riven" }
 
 /**
  * A loading-screen card: Caleb's favorite skin in the Master border from League's loading screen (game files, via

@@ -52,6 +52,9 @@ export function masteryOf(id: string) {
   return shown >= 1e6 ? `${shown / 1e6}M` : `${shown / 1e3}K`
 }
 
+/** Caleb's favorite skin: About and its share card show it instead of a photo (he'd rather not show his face). */
+export const FAVORITE = { champion: "Riven", skin: 55, name: "Broken Covenant Riven" }
+
 export const OPGG_URL = "https://op.gg/lol/summoners/na/Klove-Caleb"
 export const PORTFOLIO_URL = "https://kimcaleb.com"
 

@@ -10,20 +10,20 @@ import routes from "@/data/rift-routes.json"
  * "Page background"), which the GPU runs with no JavaScript per frame. Reduced motion stops them.
  */
 
-type Point = [number, number]
+export type Point = [number, number]
 const camps = routes.camps as unknown as Record<string, Point>
 /** Red side is blue side turned half a circle on the 1024 map. */
-const flip = ([x, y]: Point): Point => [1024 - x, 1024 - y]
+export const flip = ([x, y]: Point): Point => [1024 - x, 1024 - y]
 /** Spreads the jungle (about x 100-924, y 150-880 on the 1024 map) across the viewport, as percentages. */
 const place = ([x, y]: Point): Point => [6 + ((x - 100) / 824) * 88, 10 + ((y - 150) / 730) * 82]
 
 /** The usual blue-side full clear, top side to bottom, then the bottom scuttle; red side mirrors it. */
-const BLUE_ROUTE = (["blue", "gromp", "wolves", "raptors", "red", "krugs", "bot"] as const).map((c) => camps[c])
+export const BLUE_ROUTE = (["blue", "gromp", "wolves", "raptors", "red", "krugs", "bot"] as const).map((c) => camps[c])
 const ROUTES = [BLUE_ROUTE, BLUE_ROUTE.map(flip)]
 const CLEAR_SECONDS = 14
 
 /** River ward spots, both sides: the top and bottom river bushes and the two pixel brushes. */
-const WARDS: Point[] = [
+export const WARDS: Point[] = [
   [318, 352],
   [700, 690],
   [445, 455],
@@ -61,7 +61,7 @@ function blade(bx: number, w: number, tx: number, ty: number) {
   return `M${f(bx - w)},40 Q${f(cx - w * 0.7)},${f(cy)} ${f(tx)},${f(ty)} Q${f(cx + w * 0.7)},${f(cy)} ${f(bx + w)},40Z`
 }
 /** A back row, lighter, and a front row fanning out from the middle. */
-const BUSH = {
+export const BUSH = {
   back: [blade(18, 2.6, 3, 20), blade(27, 2.8, 20, 6), blade(45, 2.8, 53, 7), blade(54, 2.6, 70, 21)].join(""),
   front: [blade(23, 3, 9, 13), blade(31, 3.2, 29, 1), blade(36, 3, 41, 4), blade(42, 3.2, 50, 2), blade(49, 3, 64, 15)].join(""),
 }

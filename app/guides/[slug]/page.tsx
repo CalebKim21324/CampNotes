@@ -7,7 +7,8 @@ import { GuidePart, Rich } from "@/components/guide-parts"
 import { PageTransition } from "@/components/motion"
 import ProBuild from "@/components/pro-build"
 import { championBySlug, championSlug } from "@/lib/champions"
-import { getGuide, guides } from "@/lib/guides"
+import { getGuide, glance, guides } from "@/lib/guides"
+import { pageMeta } from "@/lib/meta"
 import { getStats } from "@/lib/pro"
 import { roster } from "@/lib/roster"
 
@@ -18,7 +19,9 @@ export const generateStaticParams = () => guides.map((g) => ({ slug: championSlu
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = championBySlug((await params).slug)
-  return { title: `${c?.name} jungle guide`, description: `How to play ${c?.name} jungle, by a Master jungler.` }
+  const hook = c && getGuide(c.id) && glance(getGuide(c.id)!).hook
+  // The guide's hook, plain: "A level 6 champion: farm to your ultimate, then win the fights. …"
+  return pageMeta(`${c?.name} jungle guide`, hook ? hook.replaceAll("**", "") : `How I play ${c?.name} jungle at Master.`)
 }
 
 export default async function GuidePage({ params }: Props) {

@@ -7,6 +7,7 @@ import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
 import { day } from "@/lib/format"
 import { getGuide } from "@/lib/guides"
+import { pageMeta } from "@/lib/meta"
 import { getSlice, updated, type SliceKey } from "@/lib/pro"
 import { SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
@@ -23,12 +24,12 @@ export const generateStaticParams = () => queues.map((q) => ({ queue: q.slug }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const pro = (await params).queue === "pro"
-  return {
-    title: pro ? "Pro play jungle tier list" : "Solo queue jungle tier list",
-    description: pro
+  return pageMeta(
+    pro ? "Pro play jungle tier list" : "Solo queue jungle tier list",
+    pro
       ? "Jungle champions ranked by pick, ban and win rates from Worlds 2026 and the major leagues."
       : "Jungle champions ranked from ranked solo queue games in North America.",
-  }
+  )
 }
 
 const shared = (id: string) => ({ archetype: archetypeOf(id), hasGuide: Boolean(getGuide(id)) })

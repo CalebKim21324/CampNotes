@@ -19,7 +19,7 @@ const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
-const description = "Jungle tier lists built on real games, and champion guides by a Master jungler."
+const description = "Jungle tier lists built on real games, and guides to the champions I play at Master."
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.
@@ -33,8 +33,10 @@ export const metadata: Metadata = {
 // The browser's own bars on phones match the page (the theme follows the system unless the toggle overrides it).
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fdfefc" },
+    // Dark first: Discord colors a link preview's edge with a page's first theme color, and its dark theme is the
+    // one most people use. Browsers still pick by the media query.
     { media: "(prefers-color-scheme: dark)", color: "#090c0a" },
+    { media: "(prefers-color-scheme: light)", color: "#fdfefc" },
   ],
 }
 

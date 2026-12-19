@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 
 import { FundamentalsPreview } from "@/components/fundamentals"
@@ -11,6 +12,7 @@ import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
 import { guidesLine } from "@/lib/guides"
+import { pageMeta } from "@/lib/meta"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
 import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
@@ -27,6 +29,11 @@ function biggestGaps(): Gap[] {
     })
     .sort((a, b) => b.distance - a.distance || b.games - a.games)
     .slice(0, 6)
+}
+
+export const metadata: Metadata = {
+  ...pageMeta("Jungle tier lists and champion guides", "Jungle tier lists built on real games, and guides to the champions I play at Master."),
+  title: { absolute: "Camp Notes" },
 }
 
 export default function Home() {

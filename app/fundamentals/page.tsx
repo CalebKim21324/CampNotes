@@ -16,13 +16,13 @@ import AuthorLine from "@/components/author-line"
 import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
+import { pageMeta } from "@/lib/meta"
 import { cn } from "@/lib/utils"
 
-export const metadata: Metadata = {
-  title: "Jungle fundamentals",
-  description:
-    "The first six minutes, from your pet and a buff or raptor start to 1,000 Smite by 5:30, then reading the map: tracking, ganking, invading, recalling and trading.",
-}
+export const metadata: Metadata = pageMeta(
+  "Jungle fundamentals",
+  "The first six minutes, from your pet and a buff or raptor start to 1,000 Smite by 5:30, then reading the map: tracking, ganking, invading, recalling and trading.",
+)
 
 /** The title of one part of the page and what it covers, with its sections below. */
 function Part({

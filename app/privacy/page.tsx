@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage, Section } from "@/components/legal-page"
+import { pageMeta } from "@/lib/meta"
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "What Camp Notes collects: no accounts, no ads, no analytics, no cookies.",
-}
+export const metadata: Metadata = pageMeta("Privacy Policy", "What Camp Notes collects: no accounts, no ads, no analytics, no cookies.", {
+  siteCard: true,
+})
 
 export default function PrivacyPage() {
   return (

@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og"
 import { archetypeOf } from "@/lib/archetypes"
 import { getChampion, portraitUrl } from "@/lib/champions"
 import { day } from "@/lib/format"
-import { Badge, Brand, fonts, LIGHT, riftLines } from "@/lib/og"
+import { Badge, Brand, DARK, Fireflies, fonts } from "@/lib/og"
 import { getSlice, updated } from "@/lib/pro"
 import { soloq } from "@/lib/soloq"
 
@@ -14,8 +14,8 @@ export const alt = "The Camp Notes jungle tier list"
 export const dynamicParams = false
 export const generateStaticParams = () => [{ queue: "soloq" }, { queue: "pro" }]
 
-/** The S tier panel's fill: the site's brush green at 10% over paper. */
-const PANEL = "#ECF3E9"
+/** The S tier panel's fill: the site's brush green at 10% over the dark paper. */
+const PANEL = "#141D12"
 
 function list(queue: string) {
   if (queue === "soloq" && soloq) {
@@ -36,18 +36,18 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
 
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: LIGHT.paper, color: LIGHT.ink }}>
-        <img src={riftLines(LIGHT.brush)} width={760} height={760} style={{ position: "absolute", right: -160, top: -150, opacity: 0.14 }} />
+      <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
+        <Fireflies only={[2, 6, 7]} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "56px 64px", width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Brand color={LIGHT.ink} mark={LIGHT.brush} />
-            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Manrope", fontSize: 24, color: LIGHT.gray }}>
-              <div style={{ width: 12, height: 12, borderRadius: 6, background: live ? LIGHT.brush : "#A3A3A3" }} />
+            <Brand color={DARK.ink} mark={DARK.brush} />
+            <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Manrope", fontSize: 24, color: DARK.gray }}>
+              <div style={{ width: 12, height: 12, borderRadius: 6, background: live ? DARK.brush : "#6B6B6B" }} />
               {`Updated ${day(at)}`}
             </div>
           </div>
           <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 92, lineHeight: 1, letterSpacing: "-0.035em", marginTop: 40 }}>Jungle tier list</div>
-          <div style={{ fontFamily: "Manrope", fontSize: 30, color: LIGHT.gray, marginTop: 14 }}>{line}</div>
+          <div style={{ fontFamily: "Manrope", fontSize: 30, color: DARK.gray, marginTop: 14 }}>{line}</div>
 
           <div
             style={{
@@ -57,10 +57,10 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
               padding: "26px 36px 22px",
               borderRadius: 14,
               background: PANEL,
-              border: `2px solid rgba(84,146,58,0.4)`,
+              border: `2px solid rgba(118,178,86,0.4)`,
             }}
           >
-            <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 104, lineHeight: 1, color: LIGHT.brushInk, width: 112, paddingBottom: 10 }}>S</div>
+            <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 104, lineHeight: 1, color: DARK.brush, width: 112, paddingBottom: 10 }}>S</div>
             <div style={{ display: "flex", gap: 34 }}>
               {shown.map((c) => (
                 <div key={c.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 124 }}>
@@ -71,7 +71,7 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
                     </div>
                   </div>
                   <div style={{ fontFamily: "Manrope", fontSize: 22, marginTop: 16, whiteSpace: "nowrap" }}>{getChampion(c.id).name}</div>
-                  <div style={{ fontFamily: "Manrope", fontSize: 18, color: LIGHT.gray, marginTop: 2 }}>{`${c.winRate.toFixed(1)}% WR`}</div>
+                  <div style={{ fontFamily: "Manrope", fontSize: 18, color: DARK.gray, marginTop: 2 }}>{`${c.winRate.toFixed(1)}% WR`}</div>
                 </div>
               ))}
             </div>
