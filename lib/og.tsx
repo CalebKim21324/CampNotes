@@ -5,7 +5,6 @@ import { classColors, classLabel, weaponShapes } from "@/components/class-tag"
 import { rankName } from "@/components/rank-emblem"
 import type { Archetype } from "@/lib/archetypes"
 import { owner } from "@/lib/owner"
-import { BANKS, BASES, CAMPS, LANES, NEXUS, PITS, RIVER, SCUTTLES, TRAILS } from "@/lib/rift-lines"
 
 /*
  * Shared parts of the share cards (opengraph-image.tsx files): fonts, colors, the logo and the class badge.
@@ -60,74 +59,18 @@ export function Author({ size = 1 }: { size?: number }) {
   )
 }
 
-// Fireflies across the card, as [x, y, radius, opacity]: fixed, so every build draws the same ones.
-const FLIES: [number, number, number, number][] = [
-  [612, 96, 13, 0.9], [702, 548, 10, 0.55], [1122, 74, 11, 0.7], [918, 590, 14, 0.8], [1160, 392, 9, 0.5],
-  [540, 330, 8, 0.4], [818, 40, 9, 0.45], [1040, 250, 12, 0.6], [470, 590, 10, 0.5], [760, 300, 8, 0.35],
-]
+// The dot grid behind the site (globals.css, "Page background"), a touch larger: cards are mostly seen shrunk.
+const DOT_GAP = 28
+const DOT_CENTERS = Array.from({ length: Math.ceil(630 / DOT_GAP) }, (_, row) =>
+  Array.from({ length: Math.ceil(1200 / DOT_GAP) }, (_, col) => [col * DOT_GAP + DOT_GAP / 2, row * DOT_GAP + DOT_GAP / 2]),
+).flat()
 
-/** Glowing fireflies, like the ones drifting behind the site. */
-export function Fireflies({ only }: { only?: number[] }) {
-  const flies = only ? FLIES.filter((_, i) => only.includes(i)) : FLIES
+/** The site's dot grid across the whole card. Put it first, so everything else sits on it. */
+export function Dots() {
   return (
     <svg width={1200} height={630} viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
-      <defs>
-        <radialGradient id="fly">
-          <stop offset="0" stopColor="#f1ffd8" />
-          <stop offset="0.22" stopColor="#e4f5c4" />
-          <stop offset="0.45" stopColor={DARK.brush} stopOpacity="0.45" />
-          <stop offset="1" stopColor={DARK.brush} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {flies.map(([x, y, r, o], i) => (
-        <circle key={i} cx={x} cy={y} r={r} fill="url(#fly)" opacity={o} />
-      ))}
-    </svg>
-  )
-}
-
-/**
- * A `size` square at (`left`, `top`): Summoner's Rift in thin lines (lib/rift-lines.ts), both clears dashed along
- * their paths, with one camp on each lit. It was the site's page background until Dec 19, 2026.
- */
-export function Scene({ left, top, size, opacity = 1 }: { left: number; top: number; size: number; opacity?: number }) {
-  const w = 2.4 * (1024 / size)
-  const line = { fill: "none", stroke: DARK.brush, strokeWidth: w, strokeLinecap: "round", strokeLinejoin: "round" } as const
-  const lit = [CAMPS[0][2], CAMPS[1][4]]
-  return (
-    <svg width={size} height={size} viewBox="0 0 1024 1024" style={{ position: "absolute", left, top, opacity }}>
-      <g opacity={0.45}>
-        {LANES.map((d) => (
-          <path key={d} d={d} {...line} />
-        ))}
-      </g>
-      <g opacity={0.38}>
-        {RIVER.flatMap((d) => BANKS.map((bank) => <path key={d + bank} d={d} transform={bank} {...line} />))}
-        {PITS.map(([x, y]) => (
-          <circle key={x} cx={x} cy={y} r={34} {...line} />
-        ))}
-      </g>
-      <g opacity={0.3}>
-        {BASES.map((d) => (
-          <path key={d} d={d} {...line} />
-        ))}
-        {NEXUS.map(([x, y]) => (
-          <circle key={x} cx={x} cy={y} r={30} {...line} />
-        ))}
-      </g>
-      <g opacity={0.6}>
-        {TRAILS.map((d) => (
-          <path key={d} d={d} {...line} strokeDasharray={`${w * 1.6} ${w * 4.5}`} />
-        ))}
-      </g>
-      {CAMPS.flat().map(([x, y]) => (
-        <rect key={`${x},${y}`} x={x - 14} y={y - 14} width={28} height={28} rx={5} {...line} strokeOpacity={0.7} />
-      ))}
-      {SCUTTLES.map(([x, y]) => (
-        <rect key={`${x},${y}`} x={x - 11} y={y - 11} width={22} height={22} rx={4} transform={`rotate(45 ${x} ${y})`} {...line} strokeOpacity={0.6} />
-      ))}
-      {lit.map(([x, y]) => (
-        <rect key={`${x},${y}`} x={x - 18} y={y - 18} width={36} height={36} rx={6} fill={DARK.brush} />
+      {DOT_CENTERS.map(([x, y]) => (
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} fill={DARK.ink} fillOpacity={0.14} />
       ))}
     </svg>
   )
@@ -175,6 +118,7 @@ export function Marked({ text, size, color, strong, width }: { text: string; siz
 export function PageCard({ title, line, aside }: { title: string; line: string; aside?: React.ReactNode }) {
   return (
     <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
+      <Dots />
       <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex" }}>{aside}</div>
       <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 72px", width: 700 }}>
         <Brand color={DARK.ink} mark={DARK.brush} />

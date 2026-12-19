@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og"
 import { archetypeOf } from "@/lib/archetypes"
 import { getChampion, portraitUrl } from "@/lib/champions"
 import { day } from "@/lib/format"
-import { Badge, Brand, DARK, Fireflies, fonts } from "@/lib/og"
+import { Badge, Brand, DARK, Dots, fonts } from "@/lib/og"
 import { getSlice, updated } from "@/lib/pro"
 import { soloq } from "@/lib/soloq"
 
@@ -37,7 +37,7 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
-        <Fireflies only={[2, 6, 7]} />
+        <Dots />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "56px 64px", width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Brand color={DARK.ink} mark={DARK.brush} />

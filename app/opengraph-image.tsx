@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 
 import routes from "@/data/rift-routes.json"
-import { Author, Brand, DARK, Fireflies, fonts, riftMap } from "@/lib/og"
+import { Author, Brand, DARK, Dots, fonts, riftMap } from "@/lib/og"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
@@ -20,7 +20,7 @@ export default function Image() {
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
-        <Fireflies only={[1, 2, 3, 4, 5, 8]} />
+        <Dots />
 
         <div
           style={{

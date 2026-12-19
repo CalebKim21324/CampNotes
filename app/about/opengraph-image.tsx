@@ -4,7 +4,7 @@ import path from "node:path"
 import { ImageResponse } from "next/og"
 
 import { loadingUrl } from "@/lib/champions"
-import { DARK, Fireflies, fonts, PageCard } from "@/lib/og"
+import { DARK, fonts, PageCard } from "@/lib/og"
 import { FAVORITE } from "@/lib/owner"
 
 export const size = { width: 1200, height: 630 }
@@ -21,7 +21,6 @@ export default async function Image() {
 
   const aside = (
     <>
-      <Fireflies only={[0, 2, 3, 4, 6, 7]} />
       {/* Placed from the left: next/og misplaces `right` inside a fragment. */}
       <div style={{ position: "absolute", left: 1200 - 128 - CARD.width, top: 44, width: CARD.width, display: "flex", flexDirection: "column", alignItems: "center" }}>
         <div style={{ position: "relative", display: "flex", width: CARD.width, height: CARD.height }}>

@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 
 import { portraitUrl } from "@/lib/champions"
 import { guides, guidesLine, mainGuides } from "@/lib/guides"
-import { DARK, Fireflies, fonts, PageCard } from "@/lib/og"
+import { DARK, fonts, PageCard } from "@/lib/og"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
@@ -17,7 +17,6 @@ export default function Image() {
   const side = TILE * 3 + GAP * 2
   const aside = (
     <>
-      <Fireflies only={[1, 3, 4, 8]} />
       {/* Placed from the left: next/og misplaces `right` inside a fragment. */}
       <div style={{ position: "absolute", left: 1200 - 80 - side, top: (630 - side) / 2, width: side, display: "flex", flexWrap: "wrap", gap: GAP }}>
         {guides.slice(0, 9).map((g) => (
