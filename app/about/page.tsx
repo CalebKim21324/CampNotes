@@ -4,7 +4,7 @@ import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
 import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
-import { championSlug, getChampion, itemUrl, portraitUrl, profileIconUrl } from "@/lib/champions"
+import { championSlug, getChampion, itemUrl, loadingUrl, portraitUrl, profileIconUrl } from "@/lib/champions"
 import { pets } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
 import { climbedOn, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
@@ -56,17 +56,11 @@ function Section({ title, intro, children, wide }: { title: string; intro?: stri
   )
 }
 
-/**
- * What the card shows instead of a photo (Caleb would rather not show his face): a hidden pick, Broken Covenant Riven's
- * loading art (his favorite skin) darkened to a silhouette and washed in Master purple. Made once from the Data Dragon
- * art with PIL: grayscale, contrast 1.6, brightness 0.55, colorized from #08060e through #2e1c46 to #965ac8. The plain
- * skin is the other option: { src: loadingUrl("Riven", 55), alt: "Broken Covenant Riven", caption: "Broken Covenant
- * Riven, my favorite skin" }.
- */
-const CARD: { src: string; alt: string; caption?: string } = { src: "/frames/hidden-pick.jpg", alt: "A hidden pick: a champion in silhouette" }
+/** Caleb's favorite skin: the card shows it instead of a photo (he'd rather not show his face). */
+const FAVORITE = { champion: "Riven", skin: 55, name: "Broken Covenant Riven" }
 
 /**
- * A loading-screen card: the CARD art in the Master border from League's loading screen (game files, via
+ * A loading-screen card: Caleb's favorite skin in the Master border from League's loading screen (game files, via
  * CommunityDragon). The art sits inside the border's opening, measured on the 440 x 748 frame: 20px in at the sides,
  * 14px at the top, 8px at the bottom, so its edges hide under the border while the crest and corner pieces overlap
  * it, as they do in game. The loading art's own shape (308 x 560) matches the opening.
@@ -77,8 +71,8 @@ function LoadingCard({ className }: { className?: string }) {
       <div className="relative aspect-[440/748]">
         <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-gray-100">
           <Image
-            src={CARD.src}
-            alt={CARD.alt}
+            src={loadingUrl(FAVORITE.champion, FAVORITE.skin)}
+            alt={FAVORITE.name}
             fill
             priority
             sizes="(min-width: 768px) 280px, 200px"
@@ -87,7 +81,10 @@ function LoadingCard({ className }: { className?: string }) {
         </span>
         <Image src="/frames/master.png" alt="" fill priority sizes="(min-width: 768px) 280px, 200px" className="pointer-events-none select-none" />
       </div>
-      {CARD.caption && <figcaption className="mt-3 text-center text-sm text-gray-500">{CARD.caption}</figcaption>}
+      <figcaption className="mt-3 text-center leading-tight">
+        <span className="block text-sm font-medium text-gray-900">{FAVORITE.name}</span>
+        <span className="mt-1 block text-xs text-gray-500">Favorite skin</span>
+      </figcaption>
     </figure>
   )
 }
@@ -355,7 +352,7 @@ export default function AboutPage() {
           >
             <RankStrip />
             <p className="mt-8 max-w-xl leading-relaxed text-gray-600">
-              Already Master or higher? It can still help, but you probably know most of it already.
+              Already Master or above? You&apos;ll know most of this.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/fundamentals" className={primary}>
