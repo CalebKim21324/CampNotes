@@ -9,7 +9,7 @@ const PROFILES: Record<string, { group: "pro" | "stream"; about: string; zoom?: 
   Agurin: { group: "stream", about: "Streams solo queue and jungles for CGN Esports in the Prime League." },
   Clid: {
     group: "stream",
-    about: "Former T1, Gen.G and Hanwha Life jungler. Caleb's favorite to watch right now, for both fun and learning.",
+    about: "Former T1, Gen.G and Hanwha Life jungler. My favorite to watch right now, for both fun and learning.",
     // The channel picture is a circle on white, so crop into it.
     zoom: 1.42,
   },

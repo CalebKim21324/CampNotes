@@ -40,7 +40,7 @@ function Slot({ src, name, size, label }: { src: string; name: string; size: num
 }
 
 /**
- * Caleb's mastery points on a champion, kept to two figures and rounded down so it never says more than he has:
+ * Caleb's mastery points on a champion (the cards speak as him: "My mains"), kept to two figures and rounded down so it never says more than he has:
  * 1.6M, 440K. Only his most-played champions have them.
  */
 function masteryOf(id: string) {
@@ -120,7 +120,7 @@ function MainCard({ guide }: { guide: Guide }) {
             <SplashArt id={c.id} sizes="(min-width: 768px) 170px, 36vw" className="object-[50%_18%]" />
             {mastery && (
               <span
-                title={`${guide.author.name}'s mastery points on ${c.name}`}
+                title={`My mastery points on ${c.name}`}
                 className="absolute bottom-2.5 left-2.5 rounded-[5px] bg-[#090c0a]/85 px-2 py-1 text-xs text-white/75 backdrop-blur-sm"
               >
                 <span className="font-display text-sm font-bold tabular-nums text-white">{mastery}</span> mastery
@@ -182,13 +182,13 @@ function PoolCard({ guide }: { guide: Guide }) {
 export default function GuideCards({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <h3 className="mb-4 font-sans text-base font-medium text-gray-500">Caleb&apos;s mains</h3>
+      <h3 className="mb-4 font-sans text-base font-medium text-gray-500">My mains</h3>
       <ul className="grid gap-4 md:grid-cols-2">
         {mainGuides.map((g) => (
           <MainCard key={g.championId} guide={g} />
         ))}
       </ul>
-      <h3 className="mb-4 mt-12 font-sans text-base font-medium text-gray-500">Also in his pool</h3>
+      <h3 className="mb-4 mt-12 font-sans text-base font-medium text-gray-500">Also in my pool</h3>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
         {moreGuides.map((g) => (
           <PoolCard key={g.championId} guide={g} />

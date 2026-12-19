@@ -41,10 +41,10 @@ export default function Home() {
         <section className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10 lg:-mr-10">
           <div>
             <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-6xl lg:text-[5.25rem]">
-              Win from the jungle<span className="text-brush">.</span>
+              Camp Notes
             </h1>
             <p className="settle mt-6 max-w-sm text-lg leading-relaxed text-gray-600 [--d:90ms]">
-              Tier lists built on real games, and champion guides by a Master jungler.
+              Jungle tier lists built on real games, and guides to the champions I play at Master.
             </p>
             <div className="settle mt-8 flex flex-wrap gap-3 [--d:170ms]">
               <Link
@@ -122,8 +122,8 @@ export default function Home() {
         </section>
 
         <section>
-          <h2 className="text-3xl sm:text-4xl">Junglers to watch</h2>
-          <p className="mb-9 mt-3 max-w-xl text-gray-500">Some of the best to learn from, with their favorite champions.</p>
+          <h2 className="text-3xl sm:text-4xl">Best junglers to learn from</h2>
+          <p className="mb-9 mt-3 max-w-xl text-gray-500">Pros and streamers worth watching, with the champions they play most.</p>
           <PlayersToWatch />
         </section>
       </div>

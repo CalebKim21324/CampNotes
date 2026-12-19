@@ -50,8 +50,8 @@ export default async function GuidePage({ params }: Props) {
 
         {guide.draft && (
           <p className="mt-10 max-w-2xl rounded-xl border-2 border-dashed border-gray-300 p-5 text-sm leading-relaxed text-gray-600">
-            <span className="font-medium text-gray-900">Draft.</span> A generic write-up, waiting on {guide.author.name}&apos;s
-            own take. It shows in previews only, never on the live site.
+            <span className="font-medium text-gray-900">Draft.</span> A generic write-up, waiting on the author&apos;s own
+            take. It shows in previews only, never on the live site.
           </p>
         )}
 

@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="max-w-md pt-10">
         <h1 className="text-4xl">Nothing at this address</h1>
         <p className="mt-4 text-gray-600">
-          If you were looking for a champion, they may not be played jungle enough to rank. The tier list shows everyone who is.
+          If you were looking for a champion, it may not be played in the jungle often enough to rank. The tier list shows every one that is.
         </p>
         <Link
           href="/tierlist"

@@ -12,6 +12,7 @@ import {
   SectionNumber,
   SmiteStages,
 } from "@/components/fundamentals"
+import AuthorLine from "@/components/author-line"
 import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
@@ -93,8 +94,9 @@ export default function FundamentalsPage() {
         <header>
           <h1 className="text-4xl sm:text-5xl">Jungle fundamentals</h1>
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-gray-600">
-            What to get right every game, whichever champion you play. By Caleb Kim, Master jungler.
+            What to get right every game, whichever champion you play.
           </p>
+          <AuthorLine className="mt-6" />
           <Contents parts={parts} />
         </header>
 
@@ -147,7 +149,7 @@ export default function FundamentalsPage() {
             note={
               map.some((r) => r.draft) && (
                 <p className="mt-8 max-w-2xl rounded-xl border-2 border-dashed border-gray-300 p-5 text-sm leading-relaxed text-gray-600">
-                  <span className="font-medium text-gray-900">Drafts.</span> Generic advice, waiting on Caleb&apos;s own
+                  <span className="font-medium text-gray-900">Drafts.</span> Generic advice, waiting on my own
                   take. They show in previews only, never on the live site.
                 </p>
               )

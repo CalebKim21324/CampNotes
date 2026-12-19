@@ -1,5 +1,6 @@
 import { SHOW_DRAFTS } from "@/lib/drafts"
 import { BOOTS, type Key, type Shard } from "@/lib/guide-data"
+import { owner } from "@/lib/owner"
 import { aatrox } from "@/lib/written/aatrox"
 import { ambessa } from "@/lib/written/ambessa"
 import { gwen } from "@/lib/written/gwen"
@@ -81,7 +82,7 @@ const written: Record<string, Written> = {
 /** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
 const drafts: Record<string, Written> = {}
 
-export const caleb = { name: "Caleb Kim", rank: "Master jungler" }
+const caleb = { name: owner.riotId, rank: "Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
   ids.map((championId) => {
     const draft = SHOW_DRAFTS && championId in drafts
@@ -114,6 +115,6 @@ const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eig
 export function guidesLine() {
   const done = guides.filter((g) => !g.draft && chaptersWritten(g) > 0).length
   const count = (WORDS[guides.length] ?? String(guides.length)).toLowerCase()
-  if (done === guides.length) return `${WORDS[done] ?? done} champions, covered in depth by a Master jungler.`
-  return `${WORDS[done] ?? done} of ${count} written so far, by a Master jungler. More on the way.`
+  if (done === guides.length) return `${WORDS[done] ?? done} champions I play, covered in depth.`
+  return `${WORDS[done] ?? done} of the ${count} champions I play, written so far. More on the way.`
 }
