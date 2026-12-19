@@ -110,10 +110,13 @@ export function glance(g: Guide) {
   }
 }
 
+/** The guides with something written, drafts left out. */
+export const writtenGuides = () => guides.filter((g) => !g.draft && chaptersWritten(g) > 0)
+
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"]
 /** How far along the guides are, for the line under their headings: drafts count as not written yet. */
 export function guidesLine() {
-  const done = guides.filter((g) => !g.draft && chaptersWritten(g) > 0).length
+  const done = writtenGuides().length
   const count = (WORDS[guides.length] ?? String(guides.length)).toLowerCase()
   if (done === guides.length) return `${WORDS[done] ?? done} champions I play, covered in depth.`
   return `${WORDS[done] ?? done} of the ${count} champions I play, written so far. More on the way.`

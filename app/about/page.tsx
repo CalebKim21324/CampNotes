@@ -2,16 +2,26 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 
-import { PageTransition, SplashArt } from "@/components/motion"
+import { PageTransition } from "@/components/motion"
 import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
-import { championSlug, getChampion } from "@/lib/champions"
-import { climbedOn, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
+import { championSlug, getChampion, itemUrl, portraitUrl } from "@/lib/champions"
+import { pets } from "@/lib/fundamentals"
+import { writtenGuides } from "@/lib/guides"
+import { climbedOn, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
+import { soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Who writes Camp Notes and who it's for: jungle tier lists and champion guides by a Master jungler.",
+  description:
+    "Who makes Camp Notes and why: a Master jungler on NA, and the guides, fundamentals and tier lists he built for junglers climbing to Master.",
 }
+
+/*
+ * Laid out like the strongest about pages: a one-line statement of who and why, the person with proof beside it, the
+ * story, what the product is, and a clear next step. The climb is the one bold piece; everything else stays quiet.
+ * Flat only: no gradients, no shadows, corners slightly rounded.
+ */
 
 /**
  * Caleb's climb, from his portfolio. Step heights rise with the rank; Emerald is twice as wide because he spent
@@ -25,150 +35,218 @@ const CLIMB = [
   { tier: "MASTER", when: "2025 to now", note: `Peak ${owner.peakLp} LP`, height: 264, goal: true },
 ]
 
-const masteryPoints = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1e3)}K`)
-
 const button = "press inline-flex h-12 items-center rounded-lg px-7 text-sm font-medium"
+const primary = cn(button, "bg-gray-900 text-paper transition-opacity hover:opacity-85")
+const secondary = cn(button, "border border-gray-300 text-gray-900 transition-colors hover:bg-gray-100")
+const link = "underline decoration-gray-300 underline-offset-4 transition-colors hover:text-brushink hover:decoration-brush"
 
-/** A dark banner like the champion pages': who Caleb is, his rank with its emblem, and his photo. Just the rank and
- * peak, no current LP or record: Caleb finds those too much detail. */
-function Banner() {
-  const rank = owner.rank
+/** A section: its heading in a narrow column on the left, the content beside it, and room for full-width pieces. */
+function Section({ title, intro, children, wide }: { title: string; intro?: string; children?: React.ReactNode; wide?: React.ReactNode }) {
   return (
-    <div className="relative -mt-28 sm:-mt-32">
-      <div
-        className="absolute left-1/2 top-0 h-full w-screen -translate-x-1/2 overflow-hidden rounded-b-xl bg-[#090c0a] dark:rounded-none dark:bg-transparent"
-        aria-hidden="true"
-      >
-        <div className="absolute inset-0 bg-[radial-gradient(55%_70%_at_78%_38%,rgb(118_178_86/0.2),transparent_72%)]" />
+    <section className="border-t pt-10 sm:pt-12">
+      <div className="grid gap-x-12 gap-y-4 md:grid-cols-[220px_minmax(0,1fr)]">
+        <h2 className="text-3xl leading-tight sm:text-[2.125rem]">{title}</h2>
+        <div className="min-w-0">
+          {intro && <p className="max-w-xl text-lg leading-relaxed text-gray-600">{intro}</p>}
+          {children}
+        </div>
       </div>
-      <header className="dark relative grid items-end gap-10 pb-12 pt-32 sm:pb-16 sm:pt-40 md:grid-cols-[minmax(0,1fr)_260px] md:gap-14 lg:grid-cols-[minmax(0,1fr)_290px]">
-        <div>
-          <h1 className="settle text-5xl leading-[1.02] tracking-tighter sm:text-7xl">Hi, I&apos;m Caleb.</h1>
-          <p className="settle mt-5 max-w-lg text-lg leading-relaxed text-gray-700 [--d:90ms]">
-            I&apos;m a Master jungler on NA, and I made Camp Notes to help other junglers climb: tier lists built on real
-            games, and guides for the champions I play.
-          </p>
-
-          {rank && (
-            <div className="settle mt-8 flex items-center gap-4 sm:gap-5 [--d:150ms]">
-              <RankEmblem tier={rank.tier} alt="" className="-my-3 -ml-2 w-28 shrink-0 drop-shadow-[0_12px_28px_rgb(0_0_0/0.55)] sm:w-36" />
-              <div>
-                <p className="font-display text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-                  {rankName(rank.tier)}
-                  {rank.division && ` ${rank.division}`}
-                </p>
-                <p className="mt-1.5 text-sm tabular-nums text-gray-700">Peak {owner.peakLp} LP</p>
-              </div>
-            </div>
-          )}
-
-          <div className="settle mt-8 flex flex-wrap gap-3 [--d:200ms]">
-            <a href={OPGG_URL} className={cn(button, "bg-gray-900 text-paper hover:opacity-85")}>
-              OP.GG profile
-            </a>
-            <a href={PORTFOLIO_URL} className={cn(button, "border border-gray-300 text-gray-900 hover:bg-gray-100")}>
-              Portfolio
-            </a>
-          </div>
-        </div>
-
-        {/* Framed like the champion cards on the guides page. */}
-        <div className="settle w-44 max-md:order-first sm:w-52 md:w-full [--d:60ms]">
-          <span className="block rounded-xl border-2 border-brush/60 p-1.5">
-            <span className="relative block aspect-[4/5] overflow-hidden rounded-md border border-brush/40 bg-gray-100">
-              <Image src="/caleb.jpg" alt="Caleb Kim" fill priority sizes="(min-width: 768px) 290px, 208px" className="object-cover object-[58%_40%]" />
-            </span>
-          </span>
-        </div>
-      </header>
-    </div>
+      {wide}
+    </section>
   )
 }
 
-/** Iron to Diamond is who the site is for; Master is where it's headed. The emblems grow as they climb. */
-function WhoItsFor() {
-  const tiers = RANK_TIERS.slice(0, 8)
+/** Caleb's photo and the facts that back the page up, like a player profile. Rank and peak only: no current LP. */
+function Profile() {
+  const rank = owner.rank
+  const rows: [string, React.ReactNode][] = [
+    [
+      "Riot ID",
+      <a key="id" href={OPGG_URL} className={link}>
+        {owner.riotId}
+      </a>,
+    ],
+    ...(rank
+      ? ([
+          [
+            "Rank",
+            <span key="rank" className="inline-flex items-center gap-1.5">
+              <RankEmblem tier={rank.tier} alt="" className="-my-2 w-8" />
+              {rankName(rank.tier)}
+              {rank.division && ` ${rank.division}`}
+            </span>,
+          ],
+        ] as [string, React.ReactNode][])
+      : []),
+    ["Peak", `${owner.peakLp} LP`],
+    ["Server", owner.region === "NA" ? "North America" : owner.region],
+    ["Role", "Jungle only"],
+  ]
   return (
-    <section>
-      <h2 className="text-3xl sm:text-4xl">Who it&apos;s for</h2>
-      <p className="mt-3 max-w-xl text-gray-500">
-        Any jungler who wants to climb to Master: whether you just started jungling, or you&apos;re somewhere between
-        Platinum and Diamond.
-      </p>
-      <div className="mt-10 grid grid-cols-8 items-end gap-x-1 sm:gap-x-3">
-        {tiers.map((t, i) => {
-          const goal = i === tiers.length - 1
-          return (
-            <div key={t} className="relative flex flex-col items-center">
-              {goal && (
-                <span
-                  className="absolute inset-x-0 top-1/3 aspect-square -translate-y-1/2 bg-[radial-gradient(closest-side,rgb(var(--brush)/0.3),transparent)]"
-                  aria-hidden="true"
-                />
-              )}
-              <RankEmblem tier={t} className="relative w-full" />
-              <span className={cn("mt-2 hidden text-sm sm:block", goal ? "font-semibold text-gray-900" : "text-gray-500")}>
-                {rankName(t)}
-              </span>
-            </div>
-          )
-        })}
-        <span className="col-span-7 mt-4 flex items-center gap-3 text-xs text-gray-500 sm:text-sm">
-          <span className="h-px flex-1 bg-gray-300" />
-          <span className="whitespace-nowrap">Who Camp Notes is for</span>
-          <span className="h-px flex-1 bg-gray-300" />
-        </span>
-        <span className="mt-4 whitespace-nowrap text-center text-xs font-semibold text-gray-900 sm:text-sm">The goal</span>
-      </div>
-      <p className="mt-10 max-w-xl text-sm leading-relaxed text-gray-500">
-        Already Master or higher? It can still help, but you probably know most of it already.
-      </p>
-    </section>
+    <aside
+      aria-label="Caleb's profile"
+      className="settle grid grid-cols-[128px_minmax(0,1fr)] items-start gap-5 sm:grid-cols-[168px_minmax(0,1fr)] sm:gap-8 md:block [--d:60ms]"
+    >
+      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg border bg-gray-100">
+        <Image src="/caleb.jpg" alt="Caleb Kim" fill priority sizes="(min-width: 768px) 300px, 168px" className="object-cover object-[58%_40%]" />
+      </span>
+      <dl className="divide-y border-y text-sm md:mt-5">
+        {rows.map(([term, value]) => (
+          <div key={term} className="flex min-h-11 items-center justify-between gap-4 py-2">
+            <dt className="text-gray-500">{term}</dt>
+            <dd className="text-right font-medium text-gray-900">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </aside>
   )
 }
 
 /** The climb as a staircase: each step a rank, its emblem standing on it. */
-function Climb() {
+function Stairs() {
   return (
-    <section>
-      <h2 className="text-3xl sm:text-4xl">Bronze to Master</h2>
-      <p className="mt-3 max-w-xl text-gray-500">
-        I started ranked in 2022 and climbed to Master in about three years, strictly as a jungler, mostly on Wukong.
-        For now I&apos;m focused on holding Master.
-      </p>
-      {/* Five even steps on phones; from sm up, Emerald takes two columns for its two years. */}
-      <ol className="stairs mt-12 grid grid-cols-5 items-end gap-1.5 sm:grid-cols-6 sm:gap-3">
-        {CLIMB.map((s, i) => (
-          <li
-            key={s.tier}
-            className={cn("flex flex-col items-center", s.wide && "sm:col-span-2")}
-            style={{ "--i": i } as React.CSSProperties}
+    // Five even steps on phones; from sm up, Emerald takes two columns for its two years.
+    <ol className="stairs mt-12 grid grid-cols-5 items-end gap-1.5 sm:grid-cols-6 sm:gap-3">
+      {CLIMB.map((s, i) => (
+        <li key={s.tier} className={cn("flex flex-col items-center", s.wide && "sm:col-span-2")} style={{ "--i": i } as React.CSSProperties}>
+          <RankEmblem tier={s.tier} alt="" className="stair-emblem mb-1 w-full max-w-[124px]" />
+          <div
+            className={cn(
+              "stair-step flex h-[calc(var(--h)*0.62)] w-full flex-col justify-end rounded-t-[6px] px-1.5 pb-2.5 sm:h-[var(--h)] sm:px-4 sm:pb-4",
+              // The top step is solid: near-black in light mode, deep green in dark mode.
+              s.goal ? "bg-gray-900 text-paper dark:bg-brush/45 dark:text-gray-900" : "border-t-2 border-brush/60 text-gray-900",
+            )}
+            style={{ "--h": `${s.height}px`, background: s.goal ? undefined : `rgb(var(--brush) / ${s.tint})` } as React.CSSProperties}
           >
-            <RankEmblem tier={s.tier} alt="" className="stair-emblem mb-1 w-full max-w-[132px]" />
-            <div
-              className={cn(
-                "stair-step flex h-[calc(var(--h)*0.62)] w-full flex-col justify-end rounded-t-[6px] px-1.5 pb-2.5 sm:h-[var(--h)] sm:px-4 sm:pb-4",
-                // The top step is solid: near-black in light mode, deep green in dark mode.
-                s.goal
-                  ? "bg-gray-900 text-paper dark:bg-brush/45 dark:text-gray-900"
-                  : "text-gray-900 shadow-[inset_0_2px_0_rgb(var(--brush)/0.55)]",
-              )}
-              style={{ "--h": `${s.height}px`, background: s.goal ? undefined : `rgb(var(--brush) / ${s.tint})` } as React.CSSProperties}
-            >
-              <span className="font-display text-[12px] font-bold tracking-tight sm:text-xl">{rankName(s.tier)}</span>
-              <span className={cn("text-[10px] leading-tight tabular-nums sm:text-sm", s.goal ? "text-paper/75 dark:text-gray-700" : "text-gray-600")}>
-                {s.when}
+            <span className="font-display text-[12px] font-bold tracking-tight sm:text-xl">{rankName(s.tier)}</span>
+            <span className={cn("text-[10px] leading-tight tabular-nums sm:text-sm", s.goal ? "text-paper/75 dark:text-gray-700" : "text-gray-600")}>
+              {s.when}
+            </span>
+            {s.note && (
+              <span className={cn("mt-1 hidden text-xs leading-snug sm:block", s.goal ? "text-paper/75 dark:text-gray-700" : "text-gray-600")}>
+                {s.note}
               </span>
-              {s.note && (
-                <span className={cn("mt-1 hidden text-xs leading-snug sm:block", s.goal ? "text-paper/75 dark:text-gray-700" : "text-gray-600")}>
-                  {s.note}
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** The three champions the climb was on, each linking to its guide. */
+function ClimbedOn() {
+  return (
+    <div className="mt-10">
+      <p className="text-sm text-gray-500">Climbed on</p>
+      <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+        {climbedOn.map((c) => {
+          const mastery = masteryOf(c.id)
+          return (
+            <li key={c.id}>
+              <Link
+                href={`/guides/${championSlug(c.id)}`}
+                className="group flex items-center gap-3 rounded-lg border p-2.5 transition-colors hover:border-brush/70"
+              >
+                <Image src={portraitUrl(c.id)} alt="" width={48} height={48} className="h-12 w-12 shrink-0 rounded-[5px] border" />
+                <span className="min-w-0 leading-tight">
+                  <span className="block font-display text-lg font-bold tracking-tight text-gray-900">{getChampion(c.id).name}</span>
+                  <span className="mt-0.5 block text-sm text-gray-500">
+                    {c.role}
+                    {mastery && `, ${mastery} mastery`}
+                  </span>
                 </span>
-              )}
-            </div>
+              </Link>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+/** One square icon in a product row. */
+function Icon({ src, name }: { src: string; name: string }) {
+  return (
+    <span className="block h-8 w-8 shrink-0 overflow-hidden rounded-[5px] border bg-gray-100" title={name}>
+      <Image src={src} alt={name} width={32} height={32} className="block scale-[1.12]" />
+    </span>
+  )
+}
+
+/** What's on the site, each part with a peek at its real content. */
+function Offers() {
+  const guides = writtenGuides()
+  const top = soloq ? [...soloq.champions].sort((a, b) => a.rank - b.rank).slice(0, 5) : []
+  const rows = [
+    {
+      href: "/guides",
+      title: "Champion guides",
+      text: `${guides.length} champions I play, each from first clear to teamfights: runes and items, matchups, and the mistakes to avoid.`,
+      icons: guides.map((g) => ({ src: portraitUrl(g.championId), name: getChampion(g.championId).name })),
+    },
+    {
+      href: "/fundamentals",
+      title: "Jungle fundamentals",
+      text: "What to get right every game, on any champion: your pet, your first six minutes, and reading the map.",
+      icons: pets.map((p) => ({ src: itemUrl(p.itemId), name: p.name })),
+    },
+    {
+      href: "/tierlist",
+      title: "Tier lists",
+      text: soloq
+        ? `Every jungler ranked from real games: ${soloq.games.toLocaleString("en-US")} solo queue games in ${soloq.region} on patch ${soloq.patch}, and pro play from Worlds and the major leagues.`
+        : "Every jungler ranked from real games: pro play from Worlds and the major leagues, with solo queue on the way.",
+      icons: top.map((c) => ({ src: portraitUrl(c.id), name: c.name })),
+    },
+  ]
+  return (
+    <ul className="mt-8 divide-y border-y">
+      {rows.map((r) => (
+        <li key={r.href}>
+          <Link href={r.href} className="group grid gap-x-8 gap-y-4 py-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+            <span>
+              <span className="block font-display text-xl font-bold tracking-tight text-gray-900 transition-colors group-hover:text-brushink">
+                {r.title}
+              </span>
+              <span className="mt-1.5 block max-w-lg leading-relaxed text-gray-600">{r.text}</span>
+            </span>
+            {r.icons.length > 0 && (
+              <span className="flex flex-wrap gap-1 lg:max-w-[320px] lg:justify-end">
+                {r.icons.map((icon) => (
+                  <Icon key={icon.src} {...icon} />
+                ))}
+              </span>
+            )}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** How the site is made: the rules every page follows. */
+const PRINCIPLES = [
+  { title: "Real games, not opinions", text: "Tiers come from ranked and pro games. I don't move a champion up because I like playing it." },
+  { title: "Only champions I play", text: "Every guide is for a champion in my own pool, written or checked by me." },
+  { title: "Short and visual", text: "Icons, maps and a few highlighted words, so you can read it between games." },
+]
+
+/** Iron to Diamond is who the site is for; Master is where it's headed. */
+function RankStrip() {
+  const tiers = RANK_TIERS.slice(0, 8)
+  return (
+    <ol className="mt-8 grid max-w-xl grid-cols-8 items-end gap-x-1 sm:gap-x-2">
+      {tiers.map((t, i) => {
+        const goal = i === tiers.length - 1
+        return (
+          <li key={t} className="flex flex-col items-center">
+            <RankEmblem tier={t} className={cn("w-full", !goal && "opacity-80")} />
+            <span className={cn("mt-1.5 hidden text-xs sm:block", goal ? "font-semibold text-gray-900" : "text-gray-500")}>{rankName(t)}</span>
           </li>
-        ))}
-      </ol>
-    </section>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -176,51 +254,88 @@ export default function AboutPage() {
   return (
     <PageTransition>
       <article>
-        <Banner />
-        <div className="mt-20 space-y-24 sm:mt-28 sm:space-y-32">
-          <WhoItsFor />
+        <header className="grid gap-12 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_280px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="md:self-center">
+            {/* Each sentence starts its own line, so neither breaks across the other. */}
+            <h1 className="settle text-[2.25rem] leading-[1.06] tracking-tighter min-[400px]:text-[2.5rem] sm:text-[3.5rem]">
+              <span className="block">I climbed to Master in the jungle.</span> <span className="block">These are my notes.</span>
+            </h1>
+            <p className="settle mt-6 max-w-xl text-lg leading-relaxed text-gray-600 [--d:90ms]">
+              I&apos;m Caleb, a {rankName(owner.rank?.tier ?? "MASTER")} jungler on NA. Camp Notes is where I share what got
+              me there: guides to the champions I play, the fundamentals that matter on any champion, and tier lists built on
+              real games.
+            </p>
+            <div className="settle mt-9 flex flex-wrap gap-3 [--d:150ms]">
+              <Link href="/guides" className={primary}>
+                Browse guides
+              </Link>
+              <a href={OPGG_URL} className={secondary}>
+                OP.GG profile
+              </a>
+            </div>
+          </div>
+          <Profile />
+        </header>
 
-          <section>
-            <h2 className="text-3xl sm:text-4xl">Why jungle</h2>
-            <blockquote className="mt-8 max-w-3xl border-l-2 border-brush pl-6 sm:pl-8">
-              <p className="font-display text-2xl font-bold leading-snug tracking-tight text-gray-900 sm:text-4xl sm:leading-tight">
+        <div className="space-y-20 sm:space-y-28">
+          <Section
+            title="Bronze to Master"
+            intro="I started ranked in 2022 and played only jungle, mostly Wukong. Gold came the same year, then two years stuck in Emerald. Diamond and Master both came in 2025, and now I'm focused on holding Master."
+            wide={
+              <>
+                <Stairs />
+                <ClimbedOn />
+              </>
+            }
+          />
+
+          <Section title="Why jungle">
+            <blockquote>
+              <p className="max-w-3xl font-display text-2xl font-bold leading-snug tracking-tight text-gray-900 sm:text-[2.125rem] sm:leading-tight">
                 Jungle is the most impactful role in the game. With macro alone, you control how the game goes.
               </p>
-              <p className="mt-5 max-w-xl leading-relaxed text-gray-600">
+              <p className="mt-5 max-w-xl text-lg leading-relaxed text-gray-600">
                 Most of the time, anyway. When a lane loses too hard, there&apos;s only so much one jungler can do.
               </p>
             </blockquote>
-          </section>
+          </Section>
 
-          <Climb />
+          <Section title="What's on Camp Notes" intro="The site I wish I'd had during those two years in Emerald.">
+            <Offers />
+            <dl className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-3">
+              {PRINCIPLES.map((p) => (
+                <div key={p.title}>
+                  <dt className="font-display text-lg font-bold leading-snug tracking-tight text-gray-900">{p.title}</dt>
+                  <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">{p.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </Section>
 
-          <section>
-            <h2 className="text-3xl sm:text-4xl">Climbed on</h2>
-            <p className="mb-10 mt-3 max-w-xl text-gray-500">The champions that got me to Master.</p>
-            <ul className="grid gap-9 sm:grid-cols-3 sm:gap-6">
-              {climbedOn.map((c) => {
-                const mastery = owner.champions.find((m) => m.id === c.id)
-                return (
-                  <li key={c.id}>
-                    <Link href={`/guides/${championSlug(c.id)}`} className="group block">
-                      <span className="relative block aspect-[3/2] overflow-hidden rounded-xl bg-rift-deep">
-                        <SplashArt id={c.id} sizes="(min-width: 640px) 320px, 100vw" className="object-[50%_20%]" />
-                      </span>
-                      <span className="mt-4 flex items-baseline justify-between gap-3">
-                        <span className="font-display text-xl font-bold tracking-tight text-gray-900">{getChampion(c.id).name}</span>
-                        <span className="text-sm text-gray-500">{c.role}</span>
-                      </span>
-                      {mastery && (
-                        <span className="mt-1 block text-sm tabular-nums text-gray-500">
-                          {masteryPoints(mastery.points)} mastery points
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </section>
+          <Section
+            title="Who it's for"
+            intro="Any jungler from Iron to Diamond who wants to reach Master, whether you just started jungling or you've been stuck in one rank for a while."
+          >
+            <RankStrip />
+            <p className="mt-8 max-w-xl leading-relaxed text-gray-600">
+              Already Master or higher? It can still help, but you probably know most of it already.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/fundamentals" className={primary}>
+                Start with the fundamentals
+              </Link>
+              <Link href="/tierlist" className={secondary}>
+                See the tier list
+              </Link>
+            </div>
+            <p className="mt-8 text-sm text-gray-500">
+              More about me at{" "}
+              <a href={PORTFOLIO_URL} className={link}>
+                kimcaleb.com
+              </a>
+              .
+            </p>
+          </Section>
         </div>
       </article>
     </PageTransition>

@@ -8,7 +8,7 @@ import { archetypeOf } from "@/lib/archetypes"
 import { championSlug, getChampion, itemUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, SPELLS } from "@/lib/guide-data"
 import { glance, mainGuides, moreGuides, type Guide } from "@/lib/guides"
-import { owner } from "@/lib/owner"
+import { masteryOf } from "@/lib/owner"
 import { getSoloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
@@ -37,18 +37,6 @@ function Slot({ src, name, size, label }: { src: string; name: string; size: num
       )}
     </span>
   )
-}
-
-/**
- * Caleb's mastery points on a champion (the cards speak as him: "My mains"), kept to two figures and rounded down so it never says more than he has:
- * 1.6M, 440K. Only his most-played champions have them.
- */
-function masteryOf(id: string) {
-  const points = owner.champions.find((c) => c.id === id)?.points
-  if (!points) return null
-  const scale = 10 ** (Math.floor(Math.log10(points)) - 1)
-  const shown = Math.floor(points / scale) * scale
-  return shown >= 1e6 ? `${shown / 1e6}M` : `${shown / 1e3}K`
 }
 
 /** The champion's solo queue tier: its letter on a tile, then the word. */

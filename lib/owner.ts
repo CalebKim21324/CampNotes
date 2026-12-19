@@ -34,6 +34,18 @@ function load(): Owner {
 /** Caleb's solo queue rank and top champions, refreshed with the solo queue data. */
 export const owner = load()
 
+/**
+ * Caleb's mastery points on a champion, kept to two figures and rounded down so it never says more than he has:
+ * 1.6M, 440K. Null for champions outside his most-played.
+ */
+export function masteryOf(id: string) {
+  const points = owner.champions.find((c) => c.id === id)?.points
+  if (!points) return null
+  const scale = 10 ** (Math.floor(Math.log10(points)) - 1)
+  const shown = Math.floor(points / scale) * scale
+  return shown >= 1e6 ? `${shown / 1e6}M` : `${shown / 1e3}K`
+}
+
 export const OPGG_URL = "https://op.gg/lol/summoners/na/Klove-Caleb"
 export const PORTFOLIO_URL = "https://kimcaleb.com"
 
