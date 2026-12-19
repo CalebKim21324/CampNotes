@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --paper: 253 254 252;
+    --paper: 255 255 255;
     --ink: 10 10 10;
     --gray-50: 250 250 250;
     --gray-100: 244 244 244;
@@ -15,14 +15,16 @@
     --gray-600: 82 82 82;
     --gray-700: 64 64 64;
     --gray-900: 23 23 23;
-    --brush: 84 146 58;
-    --brush-ink: 52 104 34;
+    /* Sharp lime: fills and lines; text on a lime fill is near-black (--on-brush), lime text uses --brush-ink. */
+    --brush: 163 230 53;
+    --brush-ink: 77 124 15;
+    --on-brush: 10 10 10;
     --danger: 214 59 50;
     --danger-ink: 176 38 31;
   }
 
   .dark {
-    --paper: 9 12 10;
+    --paper: 10 10 10;
     --ink: 245 245 245;
     --gray-50: 20 20 21;
     --gray-100: 28 28 30;
@@ -33,8 +35,9 @@
     --gray-600: 186 186 189;
     --gray-700: 212 212 214;
     --gray-900: 244 244 245;
-    --brush: 118 178 86;
-    --brush-ink: 151 204 119;
+    --brush: 190 242 50;
+    --brush-ink: 205 245 100;
+    --on-brush: 10 10 10;
     --danger: 232 84 72;
     --danger-ink: 248 128 116;
   }
@@ -78,58 +81,68 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid rgb(var(--brush));
+    outline: 2px solid rgb(var(--brush-ink));
     outline-offset: 3px;
   }
 }
 
 /* ---- Page background (components/backdrop.tsx): transform and opacity only, so the GPU runs it ---- */
+/* Lines in dark lime on white, bright lime on black. */
+.backdrop {
+  --bd: var(--brush-ink);
+}
+.dark .backdrop {
+  --bd: var(--brush);
+}
+.bd-line {
+  color: rgb(var(--bd));
+}
 .bd-camp {
   position: absolute;
   width: 12px;
   height: 12px;
   margin: -6px 0 0 -6px;
-  border: 1.5px solid rgb(var(--brush));
+  border: 1.5px solid rgb(var(--bd));
   border-radius: 3px;
-  opacity: 0.28;
+  opacity: 0.3;
   animation: bd-clear 14s ease-in-out infinite both;
   will-change: transform, opacity;
 }
 @keyframes bd-clear {
-  0%, 16%, 100% { opacity: 0.28; transform: scale(1); }
+  0%, 16%, 100% { opacity: 0.3; transform: scale(1); }
   4%, 10% { opacity: 0.95; transform: scale(1.45); }
 }
 .bd-ward {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
   border-radius: 2px;
-  background: rgb(var(--brush));
-  opacity: 0.7;
+  background: rgb(var(--bd));
+  opacity: 0.6;
   transform: rotate(45deg);
 }
 .bd-reach,
 .bd-ring {
   position: absolute;
-  width: 300px;
-  height: 300px;
-  margin: -150px 0 0 -150px;
-  border: 1px solid rgb(var(--brush));
+  width: 260px;
+  height: 260px;
+  margin: -130px 0 0 -130px;
+  border: 1px solid rgb(var(--bd));
   border-radius: 9999px;
 }
 .bd-reach {
   border-style: dashed;
-  opacity: 0.16;
+  opacity: 0.12;
 }
 .bd-ring {
   opacity: 0;
-  animation: bd-ping 8.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  animation: bd-ping 10.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
   will-change: transform, opacity;
 }
 @keyframes bd-ping {
-  0% { opacity: 0.6; transform: scale(0.1); }
-  75%, 100% { opacity: 0; transform: scale(1); }
+  0% { opacity: 0.5; transform: scale(0.1); }
+  60%, 100% { opacity: 0; transform: scale(1); }
 }
 .bd-fly {
   position: absolute;
@@ -141,13 +154,13 @@
   width: 4px;
   height: 4px;
   border-radius: 9999px;
-  background: rgb(var(--brush));
+  background: rgb(var(--bd));
   animation: bd-blink ease-in-out infinite alternate;
   will-change: opacity;
 }
 .dark .bd-fly > span {
-  background: #e4f5c4;
-  box-shadow: 0 0 10px 3px rgb(var(--brush) / 0.6);
+  background: #f1ffc8;
+  box-shadow: 0 0 10px 3px rgb(var(--brush) / 0.5);
 }
 @keyframes bd-drift {
   0% { transform: translate(0, 0); }
@@ -156,8 +169,8 @@
   100% { transform: translate(var(--x3), var(--y3)); }
 }
 @keyframes bd-blink {
-  0%, 20% { opacity: 0.2; }
-  100% { opacity: 1; }
+  0%, 20% { opacity: 0.15; }
+  100% { opacity: 0.9; }
 }
 .bd-sway {
   transform-origin: 50% 100%;

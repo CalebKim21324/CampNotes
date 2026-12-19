@@ -12,9 +12,11 @@ export default {
         paper: "rgb(var(--paper) / <alpha-value>)",
         ink: "rgb(var(--ink) / <alpha-value>)",
         gray: Object.fromEntries(shades.map((s) => [s, `rgb(var(--gray-${s}) / <alpha-value>)`])),
-        // Brush green: `brush` for fills and rings, `brushink` for text.
+        // The lime accent (named for the brush it started as): `brush` for fills and lines, `brushink` for lime text,
+        // `onbrush` for text on a lime fill.
         brush: "rgb(var(--brush) / <alpha-value>)",
         brushink: "rgb(var(--brush-ink) / <alpha-value>)",
+        onbrush: "rgb(var(--on-brush) / <alpha-value>)",
         // Red, only for warnings: `danger` for fills and rings, `dangerink` for text.
         danger: "rgb(var(--danger) / <alpha-value>)",
         dangerink: "rgb(var(--danger-ink) / <alpha-value>)",

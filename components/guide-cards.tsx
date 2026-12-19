@@ -49,7 +49,7 @@ function Tier({ id, small }: { id: string; small?: boolean }) {
         className={cn(
           "flex items-center justify-center rounded-[5px] font-display font-bold leading-none",
           small ? "h-6 w-6 text-sm" : "h-7 w-7 text-base",
-          tier === "S" ? "bg-brush text-white" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
+          tier === "S" ? "bg-brush text-onbrush" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
         )}
       >
         {tier}
