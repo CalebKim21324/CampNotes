@@ -2,10 +2,9 @@ import type { MetadataRoute } from "next"
 
 import { championSlug } from "@/lib/champions"
 import { guides } from "@/lib/guides"
+import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
-
-const SITE = "https://campnotes.vercel.app"
 
 /** Every page, so search engines find the champion pages and guides, not just the homepage. */
 export default function sitemap(): MetadataRoute.Sitemap {

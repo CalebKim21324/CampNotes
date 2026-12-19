@@ -10,6 +10,7 @@ import Search, { type SearchEntry } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
 import { portraitUrl } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
+import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
 
@@ -22,7 +23,7 @@ const description = "Jungle tier lists built on real games, and guides to the ch
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.
-  metadataBase: new URL("https://campnotes.vercel.app"),
+  metadataBase: new URL(SITE),
   title: { default: "Camp Notes", template: "%s | Camp Notes" },
   description,
   // No title or description here: link previews then use each page's own, not "Camp Notes" on every page.
