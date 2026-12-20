@@ -6,7 +6,8 @@ name: Solo queue data
 # A run takes about 5½ hours, so it is built not to lose them (a run on Dec 18, 2026 lost 2,727 games to a merge
 # conflict at the very end):
 #  - It checks out the newest main when it starts, even after waiting behind another run.
-#  - It pushes what it has counted every 80 minutes, and again at the end.
+#  - It pushes what it has counted as soon as the ladder has loaded (about 35 minutes in), then every 80 minutes, and
+#    again at the end, so the site never waits long for new data after a run starts.
 #  - Pushes put the bot's data files on top of the newest main instead of rebasing (scripts/push-data.sh), so code or
 #    data pushed in the meantime can't cause a merge conflict. The bot owns those files.
 #  - If sampling crashes, times out or is cancelled, the script saves what it counted and the last steps still push it.
@@ -61,6 +62,7 @@ jobs:
           REBUILD_ONLY: ${{ inputs.rebuild || false }}
           SUMMARY_FILE: ${{ runner.temp }}/summary.txt
           PUSH_EVERY_MINUTES: "80"
+          FIRST_PUSH_MINUTES: "30"
 
       - name: Update Caleb's rank for the About page
         if: ${{ !cancelled() }}

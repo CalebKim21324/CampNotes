@@ -22,7 +22,8 @@
 // ladder only), TIMELINE_SHARE (0 to 1, default 1),
 // REBUILD_ONLY ("true" remakes the tier list from the saved totals without sampling, and leaves the window alone),
 // PUSH_EVERY_MINUTES (GitHub Actions only: also push the counts this often with scripts/push-data.sh; off by default,
-// since local runs must never commit the data files).
+// since local runs must never commit the data files), FIRST_PUSH_MINUTES (when the first of those pushes may come,
+// default PUSH_EVERY_MINUTES; it still waits for the ladder to load, about 35 minutes into a run).
 import { execFileSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
@@ -92,6 +93,7 @@ const TIER_CUTS = [1.3, 0.5, -0.1, -1.25]
 
 const RUN_MINUTES = Number(process.env.RUN_MINUTES) || 10
 const PUSH_EVERY_MINUTES = Number(process.env.PUSH_EVERY_MINUTES) || 0
+const FIRST_PUSH_MINUTES = Number(process.env.FIRST_PUSH_MINUTES) || PUSH_EVERY_MINUTES
 const DATA_DIR = process.env.DATA_DIR || "data"
 const LADDER_PAGES = Number(process.env.LADDER_PAGES) || Infinity
 const COUNTS_FILE = path.join(DATA_DIR, "soloq-counts.json")
@@ -304,7 +306,7 @@ async function sample(window, deadline, checkpoint) {
   // count yet. Their timelines are read once the ladder is known, so those games get builds too.
   const later = []
   let last = Date.now()
-  let nextPush = PUSH_EVERY_MINUTES ? Date.now() + PUSH_EVERY_MINUTES * 60_000 : Infinity
+  let nextPush = PUSH_EVERY_MINUTES ? Date.now() + FIRST_PUSH_MINUTES * 60_000 : Infinity
   while (Date.now() < deadline && !stopReason) {
     if (Date.now() - last > 10 * 60_000) {
       last = Date.now()
