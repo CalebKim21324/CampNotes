@@ -27,3 +27,5 @@ yarn-error.log*
 next-env.d.ts
 # LOL.PS numbers: kept locally to compare against, never redistributed (see scripts/fetch-lolps.mjs)
 /data/lolps.json
+# Game review: other players' games and your own reviews. Local only, never published (see scripts/coach/README.md)
+/.coach/

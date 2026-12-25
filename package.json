@@ -12,7 +12,12 @@
     "data:owner": "node scripts/fetch-owner.mjs",
     "data:lolps": "node scripts/fetch-lolps.mjs",
     "compare:lolps": "node scripts/compare-lolps.mjs",
-    "data:players": "node scripts/fetch-players.mjs"
+    "data:players": "node scripts/fetch-players.mjs",
+    "coach:fetch": "node scripts/coach/fetch.mjs",
+    "coach:study": "node scripts/coach/study.mjs",
+    "coach:learn": "node scripts/coach/learn.mjs",
+    "coach:review": "node scripts/coach/review.mjs",
+    "coach:open": "next dev -H localhost"
   },
   "dependencies": {
     "clsx": "^2.1.1",
