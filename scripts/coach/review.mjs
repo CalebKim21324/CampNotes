@@ -12,7 +12,7 @@
 //
 // Environment: RIOT_ID ("Name#Tag", default Caleb's), RECORDINGS (folder of mp4s, default Medal's), OFFSET (seconds into the
 // recording when the game clock reads 0:00, for files whose name doesn't hold their start time).
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { ask } from "./ask.mjs"
 import { readBuild } from "./build.mjs"
@@ -22,26 +22,17 @@ import { MEASURES } from "./measures.mjs"
 import { loadPrinciples, principlesText } from "./principles.mjs"
 import { COACH_DIR, findAccount, loadGame, soloIds } from "./riot.mjs"
 import { readFor } from "./read.mjs"
+import { covers, recordedAt, recordings } from "./recordings.mjs"
 import { scoreGame } from "./score.mjs"
 
 const [NAME, TAG] = (process.env.RIOT_ID || "Klove#Caleb").split("#")
-const RECORDINGS = process.env.RECORDINGS || "C:/Medal/Clips/League of Legends"
 const target = process.argv[2]
 const log = (text) => console.log(text)
 const here = import.meta.dirname
 const text = (file) => (existsSync(file) ? readFileSync(file, "utf8") : null)
 
 // ---- Which game, and its recording ----
-/** Medal names files by when recording began: ...20261216004242959.mp4 is Dec 16, 2026, 00:42:42.959, local time. */
-function recordedAt(file) {
-  const m = path.basename(file).match(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(\d{3})\.mp4$/)
-  return m ? +new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5], +m[6], +m[7]) : null
-}
-const recordings = existsSync(RECORDINGS)
-  ? readdirSync(RECORDINGS).map((f) => path.join(RECORDINGS, f)).map((file) => ({ file, from: recordedAt(file), to: +statSync(file).mtime })).filter((r) => r.from)
-  : []
-/** The recording has to cover most of the game: a short clip from the middle of it doesn't count. */
-const covers = (game) => (r) => r.from < game.start + 180e3 && r.to > game.end - 180e3
+const recorded = recordings()
 const account = await findAccount(NAME, TAG)
 if (!account) throw new Error(`No Riot account ${NAME}#${TAG}`)
 const mine = (game) => game?.participants.find((p) => p.puuid === account.puuid)
@@ -55,7 +46,7 @@ else {
   for (const id of (await soloIds(account.puuid, 90)) ?? []) {
     const g = await loadGame(id)
     if (!g || mine(g)?.teamPosition !== "JUNGLE") continue
-    if (wanted ? wanted.to > g.start + 300e3 && (wanted.from ?? wanted.to - g.duration * 1000) < g.end - 300e3 : recordings.some(covers(g))) {
+    if (wanted ? wanted.to > g.start + 300e3 && (wanted.from ?? wanted.to - g.duration * 1000) < g.end - 300e3 : recorded.some(covers(g))) {
       game = g
       if (wanted) video = { file: wanted.file, offset: wanted.from ? (g.start - wanted.from) / 1000 : Number(process.env.OFFSET) || 0 }
       break
@@ -67,7 +58,7 @@ if (game.queue !== 420) throw new Error("Only ranked solo queue games are review
 const me = mine(game)
 if (me?.teamPosition !== "JUNGLE") throw new Error("You weren't the jungler in that game.")
 if (!video) {
-  const r = recordings.find(covers(game))
+  const r = recorded.find(covers(game))
   if (r) video = { file: r.file, offset: (game.start - r.from) / 1000 }
 }
 if (video) video.offset = +video.offset.toFixed(1)

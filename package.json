@@ -17,6 +17,7 @@
     "coach:study": "node scripts/coach/study.mjs",
     "coach:learn": "node scripts/coach/learn.mjs",
     "coach:review": "node scripts/coach/review.mjs",
+    "coach:auto": "node scripts/coach/auto.mjs",
     "coach:open": "next dev -H localhost"
   },
   "dependencies": {
