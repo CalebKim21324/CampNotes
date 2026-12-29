@@ -66,6 +66,7 @@ function buildOf(id: string, dd: Ddragon): Build | null {
       })
     }),
     skill_order: choices(kinds.skills?.options, 2, (key) => [...key]),
+    summoner_spells: choices(kinds.spells?.options, 2, (key) => key.split(",").map((id) => dd.summoners[id]?.name)),
   }
   return Object.values(build).some(Boolean) ? build : null
 }

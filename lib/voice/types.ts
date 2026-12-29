@@ -68,6 +68,7 @@ export interface Build {
   starting_items?: BuildChoice[]
   /** Which ability is maxed first, second and third, like ["Q", "E", "W"]. */
   skill_order?: BuildChoice[]
+  summoner_spells?: BuildChoice[]
 }
 
 /** A piece of the site's own writing as plain text: no ** marks, no links, and icons turned into names. */
@@ -152,6 +153,8 @@ export interface CompareResult {
   a: ChampionResult
   b: ChampionResult
   /** Only there when two different champions were found. Worked out here so the agent never does the arithmetic. */
+  /** What these numbers can't say. */
+  note: string
   comparison?: {
     better_rank: string
     /** null when the rounded win rates are the same. */
@@ -174,8 +177,10 @@ export interface BuildFound {
   source: string
   champion: string
   build: Build
-  /** Whether the site's author has written a guide on them, which can recommend something else than most players run. */
-  has_guide: boolean
+  /** Set when the champion has too few games for its numbers to be trusted. */
+  few_games_warning?: string
+  /** What the site's author recommends, which can be something else than most players run. null when there's no guide. */
+  guide: { title: string; summary: string; text?: string } | null
 }
 
 /** The champion is listed, but the site has nothing of this kind on them. */

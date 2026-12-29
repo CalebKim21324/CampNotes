@@ -232,6 +232,9 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
 
   const pageOf = (c: VoiceChampion, label = c.name): Source => ({ label, href: `/champions/${c.slug}` })
 
+  /** Two win rates side by side read like a matchup, and they aren't one. */
+  const note = "These are overall win rates. Camp Notes has no win rate for one champion against another."
+
   function champion(value: unknown): Answer<ChampionResult> {
     const m = find(value)
     if ("missing" in m) return answer(m.missing)
@@ -274,9 +277,9 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
       const [first, second] = [champion(Object(params).a), champion(Object(params).b)]
       const [a, b] = [first.result, second.result]
       // The same champion twice has nothing to compare: neither side ranks better.
-      if (a.found && b.found && a.champion.name === b.champion.name) return answer({ patch, source, a, b }, ...first.sources)
+      if (a.found && b.found && a.champion.name === b.champion.name) return answer({ patch, source, a, b, note }, ...first.sources)
       const sources = [...first.sources, ...second.sources]
-      if (!a.found || !b.found) return answer({ patch, source, a, b }, ...sources)
+      if (!a.found || !b.found) return answer({ patch, source, a, b, note }, ...sources)
       const [x, y] = [a.champion, b.champion]
       const comparison = {
         better_rank: x.rank < y.rank ? x.name : y.name,
@@ -284,7 +287,7 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
         win_rate_gap: round(Math.abs(x.win_rate - y.win_rate)),
         more_games: higher(x, y, "games"),
       }
-      return answer({ patch, source, a, b, comparison }, ...sources)
+      return answer({ patch, source, a, b, note, comparison }, ...sources)
     },
 
     async get_build(params: unknown): Promise<Answer<BuildResult>> {
@@ -292,7 +295,7 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
       if ("missing" in m) return answer(m.missing)
       const library = await getLibrary()
       if (!library) return answer(unavailable)
-      const { name } = m.champion
+      const { name, games } = m.champion
       const build = library.builds[name]
       if (!build) {
         return answer({
@@ -302,9 +305,20 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
           message: `Camp Notes has no build for ${name} on patch ${patch}.`,
         })
       }
+      // The author's advice comes along, so an answer about what most players run can't miss that it differs.
+      const advice = library.guides[name]?.find((c) => c.id === "builds")
       return answer(
-        { found: true, patch, source, champion: name, build, has_guide: Boolean(library.guides[name]) },
+        {
+          found: true,
+          patch,
+          source,
+          champion: name,
+          ...(games < FEW_GAMES && { few_games_warning: fewGamesWarning(games) }),
+          build,
+          guide: advice ? { title: advice.title, summary: advice.summary, ...(advice.text && { text: advice.text }) } : null,
+        },
         pageOf(m.champion, `${name} build`),
+        ...(advice ? [{ label: `${name} guide: ${advice.title}`, href: advice.href }] : []),
       )
     },
 

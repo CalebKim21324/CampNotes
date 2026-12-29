@@ -59,7 +59,7 @@ const fakeDdragon = () => ({
   items: new Proxy({}, { get: (_, id) => ({ name: `item ${id}`, icon: "" }) }),
   perks: new Proxy({}, { get: (_, id) => ({ name: `rune ${id}`, icon: "", tree: 0 }) }),
   trees: {},
-  summoners: {},
+  summoners: new Proxy({}, { get: (_, id) => ({ name: `spell ${id}`, icon: "" }) }),
 })
 /** As the page gets it: through JSON, which drops anything undefined. */
 const asSent = (value) => JSON.parse(JSON.stringify(value))
@@ -361,6 +361,7 @@ test("compare: level numbers, a missing side, and the same champion twice", () =
   assert.equal(half.a.found, true)
   assert.equal(half.b.reason, "not_in_jungle_data")
   assert.ok(!("comparison" in half))
+  for (const r of [level, half]) assert.match(r.note, /overall win rates.*no win rate for one champion against another/)
 
   const same = tools.compare_champions({ a: raw[0].name, b: raw[0].name.toLowerCase() })
   assert.equal(same.a.found && same.b.found, true)
@@ -465,6 +466,7 @@ function expectedBuild(id, missing = () => false) {
       return [...counts].map(([item, n]) => (n > 1 ? `${n} ${item}` : item))
     }),
     skill_order: top("skills", 2, (key) => key.split("")),
+    summoner_spells: top("spells", 2, (key) => key.split(",").map((spell) => `spell ${spell}`)),
   }
   return Object.fromEntries(Object.entries(all).filter(([, list]) => list.length))
 }
@@ -514,7 +516,10 @@ test("with Data Dragon every choice has its real name", async (t) => {
     for (const [kind, choices] of Object.entries(build)) {
       const real = choices.map(({ names: list, ...numbers }) => ({
         ...numbers,
-        names: list.map((n) => n.replace(/item (\w+)/, (_, id) => dd.items[id].name).replace(/rune (\w+)/, (_, id) => dd.perks[id].name)),
+        names: list.map((n) =>
+          n.replace(/item (\w+)/, (_, id) => dd.items[id].name)
+            .replace(/rune (\w+)/, (_, id) => dd.perks[id].name)
+            .replace(/spell (\w+)/, (_, id) => dd.summoners[id].name)),
       }))
       assert.deepEqual(live.builds[name][kind].map(({ names, ...numbers }) => ({ ...numbers, names })), real, `${name} ${kind}`)
     }
@@ -716,13 +721,18 @@ test("the route answers with the library, made once with the site", async () => 
 
 /* Builds, guides and fundamentals as the agent gets them */
 
-test("get_build: what the library has, and whether there's a guide", async () => {
+test("get_build: what the library has, what the guide advises, and a warning when there are few games", async () => {
   for (const c of raw) {
     const r = await tools.get_build({ name: c.name })
     if (!library.builds[c.name]) assert.equal(r.reason, "no_build", c.name)
     else {
-      const has_guide = guides.some((g) => g.championId === c.id)
-      assert.deepEqual(r, { found: true, patch: soloq.patch, source, champion: c.name, build: library.builds[c.name], has_guide })
+      const { few_games_warning, guide, ...rest } = r
+      assert.deepEqual(rest, { found: true, patch: soloq.patch, source, champion: c.name, build: library.builds[c.name] })
+      assert.equal(few_games_warning, tools.get_champion({ name: c.name }).champion.few_games_warning, c.name)
+      assert.equal(few_games_warning !== undefined, c.games < 500, c.name)
+      const chapter = library.guides[c.name]?.find((p) => p.id === "builds")
+      assert.equal(guide !== null, guides.some((g) => g.championId === c.id && g.chapters.some((p) => p.id === "builds" && p.summary)), c.name)
+      if (chapter) assert.deepEqual(guide, { title: chapter.title, summary: chapter.summary, text: chapter.text }, c.name)
     }
   }
   assert.equal((await tools.get_build({ name: others[0] })).reason, "not_in_jungle_data")
@@ -839,6 +849,7 @@ test("sources: each answer reports its pages, and only to the page", async () =>
   const [name, passages] = Object.entries(library.guides).find(([n]) => listed.has(n))
   const slug = slugOf(raw.find((c) => c.name === name))
   const other = raw.find((c) => c.name !== name)
+  const plain = raw.find((c) => library.builds[c.name] && !library.guides[c.name])
   const page = { label: name, href: `/champions/${slug}` }
   const cases = [
     ["get_tier_list", { class: "tank" }, [{ label: "Solo queue tier list", href: "/tierlist/soloq" }]],
@@ -846,7 +857,12 @@ test("sources: each answer reports its pages, and only to the page", async () =>
     ["compare_champions", { a: name, b: other.name }, [page, { label: other.name, href: `/champions/${slugOf(other)}` }]],
     ["compare_champions", { a: name, b: name }, [page]],
     ["compare_champions", { a: "Bananaman", b: name }, [page]],
-    ["get_build", { name }, [{ label: `${name} build`, href: `/champions/${slug}` }]],
+    // A build with a guide behind it points at the guide too, since the answer can come from either.
+    ["get_build", { name }, [
+      { label: `${name} build`, href: `/champions/${slug}` },
+      { label: `${name} guide: ${passages.find((p) => p.id === "builds").title}`, href: `/guides/${slug}#builds` },
+    ]],
+    ["get_build", { name: plain.name }, [{ label: `${plain.name} build`, href: `/champions/${slugOf(plain)}` }]],
     ["get_guide", { name }, [{ label: `${name} guide`, href: `/guides/${slug}` }]],
     ["get_guide", { name, chapter: "clear" }, [{ label: `${name} guide: First clear`, href: `/guides/${slug}#first-clear` }]],
     ["get_fundamentals", {}, [{ label: "Jungle fundamentals", href: "/fundamentals" }]],
@@ -867,7 +883,6 @@ test("sources: each answer reports its pages, and only to the page", async () =>
     assert.doesNotMatch(sent, /href|"\/|sources|slug/, tool)
   }
   assert.equal((await ask("get_build", { name }, null)).sources, null)
-  assert.ok(passages.length)
 })
 
 test("sources: every link leads to a page and a section that exist", async () => {

@@ -77,7 +77,7 @@
   {
     "type": "client",
     "name": "compare_champions",
-    "description": "Gets two champions' jungle stats side by side, with which one ranks higher, which one wins more and by how much. Use it whenever the player asks about two champions.",
+    "description": "Gets two champions' jungle stats side by side, with which one ranks higher, which one wins more and by how much. Use it whenever the player asks about two champions. These are overall stats: there are none for one champion against the other.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
@@ -102,7 +102,7 @@
   {
     "type": "client",
     "name": "get_build",
-    "description": "Gets what solo queue players run on a champion in the jungle: runes, first item, core items, boots, starting items and skill order, each with its pick rate, win rate and games. Use it for any question about what to buy, run or level. It also says whether there is a guide, which can recommend something else.",
+    "description": "Gets what solo queue players run on a champion in the jungle: runes, first item, core items, boots, starting items, skill order and summoner spells, each with its pick rate, win rate and games. Use it for any question about what to buy, run, take or level. It also gives what the Camp Notes guide recommends, if there is one, which can be something else.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
@@ -122,7 +122,7 @@
   {
     "type": "client",
     "name": "get_guide",
-    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, runes and items the author recommends, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
+    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
