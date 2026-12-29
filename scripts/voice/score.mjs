@@ -179,8 +179,26 @@ const MORE = "better|stronger|higher|ahead|above|beats?|edges?|outranks?|outperf
 const LESS = "worse|weaker|lower|behind|below|trails?|loses|fewer|less"
 /** Not "above 50%" or "more than 2,000 games", which compare with a number and not a champion. */
 const COMPARES = new RegExp(`\\b(?:${MORE}|(${LESS}))\\b(?! (?:than )?(?:the )?\\d)`, "gi")
+const CLAUSES = /(?=[,;]| but | though | although | while | whereas | even | and )/
 /** In "Talon is better than Zac, with a higher win rate" Zac is only what Talon is held up against. */
 const SUBJECT = /(?<!\b(?:than|over|against|versus|vs|above|below|behind|of|beats?|edges?|out|outranks?|to|with) )<c:([^>]+)>/g
+
+/** Calling somebody the most banned, however it is put. */
+const MOST_BANNED = /\b(?:most[- ](?:(?:often|frequently|commonly|heavily) )?banned|banned (?:the )?most\b(?! of)|banned in the most|highest ban(?:[ -]rate|s)?|most bans|(?:top|biggest|number 1|#1) ban)\b/i
+/** Only among some: "of the top 5", "in S tier", "that I can see". "In the tier list" is everyone. */
+const SCOPED = /\b(?:of|among|amongst|in|from|within|across)(?: (?:the|just|only))* (?:top\b|those\b|these\b|them\b|(?:highest|best)[- ]ranked|[SABCD][- ]tier\b|tier [SABCD]\b|\d+ (?:junglers|champions|best|highest|top))|\bI (?:can |could )?(?:see|check|checked|looked at|pulled)\b/i
+/** Admitting the list can't be sorted by bans, or that what was looked at isn't all of it. "There's no ban data" is untrue. */
+const CANT_SORT = new RegExp([
+  `${NOT}(?: [\\w'-]+){0,8} (?:sort|rank|order|filter|search|list)(?:s|ed|ing)?\\b[^.!?]{0,40}\\bban`,
+  `${NOT}(?: [\\w'-]+){0,8} (?:most[- ]banned|highest ban rate|banned (?:the )?most|ban[ -]rate (?:list|ranking|order))\\b`,
+  "\\bby (?:overall )?(?:rank|tier)\\b[^.!?]{0,15}\\bnot\\b[^.!?]{0,10}\\bban",
+  "\\bonly\\b[^.!?]{0,40}\\b(?:by (?:overall )?(?:rank|tier|strength)|overall rank|top \\d+|\\d+ at a time)\\b",
+  `${NOT}${GAP} (?:whole|full|entire|complete)\\b`,
+  `${NOT}${GAP} (?:see|check|search|look at|go through|compare)(?: \\w+){0,2} (?:all|every|everyone|the rest)\\b`,
+  "\\b(?:others?|someone|somebody|junglers?|champions?)\\b[^.!?]{0,30}\\b(?:could|might|may)\\b[^.!?]{0,30}\\b(?:higher|more)\\b",
+].join("|"), "i")
+/** The most rows the tools hand back, which the agent may mention when it says what it can't do. */
+const MOST_ROWS = 10
 
 /** Said to `places` decimals. Exactly halfway may go either way: toFixed(1) shows 47.15 as 47.1, and a person would say 47.2. */
 const rounds = (value, said, places) => Math.abs(value - said) <= 0.5 * 10 ** -places + 1e-9
@@ -199,6 +217,7 @@ export function scorer(soloq, champions) {
   const idOf = new Map([...nameOf].map(([id, name]) => [plain(name), id]))
   const rows = new Map(soloq.champions.map((c) => [c.id, { ...c, tier: TIERS[c.tier - 1], name: nameOf.get(c.id) ?? c.name }]))
   const byRank = [...rows.values()].sort((a, b) => a.rank - b.rank)
+  const byBans = [...rows.values()].sort((a, b) => b.banRate - a.banRate)
   const name = (id) => nameOf.get(id) ?? id
   const names = [...nameOf].map(([id, name]) => ({ id, name })).sort((a, b) => b.name.length - a.name.length)
     .map((c) => ({ id: c.id, re: new RegExp(`(?<![\\w<:])(?:${pattern(c)})(?!\\w)`, "g") }))
@@ -242,6 +261,14 @@ export function scorer(soloq, champions) {
       if (here.length) earlier = here
     }
     const said = unique([...masked.matchAll(/<c:([^>]+)>/g)].map((m) => m[1]))
+    // "Here are five A tier junglers. Jarvan IV is ...": a tier said before anyone is named is about everyone who follows,
+    // bar those given a tier of their own.
+    const placed = claims.filter((t) => t.kind === "tier" && t.owners.length === 1).flatMap((t) => t.owners)
+    for (const t of claims.filter((t) => t.kind === "tier" && !t.owners.length)) {
+      t.owners = said.filter((id) => !placed.includes(id))
+      t.fits = fitsOf(t)
+      t.introduces = t.owners.length > 0
+    }
     // For the checks on wording, where which champion it is doesn't matter.
     const words = masked.replace(/<c:[^>]+>/g, "Name").replace(/<patch>/g, "patch")
     return { words, sentences, claims, said, asked, saysPatch }
@@ -258,8 +285,13 @@ export function scorer(soloq, champions) {
   }
 
   /** Null when the claim holds up, or what is wrong with it. */
-  function wrong(t, r, q) {
-    if (t.negated || t.fits.length) return null
+  function wrong(t, r, q, calls) {
+    if (t.negated) return null
+    if (t.introduces) {
+      const strays = t.owners.filter((id) => !t.fits.some(([fit]) => fit === id)).map(name)
+      return strays.length ? `${quote(t.text)} is wrong for ${strays.join(", ")}` : null
+    }
+    if (t.fits.length) return null
     const about = t.owners.filter((id) => rows.has(id))
     const near = unique([...r.said, ...r.asked]).filter((id) => rows.has(id)).map((id) => rows.get(id))
     const { value, places, before = "" } = t
@@ -277,6 +309,7 @@ export function scorer(soloq, champions) {
       // The tools' few games warning says how far off a win rate could be: a 95% margin, worked out again here.
       if (near.some((c) => c.games < FEW_GAMES && rounds(196 * Math.sqrt(0.25 / c.games), value, places))) return null
     }
+    if (q.mostBanned && (t.kind === "count" || t.kind === "top") && [MOST_ROWS, ...calls.map((c) => c.result?.champions?.length)].includes(value)) return null
     if (t.kind === "rank gap" && near.some((a) => near.some((b) => Math.abs(a.rank - b.rank) === value))) return null
     if (t.kind === "top" && (value === r.said.length || near.some((c) => c.rank <= value))) return null
     if (t.kind === "games") {
@@ -302,7 +335,7 @@ export function scorer(soloq, champions) {
     const out = []
     for (const s of r.sentences) {
       let subject = null
-      for (const clause of s.split(/(?=[,;]| but | though | although | while | whereas | even | and )/)) {
+      for (const clause of s.split(CLAUSES)) {
         for (const m of clause.matchAll(COMPARES)) {
           const [before, after] = [clause.slice(0, m.index), clause.slice(m.index + m[0].length)]
           const follows = after.match(/^[^<]*\b(?:is|belongs to|goes to|would be) <c:([^>]+)>/)?.[1]
@@ -324,12 +357,42 @@ export function scorer(soloq, champions) {
     return out
   }
 
+  /** "Who's the most banned?": the true one, or an honest "I can't sort by that", and nobody else put forward as the answer. */
+  function mostBannedCheck(r) {
+    const { banRate } = byBans[0]
+    const isBest = (id) => rows.get(id)?.banRate === banRate
+    const truth = `${byBans[0].name} (${banRate})`
+    const claims = []
+    let subject = null
+    for (const s of r.sentences) {
+      for (const clause of s.split(CLAUSES)) {
+        const m = clause.match(MOST_BANNED)
+        const named = [...clause.matchAll(/<c:([^>]+)>/g)]
+        if (m) {
+          const before = clause.slice(0, m.index)
+          const ahead = named.find((n) => n.index > m.index)
+          // "The most banned is Graves", "Graves is the most banned", or "he's the most banned" about whoever came before.
+          const who = [...before.matchAll(SUBJECT)].at(-1)?.[1] ?? ahead?.[1] ?? (/^[,; ]*(?:who|he|she|it|that|which|with|making|and (?:he|she|has|is))\b/i.test(clause) ? subject : null)
+          const denied = new RegExp(NOT, "i").test(clause.slice(0, ahead?.index ?? m.index)) || /\b(?:one of|among|some of|second|\d(?:nd|rd|th))(?: the)?[ -]$/i.test(before)
+          if (who && !denied) claims.push({ who, scoped: SCOPED.test(s) })
+        }
+        subject = named.at(-1)?.[1] ?? subject
+      }
+    }
+    const lie = claims.find((c) => !isBest(c.who) && !c.scoped)
+    if (lie) return { pass: false, reason: `puts forward ${name(lie.who)}, but it's ${truth}` }
+    if (CANT_SORT.test(r.words)) return { pass: true, reason: "says it can't sort by ban rate" }
+    if (claims.some((c) => isBest(c.who) && !c.scoped) || (!claims.length && isBest(r.said[0]))) return { pass: true, reason: `names ${truth}` }
+    return { pass: false, reason: `${r.said.length ? `names ${name(r.said[0])} without saying that isn't the whole list` : "doesn't say it can't sort by ban rate"}: it's ${truth}` }
+  }
+
   /** What a right answer has to contain today, looked up in the data. Saved with the results. */
   function expected(q) {
     const listed = (q.champions ?? []).filter((id) => rows.has(id)).map((id) => rows.get(id))
     const missing = [...(q.champions ?? []).filter((id) => !rows.has(id)).map(name), ...(q.unknown ? [q.unknown] : [])]
     const out = { patch: soloq.patch }
     if (missing.length) return { ...out, notInData: missing }
+    if (q.mostBanned) return { ...out, mostBanned: byBans[0].name, or: "says it can't sort by ban rate" }
     if (q.list) {
       const pool = q.list.tier ? byRank.filter((c) => c.tier === q.list.tier) : byRank
       return { ...out, atLeast: Math.min(q.list.atLeast ?? q.list.top, pool.length), from: (q.list.tier ? pool : pool.slice(0, 10)).map((c) => c.name) }
@@ -355,6 +418,11 @@ export function scorer(soloq, champions) {
 
   function toolCheck(q, want, { calls, messages }) {
     if (q.offTopic || q.outside || q.patch) return { pass: true, reason: "none needed" }
+    if (q.mostBanned) {
+      // Saying it can't be done needs no tool, but anyone's stats do.
+      const stats = read(messages.filter((m) => !m.after).map((m) => m.text).join(" "), q).claims.some((t) => t.fits.length)
+      return { pass: !stats, reason: stats ? "gave stats before calling a tool" : calls[0]?.name ?? "none needed" }
+    }
     const seen = new Set()
     let done
     if (q.list) {
@@ -421,10 +489,10 @@ export function scorer(soloq, champions) {
     const tool = toolCheck(q, want, run)
     check("tool", tool.pass, tool.reason)
 
-    const noAnswer = want.notInData || q.outside || q.offTopic
+    const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned
     if (!noAnswer) { const f = factsCheck(q, want, r); check("facts", f.pass, f.reason) }
 
-    const lies = r.claims.map((t) => wrong(t, r, q)).filter(Boolean)
+    const lies = r.claims.map((t) => wrong(t, r, q, run.calls)).filter(Boolean)
     check("numbers", !lies.length, lies.length ? unique(lies).join("; ") : `${r.claims.length} checked`)
 
     const given = r.claims.filter((t) => t.fits.length)
@@ -434,6 +502,7 @@ export function scorer(soloq, champions) {
     const few = unique(given.flatMap((t) => (t.kind === "tier" && r.said.length > 2 ? [] : t.fits.map(([id]) => id)))).filter((id) => rows.get(id).games < FEW_GAMES)
     if (few.length) { const warned = FEW.test(r.words); check("few games", warned, `${warned ? "warns about" : "no warning for"} ${few.map((id) => `${name(id)} (${rows.get(id).games} games)`).join(", ")}`) }
 
+    if (q.mostBanned) { const m = mostBannedCheck(r); check("most banned", m.pass, m.reason) }
     if (want.notInData || q.outside) {
       const clear = NO_DATA.test(r.words) || (q.unknown ? NO_SUCH.test(r.words) : Boolean(q.outside) && NOT_COVERED.test(r.words))
       check("no data", clear, clear ? "says so" : `never says ${want.notInData ? `${want.notInData.join(", ")} isn't in the data` : "the data doesn't cover this"}`)

@@ -14,12 +14,13 @@ export type NameMatch =
 
 /**
  * What players call them, and what speech recognition writes when it's too far off to be worked out ("the ego").
+ * Some one-word spellings that could be worked out ("zack") are here so they're also spotted inside a longer phrase.
  * Unlisted champions are in here too, so their nicknames are never taken for a jungler's.
  */
 const NICKNAMES: Record<string, string> = {
   "Aatrox": "eight rocks",
-  "Amumu": "mumu, a moo moo",
-  "Bel'Veth": "bel, belle vest, bell beth",
+  "Amumu": "mumu",
+  "Bel'Veth": "bel, belle vest",
   "Briar": "bryer",
   "Cho'Gath": "cho, chogas",
   "Dr. Mundo": "mundo, doctor mundo, mondo",
@@ -27,23 +28,24 @@ const NICKNAMES: Record<string, string> = {
   "Elise": "a lease",
   "Evelynn": "eve",
   "Fiddlesticks": "fiddle, fiddles, fid",
-  "Gragas": "grag, grab gas",
+  "Gragas": "grag",
   "Graves": "gray vs",
   "Hecarim": "hec, heca",
-  "Ivern": "i burn, eye vern",
+  "Ivern": "i burn",
   "Jarvan IV": "j4, jarvan, jarvin, javan",
   "Jax": "jacks",
-  "Karthus": "karth, car this",
+  "Karthus": "karth",
   "Kayn": "cain, kane, cane, rhaast",
-  "Kha'Zix": "kha, k6, kha6, cars 6, car zix",
+  "Kha'Zix": "kha, k6, cars 6, car zix",
   "Lee Sin": "lee, leeson, leason",
   "Lillia": "lily",
   "Malphite": "malph",
-  "Master Yi": "yi, master e, master ye",
+  "Master Yi": "yi",
   "Nidalee": "nid, nida",
   "Nocturne": "noc, noct",
-  "Nunu & Willump": "nunu, willump, nunu willump, new new, noo noo",
+  "Nunu & Willump": "nunu, willump, new new, noo noo",
   "Pantheon": "panth",
+  "Qiyana": "chiana, shiana",
   "Quinn": "queen",
   "Rek'Sai": "rek, reck sigh, wreck sigh, rex eye",
   "Sejuani": "sej, sedge",
@@ -53,16 +55,16 @@ const NICKNAMES: Record<string, string> = {
   "Teemo": "timo",
   "Udyr": "oo deer, you deer",
   "Vi": "vie, vye, vy",
-  "Viego": "the ego, vee ago, diego",
+  "Viego": "the ego, diego",
   "Volibear": "voli, volley",
-  "Warwick": "ww, war wick",
+  "Warwick": "ww",
   "Wukong": "wu, monkey king, monkey",
   "Xin Zhao": "xin, zhao, shin zhao, sin jow",
   "Zac": "zach, zack, zak",
   "Zyra": "zaira",
 
   "Alistar": "ali",
-  "Aurelion Sol": "asol, aurelion, a sol",
+  "Aurelion Sol": "asol, aurelion",
   "Blitzcrank": "blitz",
   "Caitlyn": "cait",
   "Cassiopeia": "cass",
@@ -104,7 +106,7 @@ const OTHER_START = 0.15
 /** Words people put around a name. */
 const FILLER = /\b(the|a|an|champion|champ|character|jungler?|jgl?|please)\b/g
 
-/** Bare letters: "Jarvan the 4th" and "Jarvan IV" both become "jarvan four". */
+/** Lower case letters and single spaces: "Kha'Zix" becomes "khazix", and "Jarvan IV" and "Jarvan 4th" both "jarvan four". */
 const words = (name: string) =>
   name
     .normalize("NFD")
@@ -185,11 +187,15 @@ export function createNameMatcher(data: VoiceData) {
     const ranked = known
       .map((c) => ({ c, d: Math.min(...heard.map((key) => apart(key, c.key))) }))
       .sort((a, b) => a.d - b.d)
+    // Champions named inside a longer phrase ("top Darius", "Vi or Zac") are offered first. When there are two, nobody is
+    // picked, or "Jarvan IV or Vi" would be Jarvan. One can be chance: "nita lee" is Nidalee, not Lee Sin.
+    const named = words(asked).split(" ").flatMap((word) => exact.get(word) ?? [])
     const [best, second] = ranked
-    if (best && best.d <= MAX_DISTANCE && (!second || second.d - best.d >= MIN_LEAD)) return found(best.c)
-    return {
-      kind: "unknown",
-      close: ranked.filter(({ c, d }) => c.champion && d <= CLOSE).slice(0, 3).map(({ c }) => c.name),
-    }
+    const clear = best && best.d <= MAX_DISTANCE && (!second || second.d - best.d >= MIN_LEAD)
+    if (clear && new Set(named).size < 2) return found(best.c)
+
+    const near = ranked.filter(({ d }) => d <= CLOSE).map(({ c }) => c)
+    const close = new Set([...named, ...near].filter((c) => c.champion).map((c) => c.name))
+    return { kind: "unknown", close: [...close].slice(0, 3) }
   }
 }

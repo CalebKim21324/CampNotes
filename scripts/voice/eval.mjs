@@ -1,7 +1,8 @@
 // Asks the live agent every question in voice/eval/questions.json as text, marks the answers and saves the lot.
 // Run with: node --experimental-strip-types --no-warnings --env-file=.env.local scripts/voice/eval.mjs --label first
 //
-// --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run.
+// --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run. --extra also asks
+// the "extra" questions, which are scored apart from the twenty.
 // Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
 // answered by the site's real one. Needs ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID; neither is printed or saved, and nor
 // are signed URLs, which let anyone holding one talk to the agent.
@@ -116,7 +117,7 @@ export function converse(socket, question, tools, waits = {}) {
 }
 
 async function main() {
-  const { values: args } = parseArgs({ options: { label: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, force: { type: "boolean", default: false } } })
+  const { values: args } = parseArgs({ options: { label: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
   const { ELEVENLABS_API_KEY: key, ELEVENLABS_AGENT_ID: agent } = process.env
   const stop = (why) => { console.error(why); process.exit(1) }
   if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && "ELEVENLABS_AGENT_ID"].filter(Boolean).join(" and ")} in .env.local`)
@@ -127,9 +128,10 @@ async function main() {
   const repeat = Number(args.repeat)
   if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
   const only = args.only?.split(",")
-  const all = json("voice/eval/questions.json").questions
+  const bank = json("voice/eval/questions.json")
+  const all = [...bank.questions, ...(args.extra ? bank.extra : [])]
   const unknown = only?.filter((id) => !all.some((q) => q.id === id)) ?? []
-  if (unknown.length) stop(`No such question: ${unknown.join(", ")}`)
+  if (unknown.length) stop(`No such question${args.extra ? "" : " (the extra ones need --extra)"}: ${unknown.join(", ")}`)
   const questions = all.filter((q) => !only || only.includes(q.id))
 
   const { voiceData } = await import("@/lib/voice/data")
@@ -176,17 +178,20 @@ async function main() {
   await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (next < queue.length) { const i = next++; results[i] = await askOne(queue[i]) } }))
   const after = await credits()
 
-  const passed = results.filter((r) => r.pass).length
-  const errors = results.filter((r) => r.error).length
+  const isExtra = (r) => bank.extra.some((q) => q.id === r.id)
+  const main = results.filter((r) => !isExtra(r))
+  const extra = results.filter(isExtra)
+  const tally = (list) => ({ passed: list.filter((r) => r.pass).length, of: list.length, errors: list.filter((r) => r.error).length })
+  const line = ({ passed, of, errors }) => `${passed} of ${of} passed${errors ? ` (${errors} got no answer)` : ""}`
   const summary = {
     label: args.label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
     commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
-    ...(only && { only }), ...(repeat > 1 && { repeat }), score: { passed, of: results.length, errors },
+    ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main),
     // The count can lag behind by a few minutes, so take a small number with care.
     creditsUsed: before === null || after === null ? null : after - before,
   }
   mkdirSync(path.dirname(file), { recursive: true })
-  writeFileSync(file, `${JSON.stringify({ ...summary, results }, null, 1)}\n`)
+  writeFileSync(file, `${JSON.stringify({ ...summary, results: main, ...(extra.length && { extra: { score: tally(extra), results: extra } }) }, null, 1)}\n`)
 
   const width = Math.max(...questions.map((q) => q.id.length))
   const secs = (ms) => (ms === null ? "-" : `${(ms / 1000).toFixed(1)}s`).padStart(6)
@@ -196,7 +201,7 @@ async function main() {
     console.log(`${r.id.padEnd(width)}  ${r.pass ? "pass  " : r.error ? "ERROR " : "FAIL  "} ${secs(r.ms.firstText)} ${secs(r.ms.end)}  ${why}`)
   }
   for (const r of results.filter((r) => !r.pass && r.answer)) console.log(`\n${r.id}: ${r.ask}\n  ${r.answer}`)
-  console.log(`\n${passed} of ${results.length} passed${errors ? ` (${errors} got no answer)` : ""}. Credits used: ${summary.creditsUsed ?? "unknown"}. Saved to ${path.relative(ROOT, file)}`)
+  console.log(`\n${line(tally(main))}.${extra.length ? ` Extra, not in that score: ${line(tally(extra))}.` : ""} Credits used: ${summary.creditsUsed ?? "unknown"}. Saved to ${path.relative(ROOT, file)}`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

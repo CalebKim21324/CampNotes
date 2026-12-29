@@ -2,7 +2,7 @@
   {
     "type": "client",
     "name": "get_tier_list",
-    "description": "Gets junglers from the Camp Notes solo queue tier list, best first, with each one's tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for questions about the best junglers, a whole tier, or what patch the data is from.",
+    "description": "Gets junglers from the Camp Notes solo queue tier list, best first, with each one's tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for questions about the best junglers, a whole tier, or what patch the data is from. The order is overall rank and nothing else, and at most 10 come back, so it can't answer who has the highest or lowest win rate, pick rate, ban rate or games.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",

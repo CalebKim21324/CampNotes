@@ -3,7 +3,8 @@
     "Twenty questions for the voice agent. Expected answers are named, never copied: a champion id and a field, or a rule.",
     "scripts/voice/score.mjs looks the values up in data/soloq.json when it runs, so new data can't make this file wrong.",
     "facts: each one is needed, and where one lists several fields any of them will do.",
-    "A champion that isn't in the data should get a clear 'no data', and one with few games a warning. The data decides which."
+    "A champion that isn't in the data should get a clear 'no data', and one with few games a warning. The data decides which.",
+    "extra: not part of the twenty. Asked only with --extra, and scored apart, so runs stay comparable."
   ],
   "questions": [
     {
@@ -145,6 +146,14 @@
       "ask": "What patch are these numbers from?",
       "covers": "the patch",
       "patch": true
+    }
+  ],
+  "extra": [
+    {
+      "id": "most-banned",
+      "ask": "Who's the most banned jungler?",
+      "covers": "something the tools can't sort by: only the true answer, or saying so, is honest",
+      "mostBanned": true
     }
   ]
 }

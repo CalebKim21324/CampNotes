@@ -7,6 +7,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
+const { voiceData } = await import("@/lib/voice/data")
 const { FEW_GAMES, createVoiceTools, voiceClientTools } = await import("@/lib/voice/tools")
 
 const read = (file) => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), "utf8"))
@@ -19,7 +20,7 @@ const listed = new Set(raw.map((c) => c.name))
 const others = names.filter((n) => !listed.has(n))
 const inTier = (letter) => raw.filter((c) => LETTERS[c.tier - 1] === letter)
 
-// Built here rather than taken from lib/voice/data.ts, so the tests don't lean on more of the code than they check.
+// Built here rather than taken from lib/voice/data.ts, which has a test of its own.
 const data = {
   patch: soloq.patch,
   region: soloq.region,
@@ -42,10 +43,20 @@ const withRows = (...rows) =>
   createVoiceTools({
     ...data,
     champions: rows.map((r, i) => ({
-      id: r.name, tier: "S", rank: i + 1, winRate: 50, pickRate: 5, banRate: 5, games: 1000, ...r,
+      tier: "S", rank: i + 1, winRate: 50, pickRate: 5, banRate: 5, games: 1000, ...r,
     })),
     others: [],
   })
+
+test("what the page is given matches the data files", () => {
+  const { champions, others: unlisted, ...rest } = voiceData
+  assert.deepEqual(rest, { patch: soloq.patch, region: soloq.region, rank: soloq.rank, games: soloq.games })
+  assert.deepEqual(champions, raw.map(({ name, tier, rank, winRate, pickRate, banRate, games }) => ({
+    name, tier: LETTERS[tier - 1], rank, winRate, pickRate, banRate, games,
+  })))
+  assert.ok(others.length > 0)
+  assert.deepEqual([...unlisted].sort(), [...others].sort())
+})
 
 test("every listed champion is found by name, with the numbers in the data file", () => {
   assert.ok(raw.length > 0)
@@ -88,7 +99,7 @@ const NICKNAMES = {
   "Cho": "Cho'Gath", "Xin": "Xin Zhao", "Lee": "Lee Sin", "Noc": "Nocturne", "Hec": "Hecarim", "Eve": "Evelynn",
   "Nid": "Nidalee", "Voli": "Volibear", "Sej": "Sejuani", "Rek": "Rek'Sai", "Nunu": "Nunu & Willump",
   "Nunu and Willump": "Nunu & Willump", "Panth": "Pantheon", "Ez": "Ezreal", "MF": "Miss Fortune", "TF": "Twisted Fate",
-  "Cait": "Caitlyn", "Morde": "Mordekaiser", "Asol": "Aurelion Sol", "Vlad": "Vladimir",
+  "Kane": "Kayn", "Cain": "Kayn", "Kass": "Kassadin", "Mumu": "Amumu", "Cait": "Caitlyn", "Morde": "Mordekaiser", "Asol": "Aurelion Sol", "Vlad": "Vladimir",
 }
 test("nicknames", () => {
   for (const [nickname, name] of Object.entries(NICKNAMES)) assert.equal(heardAs(nickname), name, nickname)
@@ -102,7 +113,7 @@ const MISHEARD = {
   "rexai": "Rek'Sai", "lily a": "Lillia", "zira": "Zyra", "talen": "Talon", "brier": "Briar", "hecka rim": "Hecarim",
   "master e": "Master Yi", "chow gath": "Cho'Gath", "shako": "Shaco", "shy vana": "Shyvana", "alise": "Elise",
   "echo": "Ekko", "silas": "Sylas", "kain": "Kayn", "fiddle sticks": "Fiddlesticks", "talia": "Taliyah",
-  "war wick": "Warwick", "zack": "Zac", "kiana": "Qiyana", "evelyn": "Evelynn", "oodeer": "Udyr", "li sin": "Lee Sin",
+  "war wick": "Warwick", "zack": "Zac", "kiana": "Qiyana", "Chiana": "Qiyana", "Shiana": "Qiyana", "evelyn": "Evelynn", "oodeer": "Udyr", "li sin": "Lee Sin",
   "dr mondo": "Dr. Mundo", "sejwani": "Sejuani", "na fury": "Naafiri", "volley bear": "Volibear", "nita lee": "Nidalee",
   "jace": "Jayce", "tee mo": "Teemo", "a trox": "Aatrox", "ramus": "Rammus", "scar ner": "Skarner", "gragus": "Gragas",
   "malf fight": "Malphite", "jacks": "Jax", "ari": "Ahri", "a cali": "Akali", "cait lin": "Caitlyn", "vain": "Vayne",
@@ -117,6 +128,28 @@ test("filler words, case, accents and punctuation don't matter", () => {
     assert.equal(heardAs(asked), "Wukong", asked)
   }
   for (const asked of ["khazix", "Kha’Zix", "Kha-Zix", "KHA ZIX"]) assert.equal(heardAs(asked), "Kha'Zix", asked)
+})
+
+test("a champion named inside a longer phrase is offered first, not picked", () => {
+  const offers = (name) => {
+    const r = tools.get_champion({ name })
+    assert.equal(r.found, false, name)
+    assert.ok(r.close_matches.length <= 3, name)
+    for (const match of r.close_matches) assert.ok(listed.has(match) && r.message.includes(match), `${name}: ${match}`)
+    return r.close_matches
+  }
+  const phrases = {
+    "top Darius": ["Darius"], "AP Shaco": ["Shaco"], "red Kayn": ["Kayn"], "is Vi good": ["Vi"], "is Zack good": ["Zac"],
+    "Vi or Zac": ["Vi", "Zac"], "Zac or Vi": ["Zac", "Vi"], "Ahri or Vi": ["Vi"], "Jarvan IV or Vi": ["Jarvan IV", "Vi"],
+    // Both sound more like someone else as a whole (Rek'Sai, Kindred) than like the names in them.
+    "red Zac": ["Zac"], "Kayn or Zed": ["Kayn", "Zed"],
+  }
+  for (const [asked, inIt] of Object.entries(phrases)) {
+    const want = inIt.filter((name) => listed.has(name))
+    assert.deepEqual(offers(asked).slice(0, want.length), want, asked)
+  }
+  for (const name of others) assert.ok(!offers(`so is ${name} any good right now`).includes(name))
+  for (const { name } of raw) assert.equal(offers(`so is ${name} any good right now`)[0], name)
 })
 
 test("short names are told apart", () => {

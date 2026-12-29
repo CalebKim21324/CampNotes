@@ -46,7 +46,7 @@
   "platform_settings": {
     "auth": { "enable_auth": true },
     "privacy": { "record_voice": false, "retention_days": 30 },
-    "call_limits": { "daily_limit": 200, "bursting_enabled": false },
+    "call_limits": { "daily_limit": 60, "bursting_enabled": false },
     "overrides": {
       "conversation_config_override": { "conversation": { "text_only": true } }
     }

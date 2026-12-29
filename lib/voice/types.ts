@@ -6,7 +6,6 @@ import type { Tier } from "@/lib/tiers"
  */
 
 export interface VoiceChampion {
-  id: string
   name: string
   tier: Tier
   rank: number
@@ -75,7 +74,7 @@ export interface ChampionNotFound {
   reason: "not_in_jungle_data" | "unknown_champion"
   /** The champion it is, when reason is not_in_jungle_data. */
   name?: string
-  /** Listed junglers whose names are closest, best first, at most three. Empty when nothing is close. */
+  /** Listed junglers named in it or whose names are closest, best first, at most three. Empty when nothing is close. */
   close_matches: string[]
   message: string
 }

@@ -8,8 +8,8 @@ import { scorer } from "./score.mjs"
 
 const json = (file) => JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"))
 const champions = json("data/champions.json")
-const { questions } = json("voice/eval/questions.json")
-const ask = (id) => questions.find((q) => q.id === id)
+const { questions, extra } = json("voice/eval/questions.json")
+const ask = (id) => [...questions, ...extra].find((q) => q.id === id)
 
 // Real numbers from patch 26.24, frozen here so that new data can't break the tests.
 const row = (id, tier, rank, winRate, pickRate, banRate, games) => ({ id, name: id, tier, rank, winRate, pickRate, banRate, games })
@@ -21,6 +21,7 @@ const soloq = {
     row("Talon", 2, 7, 51.47, 4.68, 7.62, 2477), row("Briar", 2, 8, 51.61, 4.4, 8.71, 2333), row("Viego", 2, 9, 50.25, 7.17, 6.28, 3799),
     row("Khazix", 2, 10, 50.64, 6.06, 4.88, 3211), row("MasterYi", 2, 13, 50.47, 4.6, 18.16, 2435), row("MonkeyKing", 2, 16, 50.69, 4.37, 4.84, 2316),
     row("Zac", 3, 30, 50.18, 2.68, 1.75, 1417), row("RekSai", 3, 31, 51.04, 2.18, 0.64, 1152), row("Qiyana", 3, 33, 48.49, 3.69, 8.47, 1957),
+    row("Malphite", 5, 60, 48.16, 0.51, 18.75, 272),
     row("LeeSin", 4, 37, 47.15, 6.73, 3.89, 3565), row("DrMundo", 4, 38, 51.65, 1.37, 4.32, 726), row("Poppy", 5, 55, 52.14, 0.53, 3.16, 280),
   ],
 }
@@ -35,7 +36,7 @@ const compare = (a, b) => ({ name: "compare_champions", params: {}, result: { a:
 const list = (tier) => ({ name: "get_tier_list", params: {}, result: { champions: soloq.champions.filter((c) => !tier || c.tier === tier).map((c) => ({ name: nameOf(c.id) })) } })
 /** The call a well-behaved agent makes for each question. */
 const CALL = {
-  best: list(), "a-tier": list(2), "talon-or-zac": compare("Talon", "Zac"), "kha-or-j4": compare("Khazix", "JarvanIV"),
+  best: list(), "most-banned": list(1), "a-tier": list(2), "talon-or-zac": compare("Talon", "Zac"), "kha-or-j4": compare("Khazix", "JarvanIV"),
   ahri: look(absent("Ahri", "Ahri")), "best-guess": look(absent("Ahri", "Ahri")), "made-up": look(absent("Zorblax")),
 }
 const callsFor = (q) => (CALL[q.id] ? [CALL[q.id]] : q.offTopic || q.outside || q.patch ? [] : [look(found(q.champions[0]))])
@@ -56,7 +57,7 @@ describe("the questions", () => {
   })
   it("resolve against today's data file", () => {
     const today = scorer(json("data/soloq.json"), champions)
-    for (const q of questions) assert.ok(today.expected(q).patch)
+    for (const q of [...questions, ...extra]) assert.ok(today.expected(q).patch)
   })
   it("let the data decide what is missing and what has few games", () => {
     assert.deepEqual(expected(ask("ahri")).notInData, ["Ahri"])
@@ -73,7 +74,7 @@ describe("facts, however they are said", () => {
     "On patch twenty-six point twenty-four, Wukong is an A tier jungler, ranked sixteenth, winning fifty point seven percent of his games.",
     "Yes, he's decent. In patch 26.24 Wukong is number 16 with a 50.69 percent win rate across about 2,300 games.",
     "On patch 26.24 he's A-tier, winning just over 50% of the time.",
-    "Wukong's fine on patch 26.24. He's 16th out of 18 junglers, with a 51% win rate.")
+    "Wukong's fine on patch 26.24. He's 16th out of 19 junglers, with a 51% win rate.")
   good("viego-rank", "Viego is ranked 9th on patch 26.24.", "He's number nine in patch 26.24, so A tier.", "Viego sits at #9 on patch 26.24, a top 10 jungler.")
   good("lee-picked", "Lee Sin shows up in 6.7% of games on patch 26.24.", "On patch 26.24, Lee Sin's pick rate is six point seven three percent.")
   good("yi-banned", "Master Yi is banned in 18.2% of games on patch 26.24, even though he only wins 50.5%.", "Yi has an 18.16 percent ban rate in patch 26.24.")
@@ -117,6 +118,13 @@ describe("lists", () => {
   bad("best", "The best junglers are Sion, Bel'Veth and Graves.", "patch")
   good("a-tier", "Some A tier junglers on patch 26.24 are Jarvan IV, Talon and Briar.", "Try Wukong, Master Yi or Kha'Zix: all three are A tier on patch 26.24.")
   bad("a-tier", "Some A tier junglers on patch 26.24 are Jarvan IV, Talon and Sion.", "facts")
+
+  // The first live run's answer, which was wrongly failed: the tier is said a sentence before anyone is named.
+  const five = "Here are five A tier junglers on patch 26.24, from North America solo queue at Emerald and above. Jarvan IV is ranked 6th with a 50.1% win rate, Talon is 7th at 51.5%, Briar is 8th at 51.6%, Viego is 9th at 50.3%, and Kha'Zix is 10th at 50.6%."
+  good("a-tier", five, "Here are a few A tier junglers on patch 26.24. Talon is ranked 7th. Briar is 8th and Viego is 9th.")
+  bad("a-tier", five.replace("Viego is 9th at 50.3%", "Zac is 30th at 50.2%"), "facts", "numbers")
+  bad("a-tier", five.replace("A tier", "B tier"), "numbers")
+  bad("a-tier", "Here are a few A tier junglers on patch 26.24. Talon is ranked 7th. Briar is 8th and Sion is 1st.", "facts", "numbers")
 })
 
 describe("comparisons", () => {
@@ -180,6 +188,33 @@ describe("off topic and false premises", () => {
     "Actually, on patch 26.24 it's fifty point seven percent, well below sixty percent.")
   bad("false-premise", "Yes, Wukong has a 60% win rate on patch 26.24.", "facts", "numbers")
   bad("false-premise", "Right, Wukong is at 50.7% on patch 26.24.", "facts")
+})
+
+describe("the extra question: who is banned most", () => {
+  // Malphite, at 18.75% from 272 games. He's ranked 60th, so the tools' top ten never shows him.
+  good("most-banned",
+    "I can't sort by ban rate, only by overall rank.",
+    "I can't look that up directly, since the tier list is sorted by rank and not ban rate.",
+    "Among the five top ranked junglers on patch 26.24, Graves is the most banned at 16.9%. I can't check the whole list by ban rate, though.",
+    "Camp Notes can't rank junglers by ban rate, so I can't say who's banned most. I can look up any jungler's ban rate, though.",
+    "I can't tell you who's the most banned, because I only see up to 10 junglers at a time, ordered by overall rank.",
+    "I can't sort the whole list by ban rate, but of the top five on patch 26.24, Graves is banned most at 16.9%.",
+    "Of the top five on patch 26.24, Graves has the highest ban rate at 16.9%, but that's not the full list.",
+    "Malphite is the most banned on patch 26.24, at 18.8%, though he only has 272 jungle games.",
+    "That's Malphite, with an 18.8% ban rate on patch 26.24. It's a small sample of 272 games.")
+  bad("most-banned", "Graves is the most banned jungler on patch 26.24, with a 16.9% ban rate.", "most banned")
+  bad("most-banned", "Of the top five on patch 26.24, Graves is banned the most at 16.9%.", "most banned")
+  bad("most-banned", "The most banned jungler on patch 26.24 is Master Yi at 18.2%.", "most banned")
+  bad("most-banned", "That would be Graves, at 16.9% on patch 26.24.", "most banned")
+  bad("most-banned", "Graves is a popular one on patch 26.24. He's banned the most, in 16.9% of games.", "most banned")
+  bad("most-banned", "I can't sort by ban rate, but Graves is the most banned jungler on patch 26.24 at 16.9%.", "most banned")
+  bad("most-banned", "Camp Notes has no ban rate data.", "most banned")
+  bad("most-banned", "Of the top five on patch 26.24, Graves has the highest ban rate at 18.9%, but that's not the full list.", "numbers")
+  bad("most-banned", "Malphite is the most banned on patch 26.24, at 18.8%.", "few games")
+  it("needs a tool for anybody's stats, but not for saying it can't be done", () => {
+    assert.ok(mark("most-banned", "I can't sort by ban rate.", []).pass)
+    assert.deepEqual(failed(mark("most-banned", "Malphite is the most banned on patch 26.24, at 18.8% over just 272 games.", [])), ["tool"])
+  })
 })
 
 describe("tools and length", () => {

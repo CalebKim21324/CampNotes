@@ -9,8 +9,8 @@ function trim({ patch, region, rank, games, champions: listed }: Soloq): VoiceDa
     region,
     rank,
     games,
-    champions: listed.map(({ id, name, tier, rank, winRate, pickRate, banRate, games }) => ({
-      id, name, tier, rank, winRate, pickRate, banRate, games,
+    champions: listed.map(({ name, tier, rank, winRate, pickRate, banRate, games }) => ({
+      name, tier, rank, winRate, pickRate, banRate, games,
     })),
     others: Object.values(champions.champions).filter((c) => !ids.has(c.id)).map((c) => c.name),
   }
