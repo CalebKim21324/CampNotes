@@ -1,0 +1,66 @@
+.letter {
+  fill: rgb(var(--gray-900));
+  animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.25, 1) calc(var(--i) * 45ms) backwards;
+}
+.edge {
+  fill: #58a83a;
+  stroke: #58a83a;
+  stroke-width: 0.4;
+}
+.top {
+  fill: #7fd048;
+}
+.gem {
+  animation: set 0.95s cubic-bezier(0.25, 1.25, 0.4, 1) 0.5s backwards;
+}
+.glow {
+  fill: rgb(var(--brush));
+  filter: blur(12px);
+  opacity: 0.22;
+  animation: glow 0.9s ease-out 1.15s backwards;
+}
+.ring {
+  fill: none;
+  stroke: rgb(var(--brush));
+  stroke-width: 1.5;
+  opacity: 0;
+  animation: ring 1.1s cubic-bezier(0.2, 0.5, 0.3, 1) 1.2s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes set {
+  from {
+    opacity: 0;
+    transform: translateY(-46px) rotate(-216deg) scale(0.5);
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.7;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.24);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .gem,
+  .glow,
+  .ring {
+    animation: none;
+  }
+}

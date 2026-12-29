@@ -10,7 +10,7 @@ import PlayersToWatch from "@/components/players-to-watch"
 import RisingStar from "@/components/rising-star"
 import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
-import Title from "@/components/title/eye"
+import Title from "@/components/title/warded"
 import Updated from "@/components/updated"
 import { SHOW_UNRELEASED } from "@/lib/drafts"
 import { guides, guidesLine } from "@/lib/guides"
@@ -53,11 +53,11 @@ export default function Home() {
       <div className="space-y-24 sm:space-y-36">
         <section className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10">
           <div>
-            <h1>
+            <h1 className="text-[2.5rem] leading-[1.05] tracking-tighter sm:text-5xl lg:text-[3.5rem]">
               <span className="sr-only">Camp Notes</span>
-              <Title className="w-64 sm:w-72 lg:w-[23rem]" />
+              <Title />
             </h1>
-            <p className="settle mt-8 max-w-sm text-base leading-relaxed text-gray-600 [--d:90ms]">
+            <p className="settle mt-6 max-w-sm text-base leading-relaxed text-gray-600 [--d:90ms]">
               Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master.
             </p>
             <div className="settle mt-8 flex flex-wrap gap-3 [--d:170ms]">

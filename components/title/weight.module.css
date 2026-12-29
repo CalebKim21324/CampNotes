@@ -1,0 +1,28 @@
+.cell {
+  position: absolute;
+  top: 0;
+  display: flex;
+  justify-content: center;
+}
+.letter {
+  letter-spacing: -0.03em;
+  font-variation-settings: "wght" var(--w, 600);
+  animation: swell 1.5s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--i) * 70ms) backwards;
+}
+@keyframes swell {
+  from {
+    opacity: 0;
+    font-variation-settings: "wght" 200;
+  }
+  25% {
+    opacity: 1;
+  }
+  58% {
+    font-variation-settings: "wght" 800;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none;
+  }
+}
