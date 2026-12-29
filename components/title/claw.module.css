@@ -1,0 +1,46 @@
+.letter {
+  fill: rgb(var(--gray-900));
+  animation: land 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 35ms) both;
+}
+.mark {
+  animation: rip 0.24s cubic-bezier(0.3, 0, 0.1, 1) calc(0.85s + var(--i) * 55ms) both;
+}
+.green {
+  fill: rgb(var(--brush));
+}
+.shake {
+  animation: shake 0.42s linear 0.92s;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+@keyframes rip {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: translate(-5px, 4px) rotate(-0.8deg);
+  }
+  42% {
+    transform: translate(3px, -2px) rotate(0.4deg);
+  }
+  68% {
+    transform: translate(-1.5px, 1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .mark,
+  .shake {
+    animation: none;
+  }
+}

@@ -1,0 +1,49 @@
+.letter {
+  fill: rgb(var(--gray-900));
+  animation: rise 1.1s cubic-bezier(0.2, 0.9, 0.25, 1) calc(0.35s + var(--i) * 55ms) both;
+}
+.blade {
+  transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: grow 0.7s cubic-bezier(0.25, 1.3, 0.5, 1) calc(var(--i) * 7ms) backwards;
+}
+.wind {
+  animation: wind 3.4s ease-in-out infinite alternate;
+}
+.wind[data-layer="0"] {
+  fill: color-mix(in srgb, rgb(var(--brush)) 62%, rgb(var(--paper)));
+}
+.wind[data-layer="1"] {
+  fill: rgb(var(--brush));
+  animation-duration: 4.3s;
+  animation-delay: -1.2s;
+}
+.wind[data-layer="2"] {
+  fill: rgb(var(--brush-ink));
+  animation-duration: 5.1s;
+  animation-delay: -2.6s;
+}
+@keyframes rise {
+  from {
+    transform: translateY(190px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes wind {
+  from {
+    transform: skewX(-3deg);
+  }
+  to {
+    transform: skewX(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .blade,
+  .wind {
+    animation: none;
+  }
+}

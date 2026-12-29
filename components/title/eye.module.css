@@ -1,0 +1,112 @@
+.letter {
+  fill: rgb(var(--gray-900));
+  animation: out 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+/* The closed lid, so the "o" is still there in a blink. */
+.lid {
+  fill: rgb(var(--brush) / 0.45);
+  animation: out 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d) both;
+}
+.white {
+  fill: rgb(var(--brush));
+}
+.iris {
+  fill: #dcf0a6;
+}
+.inner {
+  fill: #b7d970;
+}
+.pupil {
+  fill: #0b120c;
+  transform: scaleX(var(--slit, 1));
+  transition: transform 0.35s ease-out;
+}
+.glint {
+  fill: #fff;
+}
+.look {
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: transform 0.18s ease-out;
+}
+.lids {
+  animation:
+    open 0.55s cubic-bezier(0.3, 0, 0.2, 1) 0.15s backwards,
+    blink 7s linear 1.9s infinite;
+}
+.glance {
+  animation: glance 1.5s cubic-bezier(0.6, 0, 0.2, 1) 0.6s backwards;
+}
+@media (hover: none) {
+  .glance {
+    animation:
+      glance 1.5s cubic-bezier(0.6, 0, 0.2, 1) 0.6s backwards,
+      idle 9s cubic-bezier(0.6, 0, 0.2, 1) 3s infinite;
+  }
+}
+@keyframes out {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+}
+@keyframes open {
+  from {
+    transform: scaleY(0);
+  }
+  45% {
+    transform: scaleY(0.42);
+  }
+  58% {
+    transform: scaleY(0.28);
+  }
+}
+@keyframes blink {
+  0%,
+  2.4%,
+  52%,
+  54.4%,
+  100% {
+    transform: scaleY(1);
+  }
+  1.1%,
+  53.1% {
+    transform: scaleY(0.04);
+  }
+}
+@keyframes glance {
+  0%,
+  8% {
+    transform: none;
+  }
+  24%,
+  42% {
+    transform: translate(-8px, 1px);
+  }
+  62%,
+  78% {
+    transform: translate(8px, -1px);
+  }
+}
+@keyframes idle {
+  0%,
+  40%,
+  100% {
+    transform: none;
+  }
+  46%,
+  60% {
+    transform: translate(-7px, 2px);
+  }
+  66%,
+  84% {
+    transform: translate(7px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .lid,
+  .lids,
+  .glance {
+    animation: none;
+  }
+}

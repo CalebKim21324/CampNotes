@@ -1,0 +1,113 @@
+.letter {
+  fill: rgb(var(--gray-900));
+  animation:
+    show 0.5s ease-out calc(var(--i) * 40ms) backwards,
+    jump 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) calc(0.86s + var(--d));
+}
+.before {
+  fill: rgb(var(--gray-900));
+  opacity: 0;
+  animation: before 0.85s ease-out;
+}
+.after {
+  fill: rgb(var(--gray-900));
+  animation:
+    after 0.86s step-end backwards,
+    jump 0.6s cubic-bezier(0.3, 0.7, 0.3, 1) 0.86s;
+}
+.bolt {
+  fill: rgb(var(--brush));
+  stroke: rgb(var(--paper));
+  stroke-width: 6;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  animation: strike-in 0.45s ease-out 0.82s backwards;
+}
+.strike {
+  fill: rgb(var(--brush));
+  opacity: 0;
+  animation: strike 0.5s linear 0.72s;
+}
+.wave {
+  fill: none;
+  stroke: rgb(var(--brush));
+  stroke-width: 3;
+  opacity: 0;
+  animation: wave 0.8s cubic-bezier(0.1, 0.7, 0.3, 1) 0.84s;
+}
+@keyframes show {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes before {
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes after {
+  from,
+  99% {
+    opacity: 0;
+  }
+}
+@keyframes jump {
+  30% {
+    transform: translateY(-15px);
+  }
+  62% {
+    transform: translateY(3px);
+  }
+}
+@keyframes strike-in {
+  from {
+    fill: #fff;
+    opacity: 0;
+  }
+  15% {
+    fill: #fff;
+    opacity: 1;
+  }
+}
+@keyframes strike {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 0 100% 0);
+  }
+  18% {
+    opacity: 1;
+    clip-path: inset(0);
+  }
+  32% {
+    opacity: 0.25;
+  }
+  44% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0);
+  }
+}
+@keyframes wave {
+  from {
+    opacity: 0.8;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(7);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter,
+  .before,
+  .after,
+  .bolt,
+  .strike,
+  .wave {
+    animation: none;
+  }
+}
