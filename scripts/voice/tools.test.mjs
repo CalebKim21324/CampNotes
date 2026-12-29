@@ -790,6 +790,7 @@ const TOPIC_PHRASES = {
   "when to gank": "ganking", "ganks": "ganking", "pet": "pets", "which pet": "pets", "raptor start": "first-camp", "buff start": "first-camp",
   "jungle path": "first-camp", "farming": "farm", "enemy jungler": "tracking", "warding": "tracking", "when to recall": "recalling",
   "trade": "trading", "smite": "smite", "hold smite": "holding-smite", "saving smite for drake": "holding-smite",
+  "baron": "baron", "nashor": "baron", "when to take baron": "baron", "baron when their jungler is dead": "baron", "hold smite for baron": "holding-smite",
 }
 test("chapters and topics by the words people use for them", async () => {
   const [name] = Object.keys(library.guides)
@@ -1130,7 +1131,7 @@ test("lessons: never more than one, but for how the top junglers play, and never
 
 test("lessons: topics the fundamentals don't have", async () => {
   const ids = Object.keys(LESSON_TOPICS)
-  assert.deepEqual(ids, ["drake", "grubs", "herald", "baron", "behind", "after-a-kill", "their-jungler-died", "fights", "pace", "drake-or-grubs", "style"])
+  assert.deepEqual(ids, ["drake", "grubs", "herald", "behind", "after-a-kill", "their-jungler-died", "fights", "pace", "drake-or-grubs", "style"])
   const from = withLessons(...ids.map((id) => lesson(`About ${id}`, [id])))
   for (const id of ids) {
     const { topics, sources, ...rest } = await parsed("get_fundamentals", { topic: id }, from)
@@ -1141,7 +1142,7 @@ test("lessons: topics the fundamentals don't have", async () => {
     // It points at sections that exist.
     for (const near of LESSON_TOPICS[id].near?.split(/, | and /) ?? []) assert.ok(library.fundamentals.some((p) => p.id === near), near)
   }
-  const phrases = { "when to take dragon": "drake", "nashor": "baron", "rift herald": "herald", "void grubs": "grubs", "playing from behind": "behind", "after a won fight": "after-a-kill", "we killed their jungler": "their-jungler-died", "skirmishes": "fights", "a good pace": "pace",
+  const phrases = { "when to take dragon": "drake", "rift herald": "herald", "void grubs": "grubs", "playing from behind": "behind", "after a won fight": "after-a-kill", "we killed their jungler": "their-jungler-died", "skirmishes": "fights", "a good pace": "pace",
     "drake or grubs": "drake-or-grubs", "Drake or grubs?": "drake-or-grubs", "grubs or drake": "drake-or-grubs", "void grubs vs the first dragon": "drake-or-grubs",
     "playstyle of the top junglers": "style", "what do the best junglers do": "style" }
   for (const [topic, id] of Object.entries(phrases)) assert.deepEqual((await parsed("get_fundamentals", { topic }, from)).topics.map((t) => t.id), [id], topic)
@@ -1150,7 +1151,7 @@ test("lessons: topics the fundamentals don't have", async () => {
 
   // The outline only names them, and only those there's something on.
   const plain = await parsed("get_fundamentals", {})
-  for (const topic of [undefined, "objectives", "drake or baron"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { ...plain, challenger_topics: ids }, topic)
+  for (const topic of [undefined, "objectives", "drake or baron", "nashor or dragon"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { ...plain, challenger_topics: ids }, topic)
   for (const topic of ["pizza", "grubs or herald"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { topics: plain.topics, challenger_topics: ids, unknown_topic: topic, sources: null })
   assert.deepEqual((await parsed("get_fundamentals", { topic: "drake" }, withLessons(lesson("Grubs", ["grubs"])))).challenger_topics, ["grubs"])
 })

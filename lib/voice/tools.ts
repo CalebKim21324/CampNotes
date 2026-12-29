@@ -117,18 +117,20 @@ const TOPIC_WORDS: Record<string, string[]> = {
   ganking: ["(counter)?gank", "wave"],
   invading: ["invad", "counter ?jungl", "buff"],
   recalling: ["recall", "reset", "back", "base"],
-  trading: ["trad", "cross map", "objective", "drake", "dragon", "baron"],
-  "holding-smite": ["smite", "hold", "save", "objective", "drake", "dragon", "baron"],
+  trading: ["trad", "cross map", "objective", "drake", "dragon", "baron|nash"],
+  "holding-smite": ["smite", "hold", "save", "objective", "drake", "dragon", "baron|nash"],
+  // Counts twice, so it beats the sections that only mention Baron.
+  baron: ["baron|nash", "(?=.*(baron|nash))"],
 }
 
 /* What Challenger games showed, where the library has it */
 
 /** Topics the fundamentals have no section on, only the lessons. `near` is where the fundamentals do touch on it. */
 export const LESSON_TOPICS: Record<string, { title: string; near?: string; words: string[] }> = {
-  drake: { title: "Drake", near: "second-crab and trading", words: ["drake", "dragon"] },
+  // Not with Baron in it: that has its own section, and asking about both is asking for neither.
+  drake: { title: "Drake", near: "second-crab and trading", words: ["^(?!.*(baron|nash)).*(drake|dragon)"] },
   grubs: { title: "Grubs", words: ["grub"] },
   herald: { title: "Herald", words: ["herald"] },
-  baron: { title: "Baron", words: ["baron", "nash"] },
   behind: { title: "Playing from behind", words: ["behind", "losing", "comeback"] },
   "after-a-kill": { title: "After a kill", words: ["kill", "after a", "won fight"] },
   // Two words here as well, so it beats a kill on its own.

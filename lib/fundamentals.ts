@@ -244,7 +244,6 @@ export const mapRules: MapRule[] = [
     id: "baron",
     title: "Start Baron when they're down a player",
     summary: "With **someone on their team dead**, Baron is far easier to take. **Their jungler** matters most.",
-    draft: true,
     kind: "plan",
     steps: ["**Win a fight** or catch someone, their jungler if you can", "**Gather** three or more at the pit", "**Start** while they're still dead"],
     avoid: [
