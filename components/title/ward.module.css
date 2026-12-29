@@ -6,43 +6,33 @@
 }
 .left,
 .right {
-  transform-origin: 0 -58px;
+  transform-origin: 0 -70px;
 }
 .left {
-  --shut: 52deg;
+  --shut: 58deg;
+  rotate: calc(var(--pulse, 0) * 5deg);
   animation: open 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--at, 0.2s) + 0.52s) backwards;
 }
 .right {
-  --shut: -52deg;
+  --shut: -58deg;
+  rotate: calc(var(--pulse, 0) * -5deg);
   animation: open 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--at, 0.2s) + 0.52s) backwards;
-}
-.feathers {
-  fill: none;
-  stroke: #a8740f;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-.letter {
-  fill: rgb(var(--gray-900));
-}
-.wood {
-  fill: #7d5a36;
 }
 .gem {
   animation: light 0.7s ease-out calc(var(--at, 0.2s) + 0.6s) backwards;
 }
+.core {
+  opacity: calc(0.55 + var(--pulse, 0) * 0.45);
+}
 .glow {
-  fill: #8ee04e;
-  filter: blur(11px);
-  opacity: 0.32;
-  transform-origin: 0 -88px;
-  animation:
-    glow 0.9s ease-out calc(var(--at, 0.2s) + 0.6s) backwards,
-    breathe 5s ease-in-out calc(var(--at, 0.2s) + 1.5s) infinite;
+  opacity: calc(0.45 + var(--pulse, 0) * 0.55);
+  scale: calc(0.85 + var(--pulse, 0) * 0.3);
+  transform-origin: 0 -104px;
+  animation: glow 0.9s ease-out calc(var(--at, 0.2s) + 0.6s) backwards;
 }
 @keyframes fall {
   from {
-    transform: translateY(-120px);
+    transform: translateY(-150px);
     opacity: 0;
   }
   35% {
@@ -51,10 +41,10 @@
 }
 @keyframes land {
   28% {
-    transform: scale(1.09, 0.9);
+    transform: scale(1.07, 0.92);
   }
   62% {
-    transform: scale(0.97, 1.03);
+    transform: scale(0.98, 1.02);
   }
 }
 @keyframes open {
@@ -64,10 +54,7 @@
 }
 @keyframes light {
   from {
-    filter: brightness(0.35) saturate(0.6);
-  }
-  45% {
-    filter: brightness(1.45);
+    opacity: 0.35;
   }
 }
 @keyframes glow {
@@ -76,14 +63,8 @@
     transform: scale(0.3);
   }
   45% {
-    opacity: 0.8;
+    opacity: 1;
     transform: scale(1.25);
-  }
-}
-@keyframes breathe {
-  50% {
-    opacity: 0.2;
-    transform: scale(0.9);
   }
 }
 @media (prefers-reduced-motion: reduce) {

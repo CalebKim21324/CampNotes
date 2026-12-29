@@ -1,50 +1,146 @@
+import { useId } from "react"
+
+import shapes from "@/components/title/ward.json"
 import css from "@/components/title/ward.module.css"
 
 /** The middle of the gem, seen from where the ward stands. */
-export const GEM = -88
+export const GEM = -104
 
-// One wing, in three feathers, from the post outwards.
-const WING = "M3 -60C14 -66 24 -66 33 -71.5C42 -77 47.5 -86 50 -98C55 -83 52.5 -71 43.5 -63L40 -67.5C38.5 -59 32 -53.5 24.5 -52L22 -56.5C18.5 -51.5 11 -49.5 3 -50.5Z"
-const FEATHERS = "M40 -67.5C44.5 -72.5 47.6 -79 49.2 -86M22 -56.5C27 -59 31.5 -62.5 35 -67"
+const { gem, collar, foot, post, wing } = shapes
 
-/** From light to dark, the way the light falls from the top left. The edges between them stay visible, so it looks cut. */
-const FACETS: [string, string][] = [
-  ["-10.5,-111 10.5,-111 7,-101 -7,-101", "#D9FBA0"],
-  ["10.5,-111 21.5,-99.5 12,-93 7,-101", "#8ADB4E"],
-  ["21.5,-99.5 23.5,-85 11,-82 12,-93", "#4FAE33"],
-  ["23.5,-85 11,-67 5.5,-74.5 11,-82", "#227A25"],
-  ["11,-67 -11,-67 -5.5,-74.5 5.5,-74.5", "#1B641F"],
-  ["-11,-67 -23.5,-85 -11,-82 -5.5,-74.5", "#36972F"],
-  ["-23.5,-85 -21.5,-99.5 -12,-93 -11,-82", "#74CF44"],
-  ["-21.5,-99.5 -10.5,-111 -7,-101 -12,-93", "#BDF07C"],
-  ["-7,-101 7,-101 12,-93 11,-82 5.5,-74.5 -5.5,-74.5 -11,-82 -12,-93", "#7FDC45"],
-]
+/** One gold wing: the face, the bevel along its top edge, and the feathers carved into it. */
+function Wing({ id }: { id: string }) {
+  return (
+    <>
+      <path d={wing.shape} fill={`url(#${id}-gold)`} />
+      <path d={wing.shape} fill={`url(#${id}-shade)`} />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round" clipPath={`url(#${id}-wing)`}>
+        <path d={wing.feathers + wing.curls} stroke="#FFE08A" strokeOpacity={0.55} strokeWidth={0.9} transform="translate(0.2 1.15)" />
+        <path d={wing.feathers} stroke="#6E3F06" strokeWidth={1.35} />
+        <path d={wing.curls} stroke="#6E3F06" strokeWidth={0.95} />
+      </g>
+      <path d={wing.bevel} fill={`url(#${id}-bevel)`} />
+      <path d={wing.bevel} fill={`url(#${id}-cast)`} />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d={wing.inner} stroke="#8A5409" strokeOpacity={0.75} strokeWidth={0.7} />
+        <path d={wing.notch} stroke="#FFF3C4" strokeWidth={0.7} />
+        <path d={wing.shape} stroke="#4A2A05" strokeOpacity={0.55} strokeWidth={0.5} />
+      </g>
+    </>
+  )
+}
 
 /**
- * The game's own ward: a green gem on a post, with two gold wings. As a letter, its post is as dark and as thick as the
- * others; on its own it's wood. It stands on (0, 0). It drops in, opens its wings and lights up, starting at `--at`.
+ * The game's own ward: a cut green gem in a gold collar, on a twisted wooden post with two gold wings. The shapes come from
+ * scripts/make-ward.mjs, so it's as sharp at any size. It stands on (0, 0). It drops in, opens its wings and lights up,
+ * starting at `--at`; the gem then flares and the wings lift with every pulse (`--pulse` goes from 1 to 0).
  */
-export default function Ward({ letter }: { letter?: boolean }) {
+export default function Ward() {
+  const id = useId().replace(/\W/g, "")
+  const across = { gradientUnits: "userSpaceOnUse" as const, y1: 0, y2: 0 }
+  const metal = (r: number) => (
+    <linearGradient id={`${id}-metal${r}`} {...across} x1={-r} x2={r}>
+      <stop offset="0" stopColor="#7A4A0A" />
+      <stop offset="0.16" stopColor="#D2931F" />
+      <stop offset="0.34" stopColor="#FFEFB2" />
+      <stop offset="0.5" stopColor="#EDB436" />
+      <stop offset="0.78" stopColor="#A9690F" />
+      <stop offset="0.92" stopColor="#D79A2C" />
+      <stop offset="1" stopColor="#6B3F08" />
+    </linearGradient>
+  )
   return (
     <g className={css.drop}>
+      <defs>
+        <clipPath id={`${id}-wing`}>
+          <path d={wing.shape} />
+        </clipPath>
+        <clipPath id={`${id}-post`}>
+          <path d={post.shape} />
+        </clipPath>
+        <linearGradient id={`${id}-gold`} gradientUnits="userSpaceOnUse" x1={62} y1={-100} x2={26} y2={-56}>
+          <stop offset="0" stopColor="#F9D264" />
+          <stop offset="0.5" stopColor="#E3A62F" />
+          <stop offset="1" stopColor="#B9760F" />
+        </linearGradient>
+        <linearGradient id={`${id}-shade`} {...across} x1={6} x2={40}>
+          <stop offset="0" stopColor="#4A2A05" stopOpacity="0.65" />
+          <stop offset="1" stopColor="#4A2A05" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}-bevel`} gradientUnits="userSpaceOnUse" x1={76} y1={-104} x2={8} y2={-74}>
+          <stop offset="0" stopColor="#FFF6CF" />
+          <stop offset="0.45" stopColor="#FFDD7C" />
+          <stop offset="0.72" stopColor="#F4BE45" />
+          <stop offset="1" stopColor="#C98A1E" />
+        </linearGradient>
+        {/* The gem's light on the part of the wing next to it. */}
+        <linearGradient id={`${id}-cast`} {...across} x1={8} x2={36}>
+          <stop offset="0" stopColor="#4DE65E" stopOpacity="0.1" />
+          <stop offset="0.6" stopColor="#6BF070" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#6BF070" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={`${id}-wood`} {...across} x1={-13} x2={13}>
+          <stop offset="0" stopColor="#3A1E10" />
+          <stop offset="0.26" stopColor="#9A5A36" />
+          <stop offset="0.42" stopColor="#B87147" />
+          <stop offset="0.7" stopColor="#7A4326" />
+          <stop offset="1" stopColor="#32190D" />
+        </linearGradient>
+        <linearGradient id={`${id}-under`} gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={-80} y2={0}>
+          <stop offset="0" stopColor="#0E2A12" stopOpacity="0.75" />
+          <stop offset="0.16" stopColor="#1A1009" stopOpacity="0.12" />
+          <stop offset="0.6" stopColor="#1A1009" stopOpacity="0" />
+          <stop offset="1" stopColor="#1A1009" stopOpacity="0.5" />
+        </linearGradient>
+        {metal(15)}
+        <radialGradient id={`${id}-core`} gradientUnits="userSpaceOnUse" cx={-1} cy={-103} r={24}>
+          <stop offset="0" stopColor="#FFFFF4" />
+          <stop offset="0.4" stopColor="#EAFFDA" stopOpacity="0.62" />
+          <stop offset="1" stopColor="#8CFF8C" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`${id}-halo`}>
+          <stop offset="0" stopColor="#FFF9DC" stopOpacity="0.85" />
+          <stop offset="0.3" stopColor="#FFF0B8" stopOpacity="0.3" />
+          <stop offset="1" stopColor="#FFF0B8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <g className={css.squash}>
-        <circle cy={GEM} r={40} className={css.glow} />
+        <circle cy={GEM} r={78} fill={`url(#${id}-halo)`} className={css.glow} />
         <g className={css.left}>
           <g transform="scale(-1 1)">
-            <path d={WING} fill="#E5A91E" />
-            <path d={FEATHERS} className={css.feathers} />
+            <Wing id={id} />
           </g>
         </g>
         <g className={css.right}>
-          <path d={WING} fill="#F0BC3A" />
-          <path d={FEATHERS} className={css.feathers} />
+          <Wing id={id} />
         </g>
-        <path d="M-12.5 0C-7.5 -4.5 -5.6 -13 -5.2 -24L-5 -54L-10.5 -68H10.5L5 -54L5.2 -24C5.6 -13 7.5 -4.5 12.5 0Z" className={letter ? css.letter : css.wood} />
+
+        <path d={post.shape} fill={`url(#${id}-wood)`} />
+        <g fill="none" strokeLinecap="round" clipPath={`url(#${id}-post)`}>
+          <path d={post.ridges} stroke="#E0A172" strokeOpacity={0.5} strokeWidth={0.9} />
+          <path d={post.grooves} stroke="#2A130A" strokeOpacity={0.9} strokeWidth={1.3} />
+        </g>
+        <path d={post.shape} fill={`url(#${id}-under)`} />
+
+        <path d={foot.upper} fill={`url(#${id}-metal15)`} />
+        <path d={foot.lower} fill={`url(#${id}-metal15)`} />
+        <path d={foot.lower} fill="#3E2204" fillOpacity={0.38} />
+        <path d={foot.rim} fill="none" stroke="#FFF1BD" strokeOpacity={0.8} strokeWidth={0.45} />
+
+        <path d={collar.lower} fill={`url(#${id}-metal15)`} />
+        <path d={collar.lower} fill="#3E2204" fillOpacity={0.34} />
+        <path d={collar.lip} fill="#1C5A26" />
+        <path d={collar.upper} fill={`url(#${id}-metal15)`} />
+        <path d={collar.rim} fill="none" stroke="#FFF1BD" strokeOpacity={0.85} strokeWidth={0.45} />
+
         <g className={css.gem}>
-          {FACETS.map(([points, fill]) => (
-            <polygon key={points} points={points} fill={fill} stroke="#1F6E22" strokeWidth={0.7} strokeLinejoin="round" />
+          {gem.facets.map((f) => (
+            <path key={f.d} d={f.d} fill={f.fill} />
           ))}
-          <path d="M-7 -98.5H0.5L-9.5 -84.5L-10.2 -92.6Z" fill="#fff" opacity={0.8} />
+          <path d={gem.table} fill="#D9FFC0" />
+          <path d={gem.silhouette} fill={`url(#${id}-core)`} className={css.core} />
+          <path d={gem.edges} fill="none" stroke="#EDFFDC" strokeOpacity={0.62} strokeWidth={0.55} strokeLinejoin="round" strokeLinecap="round" />
+          <path d={gem.table} fill="none" stroke="#FFFFFF" strokeWidth={0.6} strokeLinejoin="round" />
         </g>
       </g>
     </g>

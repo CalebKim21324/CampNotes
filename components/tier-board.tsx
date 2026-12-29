@@ -88,13 +88,12 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-500">
         {slice.caption}
         {view === "tiers" && slice.champions.some((c) => c.hasGuide) && (
-          <>
-            {" "}
+          <span className="mt-1 block">
             <span className="whitespace-nowrap">
               A <GuideMark className="inline-flex h-4 w-4 rounded-[3px] align-text-bottom" label="leaf" /> marks
             </span>{" "}
             a champion with a guide.
-          </>
+          </span>
         )}
       </p>
       {/* Each badge can be tapped 40px tall: the space between the rows belongs to them. */}

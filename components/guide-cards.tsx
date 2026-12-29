@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils"
 /*
  * Guide cards read like a champion's loadout screen: the art, the class, its solo queue tier, the plan in one line,
  * and the build as a row of slots along the bottom, the way the item bar sits at the bottom of the game. Only the core
- * legendary items: no keystone, no boots, no win rate (Caleb keeps the cards simple). Flat panels only: no gradients,
- * no shadows.
+ * legendary items: no keystone, no boots, no win rate (Caleb keeps the cards simple). On /guides they're flat panels; the
+ * homepage shows the mains as big loading-screen cards instead.
  */
 
 /** The win condition's first sentence, without its highlight marks. */
@@ -93,7 +93,7 @@ function Loadout({ guide }: { guide: Guide }) {
 }
 
 /** One of Caleb's mains: art beside the champion and the plan, the build along the bottom. */
-function MainCard({ guide, tier = true }: { guide: Guide; tier?: boolean }) {
+function MainCard({ guide }: { guide: Guide }) {
   const c = getChampion(guide.championId)
   const { hook } = glance(guide)
   const mastery = masteryOf(c.id)
@@ -118,7 +118,7 @@ function MainCard({ guide, tier = true }: { guide: Guide; tier?: boolean }) {
           <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
             <div className="flex min-h-7 items-center justify-between gap-3">
               <ClassTag archetype={archetypeOf(c.id)} height={18} />
-              {tier && <Tier id={c.id} />}
+              <Tier id={c.id} />
             </div>
             <h3 className="mt-5 text-2xl leading-none">{c.name}</h3>
             <p className="mt-1.5 text-sm text-gray-500">{titleOf(c.title)}</p>
@@ -167,14 +167,65 @@ function PoolCard({ guide }: { guide: Guide }) {
   )
 }
 
-/** Just the mains, for the homepage. Without their tiers: they're about playing the champion, and the tier list is right above. */
-export function MainGuides() {
+/**
+ * A main as a loading-screen card, in the Master border Caleb earned on them (see LoadingCard on the About page for how the
+ * art sits in the frame). Smaller screens leave the plan out.
+ */
+function FramedCard({ guide }: { guide: Guide }) {
+  const c = getChampion(guide.championId)
+  const { hook, core } = glance(guide)
+  const mastery = masteryOf(c.id)
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {mainGuides.map((g) => (
-        <MainCard key={g.championId} guide={g} tier={false} />
-      ))}
-    </ul>
+    <li>
+      <Link href={`/guides/${championSlug(c.id)}`} className="group relative block aspect-[440/748] text-white transition-[translate] duration-500 ease-out hover:-translate-y-1.5 motion-reduce:transition-none">
+        <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-[#0b100d]">
+          <SplashArt id={c.id} sizes="1280px" className="object-[50%_18%]" />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 via-40% to-transparent to-75%" />
+        </span>
+        <Image src="/frames/master.png" alt="" fill sizes="290px" className="pointer-events-none select-none" />
+        <span className="absolute inset-x-[10%] bottom-[6.5%] flex flex-col sm:bottom-[7.5%]">
+          <ClassTag archetype={archetypeOf(c.id)} height={18} className="dark mb-2 self-start max-lg:hidden" />
+          <span className="font-display text-xl font-semibold leading-tight tracking-tight lg:text-[1.75rem]">{c.name}</span>
+          {mastery && <span className="mt-0.5 text-sm tabular-nums text-white/75">{mastery} mastery</span>}
+          <span className="mt-3 hidden text-sm leading-relaxed text-white/90 lg:block">{hook ? hookOf(hook) : "Being written."}</span>
+          <span className="dark mt-3 flex gap-1 lg:mt-4">
+            {core.slice(0, 3).map((id, i) => (
+              <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={32} />
+            ))}
+          </span>
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** The guides on the homepage: the mains in their frames, then the rest of the pool and the way to all of them. */
+export function HomeGuides() {
+  const tile = "group relative flex h-24 items-end overflow-hidden rounded-lg p-3 text-sm font-semibold sm:h-28 sm:text-base"
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-5">
+        {mainGuides.map((g) => (
+          <FramedCard key={g.championId} guide={g} />
+        ))}
+      </ul>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-5 lg:grid-cols-6">
+        {moreGuides.map((g) => (
+          <li key={g.championId}>
+            <Link href={`/guides/${championSlug(g.championId)}`} className={cn(tile, "bg-[#0b100d] text-white")}>
+              <SplashArt id={g.championId} sizes="720px" className="object-[50%_20%]" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+              <span className="relative">{getChampion(g.championId).name}</span>
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link href="/guides" className={cn(tile, "border bg-paper/60 text-gray-900 transition-colors hover:bg-gray-100")}>
+            See all {mainGuides.length + moreGuides.length} guides
+          </Link>
+        </li>
+      </ul>
+    </>
   )
 }
 

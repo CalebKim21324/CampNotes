@@ -1,6 +1,5 @@
 import Image from "next/image"
-import Link from "next/link"
-import { ArrowLeftRight, ArrowRight, Check, Play, TriangleAlert, X } from "lucide-react"
+import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
 import { SplashArt } from "@/components/motion"
@@ -8,13 +7,10 @@ import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
 import { getChampion, itemUrl, portraitUrl, spellUrl } from "@/lib/champions"
 import {
-  contents,
   crabOptions,
   firstCamp,
-  mapRules,
   opening,
   pets,
-  published,
   smiteStages,
   type ChampionGroup,
   type ClockEvent,
@@ -261,7 +257,7 @@ function WardMap() {
 }
 
 /** The ward map's picture; `box` crops it to a part of the map. */
-function WardView({ box = "0 0 1024 1024", className }: { box?: string; className?: string }) {
+export function WardView({ box = "0 0 1024 1024", className }: { box?: string; className?: string }) {
   const [wx, wy] = WARD
   return (
     <svg
@@ -378,6 +374,15 @@ function ArtPanel({ art, label, text, ours }: { art: { src: string; alt: string;
   )
 }
 
+/** The monster a tip is about, across the top of its card. */
+function Picture({ src, alt, position, className }: { src: string; alt: string; position: string; className: string }) {
+  return (
+    <div role="img" aria-label={alt} className={cn("relative overflow-hidden bg-[#0b100d]", className)}>
+      <SplashArt src={src} position={position} sizes="(min-width: 1024px) 832px, 100vw" />
+    </div>
+  )
+}
+
 /** One way to read the map. Each kind gets its own layout. */
 export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
   switch (rule.kind) {
@@ -440,11 +445,17 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               </li>
             ))}
           </ol>
-          <div className={cn(card, pad, "mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-8")}>
-            <span className="font-display text-4xl font-semibold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
-            <p className="leading-relaxed text-gray-700">
-              <Rich text={rule.timer.text} />
-            </p>
+          <div className={cn(card, "mt-4 overflow-hidden sm:flex sm:items-stretch")}>
+            <div className="flex h-36 gap-px sm:h-auto sm:w-72 sm:shrink-0">
+              <Picture src="/monsters/red-buff.webp" alt="Red Brambleback" position="38% 40%" className="flex-1" />
+              <Picture src="/monsters/blue-buff.webp" alt="Blue Sentinel" position="58% 35%" className="flex-1" />
+            </div>
+            <div className={cn(pad, "sm:py-8")}>
+              <span className="font-display text-4xl font-semibold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
+              <p className="mt-2 leading-relaxed text-gray-700">
+                <Rich text={rule.timer.text} />
+              </p>
+            </div>
           </div>
         </section>
       )
@@ -453,23 +464,28 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
       return (
         <section id={rule.id}>
           <RuleHeader rule={rule} n={n} className="mb-8" />
-          <div className={cn(card, "grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0")}>
-            <div className={pad}>
-              <p className="mb-6 text-sm font-semibold text-brushink">Do</p>
-              <Route steps={rule.steps} />
-            </div>
-            <div className={pad}>
-              <p className="mb-6 text-sm font-semibold text-gray-900">Avoid</p>
-              <ul className="space-y-5">
-                {rule.avoid.map((a) => (
-                  <li key={a} className="flex gap-4 leading-snug text-gray-700">
-                    <Mark good={false} />
-                    <span className="pt-0.5">
-                      <Rich text={a} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          <div className={cn(card, "overflow-hidden")}>
+            {rule.id === "baron" && (
+              <Picture src="/monsters/baron.webp" alt="Baron Nashor" position="50% 15%" className="h-60 sm:h-80 lg:h-[380px]" />
+            )}
+            <div className="grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
+              <div className={pad}>
+                <p className="mb-6 text-sm font-semibold text-brushink">Do</p>
+                <Route steps={rule.steps} />
+              </div>
+              <div className={pad}>
+                <p className="mb-6 text-sm font-semibold text-gray-900">Avoid</p>
+                <ul className="space-y-5">
+                  {rule.avoid.map((a) => (
+                    <li key={a} className="flex gap-4 leading-snug text-gray-700">
+                      <Mark good={false} />
+                      <span className="pt-0.5">
+                        <Rich text={a} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -503,21 +519,24 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
         <section id={rule.id}>
           <RuleHeader rule={rule} n={n} className="mb-8" />
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-            <div className={cn(card, pad)}>
-              <p className="font-display text-xl font-semibold tracking-tight text-gray-900">Press it last</p>
-              <div className="relative mb-3 mt-12" aria-hidden>
-                <span className="absolute bottom-full left-[30%] mb-2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-brushink">
-                  Your Smite
-                </span>
-                <div className="h-5 overflow-hidden rounded-md bg-gray-200">
-                  <div className="h-full w-[24%] bg-brush" />
+            <div className={cn(card, "overflow-hidden")}>
+              <Picture src="/monsters/dragon.webp" alt="Dragon" position="92% 42%" className="h-44" />
+              <div className={pad}>
+                <p className="font-display text-xl font-semibold tracking-tight text-gray-900">Press it last</p>
+                <div className="relative mb-3 mt-12" aria-hidden>
+                  <span className="absolute bottom-full left-[30%] mb-2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold text-brushink">
+                    Your Smite
+                  </span>
+                  <div className="h-5 overflow-hidden rounded-md bg-gray-200">
+                    <div className="h-full w-[24%] bg-brush" />
+                  </div>
+                  <span className="absolute -bottom-1.5 -top-1.5 left-[30%] w-0.5 -translate-x-1/2 rounded-sm bg-gray-900" />
                 </div>
-                <span className="absolute -bottom-1.5 -top-1.5 left-[30%] w-0.5 -translate-x-1/2 rounded-sm bg-gray-900" />
+                <p className="text-xs text-gray-500">Monster health</p>
+                <p className="mt-5 leading-relaxed text-gray-700">
+                  <Rich text={rule.last} />
+                </p>
               </div>
-              <p className="text-xs text-gray-500">Monster health</p>
-              <p className="mt-5 leading-relaxed text-gray-700">
-                <Rich text={rule.last} />
-              </p>
             </div>
             <ul className="grid gap-4">
               {[
@@ -937,94 +956,5 @@ export function FirstCampSection({ n }: { n: number }) {
         </p>
       </div>
     </section>
-  )
-}
-
-/** A highlight of /fundamentals for the homepage: its picture, which part it's from, and the point in a line. */
-function Feature({ href, part, n, title, text, children }: { href: string; part: string; n: number; title: string; text: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className={cn(card, "group block overflow-hidden transition-colors hover:border-brush/60")}>
-      <div className="relative aspect-[16/8] overflow-hidden bg-gray-900">{children}</div>
-      <div className={pad}>
-        <p className="text-sm font-medium text-gray-500">
-          {part} <span className="font-display font-semibold tabular-nums text-brushink">{String(n).padStart(2, "0")}</span>
-        </p>
-        <h3 className="mt-1.5 flex items-center gap-2 text-2xl">
-          {title}
-          <ArrowRight aria-hidden className="h-5 w-5 shrink-0 text-brushink transition-transform group-hover:translate-x-1" />
-        </h3>
-        <p className="mt-2 leading-relaxed text-gray-700">
-          <Rich text={text} />
-        </p>
-      </div>
-    </Link>
-  )
-}
-
-/** The fundamentals in short, for the homepage: two highlights, then every section of both parts, linking in. */
-export function FundamentalsPreview() {
-  const parts = contents()
-  const [start] = published([firstCamp])
-  const tracking = published(mapRules).find((r) => r.id === "tracking")
-  const n = (id: string) => parts.flatMap((p) => p.entries.map((e, i) => [e.id, i + 1] as const)).find(([e]) => e === id)?.[1] ?? 1
-  const art = firstCamp.starts.flatMap((s) => s.art.slice(0, 1))
-  return (
-    <div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {start && (
-          <Feature
-            href={`/fundamentals#${firstCamp.id}`}
-            part={parts[0].title}
-            n={n(firstCamp.id)}
-            title={firstCamp.title}
-            text="A buff start is **safe and simple**. A raptor start buys **tempo**, but ties you to your raptors."
-          >
-            <div role="img" aria-label={art.map((a) => a.alt).join(" and ")} className="flex h-full gap-px">
-              {art.map((a) => (
-                <span key={a.src} className="relative flex-1 overflow-hidden">
-                  <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 320px, 50vw" />
-                </span>
-              ))}
-            </div>
-          </Feature>
-        )}
-        {tracking && (
-          <Feature
-            href={`/fundamentals#${tracking.id}`}
-            part={parts[1]?.title ?? ""}
-            n={n(tracking.id)}
-            title={tracking.title}
-            text="**Ward their raptors**: it shows **where they started**, and so **where they'll be**."
-          >
-            <WardView box="265 235 560 280" className="h-full" />
-          </Feature>
-        )}
-      </div>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {parts.map((part) => (
-          <nav key={part.id} aria-label={part.title} className={cn(card, "px-3 py-4 sm:px-4")}>
-            <Link href={`/fundamentals#${part.id}`} className="block px-3 pb-2 text-sm font-medium text-gray-500 hover:text-gray-900">
-              {part.title}
-            </Link>
-            <ol>
-              {part.entries.map((e, i) => (
-                <li key={e.id}>
-                  <Link
-                    href={`/fundamentals#${e.id}`}
-                    className="group flex items-baseline gap-3 rounded-md px-3 py-2 text-gray-900 transition-colors hover:bg-gray-100"
-                  >
-                    <span className="w-5 shrink-0 font-display text-sm font-semibold tabular-nums text-brushink">{String(i + 1).padStart(2, "0")}</span>
-                    <span className="flex-1">{e.title}</span>
-                    {e.draft && <DraftTag />}
-                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 self-center text-gray-400 opacity-0 transition group-hover:opacity-100" />
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        ))}
-      </div>
-    </div>
   )
 }

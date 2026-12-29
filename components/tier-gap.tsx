@@ -1,8 +1,7 @@
 import Link from "next/link"
 
-import ClassTag from "@/components/class-tag"
-import Portrait from "@/components/portrait"
-import { archetypeOf } from "@/lib/archetypes"
+import { SplashArt } from "@/components/motion"
+import { loadingUrl } from "@/lib/champions"
 import { TIERS, type Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
 
@@ -14,55 +13,68 @@ export interface Gap {
   pro: Tier
 }
 
-const column = (t: Tier) => TIERS.indexOf(t) + 1
-const dot = "relative z-10 flex h-8 w-8 items-center justify-center justify-self-center rounded font-display text-sm font-semibold"
-const soloDot = "border-2 border-gray-900 bg-paper text-gray-900"
-const proDot = "bg-brushink text-paper"
-// The name column fits a portrait, a two-word name and its class badge on one line from the sm breakpoint.
-const grid = "grid grid-cols-[minmax(104px,1.1fr)_repeat(5,minmax(34px,1fr))] items-center sm:grid-cols-[minmax(236px,1.6fr)_repeat(5,minmax(34px,1fr))]"
+const tile = "flex h-9 w-9 items-center justify-center rounded-md font-display text-base font-semibold"
+const soloTile = "border-2 border-white bg-[#0b100d] text-white"
+const proTile = "bg-[#F2C14E] text-[#2b1c00]"
+/** How far down a tier's row is, as a share of the ladder. */
+const row = (t: Tier) => (TIERS.indexOf(t) + 0.5) / TIERS.length
 
-/** Each champion's solo queue tier and pro tier on one scale, joined by a line. */
+/** What the two kinds of tile stand for. */
+export function GapKey({ className }: { className?: string }) {
+  return (
+    <p className={cn("flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600", className)}>
+      <span className="flex items-center gap-2">
+        <span className="h-4 w-4 rounded-sm bg-[#F2C14E]" /> Pro play
+      </span>
+      <span className="flex items-center gap-2">
+        <span className="h-4 w-4 rounded-sm border-2 border-gray-900 bg-paper" /> Solo queue
+      </span>
+    </p>
+  )
+}
+
+/** Each champion on a ladder from S down to D, with its tier in pro play and in solo queue, and the drop between them. */
 export default function TierGap({ gaps }: { gaps: Gap[] }) {
   return (
-    <div className="rounded-xl border bg-paper/70 px-4 py-6 backdrop-blur-[2px] sm:px-9 sm:py-8">
-      <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
-        <span className="flex items-center gap-2">
-          <span className={cn("h-4 w-4 rounded-sm", soloDot)} /> Solo queue
-        </span>
-        <span className="flex items-center gap-2">
-          <span className={cn("h-4 w-4 rounded-sm", proDot)} /> Pro play
-        </span>
+    <div className="flex gap-3">
+      <div aria-hidden className="relative hidden w-5 sm:block">
+        <div className="absolute inset-x-0 bottom-16 top-4">
+          {TIERS.map((t) => (
+            <span key={t} className="absolute -translate-y-1/2 font-display text-sm font-semibold text-gray-500" style={{ top: `${row(t) * 100}%` }}>
+              {t}
+            </span>
+          ))}
+        </div>
       </div>
-      <ul className="mt-5">
+      <ul className="grid flex-1 grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-2.5">
         {gaps.map((g) => {
-          const [from, to] = [column(g.soloq), column(g.pro)].sort((a, b) => a - b)
+          const [top, bottom] = [row(g.soloq), row(g.pro)].sort((a, b) => a - b)
           return (
-            <li key={g.id} className={cn(grid, "border-t border-gray-200/70 py-3.5")}>
-              <Link
-                href={`/champions/${g.slug}`}
-                className="group flex items-center gap-3 text-sm font-medium text-gray-900 underline-offset-4 hover:underline sm:text-base"
-              >
-                <Portrait id={g.id} size={40} className="max-sm:hidden" />
-                <span className="whitespace-nowrap">{g.name}</span>
-                <ClassTag archetype={archetypeOf(g.id)} height={18} className="max-sm:hidden" />
+            <li key={g.id}>
+              <Link href={`/champions/${g.slug}`} className="group relative block h-[320px] overflow-hidden rounded-lg bg-[#0b100d] text-white sm:h-[400px]">
+                <SplashArt src={loadingUrl(g.id)} sizes="308px" className="object-[50%_12%]" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/35 transition-opacity duration-500 group-hover:opacity-80" />
+                <span className="absolute inset-x-0 bottom-16 top-4">
+                  {TIERS.map((t) => (
+                    <span key={t} className="absolute inset-x-0 h-px bg-white/15" style={{ top: `${row(t) * 100}%` }} />
+                  ))}
+                  <span className="absolute left-1/2 w-0.5 -translate-x-1/2 bg-white/80" style={{ top: `${top * 100}%`, height: `${(bottom - top) * 100}%` }} />
+                  {(
+                    [
+                      ["Pro play", g.pro, proTile],
+                      ["Solo queue", g.soloq, soloTile],
+                    ] as const
+                  ).map(([where, tier, look]) => (
+                    <span key={where} className={cn(tile, look, "absolute left-1/2 -translate-x-1/2 -translate-y-1/2")} style={{ top: `${row(tier) * 100}%` }}>
+                      <span className="sr-only">{where} </span>
+                      {tier}
+                    </span>
+                  ))}
+                </span>
+                <span className="absolute inset-x-0 bottom-0 flex h-14 items-center justify-center px-1.5 text-center text-sm font-semibold leading-tight sm:text-base">
+                  {g.name}
+                </span>
               </Link>
-              <span
-                aria-hidden="true"
-                className="row-start-1 h-0.5 bg-gray-300"
-                // Runs between the centers of the two columns, which are equal widths.
-                style={{
-                  gridColumn: `${from + 1} / ${to + 2}`,
-                  marginInline: `calc(50% / ${to - from + 1})`,
-                }}
-              />
-              <span className={cn(dot, soloDot, "row-start-1")} style={{ gridColumn: column(g.soloq) + 1 }}>
-                <span className="sr-only">Solo queue </span>
-                {g.soloq}
-              </span>
-              <span className={cn(dot, proDot, "row-start-1")} style={{ gridColumn: column(g.pro) + 1 }}>
-                <span className="sr-only">Pro play </span>
-                {g.pro}
-              </span>
             </li>
           )
         })}

@@ -1,0 +1,54 @@
+/* The art dissolves into the page towards the text and at its edges. */
+.art {
+  mask:
+    linear-gradient(to right, transparent, #000 46%, #000 82%, rgb(0 0 0 / 0.35)),
+    linear-gradient(to top, transparent 3%, rgb(0 0 0 / 0.75) 40%, #000 60%, #000 86%, transparent);
+  mask-composite: intersect;
+}
+.splash {
+  opacity: 0;
+  transform: scale(1.07);
+  transition:
+    opacity 0.55s ease-out,
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.on {
+  opacity: 1;
+  transform: none;
+}
+.name {
+  animation: come 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes come {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+.pick {
+  opacity: 0.62;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    opacity 0.3s,
+    translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s;
+}
+.picked {
+  opacity: 1;
+  translate: 0 -6px;
+  box-shadow:
+    0 0 0 2px rgb(var(--paper)),
+    0 0 0 4px rgb(var(--gray-900));
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .pick {
+    transition: none;
+  }
+  .splash {
+    transform: none;
+  }
+  .name {
+    animation: none;
+  }
+}

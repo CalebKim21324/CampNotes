@@ -55,6 +55,7 @@
   }
   html {
     @apply bg-paper;
+    overflow-x: clip;
   }
   body {
     @apply text-ink;
@@ -87,6 +88,16 @@
 body {
   background-image: radial-gradient(var(--bg-dot) 1px, transparent 1.5px);
   background-size: 28px 28px;
+}
+
+/* ---- A part of a page as wide as the window ---- */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+/* Inside it, the homepage's own width: wider than the reading pages, since it's pictures more than text. */
+.wide {
+  @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8;
 }
 
 /* ---- Jungle map ---- */
@@ -156,36 +167,12 @@ body {
   }
 }
 
-/* ---- S tier panels: on wide screens one is open at a time, the first by default ---- */
-.capsule {
-  flex: 1 1 0;
-  transition: flex-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (min-width: 1024px) {
-  .capsule-more {
-    opacity: 0;
-    transition: opacity 0.25s;
-  }
-  .capsules:not(:hover, :focus-within) > .capsule:first-child,
-  .capsule:hover,
-  .capsules:not(:hover) > .capsule:focus-within {
-    flex-grow: 2.9;
-  }
-  .capsules:not(:hover, :focus-within) > .capsule:first-child .capsule-more,
-  .capsule:hover .capsule-more,
-  .capsules:not(:hover) > .capsule:focus-within .capsule-more {
-    opacity: 1;
-    transition-delay: 0.22s;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rift-pulse,
   .ring-sweep {
     animation: none;
   }
-  .rift-tilt,
-  .capsule {
+  .rift-tilt {
     transition: none;
   }
 }
