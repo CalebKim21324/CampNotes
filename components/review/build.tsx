@@ -9,7 +9,7 @@ import { championSlug } from "@/lib/champions"
 import { getDdragon } from "@/lib/ddragon"
 import { ITEMS } from "@/lib/guide-data"
 import { getGuide } from "@/lib/guides"
-import { getSoloqBuild, parseRunes, type Choice } from "@/lib/soloq-builds"
+import { getSoloqBuild, pageKey, parseRunes, type Choice } from "@/lib/soloq-builds"
 import { cn } from "@/lib/utils"
 
 const SLOTS = 6
@@ -82,27 +82,6 @@ const InGuide = () => (
   </span>
 )
 
-/** The two runes from the second tree can be picked in either order, and it's the same page both ways. */
-function pageKey(key: string) {
-  const { primary, secondary } = parseRunes(key)
-  return [...primary.perks, ...[...(secondary?.perks ?? [])].sort()].join()
-}
-
-/** Rune pages with both orders added up, most picked first. The tier list counts each order on its own. */
-function runePages(options: Choice[]): Choice[] {
-  return [...Map.groupBy(options, (o) => pageKey(o.key)).values()]
-    .map((orders) => {
-      const games = orders.reduce((sum, o) => sum + o.games, 0)
-      return {
-        key: orders[0].key,
-        games,
-        pick: orders.reduce((sum, o) => sum + o.pick, 0),
-        winRate: orders.reduce((sum, o) => sum + o.winRate * o.games, 0) / games,
-      }
-    })
-    .sort((a, b) => b.games - a.games)
-}
-
 /** What was built, next to the player's own guide and what wins on the tier list. */
 export async function BuildNotes({ build, championId, name }: { build: Build; championId: string; name: string }) {
   const [tier, guide, dd] = [getSoloqBuild(championId), guideBuild(championId), await getDdragon()]
@@ -110,7 +89,7 @@ export async function BuildNotes({ build, championId, name }: { build: Build; ch
   const finished = items.filter((i) => i.kind !== "part")
   const suggested = new Set([...(guide?.slots.flat() ?? []), ...(guide?.later ?? [])])
 
-  const pages = runePages(tier?.runes?.options ?? [])
+  const pages = tier?.runes?.options ?? []
   const page = pages.find((o) => pageKey(o.key) === pageKey(runes.page))
   const top = pages[0]
   const topPerks = top && top !== page && dd ? Object.values(parseRunes(top.key)).map((t) => t.perks.map((id) => dd.perks[id])) : null
