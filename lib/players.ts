@@ -1,13 +1,16 @@
 import data from "@/data/players.json"
 
-/** Something a player has won. `art` is a picture in public/honours, or "rank1" for the top of a solo queue ladder. */
+/** Something a player has won, with the logo of what they won it in. */
 export interface Honour {
-  art: string
+  /** A logo in public/logos, or the solo queue server whose ladder they topped */
+  logo: Logo | Server
   title: string
   note: string
   /** How often, when it's more than once */
   times?: number
 }
+type Logo = "worlds" | "msi" | "ewc" | "lck" | "lcs" | "lec" | "lta" | "kespa" | "asia-masters" | "prime" | "geng"
+export type Server = "KR" | "NA" | "EUW"
 
 interface Profile {
   group: "pro" | "stream"
@@ -17,13 +20,23 @@ interface Profile {
   /** The champions they play most, when it's not what Leaguepedia lists */
   champions?: string[]
   honours: Honour[]
-  zoom?: number
+  picture: Picture
+}
+/** A player's picture on the stage. Cut out, they stand on it, `tall` in % of its height; otherwise it's a framed channel picture. */
+export interface Picture {
+  src: string
+  width: number
+  height: number
+  cutout: boolean
+  tall?: number
 }
 
+const cutout = (name: string, width: number, height: number, tall: number): Picture => ({ src: `/players/cutouts/${name}.webp`, width, height, tall, cutout: true })
+
 /**
- * Written by hand, in the order the site shows them. Everything else about a player comes from data/players.json.
+ * Written by hand, in the order the site shows them. The rest about a player comes from data/players.json.
  * Titles and awards are Leaguepedia's (checked December 29, 2026). NattyNatt's rank 1s are from Spilled (Korea), Dose of
- * League (NA) and the ladder screenshot in their own video of June 28, 2025 (EUW).
+ * League (NA) and the ladder screenshot in their own video of June 28, 2025 (EUW). Agurin's in Korea is from Dexerto (July 31, 2023).
  */
 const PROFILES: Record<string, Profile> = {
   Canyon: {
@@ -31,30 +44,35 @@ const PROFILES: Record<string, Profile> = {
     about: "Reached the Worlds 2026 final with Gen.G, then signed with Hanwha Life. Has been rank 1 in Korea more than once.",
     art: { id: "Nidalee", skin: 27 }, // DWG, from the Worlds win
     honours: [
-      { art: "worlds", title: "World champion", note: "2020, Finals MVP" },
-      { art: "msi", title: "MSI champion", note: "2024 and 2025", times: 2 },
-      { art: "lck", title: "LCK champion", note: "2020 to 2026", times: 6 },
+      { logo: "worlds", title: "World Champion", note: "2020, and Finals MVP" },
+      { logo: "msi", title: "MSI Champion", note: "2024 and 2025", times: 2 },
+      { logo: "ewc", title: "Esports World Cup", note: "Champion, 2025" },
+      { logo: "lck", title: "LCK Champion", note: "2020 to 2026", times: 6 },
     ],
+    picture: cutout("canyon", 637, 545, 68),
   },
   Sharvel: {
     group: "pro",
     about: "Went from Dplus Kia's academy team to Gen.G within a year. \u201cI'm confident I can play Qiyana better than anyone in the world.\u201d",
     art: { id: "Qiyana", skin: 2 }, // True Damage
     honours: [
-      { art: "cup-blue", title: "KeSPA Cup", note: "Winner, 2026" },
-      { art: "cup-violet", title: "Asia Masters", note: "Winner, 2026" },
-      { art: "geng", title: "Joined Gen.G", note: "November 2026" },
+      { logo: "kespa", title: "KeSPA Cup", note: "Champion, 2026" },
+      { logo: "asia-masters", title: "Asia Masters", note: "Champion, 2026" },
+      { logo: "geng", title: "Signed by Gen.G", note: "November 2026" },
     ],
+    picture: cutout("sharvel", 606, 553, 68),
   },
   Inspired: {
     group: "pro",
     about: "Polish jungler who came over from Europe in 2022. The only player to be MVP of both the LEC and the LCS.",
     art: { id: "Khazix" },
     honours: [
-      { art: "lcs", title: "LCS champion", note: "2022, 2024, 2026", times: 3 },
-      { art: "mvp", title: "League MVP", note: "LEC, LCS and LTA", times: 3 },
-      { art: "cup-blue", title: "LTA champion", note: "2025" },
+      { logo: "lcs", title: "LCS Champion", note: "2022, 2024 and 2026", times: 3 },
+      { logo: "lta", title: "LTA Champion", note: "2025" },
+      { logo: "lec", title: "LEC MVP", note: "Summer 2021" },
+      { logo: "lcs", title: "LCS MVP", note: "Summer 2022" },
     ],
+    picture: cutout("inspired", 708, 589, 70),
   },
   Clid: {
     group: "stream",
@@ -62,12 +80,12 @@ const PROFILES: Record<string, Profile> = {
     art: { id: "LeeSin", skin: 11 }, // God Fist
     champions: ["LeeSin", "JarvanIV", "Viego"],
     honours: [
-      { art: "lck", title: "LCK champion", note: "Both 2019 splits", times: 2 },
-      { art: "mvp", title: "Finals MVP", note: "Summer 2019" },
-      { art: "medal", title: "All-Pro", note: "1st team, 2020" },
+      { logo: "lck", title: "LCK Champion", note: "Spring and Summer 2019", times: 2 },
+      { logo: "lck", title: "LCK Finals MVP", note: "Summer 2019" },
+      { logo: "worlds", title: "Worlds Semifinalist", note: "2019, with T1" },
+      { logo: "lck", title: "LCK All-Pro First Team", note: "2020" },
     ],
-    // The channel picture is a circle on white, so crop into it.
-    zoom: 1.42,
+    picture: cutout("clid", 689, 582, 62),
   },
   NattyNatt: {
     group: "stream",
@@ -75,20 +93,22 @@ const PROFILES: Record<string, Profile> = {
     art: { id: "Rengar" },
     champions: ["Rengar", "DrMundo", "Sylas"],
     honours: [
-      { art: "rank1", title: "Rank 1 NA", note: "December 2026" },
-      { art: "rank1", title: "Rank 1 Korea", note: "November 2025" },
-      { art: "rank1", title: "Rank 1 EUW", note: "June 2025" },
+      { logo: "NA", title: "Rank 1 North America", note: "December 2026" },
+      { logo: "KR", title: "Rank 1 Korea", note: "November 2025" },
+      { logo: "EUW", title: "Rank 1 EU West", note: "June 2025" },
     ],
+    picture: { src: "/players/nattynatt-600.webp", width: 600, height: 600, cutout: false },
   },
   Agurin: {
     group: "stream",
     about: "Streams solo queue and jungles for CGN Esports in the Prime League.",
     art: { id: "Khazix" },
     honours: [
-      { art: "rank1", title: "Rank 1 Korea", note: "2023" },
-      { art: "rank1", title: "Rank 1 EU", note: "More than once" },
-      { art: "cup-green", title: "Prime League", note: "Winner, 2025" },
+      { logo: "KR", title: "Rank 1 Korea", note: "July 2023" },
+      { logo: "EUW", title: "Rank 1 EU West", note: "More than once" },
+      { logo: "prime", title: "Prime League", note: "Champion, 2025" },
     ],
+    picture: cutout("agurin", 378, 582, 78),
   },
 }
 

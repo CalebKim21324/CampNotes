@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { HomeGuides } from "@/components/guide-cards"
 import HomeFundamentals from "@/components/home/fundamentals"
-import STier from "@/components/home/s-tier"
+import STier, { Gold } from "@/components/home/s-tier"
 import LookupField from "@/components/lookup/field"
 import { PageTransition } from "@/components/motion"
 import PlayersToWatch from "@/components/players-to-watch"
@@ -70,7 +70,9 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
 
         <section>
           <STier champions={top}>
-            <h2 className={heading}>{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
+            <h2 className={heading}>
+              <Gold>S tier</Gold> {soloq ? "right now" : "at Worlds 2026"}
+            </h2>
             <p className="mt-3 text-gray-600">
               {soloq
                 ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
@@ -145,9 +147,14 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
           </section>
         )}
 
-        <section className="wide">
-          <Head title="Best junglers to learn from" text="Pros and streamers worth watching, with what they've won and the champions they play most." />
-          <PlayersToWatch />
+        <section>
+          <PlayersToWatch>
+            <h2 className={heading}>Best junglers to learn from</h2>
+            <p className="mt-3 text-gray-600">Pros and streamers worth watching, and what they&apos;ve won.</p>
+          </PlayersToWatch>
+          <p className="wide mt-6 text-xs text-gray-500">
+            Pro headshots by the LCK and Riot Games, others from Leaguepedia and the streamers&apos; own channels. Titles from Leaguepedia. Logos belong to their leagues and teams.
+          </p>
         </section>
       </div>
     </PageTransition>

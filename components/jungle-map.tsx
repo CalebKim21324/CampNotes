@@ -138,9 +138,9 @@ const trail = (start: Start) =>
 
 /**
  * With `champion` and `route`, the map shows that one clear and hides the pickers (guides use this). As a "board" it lies
- * flat, like a game board seen from a chair; "open" drops the frame and lets the forest fade into the page.
+ * flat, like a game board seen from a chair.
  */
-export default function JungleMap({ champion, route, look }: { champion?: { id: string; name: string }; route?: Start; look?: "board" | "open" } = {}) {
+export default function JungleMap({ champion, route, look }: { champion?: { id: string; name: string }; route?: Start; look?: "board" } = {}) {
   // Top side to bottom unless a guide says otherwise: most junglers end their clear at the bot river.
   const [start, setStart] = useState<Start>(route ?? "blue")
   const [jungler, setJungler] = useState(champion ?? JUNGLERS[0])
@@ -261,14 +261,6 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
                 <stop offset="0.62" stopColor="#040a05" stopOpacity="0" />
                 <stop offset="1" stopColor="#040a05" stopOpacity="0.7" />
               </radialGradient>
-              {look === "open" && (
-                <mask id="rift-melt" maskUnits="userSpaceOnUse" x="-14" y="-14" width="1052" height="1052">
-                  <filter id="rift-soft" x="-20%" y="-20%" width="140%" height="140%">
-                    <feGaussianBlur stdDeviation="42" />
-                  </filter>
-                  <rect x="96" y="96" width="832" height="832" rx="230" fill="#fff" filter="url(#rift-soft)" />
-                </mask>
-              )}
               <mask id="rift-fog" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
                 <rect width="1024" height="1024" fill="#fff" />
                 {order.map((camp) => (
@@ -286,7 +278,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
               </mask>
             </defs>
 
-            <g clipPath="url(#rift-square)" mask={look === "open" ? "url(#rift-melt)" : undefined}>
+            <g clipPath="url(#rift-square)">
               <image href="/rift.webp" width="1024" height="1024" />
               {(["blue", "red"] as const).map((side) =>
                 TURRETS[side].map((turret) => {
@@ -306,7 +298,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
                 }),
               )}
               <rect width="1024" height="1024" fill="#040c06" opacity="0.56" mask="url(#rift-fog)" />
-              {look !== "open" && <rect width="1024" height="1024" fill="url(#rift-edge)" />}
+              <rect width="1024" height="1024" fill="url(#rift-edge)" />
             </g>
 
             <path d={FRAME} fill="none" strokeWidth="7" className="rift-frame stroke-gray-200" />
