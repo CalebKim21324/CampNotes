@@ -101,11 +101,6 @@ const SKINS: Record<string, number> = {
   XinZhao: 53, // T1
   Naafiri: 29, // Warhound
   Gwen: 48, // Faerie Court
-  Aatrox: 33, // Primordian
-  Ambessa: 1, // Chosen of the Wolf
-  Viego: 37, // Worlds 2024
-  Pantheon: 38, // Chosen of the Wolf
-  Shyvana: 8, // Ruined
 }
 export const guideSkin = (championId: string) => SKINS[championId] ?? 0
 /** Where the champion stands across the mains' full splashes, for the tall cards: about where the loading screen crops them. */

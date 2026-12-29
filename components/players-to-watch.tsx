@@ -11,23 +11,20 @@ import { cn } from "@/lib/utils"
 function HonourTile({ honour: h }: { honour: Honour }) {
   return (
     <li className="min-w-0">
-      <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#0a0f1c] shadow-[0_6px_18px_rgb(0_0_0/0.28)] ring-1 ring-inset ring-white/15">
+      <span className="relative block h-12 w-12 overflow-hidden rounded-md bg-[#0a0f1c] shadow-[0_3px_12px_rgb(0_0_0/0.3)] ring-1 ring-[#d9b25f]/60">
         {h.art === "rank1" ? (
           <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,#1d5fa8,#0d2347_52%,#070c18)]">
             <RankEmblem tier="challenger" alt="" className="absolute left-1/2 top-[56%] w-[112%] max-w-none -translate-x-1/2 -translate-y-1/2" />
-            <span className="absolute inset-x-0 top-[3%] text-center font-tough text-[2.5rem] font-bold leading-none text-[#ffe9b0] [text-shadow:0_2px_10px_rgb(0_0_0/0.7)]">1</span>
+            <span className="absolute inset-x-0 top-[3%] text-center font-tough text-xl font-bold leading-none text-[#ffe9b0] [text-shadow:0_1px_4px_rgb(0_0_0/0.8)]">1</span>
           </span>
         ) : (
-          <Image src={`/honours/${h.art}.webp`} alt="" fill sizes="256px" className="object-cover" />
+          <Image src={`/honours/${h.art}.webp`} alt="" fill sizes="96px" className="object-cover" />
         )}
         {h.times && (
-          <span className="absolute bottom-0 right-0 rounded-tl-lg bg-black/75 px-2 pb-0.5 pt-1 font-tough text-xl font-bold leading-none text-[#ffd977]">
-            {h.times}
-            <span className="text-base">x</span>
-          </span>
+          <span className="absolute bottom-0 right-0 rounded-tl-md bg-black/80 px-1 pb-px pt-0.5 font-tough text-sm font-bold leading-none text-[#ffd977]">{h.times}x</span>
         )}
       </span>
-      <span className="mt-2 block text-sm font-semibold leading-tight tracking-[-0.03em] text-gray-900">{h.title}</span>
+      <span className="mt-2 block text-[13px] font-semibold leading-tight tracking-[-0.02em] text-gray-900">{h.title}</span>
       <span className="mt-0.5 block text-xs leading-snug text-gray-500">{h.note}</span>
     </li>
   )

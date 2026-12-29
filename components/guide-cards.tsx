@@ -4,6 +4,7 @@ import Link from "next/link"
 import ClassTag from "@/components/class-tag"
 import { DraftTag } from "@/components/fundamentals"
 import { SplashArt } from "@/components/motion"
+import Portrait from "@/components/portrait"
 import { archetypeOf } from "@/lib/archetypes"
 import { championSlug, fullSplashUrl, getChampion, itemUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, SPELLS } from "@/lib/guide-data"
@@ -204,6 +205,7 @@ function FramedCard({ guide }: { guide: Guide }) {
 
 /** The guides on the homepage: the mains in their frames, then the rest of the pool and the way to all of them. */
 export function HomeGuides() {
+  const all = [...mainGuides, ...moreGuides].map((g) => g.championId)
   const tile = "group relative flex h-24 items-end overflow-hidden rounded-lg p-3 text-sm font-semibold sm:h-28 sm:text-base"
   return (
     <>
@@ -223,8 +225,21 @@ export function HomeGuides() {
           </li>
         ))}
         <li>
-          <Link href="/guides" className={cn(tile, "border bg-paper/60 text-gray-900 transition-colors hover:bg-gray-100")}>
-            See all {mainGuides.length + moreGuides.length} guides
+          <Link href="/guides" className={cn(tile, "bg-[#0b100d] text-white")}>
+            {/* Every champion with a guide, as a leaning wall of portraits */}
+            <span aria-hidden className="absolute -left-4 -top-7 flex w-[130%] -rotate-[9deg] flex-col gap-1.5 transition-transform duration-700 ease-out group-hover:-translate-x-3 motion-reduce:transition-none">
+              {[0, 1, 2].map((row) => (
+                <span key={row} className="flex gap-1.5" style={{ marginLeft: row * -22 }}>
+                  {[...all, ...all].slice(row * 4, row * 4 + 7).map((id, i) => (
+                    <span key={i} className="shrink-0 overflow-hidden rounded-md">
+                      <Portrait id={id} size={46} />
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </span>
+            <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
+            <span className="relative">See all {all.length} guides</span>
           </Link>
         </li>
       </ul>

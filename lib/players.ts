@@ -12,8 +12,8 @@ export interface Honour {
 interface Profile {
   group: "pro" | "stream"
   about: string
-  /** The champion they stand in front of, and the skin by its number in Data Dragon */
-  art: { id: string; skin: number }
+  /** The champion they stand in front of, and the skin by its number in Data Dragon: the default one unless Caleb picked another */
+  art: { id: string; skin?: number }
   /** The champions they play most, when it's not what Leaguepedia lists */
   champions?: string[]
   honours: Honour[]
@@ -22,7 +22,8 @@ interface Profile {
 
 /**
  * Written by hand, in the order the site shows them. Everything else about a player comes from data/players.json.
- * Titles and awards are Leaguepedia's (checked December 29, 2026).
+ * Titles and awards are Leaguepedia's (checked December 29, 2026). NattyNatt's rank 1s are from Spilled (Korea), Dose of
+ * League (NA) and the ladder screenshot in their own video of June 28, 2025 (EUW).
  */
 const PROFILES: Record<string, Profile> = {
   Canyon: {
@@ -48,7 +49,7 @@ const PROFILES: Record<string, Profile> = {
   Inspired: {
     group: "pro",
     about: "Polish jungler who came over from Europe in 2022. The only player to be MVP of both the LEC and the LCS.",
-    art: { id: "Khazix", skin: 4 }, // Dark Star
+    art: { id: "Khazix" },
     honours: [
       { art: "lcs", title: "LCS champion", note: "2022, 2024, 2026", times: 3 },
       { art: "mvp", title: "League MVP", note: "LEC, LCS and LTA", times: 3 },
@@ -71,17 +72,18 @@ const PROFILES: Record<string, Profile> = {
   NattyNatt: {
     group: "stream",
     about: "Took Rengar to the top of Korea, where the champion's ban rate in Challenger went from 11% to 42%.",
-    art: { id: "Rengar", skin: 30 }, // Sentinel
+    art: { id: "Rengar" },
+    champions: ["Rengar", "DrMundo", "Sylas"],
     honours: [
       { art: "rank1", title: "Rank 1 NA", note: "December 2026" },
       { art: "rank1", title: "Rank 1 Korea", note: "November 2025" },
-      { art: "rank1", title: "Rank 1 EU", note: "Former" },
+      { art: "rank1", title: "Rank 1 EUW", note: "June 2025" },
     ],
   },
   Agurin: {
     group: "stream",
     about: "Streams solo queue and jungles for CGN Esports in the Prime League.",
-    art: { id: "Khazix", skin: 69 }, // Lunar Guardian
+    art: { id: "Khazix" },
     honours: [
       { art: "rank1", title: "Rank 1 Korea", note: "2023" },
       { art: "rank1", title: "Rank 1 EU", note: "More than once" },
