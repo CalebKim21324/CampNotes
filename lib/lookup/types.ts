@@ -5,6 +5,8 @@ import type { Region, RiotId } from "@/lib/lookup/id"
 export interface Player {
   id: RiotId
   region: Region
+  /** Riot's number for their profile icon. */
+  icon?: number
   /** Solo queue this season, or null for someone who isn't ranked. */
   rank: { tier: string; division: string | null; lp: number; wins: number; losses: number } | null
   /** When it was last fetched, as a full ISO time. */

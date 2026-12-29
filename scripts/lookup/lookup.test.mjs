@@ -81,6 +81,7 @@ test("Caleb's own page is made from his reviewed games", () =>
     assert.deepEqual(player.games.map((g) => g.id), ["NA1_5", "NA1_4", "NA1_3", "NA1_2", "NA1_1"])
     assert.deepEqual(player.habits, { games: 5, better: HABITS.habits.better, good: [] })
     assert.equal(player.champions.length, 3)
+    assert.ok(player.icon > 0, "his profile icon")
     assert.deepEqual((await lookUp("na", { name: "KLOVE", tag: "caleb" })).player, player, "capitals don't matter")
     assert.equal((await lookUpGame("na", caleb, "NA1_3")).champion, "MonkeyKing")
     for (const id of ["NA1_9", "../profile", "NA1_3.json", ""]) assert.equal(await lookUpGame("na", caleb, id), null, id)

@@ -25,6 +25,7 @@ export async function getCaleb(): Promise<Player | null> {
   return {
     id: ID,
     region: REGION,
+    icon: owner.profileIcon,
     rank: owner.rank,
     updated: owner.updated,
     games,

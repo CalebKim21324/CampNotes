@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
@@ -7,11 +8,12 @@ import { championOf } from "@/components/review/format"
 import { lesson, Total } from "@/components/review/game-card"
 import Matchup from "@/components/review/matchup"
 import ResultTag from "@/components/review/result"
+import { profileIconUrl } from "@/lib/champions"
 import { playerPath, riotIdText } from "@/lib/lookup/id"
 import type { Player } from "@/lib/lookup/types"
 
 /** Caleb's page in short, as the example of what a lookup gives: who it is, and the last games with what to learn from each. */
-export default function Preview({ player: { id, region, rank, champions, games } }: { player: Player }) {
+export default function Preview({ player: { id, region, icon, rank, champions, games } }: { player: Player }) {
   return (
     <Link
       href={playerPath(region, id)}
@@ -21,11 +23,14 @@ export default function Preview({ player: { id, region, rank, champions, games }
         <SplashArt id={champions[0].id} sizes="(min-width: 768px) 520px, 100vw" position="50% 25%" eager />
         <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
         <span className="relative flex items-center gap-3 p-5 text-white">
-          {rank && <RankEmblem tier={rank.tier} alt="" className="-my-2 w-14" />}
+          {icon !== undefined && (
+            <Image src={profileIconUrl(icon)} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-xl border border-white/20" />
+          )}
           <span className="leading-snug">
             <span className="block font-display text-xl font-semibold tracking-tight">{riotIdText(id)}</span>
             {rank && (
-              <span className="block text-sm text-white/75">
+              <span className="mt-0.5 flex items-center gap-1.5 text-sm text-white/80">
+                <RankEmblem tier={rank.tier} alt="" className="-my-2 w-7" />
                 {rankName(rank.tier)}
                 {rank.division && ` ${rank.division}`}, {rank.lp} LP
               </span>
