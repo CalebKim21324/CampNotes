@@ -13,8 +13,34 @@ export const SPAWNS = { drake: { first: 300, next: 300 }, grubs: { first: 480 },
 const RESPAWN = [10, 10, 12, 12, 14, 16, 20, 25, 28, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5]
 const KIND = { DRAGON: "drake", HORDE: "grubs", RIFTHERALD: "herald", BARON_NASHOR: "baron" }
 
-/** Champion names as Riot's match data spells them. */
-export function readFor(game, id) {
+/** Is it up, or how long until it spawns? Null once it's gone for good. `objectives` are the ones taken in the game. */
+export function untilSpawn(objectives, kind, t) {
+  const { first, next } = SPAWNS[kind]
+  const taken = objectives.filter((o) => o.kind === kind && o.t <= t)
+  const last = taken.at(-1)
+  if (kind === "grubs") return t > SPAWNS.herald.first - 15 || taken.length >= 3 ? null : Math.max(0, first - t)
+  if (kind === "herald") return last || t > SPAWNS.baron.first - 15 ? null : Math.max(0, first - t)
+  return Math.max(0, (last && next ? last.t + next : first) - t)
+}
+
+/** The game as it stood at `stop` seconds, with nothing that came later and no final score. */
+function cut(game, stop) {
+  const kept = game.frames.filter((f) => f.t <= stop * 1000)
+  // A minute's events are saved with the frame that ends it, so the last few seconds are in the next one.
+  const events = [...kept, game.frames[kept.length]].flatMap((f) => f?.e ?? []).filter((e) => e.timestamp <= stop * 1000)
+  const last = kept.at(-1)
+  const frames = [...kept.slice(0, -1), { ...last, e: events.filter((e) => e.timestamp > (kept.at(-2)?.t ?? -1)) }]
+  const kills = events.filter((e) => e.type === "CHAMPION_KILL")
+  const score = (id) => ({ win: null, kills: kills.filter((k) => k.killerId === id).length, deaths: kills.filter((k) => k.victimId === id).length, assists: kills.filter((k) => k.assistingParticipantIds?.includes(id)).length })
+  return { ...game, duration: stop, end: null, teams: null, frames, participants: game.participants.map((p) => ({ ...p, ...score(p.participantId) })) }
+}
+
+/**
+ * Champion names as Riot's match data spells them. With `stop`, the game is read as if it had only been played up to that
+ * second, and `now` is the state of the map there.
+ */
+export function readFor(whole, id, stop = null) {
+  const game = stop === null ? whole : cut(whole, stop)
   const me = game.participants.find((p) => p.participantId === id)
   const team = me.teamId
   const by = Object.fromEntries(game.participants.map((p) => [p.participantId, p]))
@@ -78,14 +104,7 @@ export function readFor(game, id) {
   const objectives = events
     .filter((e) => e.type === "ELITE_MONSTER_KILL" && KIND[e.monsterType])
     .map((e) => ({ t: e.t, kind: KIND[e.monsterType], sub: e.monsterSubType, ours: e.killerTeamId === team, me: e.killerId === id || !!e.assistingParticipantIds?.includes(id) }))
-  /** Is it up, or how long until it spawns? Null once it's gone for good. */
-  function spawn(kind, t) {
-    const { first, next } = SPAWNS[kind]
-    const last = objectives.filter((o) => o.kind === kind && o.t <= t).at(-1)
-    if (kind === "grubs") return t > SPAWNS.herald.first - 15 || objectives.filter((o) => o.kind === kind && o.t <= t).length >= 3 ? null : Math.max(0, first - t)
-    if (kind === "herald") return last || t > SPAWNS.baron.first - 15 ? null : Math.max(0, first - t)
-    return Math.max(0, (last && next ? last.t + next : first) - t)
-  }
+  const spawn = (kind, t) => untilSpawn(objectives, kind, t)
 
   function context(t, latest = t + 8) {
     const spot = position(foe.participantId, t, latest)
@@ -212,6 +231,7 @@ export function readFor(game, id) {
     const pushed = frames[m + 1].p[id][F.lane] - frames[m].p[id][F.lane]
     minutes.push({
       m, camps: +camps.toFixed(1), at: place(spot, team), half: z.half,
+      foeAt: deadAt(foe.participantId, b) ? "dead" : place(position(foe.participantId, b), team),
       invading: z.kind === "jungle" && z.team !== team,
       quiet: camps < 1 && pushed < 4 && !busy && !shopping,
     })
@@ -226,6 +246,7 @@ export function readFor(game, id) {
     champion: me.championName, foe: foe.championName, kda: [me.kills, me.deaths, me.assists],
     comps: { ours: comp(game, team), theirs: comp(game, team === 100 ? 200 : 100) },
     clear, resets, fights: involvedFights, missed, minutes, invades,
+    ...(stop !== null && { now: context(stop, stop) }),
     objectives: objectives.map((o) => ({ ...o, t: Math.round(o.t), context: context(Math.max(0, o.t - 15)) })),
     curve: frames.map((f, i) => ({ m: i, level: f.p[id][F.level], cs: f.p[id][F.jungle], gold: f.p[id][F.gold], held: f.p[id][F.held], foeCs: f.p[foe.participantId][F.jungle], foeGold: f.p[foe.participantId][F.gold], foeLevel: f.p[foe.participantId][F.level] })),
     /** Our team's gold lead at each minute. */

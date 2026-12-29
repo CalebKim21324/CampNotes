@@ -24,14 +24,20 @@ const state = (c) =>
 const deaths = (f) => f.order.map((k) => `${clock(k.t)} ${k.ours ? (k.who === "ME" ? "I DIED" : `we lost ${k.who}`) : `${k.who} killed${k.helped ? " (by me or with my help)" : " (by teammates, not me)"}`}`).join(", ")
 const then = (a) => [...a.got.map((x) => `we took ${x.what} at ${clock(x.t)}`), ...a.theirs.map((x) => `they took ${x}`), a.plates && `${a.plates} plates`, a.camps && `${a.camps} camps`].filter(Boolean).join(", ") || "nothing"
 
-export function digest(r) {
+/** Where both junglers were at each minute up to 14:00. Clears and pathing hardly show in the log without it. */
+const path14 = (r) =>
+  r.minutes.filter((m) => m.m < 14).map((m) => `${clock(m.m * 60 + 60)} me ${m.at} (${Math.round(m.camps)} ${Math.round(m.camps) === 1 ? "camp" : "camps"} that minute), them ${m.foeAt}`).join(" > ")
+
+/** `minutes` adds where both junglers were each minute. `since` leaves out rows from before it. */
+export function digest(r, { minutes = false, since = 0 } = {}) {
   const c = r.clear
   const why = (kind, play) => reasons(kind, play, r).map((x) => x.text).join("; ")
   const lines = [
-    `# ${r.id}: ${r.champion} vs ${r.foe} jungle, ${r.win ? "WON" : "LOST"} in ${clock(r.duration)}, ${r.kda.join("/")}, ${r.team === 100 ? "blue" : "red"} side`,
+    `# ${r.id}: ${r.champion} vs ${r.foe} jungle, ${r.win === null ? `still being played at ${clock(r.duration)}` : `${r.win ? "WON" : "LOST"} in ${clock(r.duration)}`}, ${r.kda.join("/")}, ${r.team === 100 ? "blue" : "red"} side`,
     `Ours: ${Object.entries(r.comps.ours).map(([k, v]) => `${v} (${k.toLowerCase()})`).join(", ")}`,
     `Theirs: ${Object.entries(r.comps.theirs).map(([k, v]) => `${v} (${k.toLowerCase()})`).join(", ")}`,
-    `Clear: at each minute from 1:00: ${c.route.join(" > ")}. Level 4 at ${c.level4 ? clock(c.level4) : "?"}, level 6 at ${c.level6 ? clock(c.level6) : "?"} (theirs ${c.foeLevel6 ? clock(c.foeLevel6) : "?"}). Jungle CS 3:30 ${c.cs[210]}, 5:30 ${c.cs[330]} (theirs ${c.foeCs[330]}), 10:00 ${c.cs[600]} (theirs ${c.foeCs[600]}), 14:00 ${c.cs[840]} (theirs ${c.foeCs[840]}).`,
+    `Clear: at each minute from 1:00: ${c.route.join(" > ")}. Level 4 at ${c.level4 ? clock(c.level4) : "?"}, level 6 at ${c.level6 ? clock(c.level6) : "?"} (theirs ${c.foeLevel6 ? clock(c.foeLevel6) : "?"}). Jungle CS 3:30 ${c.cs[210] ?? "?"}, 5:30 ${c.cs[330] ?? "?"} (theirs ${c.foeCs[330] ?? "?"}), 10:00 ${c.cs[600] ?? "?"} (theirs ${c.foeCs[600] ?? "?"}), 14:00 ${c.cs[840] ?? "?"} (theirs ${c.foeCs[840] ?? "?"}).`,
+    ...(minutes ? [`Minute by minute: ${path14(r)}`] : []),
   ]
   const rows = [
     ...r.resets.map((x) => [x.t, `RESET with ${x.held}g after ${clock(x.since)} out and ${x.camps} camps${x.died ? " (after dying)" : ""}${Object.keys(x.next).length ? `; ${Object.keys(x.next).join(", ")} up or about to spawn` : ""}`]),
@@ -40,7 +46,8 @@ export function digest(r) {
     ...r.invades.map((v) => [v.t, `IN THEIR JUNGLE (${v.at}), about ${v.camps} camps that minute${v.died ? ", DIED there" : ""}. ${state(v.context)}. Around it: ${why("invade", v) || "nothing special"}`]),
     ...r.missed.map((m) => [m.t, `(fight without me at ${m.where}: ${deaths(m)}; I was at ${m.me}, taking ${m.camps} camps)`]),
     ...r.minutes.filter((m) => m.quiet).map((m) => [m.m * 60, `(quiet minute: no camp, fight, objective or shop; at ${m.at})`]),
-  ].sort((a, b) => a[0] - b[0])
+    ...(r.now ? [[r.duration, `NOW: I'm at ${r.now.me.at}. ${state(r.now)}`]] : []),
+  ].filter(([t]) => t >= since).sort((a, b) => a[0] - b[0])
   return [...lines, ...rows.map(([t, text]) => `${clock(t)} ${text}`)].join("\n")
 }
 
