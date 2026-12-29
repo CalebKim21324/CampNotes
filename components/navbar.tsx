@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Menu, Search, X } from "lucide-react"
@@ -60,10 +60,6 @@ function PhoneMenu({ links, current }: { links: NavLink[]; current: (href: strin
 
 export default function Navbar({ links }: { links: NavLink[] }) {
   const pathname = usePathname()
-  const [key, setKey] = useState("Ctrl K")
-  useEffect(() => {
-    if (/Mac|iPhone|iPad/.test(navigator.userAgent)) setKey("⌘K")
-  }, [])
   const current = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
 
   return (
@@ -97,10 +93,9 @@ export default function Navbar({ links }: { links: NavLink[] }) {
           type="button"
           onClick={openSearch}
           aria-label="Search champions"
-          className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 max-md:ml-auto"
+          className={cn(square, "max-md:ml-auto")}
         >
-          <Search className="h-4 w-4" />
-          <kbd className="hidden font-sans text-xs lg:inline">{key}</kbd>
+          <Search aria-hidden className="h-4 w-4" />
         </button>
         <span className="max-md:hidden">
           <ThemeToggle />

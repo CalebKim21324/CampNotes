@@ -4,7 +4,7 @@ import path from "node:path"
 import { classColors, classLabel, weaponShapes } from "@/components/class-tag"
 import { rankName } from "@/components/rank-emblem"
 import type { Archetype } from "@/lib/archetypes"
-import { owner } from "@/lib/owner"
+import { owner, peak } from "@/lib/owner"
 
 /*
  * Shared parts of the share cards (opengraph-image.tsx files): fonts, colors, the logo and the class badge.
@@ -43,17 +43,16 @@ function asset(file: string) {
 /** The Summoner's Rift map from the homepage, 640 square (public/rift.webp as a JPEG: next/og can't read WebP). */
 export const riftMap = asset("rift.jpg").src
 
-/** Caleb's rank emblem, his Riot ID and rank, as on the site's author line. Nothing while he is unranked. */
+/** Caleb's Riot ID with the highest rank he's reached, as on the site's author line. */
 export function Author({ size = 1 }: { size?: number }) {
-  if (!owner.rank) return <div style={{ display: "flex" }} />
-  const emblem = asset(`ranks/${owner.rank.tier.toLowerCase()}.png`)
+  const emblem = asset(`ranks/${peak.tier.toLowerCase()}.png`)
   const tall = 58 * size
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * size }}>
       <img src={emblem.src} height={tall} width={(tall * emblem.width) / emblem.height} />
       <div style={{ display: "flex", flexDirection: "column", fontFamily: "Manrope" }}>
         <div style={{ fontSize: 26 * size, fontWeight: 600, color: DARK.ink, lineHeight: 1.15 }}>{owner.riotId}</div>
-        <div style={{ fontSize: 21 * size, color: DARK.gray, marginTop: 4 * size }}>{`${rankName(owner.rank.tier)} jungler, ${owner.region}`}</div>
+        <div style={{ fontSize: 21 * size, color: DARK.gray, marginTop: 4 * size }}>{`Peak ${rankName(peak.tier)} ${peak.lp} LP, ${owner.region}`}</div>
       </div>
     </div>
   )

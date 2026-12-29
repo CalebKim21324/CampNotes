@@ -8,13 +8,13 @@ import { championSlug, getChampion, itemUrl, loadingUrl, portraitUrl, profileIco
 import { pets } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
-import { climbedOn, FAVORITE, masteryOf, OPGG_URL, owner, PORTFOLIO_URL } from "@/lib/owner"
+import { climbedOn, FAVORITE, masteryOf, OPGG_URL, owner, peak, PORTFOLIO_URL } from "@/lib/owner"
 import { soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = pageMeta(
   "About me",
-  "I'm Caleb, a Master jungler on NA. Why I built Camp Notes, and who it's for.",
+  "I'm Caleb, a peak Master jungler on NA. Why I built Camp Notes, and who it's for.",
 )
 
 /*
@@ -32,7 +32,7 @@ const CLIMB = [
   { tier: "GOLD", when: "2022", height: 128, tint: 0.18 },
   { tier: "EMERALD", when: "2023 to 2024", note: "Two years on the plateau", height: 172, tint: 0.26, wide: true },
   { tier: "DIAMOND", when: "2025", height: 216, tint: 0.36 },
-  { tier: "MASTER", when: "2025 to now", note: `Peak ${owner.peakLp} LP`, height: 264, goal: true },
+  { tier: "MASTER", when: "2025", note: `Peak ${peak.lp} LP`, height: 264, goal: true },
 ]
 
 const button = "press inline-flex h-12 items-center rounded-lg px-7 text-sm font-medium"
@@ -86,9 +86,8 @@ function LoadingCard({ className }: { className?: string }) {
   )
 }
 
-/** The facts that back the page up, like a player profile. Rank and peak only: no current LP. */
+/** The facts that back the page up, like a player profile. The peak and not the current rank: see `peak`. */
 function Profile({ className }: { className?: string }) {
-  const rank = owner.rank
   const rows: [string, React.ReactNode][] = [
     [
       "Riot ID",
@@ -101,21 +100,15 @@ function Profile({ className }: { className?: string }) {
         </a>
       </span>,
     ],
-    ...(rank
-      ? ([
-          [
-            "Rank",
-            <span key="rank" className="inline-flex items-center gap-1.5">
-              <RankEmblem tier={rank.tier} alt="" className="-my-2 w-8" />
-              {rankName(rank.tier)}
-              {rank.division && ` ${rank.division}`}
-            </span>,
-          ],
-        ] as [string, React.ReactNode][])
-      : []),
-    ["Peak", `${owner.peakLp} LP`],
+    [
+      "Peak rank",
+      <span key="rank" className="inline-flex items-center gap-1.5">
+        <RankEmblem tier={peak.tier} alt="" className="-my-2 w-8" />
+        {rankName(peak.tier)}, {peak.lp} LP
+      </span>,
+    ],
     ["Server", owner.region === "NA" ? "North America" : owner.region],
-    ["Role", "Jungle only"],
+    ["Role", "Jungle (main), top (secondary)"],
     [
       "Portfolio",
       <a key="site" href={PORTFOLIO_URL} className={link}>
@@ -128,7 +121,7 @@ function Profile({ className }: { className?: string }) {
         {rows.map(([term, value]) => (
           <div key={term} className="flex min-h-11 items-center justify-between gap-4 py-2">
             <dt className="text-gray-500">{term}</dt>
-            <dd className="text-right font-medium text-gray-900">{value}</dd>
+            <dd className="flex justify-end text-right font-medium text-gray-900">{value}</dd>
           </div>
         ))}
     </dl>
@@ -311,7 +304,7 @@ export default function AboutPage() {
         <div className="space-y-20 sm:space-y-28">
           <Section
             title="Bronze to Master"
-            intro="I started ranked in 2022 and played only jungle, mostly Wukong. Gold came the same year, then two years stuck in Emerald. Diamond and Master both came in 2025, and now I'm focused on holding Master."
+            intro="I started ranked in 2022 and played jungle, mostly Wukong. Gold came the same year, then two years stuck in Emerald. Diamond and Master both came in 2025."
             wide={
               <>
                 <Stairs />

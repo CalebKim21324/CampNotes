@@ -9,7 +9,7 @@ import { FAVORITE } from "@/lib/owner"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
-export const alt = "About Caleb, the Master jungler behind Camp Notes"
+export const alt = "About Caleb, the peak Master jungler behind Camp Notes"
 
 // The Master loading-screen border (public/frames/master.png, 440 x 748) that frames the skin, as on the page.
 const frame = `data:image/png;base64,${readFileSync(path.join(process.cwd(), "public/frames/master.png")).toString("base64")}`

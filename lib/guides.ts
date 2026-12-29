@@ -82,7 +82,7 @@ const written: Record<string, Written> = {
 /** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
 const drafts: Record<string, Written> = {}
 
-const caleb = { name: owner.riotId, rank: "Master jungler" }
+const caleb = { name: owner.riotId, rank: "peak Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
   ids.map((championId) => {
     const draft = SHOW_DRAFTS && championId in drafts

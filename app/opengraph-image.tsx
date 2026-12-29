@@ -87,7 +87,7 @@ export default function Image() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 88, lineHeight: 1, letterSpacing: "-0.035em" }}>Camp Notes</div>
             <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24 }}>
-              Jungle tier lists built on real games, and guides to the champions I play at Master.
+              Jungle tier lists built on real games, and champion guides from a jungler who climbed to Master.
             </div>
           </div>
           <Author />

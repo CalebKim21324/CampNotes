@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/meta"
 
 export const metadata: Metadata = pageMeta(
   "Champion guides",
-  "Guides to the champions I play at Master: first clear, builds, matchups and teamfights.",
+  "Guides to the champions I play, from a peak Master jungler: first clear, builds, matchups and teamfights.",
 )
 
 export default function GuidesPage() {

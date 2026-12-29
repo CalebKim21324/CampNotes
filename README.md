@@ -1,6 +1,6 @@
 # Camp Notes
 
-Jungle tier lists built on real games, and in-depth champion guides by a Master jungler.
+Jungle tier lists built on real games, and in-depth champion guides by a peak Master jungler.
 
 Built with Next.js, TypeScript and Tailwind CSS.
 

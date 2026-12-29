@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = championBySlug((await params).slug)
   const hook = c && getGuide(c.id) && glance(getGuide(c.id)!).hook
   // The guide's hook, plain: "A level 6 champion: farm to your ultimate, then win the fights. …"
-  return pageMeta(`${c?.name} jungle guide`, hook ? hook.replaceAll("**", "") : `How I play ${c?.name} jungle at Master.`)
+  return pageMeta(`${c?.name} jungle guide`, hook ? hook.replaceAll("**", "") : `How I play ${c?.name} jungle, from a peak Master jungler.`)
 }
 
 export default async function GuidePage({ params }: Props) {

@@ -20,7 +20,7 @@ const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
-const description = "Jungle tier lists built on real games, and guides to the champions I play at Master."
+const description = "Jungle tier lists built on real games, and champion guides from a jungler who climbed to Master."
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.

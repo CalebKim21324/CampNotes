@@ -17,12 +17,35 @@ import { PageTransition } from "@/components/motion"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
 import { pageMeta } from "@/lib/meta"
+import { players } from "@/lib/players"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = pageMeta(
   "Jungle fundamentals",
   "The first six minutes, from your pet and a buff or raptor start to 1,000 Smite by 5:30, then reading the map: tracking, ganking, invading, recalling and trading.",
 )
+
+const clid = players.find((p) => p.name === "Clid")
+
+/** Where the page's advice comes from, in Caleb's words. */
+function LearnedFrom() {
+  return (
+    <p className="mt-5 max-w-2xl leading-relaxed text-gray-600">
+      Learned by playing a lot, and by watching a lot of Challenger junglers,{" "}
+      {clid ? (
+        <a
+          href={clid.channel}
+          className="font-medium text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-brushink hover:decoration-brush"
+        >
+          Clid
+        </a>
+      ) : (
+        "Clid"
+      )}{" "}
+      most of all.
+    </p>
+  )
+}
 
 /** The title of one part of the page and what it covers, with its sections below. */
 function Part({
@@ -97,6 +120,7 @@ export default function FundamentalsPage() {
             What to get right every game, whichever champion you play.
           </p>
           <AuthorLine className="mt-6" />
+          <LearnedFrom />
           <Contents parts={parts} />
         </header>
 
