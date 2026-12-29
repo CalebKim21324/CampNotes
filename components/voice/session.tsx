@@ -355,5 +355,13 @@ export function useVoiceSession(data: VoiceData) {
       setLines((l) => addLine(l, asked))
       send(current.current, asked)
     },
+    /** Back to an empty page. The next question starts from nothing. */
+    clear() {
+      close()
+      passedOn.current = undefined
+      setLines([])
+      setDraft("")
+      setState({ phase: "idle" })
+    },
   }
 }

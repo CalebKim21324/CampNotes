@@ -1,12 +1,16 @@
 import type { Metadata } from "next"
 import Link from "next/link"
+import { notFound } from "next/navigation"
 
 import { PageTransition } from "@/components/motion"
 import Ask from "@/components/voice/ask"
+import type { Suggestion } from "@/components/voice/suggestions"
+import { SHOW_UNRELEASED } from "@/lib/drafts"
 import { pageMeta } from "@/lib/meta"
+import { soloq } from "@/lib/soloq"
 import { voiceData } from "@/lib/voice/data"
 
-/** Not public yet: nothing on the site links here, and search engines are asked to leave it out. */
+/** Not public yet (see SHOW_UNRELEASED), so search engines are asked to leave it out too. */
 export const metadata: Metadata = {
   ...pageMeta("Ask Camp Notes", "Ask about a champion, a build or how to jungle, and get an answer from Camp Notes' own pages.", {
     siteCard: true,
@@ -14,36 +18,34 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
+/** One of each kind of question it can answer: the tier list, a guide, a build and the fundamentals. */
+const suggestions: Suggestion[] = [
+  { question: "Who are the best junglers right now?", champion: soloq?.champions[0]?.id },
+  { question: "How do I first clear on Wukong?", champion: "MonkeyKing" },
+  { question: "What do I build on Lee Sin?", champion: "LeeSin" },
+  { question: "When should I invade?", art: { src: "/monsters/raptors.webp", position: "55% 45%" } },
+]
+
 export default function AskPage() {
+  if (!SHOW_UNRELEASED) notFound()
   return (
     <PageTransition>
-      <div className="max-w-2xl">
-        <h1 className="text-[2rem] sm:text-[2.5rem]">Ask Camp Notes</h1>
-        <p className="mt-4 text-base leading-relaxed text-gray-600">
-          Ask about a champion, a build or how to jungle. An AI answers from Camp Notes&apos; tier list, builds, guides and
-          fundamentals, and links the pages it used.
-        </p>
-        {voiceData ? (
-          <>
-            <p className="mt-3 text-sm leading-relaxed text-gray-500">
-              Your questions go to ElevenLabs, which runs the AI. Stats are from patch {voiceData.patch}, {voiceData.region},{" "}
-              {voiceData.rank}.
-            </p>
-            <Ask data={voiceData} />
-          </>
-        ) : (
-          <div className="mt-10">
-            <h2 className="text-2xl">There&apos;s no solo queue data yet</h2>
-            <p className="mt-3 leading-relaxed text-gray-600">Answers start from it, so there&apos;s nothing to ask about until it&apos;s in.</p>
-            <Link
-              href="/tierlist/pro"
-              className="press mt-6 inline-flex h-10 items-center rounded-lg border px-5 text-sm font-medium text-gray-900 hover:bg-gray-100"
-            >
-              See pro play
-            </Link>
-          </div>
-        )}
-      </div>
+      {voiceData ? (
+        <Ask data={voiceData} suggestions={suggestions} />
+      ) : (
+        <div className="mx-auto max-w-[44rem]">
+          <h1 className="text-[2rem] sm:text-[2.5rem]">Ask Camp Notes</h1>
+          <p className="mt-3 leading-relaxed text-gray-600">
+            Answers start from the solo queue tier list, and there&apos;s no data for it yet.
+          </p>
+          <Link
+            href="/tierlist/pro"
+            className="press mt-6 inline-flex h-10 items-center rounded-lg border px-5 text-sm font-medium text-gray-900 hover:bg-gray-100"
+          >
+            See pro play
+          </Link>
+        </div>
+      )}
     </PageTransition>
   )
 }

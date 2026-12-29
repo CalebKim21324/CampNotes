@@ -5,10 +5,11 @@ import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
 import Logo from "@/components/logo"
-import Navbar from "@/components/navbar"
+import Navbar, { type NavLink } from "@/components/navbar"
 import Search, { type SearchEntry } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
 import { portraitUrl } from "@/lib/champions"
+import { SHOW_UNRELEASED } from "@/lib/drafts"
 import { getGuide } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
@@ -40,9 +41,23 @@ export const viewport: Viewport = {
   ],
 }
 
+/** The top bar. Phones only have room for three of these, and find every page in the menu. */
+const nav: NavLink[] = [
+  { href: "/tierlist", label: "Tier list", phone: true },
+  { href: "/fundamentals", label: "Fundamentals", phone: !SHOW_UNRELEASED },
+  { href: "/guides", label: "Guides", phone: true },
+  ...(SHOW_UNRELEASED
+    ? [
+        { href: "/players", label: "Players" },
+        { href: "/ask", label: "Ask", phone: true },
+      ]
+    : []),
+  { href: "/about", label: "About" },
+]
+
 const footerLink = "underline underline-offset-2 hover:text-gray-900"
 
-/** Every page in one place. Phones have no room for About in the top bar, so this is where they find it. */
+/** Every page in one place. */
 const footerNav = [
   {
     title: "Tier lists",
@@ -53,6 +68,12 @@ const footerNav = [
     links: [
       { href: "/guides", label: "Champion guides" },
       { href: "/fundamentals", label: "Fundamentals" },
+      ...(SHOW_UNRELEASED
+        ? [
+            { href: "/players", label: "Player lookup" },
+            { href: "/ask", label: "Ask Camp Notes" },
+          ]
+        : []),
     ],
   },
   {
@@ -83,7 +104,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Navbar />
+          <Navbar links={nav} />
           <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
           <footer className="border-t bg-paper/60">
             <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-14">

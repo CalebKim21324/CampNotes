@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 
-import { cn } from "@/lib/utils"
+import Logo from "@/components/logo"
+import Portrait from "@/components/portrait"
+import { championBySlug } from "@/lib/champions"
 import type { Source } from "@/lib/voice/types"
 
 export interface Line {
@@ -73,39 +74,45 @@ function sourcesOf(turn: Line[]) {
   return [...pages.filter((page) => first.includes(page) || more.includes(page)), ...all.filter((source) => !source.href)]
 }
 
+const chip = "inline-flex h-9 max-w-full items-center gap-2 rounded-lg border pr-2.5 text-sm text-gray-600"
+
 /** Where an answer came from. Pages open in a new tab, since leaving this one would end the conversation. */
 function Sources({ turn }: { turn: Line[] }) {
   const sources = sourcesOf(turn)
   if (!sources.length) return null
   return (
-    <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-500">
-      From
-      {sources.map(({ href, label }) =>
-        href ? (
-          <Link key={href} href={href} target="_blank" prefetch={false} className="underline underline-offset-2 hover:text-gray-900">
-            {label}
-            <ArrowUpRight aria-hidden className="mb-0.5 ml-0.5 inline h-3.5 w-3.5" />
-            <span className="sr-only"> (opens in a new tab)</span>
-          </Link>
-        ) : (
-          <span key={label}>{label}</span>
-        ),
-      )}
-    </p>
+    <ul aria-label="Where this came from" className="mt-4 flex flex-wrap gap-2">
+      {sources.map(({ href, label }) => {
+        const champion = championBySlug(href?.match(/^\/(?:champions|guides)\/([^#/]+)/)?.[1] ?? "")
+        return (
+          <li key={href ?? label} className="min-w-0">
+            {href ? (
+              <Link href={href} target="_blank" prefetch={false} className={`press group ${chip} pl-1.5 hover:bg-gray-100 hover:text-gray-900`}>
+                {champion ? (
+                  <Portrait id={champion.id} size={24} />
+                ) : (
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brush/15">
+                    <Logo className="h-4 w-4 text-brushink" />
+                  </span>
+                )}
+                <span className="truncate">{label}</span>
+                <ArrowUpRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </Link>
+            ) : (
+              <span className={`${chip} pl-2.5`}>{label}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
-/** Where the top of something lands when the page scrolls it into view (scroll-padding-top in globals.css). */
-const TOP = 96
-
-/** On a short screen the card can be taller than the room there is, and then it's the end of it that counts. */
-const fits = (card: HTMLElement) => card.offsetHeight <= window.innerHeight - TOP
-
-/** Whether all of the card is on screen, give or take a line. */
-function inView(card: HTMLElement) {
-  const { top, bottom } = card.getBoundingClientRect()
-  return bottom < window.innerHeight + 40 && (fits(card) ? top > TOP - 40 : bottom > TOP)
-}
+/** The site's mark, in the margin beside what it says where there is one. */
+const Mark = ({ className }: { className?: string }) => (
+  <Logo className={`h-5 w-5 shrink-0 text-brush lg:absolute lg:-left-9 lg:top-1 ${className ?? ""}`} />
+)
 
 /** Both sides of the conversation, newest at the bottom. */
 export default function Transcript({
@@ -119,49 +126,9 @@ export default function Transcript({
   /** Read new lines to screen readers. Off while the agent speaks its answers, or they'd be heard twice. */
   announce: boolean
 }) {
-  const box = useRef<HTMLDivElement>(null)
-  /** Whether new lines scroll the transcript, and whether they also scroll the page. */
-  const follows = useRef({ box: true, page: true })
   let note = ""
-
-  // Scrolling away from the newest line stops following it, and scrolling back starts again. The page and the transcript
-  // are told apart, so a transcript that's off screen still keeps up.
-  useEffect(() => {
-    const onScroll = () => {
-      const card = box.current?.parentElement
-      if (card) follows.current.page = inView(card)
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    return () => window.removeEventListener("scroll", onScroll)
-  }, [])
-
-  // Keeps the newest line on screen, and the text field under it. Typing a question or starting a new conversation always
-  // brings them back.
-  useLayoutEffect(() => {
-    const el = box.current
-    const last = lines.at(-1)
-    if (!el) return
-    if (last?.typed || last?.who === "note") follows.current = { box: true, page: true }
-    if (!follows.current.box) return
-    el.scrollTop = el.scrollHeight
-    // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
-    const card = el.parentElement
-    if (!card || !follows.current.page) return
-    card.scrollIntoView({ block: fits(card) ? "nearest" : "end", behavior: "instant" })
-  }, [lines, waiting])
-
   return (
-    <div
-      ref={box}
-      role="log"
-      aria-label="Transcript"
-      aria-live={announce ? "polite" : "off"}
-      tabIndex={0}
-      onScroll={({ currentTarget: el }) => {
-        follows.current.box = el.scrollHeight - el.scrollTop - el.clientHeight < 40
-      }}
-      className="space-y-5 overflow-y-auto overscroll-contain rounded-t-xl border-b px-5 py-6 [scrollbar-width:thin] sm:px-8"
-    >
+    <div role="log" aria-label="Conversation" aria-live={announce ? "polite" : "off"} className="space-y-8">
       {turns(lines).map((turn, i) => {
         if (turn[0].who === "note") {
           // Said once, unless it's different this time. A line on its own is enough to show where a conversation starts.
@@ -170,18 +137,29 @@ export default function Transcript({
           return same ? (
             <hr key={i} />
           ) : (
-            <p key={i} className="border-t pt-5 text-sm text-gray-500">
+            <p key={i} className="border-t pt-3 text-[13px] text-gray-500">
               {note}
             </p>
           )
         }
+        if (turn[0].who === "you") {
+          return (
+            <div key={i} className="turn-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-gray-100 px-4 py-2.5 text-gray-900">
+              <span className="sr-only">You: </span>
+              {turn.map((line, j) => (
+                <p key={j} className="whitespace-pre-line break-words leading-relaxed [&+p]:mt-2">
+                  {line.text}
+                </p>
+              ))}
+            </div>
+          )
+        }
         return (
-          <div key={i}>
-            <p className={cn("text-sm font-medium", turn[0].who === "agent" ? "text-brushink" : "text-gray-500")}>
-              {turn[0].who === "agent" ? "Camp Notes" : "You"}
-            </p>
+          <div key={i} className="turn-in relative">
+            <Mark className="max-lg:hidden" />
+            <span className="sr-only">Camp Notes: </span>
             {turn.map((line, j) => (
-              <p key={j} className="mt-1 break-words leading-relaxed text-gray-900">
+              <p key={j} className="break-words leading-[1.7] text-gray-900 [&+p]:mt-3">
                 {line.text}
               </p>
             ))}
@@ -190,7 +168,8 @@ export default function Transcript({
         )
       })}
       {waiting && (
-        <p aria-hidden className="text-sm text-gray-500 motion-safe:animate-pulse">
+        <p aria-hidden className="turn-in relative flex items-center gap-2.5 leading-[1.7] text-gray-500">
+          <Mark className="motion-safe:animate-pulse" />
           Looking it up
         </p>
       )}

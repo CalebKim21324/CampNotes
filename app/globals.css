@@ -232,6 +232,30 @@ mark.hl {
   scale: 0.97;
 }
 
+/* A line in a conversation, as it's said. */
+.turn-in {
+  animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The phone menu opens from the bar above it. Browsers without @starting-style just show it. */
+.site-menu {
+  transition:
+    opacity 0.16s ease-out,
+    translate 0.16s ease-out,
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+.site-menu:not(:popover-open) {
+  opacity: 0;
+  translate: 0 -6px;
+}
+@starting-style {
+  .site-menu:popover-open {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+
 /* The homepage hero settles in once, on load. */
 .settle {
   animation: settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) both;
@@ -350,8 +374,12 @@ mark.hl {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .settle {
+  .settle,
+  .turn-in {
     animation: none;
+  }
+  .site-menu {
+    transition: none;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),

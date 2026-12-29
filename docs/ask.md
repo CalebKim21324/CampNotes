@@ -1,6 +1,6 @@
 # Ask Camp Notes
 
-A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. Talking works too, as the second choice. It isn't linked from the site, is set to noindex, and hasn't been deployed.
+A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. Talking works too, with the microphone in the same field. It isn't on the live site: there the page answers 404 and nothing links to it (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, it's in the top bar.
 
 It grew out of the voice prototype in [voice-agent.md](voice-agent.md), which only knew the tier list. The two have separate agents.
 
@@ -22,6 +22,7 @@ It grew out of the voice prototype in [voice-agent.md](voice-agent.md), which on
 - **It's grounded, not trained.** The model is a standard one (`claude-haiku-5-5`). It isn't taught anything about the game: each answer is looked up when it's asked.
 - **Typed sessions end by themselves** after about 95 seconds. The next question starts another, which is told the last question and answer, so "And his runes?" still makes sense.
 - **If no answer comes in 20 seconds,** it says so and puts the question back in the field.
+- **New chat** clears the page and what the next question is told.
 
 ## Test results
 
@@ -65,7 +66,7 @@ The three answers that were really wrong in the second run were fixed and asked 
 
 1. Put `ELEVENLABS_API_KEY` in `.env.local`, which git ignores.
 2. `pnpm voice:push` creates or updates the agent and adds `ELEVENLABS_ASK_AGENT_ID` there.
-3. `pnpm build`, then `pnpm start`, and open http://localhost:3000/ask.
+3. `pnpm dev`, and open http://localhost:3000/ask. A production build only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
 
 `pnpm voice:test` checks the tools, the scorer and the runner offline. `pnpm voice:eval --label <name>` asks the live agent all 20 questions, for about 680 credits.
 
@@ -73,3 +74,4 @@ The three answers that were really wrong in the second run were fixed and asked 
 
 1. A real rate limit on the session route.
 2. A line about ElevenLabs on the privacy page.
+3. Take `SHOW_UNRELEASED` off its page and links.
