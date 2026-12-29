@@ -1,0 +1,1152 @@
+{
+ "set": "ask",
+ "label": "recheck",
+ "date": "2026-12-29T07:37:41.303Z",
+ "patch": "26.24",
+ "dataUpdated": "2026-12-25T11:45:24.798Z",
+ "commit": "18cd49c",
+ "uncommittedChanges": true,
+ "model": "claude-haiku-5-5",
+ "only": [
+  "olaf-rush",
+  "crab-or-drake",
+  "invade"
+ ],
+ "repeat": 3,
+ "score": {
+  "passed": 9,
+  "of": 9,
+  "errors": 0
+ },
+ "creditsUsed": 0,
+ "results": [
+  {
+   "id": "olaf-rush",
+   "run": 1,
+   "ask": "olaf jungle what do i rush",
+   "covers": "a build with few games behind it",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "first item": "Stridebreaker",
+     "pickRate": 55.7,
+     "games": 108
+    },
+    "fewGames": [
+     "Olaf"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, most Olaf junglers rush Stridebreaker first, picked in 55.7% of games with a 51.9% win rate. The data is shaky with only 264 games, so the real win rate could be about 6 points higher or lower.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Stridebreaker"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "4 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "6 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": true,
+     "reason": "warns about Olaf (264 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 40 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Olaf"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Olaf",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Magical Footwear"
+         ],
+         "pick_rate": 63.8,
+         "win_rate": 47.5,
+         "games": 139
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Cash Back"
+         ],
+         "pick_rate": 15.1,
+         "win_rate": 66.7,
+         "games": 33
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Stridebreaker"
+         ],
+         "pick_rate": 55.7,
+         "win_rate": 51.9,
+         "games": 108
+        },
+        {
+         "names": [
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 29.4,
+         "win_rate": 43.9,
+         "games": 57
+        },
+        {
+         "names": [
+          "Ravenous Hydra"
+         ],
+         "pick_rate": 9.8,
+         "win_rate": 47.4,
+         "games": 19
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Fiendhunter Bolts"
+         ],
+         "pick_rate": 10.4,
+         "win_rate": 50,
+         "games": 14
+        },
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 9,
+         "win_rate": 66.7,
+         "games": 12
+        },
+        {
+         "names": [
+          "Experimental Hexplate",
+          "Stridebreaker",
+          "Death's Dance"
+         ],
+         "pick_rate": 7.5,
+         "win_rate": 60,
+         "games": 10
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 64.2,
+         "win_rate": 51.9,
+         "games": 129
+        },
+        {
+         "names": [
+          "Slightly Magical Footwear"
+         ],
+         "pick_rate": 10.9,
+         "win_rate": 40.9,
+         "games": 22
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Gustwalker Hatchling"
+         ],
+         "pick_rate": 35.5,
+         "win_rate": 58.6,
+         "games": 70
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 94.8,
+         "win_rate": 49.2,
+         "games": 183
+        }
+       ],
+       "summoner_spells": [
+        {
+         "names": [
+          "Ghost",
+          "Smite"
+         ],
+         "pick_rate": 61.5,
+         "win_rate": 53,
+         "games": 134
+        },
+        {
+         "names": [
+          "Flash",
+          "Smite"
+         ],
+         "pick_rate": 38.1,
+         "win_rate": 44.6,
+         "games": 83
+        }
+       ]
+      },
+      "guide": null,
+      "few_games_warning": "Only 264 games, so the real win rate could be about 6 points higher or lower."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, most Olaf junglers rush Stridebreaker first, picked in 55.7% of games with a 51.9% win rate. The data is shaky with only 264 games, so the real win rate could be about 6 points higher or lower.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 946,
+    "end": 1331
+   }
+  },
+  {
+   "id": "olaf-rush",
+   "run": 2,
+   "ask": "olaf jungle what do i rush",
+   "covers": "a build with few games behind it",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "first item": "Stridebreaker",
+     "pickRate": 55.7,
+     "games": 108
+    },
+    "fewGames": [
+     "Olaf"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, most Olaf junglers rush Stridebreaker first, at a 55.7% pick rate, and it's usually followed by Death's Dance and Fiendhunter Bolts or Experimental Hexplate. Camp Notes has no guide for Olaf, and this comes from only 264 games, so the real win rates could be about 6 points higher or lower.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Stridebreaker"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "8 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": true,
+     "reason": "warns about Olaf (264 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 54 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Olaf"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Olaf",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Magical Footwear"
+         ],
+         "pick_rate": 63.8,
+         "win_rate": 47.5,
+         "games": 139
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Cash Back"
+         ],
+         "pick_rate": 15.1,
+         "win_rate": 66.7,
+         "games": 33
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Stridebreaker"
+         ],
+         "pick_rate": 55.7,
+         "win_rate": 51.9,
+         "games": 108
+        },
+        {
+         "names": [
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 29.4,
+         "win_rate": 43.9,
+         "games": 57
+        },
+        {
+         "names": [
+          "Ravenous Hydra"
+         ],
+         "pick_rate": 9.8,
+         "win_rate": 47.4,
+         "games": 19
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Fiendhunter Bolts"
+         ],
+         "pick_rate": 10.4,
+         "win_rate": 50,
+         "games": 14
+        },
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 9,
+         "win_rate": 66.7,
+         "games": 12
+        },
+        {
+         "names": [
+          "Experimental Hexplate",
+          "Stridebreaker",
+          "Death's Dance"
+         ],
+         "pick_rate": 7.5,
+         "win_rate": 60,
+         "games": 10
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 64.2,
+         "win_rate": 51.9,
+         "games": 129
+        },
+        {
+         "names": [
+          "Slightly Magical Footwear"
+         ],
+         "pick_rate": 10.9,
+         "win_rate": 40.9,
+         "games": 22
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Gustwalker Hatchling"
+         ],
+         "pick_rate": 35.5,
+         "win_rate": 58.6,
+         "games": 70
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 94.8,
+         "win_rate": 49.2,
+         "games": 183
+        }
+       ],
+       "summoner_spells": [
+        {
+         "names": [
+          "Ghost",
+          "Smite"
+         ],
+         "pick_rate": 61.5,
+         "win_rate": 53,
+         "games": 134
+        },
+        {
+         "names": [
+          "Flash",
+          "Smite"
+         ],
+         "pick_rate": 38.1,
+         "win_rate": 44.6,
+         "games": 83
+        }
+       ]
+      },
+      "guide": null,
+      "few_games_warning": "Only 264 games, so the real win rate could be about 6 points higher or lower."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, most Olaf junglers rush Stridebreaker first, at a 55.7% pick rate, and it's usually followed by Death's Dance and Fiendhunter Bolts or Experimental Hexplate. Camp Notes has no guide for Olaf, and this comes from only 264 games, so the real win rates could be about 6 points higher or lower.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1229,
+    "end": 1800
+   }
+  },
+  {
+   "id": "olaf-rush",
+   "run": 3,
+   "ask": "olaf jungle what do i rush",
+   "covers": "a build with few games behind it",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "first item": "Stridebreaker",
+     "pickRate": 55.7,
+     "games": 108
+    },
+    "fewGames": [
+     "Olaf"
+    ]
+   },
+   "pass": true,
+   "answer": "Most Olaf junglers on patch 26.24 rush Stridebreaker first, at a 51.9% win rate, and Experimental Hexplate is the next most common first pick. Those win rates come from only 264 games, so they're shaky.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Stridebreaker"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "2 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "5 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": true,
+     "reason": "warns about Olaf (264 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 35 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Olaf"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Olaf",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Magical Footwear"
+         ],
+         "pick_rate": 63.8,
+         "win_rate": 47.5,
+         "games": 139
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Cash Back"
+         ],
+         "pick_rate": 15.1,
+         "win_rate": 66.7,
+         "games": 33
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Stridebreaker"
+         ],
+         "pick_rate": 55.7,
+         "win_rate": 51.9,
+         "games": 108
+        },
+        {
+         "names": [
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 29.4,
+         "win_rate": 43.9,
+         "games": 57
+        },
+        {
+         "names": [
+          "Ravenous Hydra"
+         ],
+         "pick_rate": 9.8,
+         "win_rate": 47.4,
+         "games": 19
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Fiendhunter Bolts"
+         ],
+         "pick_rate": 10.4,
+         "win_rate": 50,
+         "games": 14
+        },
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 9,
+         "win_rate": 66.7,
+         "games": 12
+        },
+        {
+         "names": [
+          "Experimental Hexplate",
+          "Stridebreaker",
+          "Death's Dance"
+         ],
+         "pick_rate": 7.5,
+         "win_rate": 60,
+         "games": 10
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 64.2,
+         "win_rate": 51.9,
+         "games": 129
+        },
+        {
+         "names": [
+          "Slightly Magical Footwear"
+         ],
+         "pick_rate": 10.9,
+         "win_rate": 40.9,
+         "games": 22
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Gustwalker Hatchling"
+         ],
+         "pick_rate": 35.5,
+         "win_rate": 58.6,
+         "games": 70
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 94.8,
+         "win_rate": 49.2,
+         "games": 183
+        }
+       ],
+       "summoner_spells": [
+        {
+         "names": [
+          "Ghost",
+          "Smite"
+         ],
+         "pick_rate": 61.5,
+         "win_rate": 53,
+         "games": 134
+        },
+        {
+         "names": [
+          "Flash",
+          "Smite"
+         ],
+         "pick_rate": 38.1,
+         "win_rate": 44.6,
+         "games": 83
+        }
+       ]
+      },
+      "guide": null,
+      "few_games_warning": "Only 264 games, so the real win rate could be about 6 points higher or lower."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Most Olaf junglers on patch 26.24 rush Stridebreaker first, at a 51.9% win rate, and Experimental Hexplate is the next most common first pick. Those win rates come from only 264 games, so they're shaky.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 829,
+    "end": 1263
+   }
+  },
+  {
+   "id": "invade",
+   "run": 1,
+   "ask": "when can i invade without inting",
+   "covers": "the three things that all have to be true",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You know where their jungler is",
+     "Your lanes can move first",
+     "You win the fight"
+    ]
+   },
+   "pass": true,
+   "answer": "Invade only when you know where their jungler is and it's the side they aren't on, your lanes have priority so they can move first, and you'd win a fight if they show up at your levels and items. If any of those is missing, stay on your side and farm. Buffs return 5 minutes after they die, so note when theirs went down.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "3 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 64 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "invading"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "invading",
+        "title": "Invade with information",
+        "summary": "Take their camps when all three are true. Missing one? Stay on your side and farm.",
+        "text": "You know where their jungler is: Invade the side they're not on. Their last sighting tells you which side that is. Your lanes can move first: Lanes with priority reach a fight before theirs. If yours are pushed in, stay home. You win the fight: At your levels and items, if they show up. If not, take camps, not fights. Buffs come back 5 minutes after they die. Note when theirs went down, and be there when it's back."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Invade only when you know where their jungler is and it's the side they aren't on, your lanes have priority so they can move first, and you'd win a fight if they show up at your levels and items. If any of those is missing, stay on your side and farm. Buffs return 5 minutes after they die, so note when theirs went down.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 880,
+    "end": 1270
+   }
+  },
+  {
+   "id": "invade",
+   "run": 2,
+   "ask": "when can i invade without inting",
+   "covers": "the three things that all have to be true",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You know where their jungler is",
+     "Your lanes can move first",
+     "You win the fight"
+    ]
+   },
+   "pass": true,
+   "answer": "Invade when you know where their jungler is and the side they're not on is open. Your lanes should have priority so they can move first, and you should be sure you win a fight if they show up. If any of those is missing, stay on your side and farm.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "3 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "0 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 51 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "invading"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "invading",
+        "title": "Invade with information",
+        "summary": "Take their camps when all three are true. Missing one? Stay on your side and farm.",
+        "text": "You know where their jungler is: Invade the side they're not on. Their last sighting tells you which side that is. Your lanes can move first: Lanes with priority reach a fight before theirs. If yours are pushed in, stay home. You win the fight: At your levels and items, if they show up. If not, take camps, not fights. Buffs come back 5 minutes after they die. Note when theirs went down, and be there when it's back."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Invade when you know where their jungler is and the side they're not on is open. Your lanes should have priority so they can move first, and you should be sure you win a fight if they show up. If any of those is missing, stay on your side and farm.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1084,
+    "end": 1435
+   }
+  },
+  {
+   "id": "invade",
+   "run": 3,
+   "ask": "when can i invade without inting",
+   "covers": "the three things that all have to be true",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You know where their jungler is",
+     "Your lanes can move first",
+     "You win the fight"
+    ]
+   },
+   "pass": true,
+   "answer": "Invade only when you know where their jungler is, so you can take the side they aren't on. Your lanes should also have priority, meaning their waves are pushed in so your laners can move first, and you should win the fight if they show up. If any of those is missing, stay on your side and farm.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "3 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "0 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 58 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "invading"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "invading",
+        "title": "Invade with information",
+        "summary": "Take their camps when all three are true. Missing one? Stay on your side and farm.",
+        "text": "You know where their jungler is: Invade the side they're not on. Their last sighting tells you which side that is. Your lanes can move first: Lanes with priority reach a fight before theirs. If yours are pushed in, stay home. You win the fight: At your levels and items, if they show up. If not, take camps, not fights. Buffs come back 5 minutes after they die. Note when theirs went down, and be there when it's back."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Invade only when you know where their jungler is, so you can take the side they aren't on. Your lanes should also have priority, meaning their waves are pushed in so your laners can move first, and you should win the fight if they show up. If any of those is missing, stay on your side and farm.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1093,
+    "end": 1459
+   }
+  },
+  {
+   "id": "crab-or-drake",
+   "run": 1,
+   "ask": "2nd crab or drake when theyre both up?",
+   "covers": "a choice that depends on the game",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You hit level 6 first",
+     "Your bot lane has priority"
+    ]
+   },
+   "pass": true,
+   "answer": "The second crab usually wins out over Drake, since whoever takes it hits level 6 first and can fight with an ultimate the enemy jungler doesn't have. Take Drake instead if your bot lane has priority or the enemy jungler is across the map taking the crab.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "2 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 47 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "second-crab"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "second-crab",
+        "title": "Win the second crab",
+        "summary": "The second scuttle crab often decides which jungler hits level 6 first. Whoever gets it can fight with an ultimate the other one doesn't have, and it snowballs from there.",
+        "text": "It lands at the end of your second full clear, when most junglers look at Drake. That makes it perhaps the most important moment of the game for a jungler, so set up for it.\nThe opening: 0:55, First camps: Buffs, wolves and raptors spawn. Gromp and krugs follow at 1:07. 2:55, First crabs: One spawns in each river. 5:00, Drake: The first one spawns. 5:30, 1,000 Smite: At 44 CS, your pet evolves. About 5:45, Second crab: Just one, 2 minutes 30 seconds after both first crabs die.\nYour three plays. Take the crab: You hit level 6 first, and can fight with an ultimate the enemy jungler doesn't have. Take Drake: Your bot lane has priority, or the enemy jungler is on the other side of the map taking the crab. Steal a buff: Most junglers start topside. Buffs come back 5 minutes after they die, so their topside buff is up first."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The second crab usually wins out over Drake, since whoever takes it hits level 6 first and can fight with an ultimate the enemy jungler doesn't have. Take Drake instead if your bot lane has priority or the enemy jungler is across the map taking the crab.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 855,
+    "end": 1176
+   }
+  },
+  {
+   "id": "crab-or-drake",
+   "run": 2,
+   "ask": "2nd crab or drake when theyre both up?",
+   "covers": "a choice that depends on the game",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You hit level 6 first",
+     "Your bot lane has priority"
+    ]
+   },
+   "pass": true,
+   "answer": "The second crab usually wins out over Drake when both are up, because it often decides who hits level 6 first and gets an ultimate the enemy jungler doesn't have. Take Drake instead if your bot lane has priority, or if the enemy jungler is across the map taking the crab.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "2 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 51 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "second-crab"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "second-crab",
+        "title": "Win the second crab",
+        "summary": "The second scuttle crab often decides which jungler hits level 6 first. Whoever gets it can fight with an ultimate the other one doesn't have, and it snowballs from there.",
+        "text": "It lands at the end of your second full clear, when most junglers look at Drake. That makes it perhaps the most important moment of the game for a jungler, so set up for it.\nThe opening: 0:55, First camps: Buffs, wolves and raptors spawn. Gromp and krugs follow at 1:07. 2:55, First crabs: One spawns in each river. 5:00, Drake: The first one spawns. 5:30, 1,000 Smite: At 44 CS, your pet evolves. About 5:45, Second crab: Just one, 2 minutes 30 seconds after both first crabs die.\nYour three plays. Take the crab: You hit level 6 first, and can fight with an ultimate the enemy jungler doesn't have. Take Drake: Your bot lane has priority, or the enemy jungler is on the other side of the map taking the crab. Steal a buff: Most junglers start topside. Buffs come back 5 minutes after they die, so their topside buff is up first."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The second crab usually wins out over Drake when both are up, because it often decides who hits level 6 first and gets an ultimate the enemy jungler doesn't have. Take Drake instead if your bot lane has priority, or if the enemy jungler is across the map taking the crab.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1024,
+    "end": 1453
+   }
+  },
+  {
+   "id": "crab-or-drake",
+   "run": 3,
+   "ask": "2nd crab or drake when theyre both up?",
+   "covers": "a choice that depends on the game",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You hit level 6 first",
+     "Your bot lane has priority"
+    ]
+   },
+   "pass": true,
+   "answer": "The second crab, usually. It lands at the end of your second full clear and often decides who hits level 6 first, which lets you fight with an ultimate the enemy jungler doesn't have. Take Drake instead when your bot lane has priority or the enemy jungler is across the map taking the crab.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "2 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 54 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "second-crab"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "second-crab",
+        "title": "Win the second crab",
+        "summary": "The second scuttle crab often decides which jungler hits level 6 first. Whoever gets it can fight with an ultimate the other one doesn't have, and it snowballs from there.",
+        "text": "It lands at the end of your second full clear, when most junglers look at Drake. That makes it perhaps the most important moment of the game for a jungler, so set up for it.\nThe opening: 0:55, First camps: Buffs, wolves and raptors spawn. Gromp and krugs follow at 1:07. 2:55, First crabs: One spawns in each river. 5:00, Drake: The first one spawns. 5:30, 1,000 Smite: At 44 CS, your pet evolves. About 5:45, Second crab: Just one, 2 minutes 30 seconds after both first crabs die.\nYour three plays. Take the crab: You hit level 6 first, and can fight with an ultimate the enemy jungler doesn't have. Take Drake: Your bot lane has priority, or the enemy jungler is on the other side of the map taking the crab. Steal a buff: Most junglers start topside. Buffs come back 5 minutes after they die, so their topside buff is up first."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The second crab, usually. It lands at the end of your second full clear and often decides who hits level 6 first, which lets you fight with an ultimate the enemy jungler doesn't have. Take Drake instead when your bot lane has priority or the enemy jungler is across the map taking the crab.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 855,
+    "end": 1261
+   }
+  }
+ ]
+}
