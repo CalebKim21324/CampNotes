@@ -5,10 +5,11 @@ import { ChevronRight } from "lucide-react"
 import { AbilityTile, LevelGrid, RuneTile } from "@/components/guide-parts"
 import ItemIcon from "@/components/item-icon"
 import { Rich } from "@/components/rich"
+import Updated from "@/components/updated"
 import { getAbilities, getDdragon, shardOf, type Ddragon, type Named } from "@/lib/ddragon"
 import type { Key } from "@/lib/guide-data"
 import { getSoloqBuild, parseRunes, type BuildKind, type Choice } from "@/lib/soloq-builds"
-import { soloq } from "@/lib/soloq"
+import { SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
 
 const Arrow = () => <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-gray-400" />
@@ -155,9 +156,12 @@ export default async function SoloqBuild({ championId, name }: { championId: str
   }
 
   return (
-    <section className="mt-16">
-      <h2 className="text-2xl">Solo queue build</h2>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-gray-500">
+    <section>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 className="text-2xl">Solo queue build</h2>
+        <Updated at={soloq.updated} every={SOLOQ_REFRESH} />
+      </div>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
         What {soloq.rank} players run on {name} on patch {soloq.patch}, from {games.toLocaleString("en-US")} games. Starting
         items, skill order and core builds come from the games read in full, so they rest on fewer.
       </p>
@@ -214,6 +218,9 @@ function Panel({
   )
 }
 
+/** Games drop out on phones and on tablets, where two panels share a row: the icons need the room. */
+const ROOMY = "max-sm:hidden md:max-lg:hidden"
+
 /** Options as rows of icons, with pick rate, WR and games lined up in columns. The most picked one leads. */
 function Choices({
   label,
@@ -232,7 +239,7 @@ function Choices({
         <span className="flex-1 font-medium text-gray-900">{label}</span>
         <span className="w-12 text-right">Pick</span>
         <span className="w-12 text-right">WR</span>
-        <span className="w-11 text-right max-sm:hidden">Games</span>
+        <span className={cn("w-11 text-right", ROOMY)}>Games</span>
       </div>
       <ul className="divide-y">
         {options.map((c, i) => (
@@ -242,7 +249,7 @@ function Choices({
               {c.pick.toFixed(1)}%
             </span>
             <span className="w-12 text-right text-sm tabular-nums text-gray-900">{c.winRate.toFixed(1)}%</span>
-            <span className="w-11 text-right text-xs tabular-nums text-gray-500 max-sm:hidden">{c.games.toLocaleString("en-US")}</span>
+            <span className={cn("w-11 text-right text-xs tabular-nums text-gray-500", ROOMY)}>{c.games.toLocaleString("en-US")}</span>
           </li>
         ))}
       </ul>

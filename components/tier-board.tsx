@@ -9,6 +9,7 @@ import ItemIcon from "@/components/item-icon"
 import Logo from "@/components/logo"
 import Portrait from "@/components/portrait"
 import Segmented from "@/components/segmented"
+import { switchFit } from "@/components/tier-queue"
 import { KINDS, type Archetype } from "@/lib/archetypes"
 import { TIERS, type Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
@@ -44,7 +45,8 @@ const kindKey = (a: Archetype) => `${a.kind}${a.damage ?? ""}`
 // Portraits shrink down the tiers, so the board reads at a glance.
 const SIZES: Record<Tier, number> = { S: 104, A: 84, B: 76, C: 68, D: 62 }
 
-export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; decimals: number }) {
+/** The tier list with its switches. `queue` is the solo queue or pro play switch, which leads them. */
+export default function TierBoard({ slices, decimals, queue }: { slices: BoardSlice[]; decimals: number; queue: React.ReactNode }) {
   const [key, setKey] = useState(slices[0].key)
   const [view, setView] = useState<"tiers" | "table">("tiers")
   // The class key doubles as the filter: one badge per class and damage type on this list.
@@ -56,11 +58,14 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
   )
 
   return (
-    <div className="mt-8">
-      <div className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+    <div className="mt-6 sm:mt-8">
+      {/* Phones keep the queue and the view on the first row; the games included come under them. */}
+      <div className="flex flex-wrap gap-2 sm:gap-3">
+        {queue}
         {slices.length > 1 && (
           <Segmented
             label="Games included"
+            className={cn(switchFit, "max-md:order-last")}
             value={key}
             onChange={(k) => {
               setKey(k)
@@ -71,6 +76,7 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
         )}
         <Segmented
           label="View"
+          className={cn(switchFit, "sm:ml-auto")}
           value={view}
           onChange={setView}
           options={[
@@ -81,9 +87,30 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
       </div>
       <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-500">
         {slice.caption}
-        {view === "tiers" && " The green border shows how often a champion is picked or banned."}
+        {view === "tiers" && slice.champions.some((c) => c.hasGuide) && (
+          <>
+            {" "}
+            <span className="whitespace-nowrap">
+              A <GuideMark className="inline-flex h-4 w-4 rounded-[3px] align-text-bottom" label="leaf" /> marks
+            </span>{" "}
+            a champion with a guide.
+          </>
+        )}
       </p>
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-3">
+      {/* Each badge can be tapped 40px tall: the space between the rows belongs to them. */}
+      <div className="-mx-1.5 mt-2 flex flex-wrap items-center">
+        {/* "Clear" takes the place of "Filter", so nothing moves when a class is picked. */}
+        <span className="grid items-center text-sm [&>*]:[grid-area:1/1]">
+          <span className={cn("px-1.5 text-gray-500", only && "invisible")}>Filter</span>
+          <button
+            type="button"
+            onClick={() => setOnly(null)}
+            aria-label="Clear filter"
+            className={cn("h-10 px-1.5 font-medium text-gray-900 underline underline-offset-4", !only && "invisible")}
+          >
+            Clear
+          </button>
+        </span>
         <ul className="contents" aria-label="Filter by class">
           {legend.map((a) => {
             const k = kindKey(a)
@@ -95,7 +122,7 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
                   aria-pressed={on}
                   onClick={() => setOnly(on ? null : k)}
                   className={cn(
-                    "press flex rounded-[3px] transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brush",
+                    "press flex h-10 items-center rounded px-1.5 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brush",
                     only && !on ? "opacity-30 hover:opacity-70" : "hover:opacity-80",
                   )}
                 >
@@ -105,13 +132,6 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
             )
           })}
         </ul>
-        {only ? (
-          <button type="button" onClick={() => setOnly(null)} className="text-xs font-medium text-gray-900 underline underline-offset-4">
-            Show all
-          </button>
-        ) : (
-          <span className="text-xs text-gray-400 max-sm:hidden">Pick a class to filter</span>
-        )}
       </div>
 
       {view === "tiers" ? (
@@ -120,6 +140,16 @@ export default function TierBoard({ slices, decimals }: { slices: BoardSlice[]; 
         <Table champions={champions} lastPatch={slice.lastPatch} />
       )}
     </div>
+  )
+}
+
+/** The leaf on champions with a guide. `label` is what screen readers hear. */
+function GuideMark({ className, label }: { className?: string; label: string }) {
+  return (
+    <span className={cn("items-center justify-center bg-brushink text-paper", className)}>
+      <Logo className="h-[62%] w-[62%]" />
+      <span className="sr-only">{label}</span>
+    </span>
   )
 }
 
@@ -150,7 +180,7 @@ function Move({ c, lastPatch }: { c: BoardChampion; lastPatch?: string }) {
 function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[]; decimals: number; lastPatch?: string }) {
   let index = 0
   return (
-    <div className="mt-8 space-y-3">
+    <div className="mt-4 space-y-3 sm:mt-5">
       {TIERS.map((tier) => {
         const row = champions.filter((c) => c.tier === tier)
         if (!row.length) return null
@@ -187,10 +217,7 @@ function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[];
                         className="absolute -bottom-1.5 -right-2.5 max-sm:[zoom:0.8]"
                       />
                       {c.hasGuide && (
-                        <span className="absolute -left-1 -top-1 flex h-6 w-6 items-center justify-center rounded border-2 border-paper bg-brushink text-paper max-sm:[zoom:0.8]">
-                          <Logo className="h-3 w-3" />
-                          <span className="sr-only">Has a guide</span>
-                        </span>
+                        <GuideMark label="Has a guide" className="absolute -left-1 -top-1 flex h-6 w-6 rounded border-2 border-paper max-sm:[zoom:0.8]" />
                       )}
                     </span>
                     <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
@@ -212,13 +239,15 @@ function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[];
 }
 
 type SortKey = "tier" | "games" | "winRate" | "pickRate" | "banRate"
-const columns: { key: SortKey; label: string }[] = [
-  { key: "tier", label: "Tier" },
-  { key: "winRate", label: "Win rate" },
+/** Phones show the champion and the columns with a `phone` label, so the table fits without scrolling sideways. */
+const columns: { key: SortKey; label: string; phone?: string }[] = [
+  { key: "tier", label: "Tier", phone: "Tier" },
+  { key: "winRate", label: "Win rate", phone: "WR" },
   { key: "games", label: "Games" },
-  { key: "pickRate", label: "Picked" },
+  { key: "pickRate", label: "Picked", phone: "Picked" },
   { key: "banRate", label: "Banned" },
 ]
+const cell = "px-1.5 md:px-3"
 
 function Table({ champions, lastPatch }: { champions: BoardChampion[]; lastPatch?: string }) {
   // Champions arrive in rating order, which is also tier order.
@@ -231,11 +260,11 @@ function Table({ champions, lastPatch }: { champions: BoardChampion[]; lastPatch
   const hasItems = champions.some((c) => c.items)
 
   return (
-    <div className="mt-8 overflow-x-auto rounded-xl border bg-paper/70 px-4 pb-2 backdrop-blur-[2px] sm:px-8">
-      <table className={cn("w-full text-sm tabular-nums", hasItems ? "min-w-[680px]" : "min-w-[560px]")}>
+    <div className="mt-4 overflow-x-auto rounded-xl border bg-paper/70 px-3 pb-2 backdrop-blur-[2px] sm:mt-5 sm:px-8">
+      <table className="w-full text-sm tabular-nums">
         <thead>
           <tr className="border-b text-left text-gray-500">
-            <th scope="col" className="py-4 pr-4 font-normal">
+            <th scope="col" className="py-4 pr-1.5 font-normal md:pr-4">
               Champion
             </th>
             {columns.map((col) => {
@@ -246,24 +275,25 @@ function Table({ champions, lastPatch }: { champions: BoardChampion[]; lastPatch
                   key={col.key}
                   scope="col"
                   aria-sort={active ? (sort.desc ? "descending" : "ascending") : undefined}
-                  className="px-3 py-4 font-normal"
+                  className={cn(cell, "py-4 font-normal", !col.phone && "max-md:hidden")}
                 >
                   <button
                     type="button"
                     onClick={() => setSort({ key: col.key, desc: active ? !sort.desc : true })}
                     className={cn(
-                      "inline-flex items-center gap-1 hover:text-gray-900",
+                      "relative inline-flex items-center gap-0.5 text-left before:absolute before:-inset-x-1.5 before:-inset-y-2.5 hover:text-gray-900",
                       active && "font-medium text-gray-900",
                     )}
                   >
-                    {col.label}
-                    <Arrow className={cn("h-3.5 w-3.5", !active && "invisible")} />
+                    <span className="max-md:hidden">{col.label}</span>
+                    <span className="md:hidden">{col.phone}</span>
+                    <Arrow className={cn("h-3 w-3 shrink-0 md:h-3.5 md:w-3.5", !active && "invisible max-md:hidden")} />
                   </button>
                 </th>
               )
             })}
             {hasItems && (
-              <th scope="col" className="py-4 pl-3 font-normal">
+              <th scope="col" className="py-4 pl-3 font-normal max-lg:hidden">
                 Most built
               </th>
             )}
@@ -272,35 +302,38 @@ function Table({ champions, lastPatch }: { champions: BoardChampion[]; lastPatch
         <tbody className="divide-y">
           {rows.map((c) => (
             <tr key={c.id}>
-              <td className="py-3 pr-4">
+              <td className="py-3 pr-1.5 md:pr-4">
                 <Link
                   href={`/champions/${c.slug}`}
-                  className="group flex items-center gap-3 font-medium text-gray-900 underline-offset-4 hover:underline"
+                  className="group flex items-center gap-2 font-medium text-gray-900 underline-offset-4 hover:underline md:gap-3"
                 >
-                  <Portrait id={c.id} size={40} />
-                  {c.name}
-                  <ClassTag archetype={c.archetype} height={18} />
+                  <Portrait id={c.id} size={40} className="max-md:[zoom:0.9]" />
+                  <span className="flex items-center gap-3 max-md:flex-col max-md:items-start max-md:gap-1.5 max-md:leading-tight">
+                    {c.name}
+                    <ClassTag archetype={c.archetype} height={18} className="max-md:[zoom:0.8]" />
+                  </span>
                 </Link>
               </td>
               <td
                 className={cn(
-                  "px-3 font-display text-base font-semibold",
+                  cell,
+                  "font-display text-base font-semibold",
                   c.tier === "S" ? "text-brushink" : "text-gray-900",
                 )}
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-1 md:gap-2">
                   {c.tier}
                   <span className="font-sans">
                     <Move c={c} lastPatch={lastPatch} />
                   </span>
                 </span>
               </td>
-              <td className="px-3">{c.winRate.toFixed(1)}%</td>
-              <td className="px-3">{c.games.toLocaleString("en-US")}</td>
-              <td className="px-3">{c.pickRate.toFixed(1)}%</td>
-              <td className="px-3">{c.banRate.toFixed(1)}%</td>
+              <td className={cell}>{c.winRate.toFixed(1)}%</td>
+              <td className={cn(cell, "max-md:hidden")}>{c.games.toLocaleString("en-US")}</td>
+              <td className={cell}>{c.pickRate.toFixed(1)}%</td>
+              <td className={cn(cell, "max-md:hidden")}>{c.banRate.toFixed(1)}%</td>
               {hasItems && (
-                <td className="pl-3">
+                <td className="pl-3 max-lg:hidden">
                   <span className="flex gap-1.5">
                     {c.items?.map((i) => (
                       <ItemIcon key={i.id} id={i.id} name={i.name} />

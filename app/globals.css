@@ -156,16 +156,16 @@ body {
   }
 }
 
-/* ---- S tier panels: one is open at a time, the first by default ---- */
+/* ---- S tier panels: on wide screens one is open at a time, the first by default ---- */
 .capsule {
   flex: 1 1 0;
   transition: flex-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.capsule-more {
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
+  .capsule-more {
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
   .capsules:not(:hover, :focus-within) > .capsule:first-child,
   .capsule:hover,
   .capsules:not(:hover) > .capsule:focus-within {

@@ -6,9 +6,9 @@ import { TIERS, type Tier } from "@/lib/tiers"
 
 /**
  * How often new solo queue games reach the site. The data workflow starts a run every 6 hours and pushes what it has
- * counted every 80 minutes, so about four updates in each 6 hours, never more than about 2 hours apart.
+ * counted every 80 minutes. GitHub often starts a run late, so the last update before the next one can be 4 hours old.
  */
-export const SOLOQ_REFRESH = "1–2 hours"
+export const SOLOQ_REFRESH = "few hours"
 
 interface RawStats {
   id: string

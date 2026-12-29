@@ -8,13 +8,12 @@ import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
 import SoloqBuild from "@/components/soloq-build"
-import Updated from "@/components/updated"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
 import { getSlice, recentGames } from "@/lib/pro"
 import { roster } from "@/lib/roster"
-import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
+import { getSoloq, soloq } from "@/lib/soloq"
 import type { Tier } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
 
@@ -41,11 +40,20 @@ export default async function ChampionPage({ params }: Props) {
   if (!pro && !solo) notFound()
   const games = recentGames(c.id)
   const guide = getGuide(c.id)
+  const atWorlds = worlds.champions.find((s) => s.id === c.id)
 
-  // Each row's name on two lines, so the table fits a phone without squeezing it into four.
+  // Solo queue leads. A champion pros played too little to rank gets no numbers here: a win rate from one game misleads.
+  const top =
+    solo && soloq
+      ? { line: `${solo.tier} tier in ${soloq.region} solo queue`, stats: solo }
+      : pro!.tier
+        ? { line: `${pro!.tier} tier in pro play ${major.label.toLowerCase()}`, stats: pro }
+        : { line: `Played in ${pro!.games} pro ${pro!.games === 1 ? "game" : "games"} ${major.label.toLowerCase()}` }
+
+  // Solo queue next to pro play. Each row's name is on two lines, so the table fits a phone without squeezing it into four.
   const rows = [
     ...(soloq ? [{ label: "Solo queue", detail: `Patch ${soloq.patch}`, stats: solo && { ...solo, kda: null } }] : []),
-    { label: "Pro play", detail: worlds.label, stats: worlds.champions.find((s) => s.id === c.id) },
+    ...(atWorlds ? [{ label: "Pro play", detail: worlds.label, stats: atWorlds }] : []),
     { label: "Pro play", detail: major.label, stats: pro },
   ]
 
@@ -53,63 +61,67 @@ export default async function ChampionPage({ params }: Props) {
     <PageTransition id={c.id}>
       <>
         <ChampionHero id={c.id} name={c.name}>
-          <p className="mt-3 text-lg text-gray-700">
-            {solo && soloq
-              ? `${solo.tier} tier in ${soloq.region} solo queue`
-              : `Picked or banned in ${Math.round(pro!.presence)}% of pro games ${major.label.toLowerCase()}`}
-          </p>
+          <p className="mt-3 text-lg text-gray-700">{top.line}</p>
+          {top.stats && <TopStats s={top.stats} />}
           {guide && (
             <Link
               href={`/guides/${championSlug(c.id)}`}
-              className="press mt-6 inline-flex h-11 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85"
+              className="press mt-7 inline-flex h-12 items-center self-start rounded-lg bg-gray-900 px-7 text-sm font-medium text-paper transition-opacity hover:opacity-85"
             >
               See the {c.name} guide
             </Link>
           )}
         </ChampionHero>
 
-        <div className="overflow-x-auto rounded-xl border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
-          <table className="w-full text-left tabular-nums sm:min-w-[600px]">
-            <thead>
-              <tr className="border-b text-sm text-gray-500">
-                {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h, i) => (
-                  <th key={h} scope="col" className={cn("py-4 pr-3 sm:pr-4 font-normal", i >= PHONE_COLUMNS && "max-sm:hidden")}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {rows.map(({ label, detail, stats }) => (
-                <tr key={`${label} ${detail}`}>
-                  <th scope="row" className="py-4 pr-3 sm:pr-4 text-sm font-medium text-gray-900">
-                    {label}
-                    <span className="block text-xs font-normal text-gray-500">{detail}</span>
-                  </th>
-                  {stats ? (
-                    <StatCells s={stats} />
-                  ) : (
-                    <td colSpan={6} className="text-sm text-gray-500">
-                      Not enough jungle games
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {soloq && <Updated at={soloq.updated} label="Solo queue updated" every={SOLOQ_REFRESH} className="mt-4" />}
-
         <SoloqBuild championId={c.id} name={c.name} />
 
         {pro && (
           <>
+            <section className="mt-16">
+              <h2 className="text-2xl">{soloq ? "Solo queue vs pro play" : "Pro play"}</h2>
+              <div className="mt-6 overflow-x-auto rounded-xl border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
+                <table className="w-full text-left tabular-nums sm:min-w-[600px]">
+                  <thead>
+                    <tr className="border-b text-sm text-gray-500">
+                      {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h, i) => (
+                        <th key={h} scope="col" className={cn("py-4 pr-3 sm:pr-4 font-normal", i >= PHONE_COLUMNS && "max-sm:hidden")}>
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {rows.map(({ label, detail, stats }) => (
+                      <tr key={`${label} ${detail}`}>
+                        <th scope="row" className="py-4 pr-3 sm:pr-4 text-sm font-medium text-gray-900">
+                          {label}
+                          <span className="block text-xs font-normal text-gray-500">{detail}</span>
+                        </th>
+                        {stats ? (
+                          <StatCells s={stats} />
+                        ) : (
+                          <td colSpan={6} className="text-sm text-gray-500">
+                            Not enough jungle games
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
             <div className="mt-16 grid gap-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
               <section>
                 <h2 className="text-2xl">Pro build</h2>
                 <p className="mt-1 text-sm text-gray-500">
                   How often each item was finished, across {pro.games} {pro.games === 1 ? "game" : "games"}.
                 </p>
+                {pro.runes.length > 0 && (
+                  <p className="mt-1 text-sm text-gray-500">
+                    Keystone: {pro.runes.map((r) => `${r.name} (${Math.round((r.games / pro.games) * 100)}%)`).join(", ")}
+                  </p>
+                )}
                 <ProBuild stats={pro} className="mt-6" />
               </section>
               <section>
@@ -124,11 +136,6 @@ export default async function ChampionPage({ params }: Props) {
                     </li>
                   ))}
                 </ul>
-                {pro.runes.length > 0 && (
-                  <p className="mt-6 text-sm text-gray-500">
-                    Keystone: {pro.runes.map((r) => `${r.name} (${Math.round((r.games / pro.games) * 100)}%)`).join(", ")}
-                  </p>
-                )}
               </section>
             </div>
 
@@ -165,8 +172,45 @@ export default async function ChampionPage({ params }: Props) {
             </section>
           </>
         )}
+
+        <nav aria-label="Where to next" className="mt-12 flex flex-wrap gap-3">
+          {guide && (
+            <Link
+              href={`/guides/${championSlug(c.id)}`}
+              className="press inline-flex h-12 items-center rounded-lg bg-gray-900 px-7 text-sm font-medium text-paper transition-opacity hover:opacity-85"
+            >
+              See the {c.name} guide
+            </Link>
+          )}
+          <Link
+            href={solo ? "/tierlist/soloq" : "/tierlist/pro"}
+            className="press inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
+          >
+            Back to the tier list
+          </Link>
+        </nav>
       </>
     </PageTransition>
+  )
+}
+
+/** The numbers behind the tier, under it in the hero. */
+function TopStats({ s }: { s: Pick<RowStats, "winRate" | "pickRate" | "banRate" | "games"> }) {
+  const stats = [
+    { label: "Win rate", value: `${s.winRate.toFixed(1)}%` },
+    { label: "Picked", value: `${s.pickRate.toFixed(1)}%` },
+    { label: "Banned", value: `${s.banRate.toFixed(1)}%` },
+    { label: "Games", value: s.games.toLocaleString("en-US") },
+  ]
+  return (
+    <dl className="mt-6 flex gap-x-7 tabular-nums sm:gap-x-10">
+      {stats.map(({ label, value }) => (
+        <div key={label}>
+          <dt className="text-sm text-gray-600">{label}</dt>
+          <dd className="mt-0.5 font-display text-xl font-semibold text-gray-900">{value}</dd>
+        </div>
+      ))}
+    </dl>
   )
 }
 
@@ -188,7 +232,7 @@ function StatCells({ s }: { s: RowStats }) {
     s.games.toLocaleString("en-US"),
     `${s.pickRate.toFixed(1)}%`,
     `${s.banRate.toFixed(1)}%`,
-    s.kda?.toFixed(1) ?? "",
+    s.kda?.toFixed(1) ?? "–",
   ]
   return (
     <>

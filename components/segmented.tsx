@@ -1,5 +1,8 @@
 import { cn } from "@/lib/utils"
 
+/** On each option of a switch: it can be tapped over the switch's full height, 42px, and not just where it's drawn. */
+export const tall = "relative before:absolute before:inset-x-0 before:-inset-y-[5px]"
+
 /** Switch between a few options. */
 export default function Segmented<T extends string>({
   label,
@@ -23,6 +26,7 @@ export default function Segmented<T extends string>({
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
           className={cn(
+            tall,
             "h-8 whitespace-nowrap rounded px-3.5 text-sm transition-colors",
             o.value === value ? "bg-gray-900 font-medium text-paper" : "text-gray-600 hover:text-gray-900",
           )}

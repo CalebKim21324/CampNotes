@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Pause, Play } from "lucide-react"
 
-import Segmented from "@/components/segmented"
+import Segmented, { tall } from "@/components/segmented"
 import routes from "@/data/rift-routes.json"
 import { championSlug, portraitUrl } from "@/lib/champions"
 import { framePath } from "@/lib/frame"
@@ -394,11 +394,14 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
                   aria-pressed={j.id === jungler.id}
                   onClick={() => setJungler(j)}
                   className={cn(
-                    "h-8 w-8 overflow-hidden rounded transition",
+                    tall,
+                    "h-8 w-8 rounded transition",
                     j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
                   )}
                 >
-                  <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+                  <span className="block overflow-hidden rounded">
+                    <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+                  </span>
                 </button>
               ))}
             </div>
