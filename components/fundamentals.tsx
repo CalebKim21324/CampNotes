@@ -223,7 +223,7 @@ function RuleHeader({ rule, n, className }: { rule: MapRule; n: number; classNam
     <div className={className}>
       <SectionNumber n={n} draft={rule.draft} />
       <h3 className="text-xl sm:text-2xl">{rule.title}</h3>
-      <p className="mt-3 max-w-2xl text-base leading-snug text-gray-700">
+      <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-700">
         <Rich text={rule.summary} />
       </p>
     </div>
@@ -320,7 +320,7 @@ function Mark({ good, danger }: { good: boolean; danger?: boolean }) {
     <span
       className={cn(
         "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
-        good ? "bg-brush text-white" : danger ? "bg-danger text-white" : "border-2 border-gray-300 text-gray-500",
+        good ? "bg-brushink text-paper" : danger ? "bg-danger text-white" : "border-2 border-gray-300 text-gray-500",
       )}
     >
       <Icon aria-hidden className="h-4 w-4" strokeWidth={good || !danger ? 3 : 2.5} />
@@ -340,7 +340,7 @@ function Route({ steps }: { steps: string[] }) {
             <span
               className={cn(
                 "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 font-display text-sm font-semibold",
-                last ? "border-brush bg-brush text-white" : "border-gray-300 bg-paper text-gray-900",
+                last ? "border-brushink bg-brushink text-paper" : "border-gray-300 bg-paper text-gray-900",
               )}
             >
               {i + 1}
@@ -794,7 +794,7 @@ function Choice({ n, label, filled, children }: { n: number; label: string; fill
         <span
           className={cn(
             "flex h-7 w-7 items-center justify-center rounded-md text-sm font-bold",
-            filled ? "bg-brush text-white" : "bg-[#e4f5c4] text-[#040c06]",
+            filled ? "bg-brushink text-paper" : "bg-[#e4f5c4] text-[#040c06]",
           )}
         >
           {n}
@@ -875,7 +875,7 @@ export function FirstCampSection({ n }: { n: number }) {
     <section id={firstCamp.id}>
       <SectionNumber n={n} draft={firstCamp.draft} />
       <h3 className="text-xl sm:text-2xl">{firstCamp.title}</h3>
-      <p className="mb-8 mt-3 max-w-2xl text-base leading-snug text-gray-700">
+      <p className="mb-8 mt-3 max-w-2xl text-base leading-relaxed text-gray-700">
         <Rich text={firstCamp.summary} />
       </p>
 

@@ -281,9 +281,8 @@ export default function AboutPage() {
     <PageTransition>
       <article>
         <header className="grid gap-10 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_250px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
-          <LoadingCard className="settle w-[200px] max-md:order-first sm:w-[220px] md:w-full [--d:60ms]" />
-          <div className="md:order-first md:self-center">
-            <h1 className="settle text-[2.5rem] leading-[1.05] tracking-tighter sm:text-5xl">About me</h1>
+          <div className="md:self-center">
+            <h1 className="settle text-[2rem] sm:text-[2.5rem]">About me</h1>
             <p className="settle mt-6 max-w-xl text-base leading-relaxed text-gray-600 [--d:90ms]">
               I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me:
               guides to the champions I play, the fundamentals that matter on any champion, and tier lists built on real
@@ -299,6 +298,7 @@ export default function AboutPage() {
             </div>
             <Profile className="settle mt-10 max-w-md [--d:200ms]" />
           </div>
+          <LoadingCard className="settle w-[200px] max-md:mx-auto sm:w-[220px] md:w-full [--d:60ms]" />
         </header>
 
         <div className="space-y-20 sm:space-y-28">

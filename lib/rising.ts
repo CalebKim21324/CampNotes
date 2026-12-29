@@ -1,4 +1,3 @@
-import { getSlice } from "@/lib/pro"
 import { soloq } from "@/lib/soloq"
 
 export interface Riser {
@@ -32,36 +31,19 @@ const NOTES: Record<string, Record<string, string>> = {
 const climb = (c: Riser) => c.to - c.from
 const rank = (all: Riser[]) => all.filter((c) => climb(c) > 0).sort((a, b) => climb(b) - climb(a))
 
-/** Junglers whose pick rate grew most: patch over patch in solo queue, or Worlds against the games before it. */
+/** Junglers whose pick rate grew most in solo queue since the last patch. Null until there's a last patch to compare with. */
 export function getRising(): Rising | null {
-  if (soloq?.lastPatch) {
-    const { patch, lastPatch, region } = soloq
-    const [star, ...others] = rank(
-      soloq.champions.flatMap((c) =>
-        c.lastPickRate ? [{ ...c, from: c.lastPickRate, to: c.pickRate, note: NOTES[patch]?.[c.id] }] : [],
-      ),
-    )
-    return star && {
-      star,
-      others: others.slice(0, 4),
-      intro: `The junglers gaining the most picks in ${region} solo queue since patch ${lastPatch}.`,
-      caption: `Pick rate on patch ${lastPatch}, then on patch ${patch}.`,
-    }
-  }
-
-  const worlds = getSlice("worlds")
-  const all = getSlice("all")
+  if (!soloq?.lastPatch) return null
+  const { patch, lastPatch, region } = soloq
   const [star, ...others] = rank(
-    worlds.champions.map((c) => {
-      const total = all.champions.find((a) => a.id === c.id)
-      const gamesBefore = (total?.games ?? c.games) - c.games
-      return { ...c, from: (gamesBefore / (all.games - worlds.games)) * 100, to: c.pickRate }
-    }),
+    soloq.champions.flatMap((c) => (c.lastPickRate ? [{ ...c, from: c.lastPickRate, to: c.pickRate, note: NOTES[patch]?.[c.id] }] : [])),
   )
-  return star && {
-    star,
-    others: others.slice(0, 4),
-    intro: "The junglers pros picked more at Worlds 2026 than in the games leading up to it.",
-    caption: "Pick rate before Worlds, then at Worlds.",
-  }
+  return star
+    ? {
+        star,
+        others: others.slice(0, 4),
+        intro: `The junglers gaining the most picks in ${region} solo queue since patch ${lastPatch}.`,
+        caption: `Pick rate on patch ${lastPatch}, then on patch ${patch}.`,
+      }
+    : null
 }

@@ -14,6 +14,7 @@ import {
 } from "@/components/fundamentals"
 import AuthorLine from "@/components/author-line"
 import { PageTransition } from "@/components/motion"
+import PageContents from "@/components/page-contents"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
 import { pageMeta } from "@/lib/meta"
@@ -76,7 +77,7 @@ function Part({
 /** Both parts and their numbered sections, linking down the page. */
 function Contents({ parts }: { parts: { id: string; title: string; entries: Entry[] }[] }) {
   return (
-    <nav aria-label="On this page" className={cn("mt-10 grid gap-x-12 gap-y-8 border-t pt-8", parts.length > 1 && "sm:grid-cols-2")}>
+    <nav id="contents" aria-label="On this page" className={cn("mt-10 grid gap-x-12 gap-y-8 border-t pt-8", parts.length > 1 && "sm:grid-cols-2")}>
       {parts.map((part) => (
         <div key={part.id}>
           <a href={`#${part.id}`} className="text-sm font-medium text-gray-500 hover:text-gray-900">
@@ -123,6 +124,7 @@ export default function FundamentalsPage() {
           <LearnedFrom />
           <Contents parts={parts} />
         </header>
+        <PageContents parts={parts.map((p) => ({ id: p.id, title: p.title, entries: p.entries.map(({ id, title }) => ({ id, title })) }))} after="contents" />
 
         <Part id="first-six-minutes" title="The first six minutes" intro="Your pet, your farm, and the fight for level 6.">
           <section id="pets">

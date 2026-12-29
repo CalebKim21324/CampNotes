@@ -2,17 +2,18 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { FundamentalsPreview } from "@/components/fundamentals"
-import GuideCards from "@/components/guide-cards"
+import { MainGuides } from "@/components/guide-cards"
 import JungleMap from "@/components/jungle-map"
+import LookupField from "@/components/lookup/field"
 import { PageTransition } from "@/components/motion"
-import OneTrickCall from "@/components/one-trick-call"
 import PlayersToWatch from "@/components/players-to-watch"
 import RisingStar from "@/components/rising-star"
 import STierRow from "@/components/s-tier-row"
 import TierGap, { type Gap } from "@/components/tier-gap"
 import Title from "@/components/title/eye"
 import Updated from "@/components/updated"
-import { guidesLine } from "@/lib/guides"
+import { SHOW_UNRELEASED } from "@/lib/drafts"
+import { guides, guidesLine } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
@@ -33,27 +34,31 @@ function biggestGaps(): Gap[] {
 }
 
 export const metadata: Metadata = {
-  ...pageMeta("Jungle tier lists and champion guides", "Jungle tier lists built on real games, and champion guides from a jungler who climbed to Master."),
+  ...pageMeta("Jungle tier lists and champion guides", "Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master."),
   title: { absolute: "Camp Notes" },
 }
 
+/** The way from a section to the page it's a taste of. */
+const more =
+  "press mt-8 inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
+
 export default function Home() {
   const pro = getSlice("worlds")
-  const top = (soloq ?? pro).champions.filter((c) => c.tier === "S").slice(0, 5)
+  const top = (soloq ?? pro).champions.filter((c) => c.tier === "S").slice(0, 6)
   const gaps = biggestGaps()
   const rising = getRising()
 
   return (
     <PageTransition>
       <div className="space-y-24 sm:space-y-36">
-        <section className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10 lg:-mr-10">
+        <section className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-10">
           <div>
             <h1>
               <span className="sr-only">Camp Notes</span>
               <Title className="w-64 sm:w-72 lg:w-[23rem]" />
             </h1>
             <p className="settle mt-8 max-w-sm text-base leading-relaxed text-gray-600 [--d:90ms]">
-              Jungle tier lists built on real games, and champion guides from a jungler who climbed to Master.
+              Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master.
             </p>
             <div className="settle mt-8 flex flex-wrap gap-3 [--d:170ms]">
               <Link
@@ -86,16 +91,9 @@ export default function Home() {
             {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3" />}
           </div>
           <STierRow champions={top} />
-        </section>
-
-        {/* Right after the tier list, in the same order as the two buttons above. */}
-        <section>
-          <h2 className="text-2xl sm:text-[1.75rem]">Guides from someone who plays them</h2>
-          <p className="mb-10 mt-3 max-w-xl text-gray-500">
-            {guidesLine()}
-          </p>
-          <GuideCards />
-          <OneTrickCall />
+          <Link href="/tierlist" className={more}>
+            See the full tier list
+          </Link>
         </section>
 
         {rising && (
@@ -108,6 +106,39 @@ export default function Home() {
           </section>
         )}
 
+        {SHOW_UNRELEASED && (
+          <section className="grid grid-cols-1 items-center gap-x-14 gap-y-8 md:grid-cols-2">
+            <div>
+              <h2 className="text-2xl sm:text-[1.75rem]">Go back over your own games</h2>
+              <p className="mt-3 max-w-md text-gray-500">
+                Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time.
+              </p>
+            </div>
+            <LookupField />
+          </section>
+        )}
+
+        {/* The guides and the fundamentals, in the order of the navbar. */}
+        <section>
+          <h2 className="text-2xl sm:text-[1.75rem]">Guides from someone who plays them</h2>
+          <p className="mb-10 mt-3 max-w-xl text-gray-500">
+            {guidesLine()}
+          </p>
+          <MainGuides />
+          <Link href="/guides" className={more}>
+            See all {guides.length} guides
+          </Link>
+        </section>
+
+        <section>
+          <h2 className="text-2xl sm:text-[1.75rem]">Jungle fundamentals</h2>
+          <p className="mb-10 mt-3 max-w-xl text-gray-500">What to get right every game, whichever champion you play.</p>
+          <FundamentalsPreview />
+          <Link href="/fundamentals" className={more}>
+            Read the fundamentals
+          </Link>
+        </section>
+
         {gaps.length > 0 && (
           <section>
             <h2 className="text-2xl sm:text-[1.75rem]">Where pros and solo queue disagree</h2>
@@ -117,18 +148,6 @@ export default function Home() {
             <TierGap gaps={gaps} />
           </section>
         )}
-
-        <section>
-          <h2 className="text-2xl sm:text-[1.75rem]">Jungle fundamentals</h2>
-          <p className="mb-10 mt-3 max-w-xl text-gray-500">What to get right every game, whichever champion you play.</p>
-          <FundamentalsPreview />
-          <Link
-            href="/fundamentals"
-            className="press mt-8 inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
-          >
-            Read the fundamentals
-          </Link>
-        </section>
 
         <section>
           <h2 className="text-2xl sm:text-[1.75rem]">Best junglers to learn from</h2>

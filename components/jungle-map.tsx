@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Pause, Play } from "lucide-react"
 
 import Segmented from "@/components/segmented"
 import routes from "@/data/rift-routes.json"
-import { portraitUrl } from "@/lib/champions"
+import { championSlug, portraitUrl } from "@/lib/champions"
 import { framePath } from "@/lib/frame"
 import { cn } from "@/lib/utils"
 
@@ -372,6 +373,17 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
 
       {!(champion && route) && (
         <figcaption className="flex flex-wrap items-center justify-center gap-3">
+          {!champion && (
+            <p className="w-full text-center text-sm text-gray-500">
+              A full first clear.{" "}
+              <Link
+                href={`/guides/${championSlug(jungler.id)}`}
+                className="text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-brushink hover:decoration-brush"
+              >
+                Read the {jungler.name} guide
+              </Link>
+            </p>
+          )}
           {!champion && (
             <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
               {JUNGLERS.map((j) => (

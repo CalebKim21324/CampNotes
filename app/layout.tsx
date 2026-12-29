@@ -6,11 +6,12 @@ import { ThemeProvider } from "next-themes"
 import "./globals.css"
 import Logo from "@/components/logo"
 import Navbar, { type NavLink } from "@/components/navbar"
-import Search, { type SearchEntry } from "@/components/search"
+import Search, { type SearchGroup } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
-import { portraitUrl } from "@/lib/champions"
+import { championSlug, getChampion, portraitUrl } from "@/lib/champions"
 import { SHOW_UNRELEASED } from "@/lib/drafts"
-import { getGuide } from "@/lib/guides"
+import { contents } from "@/lib/fundamentals"
+import { writtenGuides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
@@ -20,7 +21,7 @@ const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
-const description = "Jungle tier lists built on real games, and champion guides from a jungler who climbed to Master."
+const description = "Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master."
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.
@@ -41,15 +42,15 @@ export const viewport: Viewport = {
   ],
 }
 
-/** The top bar. Phones only have room for three of these, and find every page in the menu. */
+/** The top bar, in the order of the homepage. Phones only have room for three of these, and find every page in the menu. */
 const nav: NavLink[] = [
   { href: "/tierlist", label: "Tier list", phone: true },
-  { href: "/fundamentals", label: "Fundamentals", phone: !SHOW_UNRELEASED },
   { href: "/guides", label: "Guides", phone: true },
+  { href: "/fundamentals", label: "Fundamentals" },
   ...(SHOW_UNRELEASED
     ? [
-        { href: "/players", label: "Players" },
-        { href: "/ask", label: "Ask", phone: true },
+        { href: "/players", label: "Lookup", phone: "roomy" as const },
+        { href: "/ask", label: "Ask" },
       ]
     : []),
   { href: "/about", label: "About" },
@@ -87,13 +88,21 @@ const footerNav = [
 ]
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const entries: SearchEntry[] = roster.map((c) => ({
-    name: c.name,
-    href: `/champions/${c.slug}`,
-    portrait: portraitUrl(c.id),
-    archetype: archetypeOf(c.id),
-    hint: getGuide(c.id) ? "Guide" : undefined,
-  }))
+  const search: SearchGroup[] = [
+    {
+      title: "Champion stats",
+      entries: roster.map((c) => ({ name: c.name, href: `/champions/${c.slug}`, portrait: portraitUrl(c.id), archetype: archetypeOf(c.id) })),
+    },
+    {
+      title: "Guides",
+      entries: writtenGuides().map((g) => ({
+        name: `${getChampion(g.championId).name} guide`,
+        href: `/guides/${championSlug(g.championId)}`,
+        portrait: portraitUrl(g.championId),
+      })),
+    },
+    { title: "Fundamentals", entries: contents().flatMap((part) => part.entries.map((e) => ({ name: e.title, href: `/fundamentals#${e.id}` }))) },
+  ]
 
   return (
     <html
@@ -167,7 +176,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
           </footer>
-          <Search entries={entries} />
+          <Search groups={search} />
         </ThemeProvider>
       </body>
     </html>
