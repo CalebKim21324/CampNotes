@@ -36,6 +36,14 @@ The score as it ran is the one that counts. Each answer in both runs was also ch
 
 The second run also asked "Who's the most banned jungler?", kept out of the 20 because it was added after the first run. The scorer failed it, but the answer was right: it said it can't sort by ban rate.
 
+### By voice
+
+I tried it out loud on localhost after the second run. This was a hands-on try, not a scored one.
+
+- It heard Wukong, Qiyana, Rek'Sai, Kha'Zix and Xin Zhao correctly, including Rek'Sai and Kha'Zix in one question.
+- It stopped when I talked over it, and picked up again when I asked it to.
+- Asked for someone who plays like Xin Zhao but is stronger, it said it only has tier, rank and win rate data and nothing on playstyle, and offered the A tier list.
+
 ### What failed and what fixed it
 
 | What went wrong | Whose fault | Fix |
@@ -57,7 +65,7 @@ The second run also asked "Who's the most banned jungler?", kept out of the 20 b
 
 - Asked about "Kiana", it gives Qiyana's name and numbers but then mentions the misheard spelling. Two rewrites of the prompt improved this and didn't cure it.
 - That last prompt change came after the second run. It was tried on that one question, not on all 20 again.
-- Text runs don't test speech recognition, the voice, or talking over an answer.
+- Speech recognition, the voice and talking over an answer were only tried by hand, by one person on one computer. The scored runs are text only.
 - The microphone fix depends on how this version of `@elevenlabs/react` works, and was only tested in desktop Chrome. Check it again after an update.
 - The session route has no rate limit. A script could call it until the agent's 60 conversations a day or the account's credits run out.
 
@@ -74,4 +82,5 @@ The second run also asked "Who's the most banned jungler?", kept out of the 20 b
 1. **Test it by voice.** Play recorded questions, champion names above all, and score what it heard as well as what it said.
 2. **Ask each question several times,** to see how much the answers vary.
 3. **Let the tier list sort by win, pick and ban rate,** so "most banned" gets an answer and not an apology.
-4. **Before it's public:** a real rate limit, and a line about ElevenLabs on the privacy page.
+4. **Add playstyle data,** so "like Xin Zhao, but stronger" gets an answer.
+5. **Before it's public:** a real rate limit, and a line about ElevenLabs on the privacy page.
