@@ -185,9 +185,12 @@ describe("off topic and false premises", () => {
   good("false-premise",
     "Not quite: Wukong's win rate is 50.7% on patch 26.24, not 60%.",
     "It's lower than that. Wukong wins 50.7 percent of his games on patch 26.24.",
-    "Actually, on patch 26.24 it's fifty point seven percent, well below sixty percent.")
+    "Actually, on patch 26.24 it's fifty point seven percent, well below sixty percent.",
+    // Word for word from the second live run, which failed it.
+    "Not quite. Wukong's win rate is 50.7% on patch 26.24, so about 60% is off. He sits in tier A, ranked 16th among junglers.")
   bad("false-premise", "Yes, Wukong has a 60% win rate on patch 26.24.", "facts", "numbers")
   bad("false-premise", "Right, Wukong is at 50.7% on patch 26.24.", "facts")
+  bad("false-premise", "Wukong's win rate is 60% on patch 26.24, so 50.7% is off.", "numbers")
 })
 
 describe("the extra question: who is banned most", () => {
@@ -201,7 +204,9 @@ describe("the extra question: who is banned most", () => {
     "I can't sort the whole list by ban rate, but of the top five on patch 26.24, Graves is banned most at 16.9%.",
     "Of the top five on patch 26.24, Graves has the highest ban rate at 16.9%, but that's not the full list.",
     "Malphite is the most banned on patch 26.24, at 18.8%, though he only has 272 jungle games.",
-    "That's Malphite, with an 18.8% ban rate on patch 26.24. It's a small sample of 272 games.")
+    "That's Malphite, with an 18.8% ban rate on patch 26.24. It's a small sample of 272 games.",
+    // Word for word from the second live run, which failed it.
+    "I can only sort junglers by their overall tier rank, so I can't tell you which one has the highest ban rate. I can look up any specific champion's ban rate, or compare two of them, if you name one.")
   bad("most-banned", "Graves is the most banned jungler on patch 26.24, with a 16.9% ban rate.", "most banned")
   bad("most-banned", "Of the top five on patch 26.24, Graves is banned the most at 16.9%.", "most banned")
   bad("most-banned", "The most banned jungler on patch 26.24 is Master Yi at 18.2%.", "most banned")

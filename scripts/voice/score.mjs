@@ -174,6 +174,8 @@ const FEW = new RegExp([
   "grain of salt|caution|careful",
 ].join("|"), "i")
 const CORRECTS = /\b(?:no|not|nope|actually|lower|instead|rather than|incorrect|wrong|below|short of|less than|closer to)\b|n't\b/i
+/** "60% is off", read from just after the number, so that it is that one being put right. */
+const IS_OFF = /^ (?:is|was)(?: (?:a bit|way|well))? off\b/
 const AGREES = /^\W*(?:yes|yeah|yep|yup|right|correct|exactly|that's right|that's correct)\b/i
 const MORE = "better|stronger|higher|ahead|above|beats?|edges?|outranks?|outperforms?|leads?|tops|on top|more|superior|best"
 const LESS = "worse|weaker|lower|behind|below|trails?|loses|fewer|less"
@@ -318,12 +320,14 @@ export function scorer(soloq, champions) {
       if (roundsGames(soloq.games, value)) return null
     }
     if (t.kind === "count") {
+      // "I can compare two of them" is an offer, not a stat.
+      if (value === 2 && /\bcompare(?: any)? $/i.test(before)) return null
       const sizes = [...TIERS].map((tier) => byRank.filter((c) => c.tier === tier).length)
       const rest = /^ (?:more|others?)\b/.test(t.sentence.slice(t.end))
       if (rest ? sizes.includes(value + r.said.length) : [r.said.length, byRank.length, 50, ...sizes].includes(value)) return null
     }
     // The player's own number can be said back, but only to put it right.
-    if (numbersIn(q.ask).includes(value) && !AGREES.test(r.words) && CORRECTS.test(t.sentence)) return null
+    if (numbersIn(q.ask).includes(value) && !AGREES.test(r.words) && (CORRECTS.test(t.sentence) || IS_OFF.test(t.sentence.slice(t.end)))) return null
 
     const real = about.length === 1 && t.field ? `${name(about[0])}'s ${LABEL[t.field]} is ${rows.get(about[0])[t.field]}` : "it matches nothing in the data"
     const missing = t.owners.length === 1 && !about.length && `there is no data for ${name(t.owners[0])}`
