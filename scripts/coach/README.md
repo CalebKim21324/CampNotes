@@ -13,6 +13,8 @@ pnpm coach:learn     # both of the above, then test what it believes against gam
 pnpm coach:review    # review your newest ranked jungle game that has a recording
 pnpm coach:review "C:\path\to\game.mp4"
 pnpm coach:auto      # review every new ranked jungle game that is ready (runs by itself, see below)
+pnpm coach:habits    # count what your last games have in common again (every review does this by itself, see below)
+pnpm coach:habits --more   # first download your ranked jungle games of the last 90 days that aren't here yet
 pnpm coach:open      # then open http://localhost:3000/review (this PC only; plain pnpm dev is open to your home network)
 ```
 
@@ -31,7 +33,8 @@ pnpm coach:open      # then open http://localhost:3000/review (this PC only; pla
 | `style.mjs` | What the two focus players do differently from the other Challengers |
 | `diary.mjs` | Writes `.coach/learned.md` and `.coach/guide-ideas.md` |
 | `lock.mjs` | One learning run at a time, and one finished run a day |
-| `learn.test.mjs` | Tests for the choosing, the lock, the set-aside games and the trust rule: `node --test scripts/coach/learn.test.mjs` |
+| `habits.mjs` | What a player's last games have in common, for their page |
+| `learn.test.mjs`, `habits.test.mjs` | Tests on made-up games: the choosing, the lock, the set-aside games, the trust rule, and which habits show. Run with `pnpm coach:test` |
 | `score.mjs` | A game's score: its rank among the studied Challenger games, from numbers that separate wins from losses |
 | `fights.mjs`, `frames.py` | Cuts stills around each death or lost fight out of the recording, and reads them (needs Python with opencv) |
 | `build.mjs` | Your runes and items, and when each was finished. Run it alone to add them to older reviews |
@@ -52,6 +55,32 @@ $env:READ="all"; pnpm coach:learn    # every game not read yet. Stops cleanly at
 **Automatic reviews** run as the Windows task "CampNotes auto review", which looks for new games every 10 minutes. It only
 takes ranked solo queue games you jungled, waits until Medal has saved the recording, and never starts while you're in a
 game. A review that fails is tried again an hour later. It writes to `.coach/auto.log`, and only when something happens.
+
+## Habits
+
+`habits.mjs` counts the same few things in your last 50 ranked jungle games and in the studied Challenger games, such as
+deaths alone against two or more, or won fights that turned into the drake that was up. There's no Claude in it. It writes
+`.coach/profile.json`, which the Habits section of the player's page reads, after every review and every learning run.
+
+The 50 games are the reviewed ones and the ones `--more` downloaded. That asks Riot for about two things a game, and only
+once for each. Their ids are in `.coach/own-games.json`. They never get a review from being here, because automatic reviews
+leave out games from before they were turned on, and they aren't studied: the study only reads the sides of the players in
+`.coach/players.json`.
+
+A habit only shows when all of this holds. When none do, the page says that nothing stands out. Either way there's a table under
+it with everything that had enough moments to compare, next to what's usual for Challengers:
+
+- It had enough chances to happen, spread over enough games.
+- Chance hardly explains the gap. It's measured over whole games, because one bad game can hold five deaths of the same
+  kind, and the bar rises with the number of habits that don't stand out, like in `trust.mjs`.
+- The gap is big enough to matter.
+
+`pnpm coach:habits` also prints every habit with its numbers and why it was left out. What's usual for Challengers is kept in
+`.coach/typical.json` and counted again by the learning run, or when it's a week old. To add a habit, add it to `HABITS` with
+its count and its texts. Never write down what's usual, here or in a test: it comes from the study.
+
+"Alone" means no teammate had a part in the kills around that death, and none was within a screen of it at the closest
+minute. Riot only has positions once a minute, so single deaths can be called wrong, for Challengers just as often.
 
 ## How it learns
 

@@ -9,6 +9,7 @@
 //  2. With the game's log, what was done well, what could have been better, and why?
 //  3. Does every point hold up against the log, and stay within jungle macro? Anything that doesn't is dropped.
 // Then score.mjs scores the game from its numbers alone, and fights.mjs reads the fights that went badly off the recording.
+// Last, habits.mjs counts again what all reviewed games have in common, for the player's page.
 //
 // Environment: RIOT_ID ("Name#Tag", default Caleb's), RECORDINGS (folder of mp4s, default Medal's), OFFSET (seconds into the
 // recording when the game clock reads 0:00, for files whose name doesn't hold their start time).
@@ -18,6 +19,7 @@ import { ask } from "./ask.mjs"
 import { readBuild } from "./build.mjs"
 import { champion, clock, digest, knowledge } from "./digest.mjs"
 import { readFights } from "./fights.mjs"
+import { updateHabits } from "./habits.mjs"
 import { MEASURES } from "./measures.mjs"
 import { loadPrinciples, principlesText } from "./principles.mjs"
 import { COACH_DIR, findAccount, loadGame, soloIds } from "./riot.mjs"
@@ -189,4 +191,10 @@ const review = {
 }
 mkdirSync(path.join(COACH_DIR, "reviews"), { recursive: true })
 writeFileSync(path.join(COACH_DIR, "reviews", `${game.id}.json`), JSON.stringify(review, null, 1))
+// The review stands without them, and the next one or pnpm coach:habits counts them again.
+try {
+  updateHabits()
+} catch (error) {
+  log(`Habits left as they were: ${error.message}`)
+}
 log(`Done: ${score.total} out of 100, ${review.moments.length} moments, ${fights.length} fights. Run pnpm coach:open, then go to http://localhost:3000/review/${game.id}`)

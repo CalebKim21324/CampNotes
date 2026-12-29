@@ -18,6 +18,8 @@
     "coach:learn": "node scripts/coach/learn.mjs",
     "coach:review": "node scripts/coach/review.mjs",
     "coach:auto": "node scripts/coach/auto.mjs",
+    "coach:habits": "node scripts/coach/habits.mjs",
+    "coach:test": "node --experimental-strip-types --no-warnings --test scripts/coach/*.test.mjs",
     "coach:open": "next dev -H localhost",
     "lookup:test": "node --experimental-strip-types --no-warnings --test scripts/lookup/*.test.mjs",
     "voice:push": "node --env-file=.env.local scripts/voice/push-agent.mjs",

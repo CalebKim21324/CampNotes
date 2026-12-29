@@ -59,9 +59,12 @@ export default async function PlayerPage({ params }: Props) {
   if (!who) notFound()
   return (
     <PageTransition id={riotIdText(who.id)}>
-      <Suspense fallback={<LoadingPlayer />}>
-        <Result {...who} />
-      </Suspense>
+      {/* Keeps the hero's pull up to the top of the screen inside, so what's around it doesn't move when it arrives. */}
+      <div className="flow-root">
+        <Suspense fallback={<LoadingPlayer />}>
+          <Result {...who} />
+        </Suspense>
+      </div>
     </PageTransition>
   )
 }

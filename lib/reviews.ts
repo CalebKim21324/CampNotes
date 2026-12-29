@@ -48,12 +48,12 @@ export async function getReviews(): Promise<Review[]> {
   return reviews.filter((r) => r !== null).sort((a, b) => b.start - a.start)
 }
 
-/** What his games have in common, or null before that's been written down. */
+/** What the last games have in common, counted by scripts/coach/habits.mjs after every review. Null before the first one. */
 export async function getHabits(): Promise<Player["habits"] | null> {
   if (!ON_THIS_COMPUTER) return null
   try {
     const { games, habits } = JSON.parse(await readFile(path.join(/* turbopackIgnore: true */ home(), "profile.json"), "utf8"))
-    return { games, better: habits.better, good: habits.good }
+    return { games, better: habits.better, good: habits.good, compared: habits.compared }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null
     throw error

@@ -1,7 +1,7 @@
 import { championsOf } from "@/lib/lookup/champions"
 import { parseRiotId, playerPath, type Region, type RiotId } from "@/lib/lookup/id"
 import type { Player } from "@/lib/lookup/types"
-import { owner } from "@/lib/owner"
+import { owner, peak } from "@/lib/owner"
 import { getHabits, getReviews } from "@/lib/reviews"
 
 /*
@@ -27,6 +27,7 @@ export async function getCaleb(): Promise<Player | null> {
     region: REGION,
     icon: owner.profileIcon,
     rank: owner.rank,
+    peak,
     updated: owner.updated,
     games,
     champions: championsOf(games),

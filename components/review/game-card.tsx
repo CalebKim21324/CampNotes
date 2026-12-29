@@ -3,7 +3,7 @@ import { Video } from "lucide-react"
 
 import Portrait from "@/components/portrait"
 import { BuildStrip } from "@/components/review/build"
-import { championOf, clock, plain, timeOf } from "@/components/review/format"
+import { championOf, clock, plain, SCORE_PARTS, timeOf } from "@/components/review/format"
 import Matchup from "@/components/review/matchup"
 import ResultTag, { resultOf } from "@/components/review/result"
 import { standing } from "@/components/review/score"
@@ -11,14 +11,6 @@ import { STANDING } from "@/components/review/tone"
 import type { Comp, Game, Position, ScorePart } from "@/components/review/types"
 import { cn } from "@/lib/utils"
 
-/** The parts of the score in their column order, with names short enough to sit above a column. */
-const PARTS: { key: ScorePart["key"]; label: string }[] = [
-  { key: "early", label: "Early" },
-  { key: "farm", label: "Farm" },
-  { key: "fights", label: "Fights" },
-  { key: "objectives", label: "Objectives" },
-  { key: "survival", label: "Survival" },
-]
 const ROLES: Position[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
 
 /** Shared by the averages and every game, so each part of the score lines up from top to bottom. */
@@ -37,18 +29,18 @@ export function Total({ score, label, className }: { score: number; label: strin
   )
 }
 
-function Parts({ scores, details, named }: { scores: Partial<Record<ScorePart["key"], number>>; details?: NonNullable<Game["score"]>["parts"]; named?: boolean }) {
+/** Every row names its parts itself: a score on its own in the middle of a long list says nothing. */
+function Parts({ scores, details }: { scores: Partial<Record<ScorePart["key"], number>>; details?: NonNullable<Game["score"]>["parts"] }) {
   return (
     <span className="col-span-2 grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-2 lg:col-span-1 lg:col-start-5 lg:gap-x-3">
-      {PARTS.map(({ key, label }) => {
+      {SCORE_PARTS.map(({ key, label }) => {
         const score = scores[key]
         if (score === undefined) return <span key={key} />
         const detail = details?.find((p) => p.key === key)?.detail
         return (
           <span key={key} className="min-w-0" title={detail}>
-            {/* On wide screens the column names above do this for every game. */}
-            <span className={cn("block truncate text-xs text-gray-600", !named && "lg:sr-only")}>{label}</span>
-            <span className={cn("block font-display text-base font-semibold leading-tight tracking-tight text-gray-900", named && "lg:mt-0.5")}>{score}</span>
+            <span className="block truncate text-xs text-gray-600">{label}</span>
+            <span className="block font-display text-base font-semibold leading-tight tracking-tight text-gray-900 lg:mt-0.5">{score}</span>
             <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-sm bg-ink/10">
               <span className={cn("block h-full rounded-sm", STANDING[standing(score)].fill)} style={{ width: `${score}%` }} />
             </span>
@@ -65,13 +57,13 @@ export const averageScore = (games: Game[]) => {
   return totals.length ? mean(totals) : null
 }
 
-/** Every scored game averaged, part by part. It doubles as the column names for the games under it. */
+/** Every scored game averaged, part by part. */
 export function Averages({ games }: { games: Game[] }) {
   const scored = games.flatMap((r) => r.score ?? [])
   const total = averageScore(games)
   if (total === null) return null
   const scores = Object.fromEntries(
-    PARTS.flatMap(({ key }) => {
+    SCORE_PARTS.flatMap(({ key }) => {
       const all = scored.flatMap((s) => s.parts.find((p) => p.key === key)?.score ?? [])
       return all.length ? [[key, mean(all)]] : []
     }),
@@ -84,7 +76,7 @@ export function Averages({ games }: { games: Game[] }) {
         </span>
         <span className="block text-sm text-gray-600">50 is a typical Challenger game</span>
       </span>
-      <Parts scores={scores} named />
+      <Parts scores={scores} />
       <Total score={total} label="Overall" className={SCORE} />
     </section>
   )

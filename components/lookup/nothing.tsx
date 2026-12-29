@@ -28,7 +28,8 @@ const PROBLEMS: Record<Problem, { title: string; text: string }> = {
 export default function Nothing({ id, problem, example }: { id: RiotId; problem: Problem; example?: string }) {
   const { title, text } = PROBLEMS[problem]
   return (
-    <div className="max-w-xl">
+    // The footer starts below the screen, where it was while this loaded.
+    <div className="min-h-[calc(100svh-8rem)] max-w-xl">
       <p className="break-words text-gray-500">{riotIdText(id)}</p>
       <h1 className="mt-1.5 text-[2rem] leading-tight sm:text-[2.5rem]">{title}</h1>
       <p className="mt-4 leading-relaxed text-gray-600">

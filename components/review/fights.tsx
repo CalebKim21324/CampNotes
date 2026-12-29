@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { CircleHelp, Lightbulb, Play, Repeat, TriangleAlert } from "lucide-react"
+import { Lightbulb, Play, Repeat, TriangleAlert } from "lucide-react"
 
 import Segmented from "@/components/segmented"
 import { clock, plain, stepClock } from "@/components/review/format"
@@ -133,19 +133,16 @@ export default function Fights({ fights, playable }: { fights: Fight[]; playable
                 </div>
               </div>
               {f.unsure.length > 0 && (
-                <div className="mt-4 flex gap-2 text-sm leading-relaxed text-gray-500">
-                  <CircleHelp aria-hidden className="mt-[0.25em] h-4 w-4 shrink-0" />
-                  <div>
-                    <p>What the recording can&apos;t settle:</p>
-                    <ul>
-                      {f.unsure.map((u) => (
-                        <li key={u}>
-                          <Rich text={u} />
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
+                <details className="mt-4 text-sm leading-relaxed text-gray-600">
+                  <summary className="w-fit cursor-pointer hover:text-gray-900">What the recording can&apos;t settle</summary>
+                  <ul className="mt-2 max-w-3xl space-y-1.5 pl-4">
+                    {f.unsure.map((u) => (
+                      <li key={u}>
+                        <Rich text={u} />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
               )}
             </article>
           </li>

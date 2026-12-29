@@ -2,7 +2,7 @@
 
 Pages for going back over a jungler's ranked games. The pages are finished. Looking up anyone but Caleb isn't connected yet, because it needs Riot's production key.
 
-They aren't on the live site: there they answer 404 and nothing links to them (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, they're in the top bar under Players.
+They aren't on the live site: there they answer 404 and nothing links to them (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, they're in the top bar under Lookup.
 
 | Page | What it shows |
 |---|---|
@@ -14,14 +14,14 @@ A profile has the recent games first, each scored and opening its review, then t
 
 ## Caleb's page
 
-`/players/na/Klove-Caleb` is the example, and says so. The rank comes from `data/owner.json`. The games and habits come from `.coach/`, which only exists on his computer and git ignores: they were fetched with a personal Riot key, which isn't allowed to serve the public. `ON_THIS_COMPUTER` in `lib/drafts.ts` keeps them there, and a test checks it.
+`/players/na/Klove-Caleb` is the example, and says so. It shows his peak rank, from `data/owner.json`; anyone else gets their rank now, since Riot doesn't say how high a player has been. The games and habits come from `.coach/`, which only exists on his computer and git ignores: they were fetched with a personal Riot key, which isn't allowed to serve the public. `ON_THIS_COMPUTER` in `lib/drafts.ts` keeps them there, and a test checks it.
 
-The habits are in `.coach/profile.json`, written by hand from counts over the reviewed games. New games show up on the page by themselves, but the habits don't change until that file does.
+The habits are in `.coach/profile.json`, which `scripts/coach/habits.mjs` writes again after every review. They're plain counts over the last 50 ranked jungle games, reviewed or not, held against the same counts for Challenger junglers, with no AI in it. Only what chance hardly explains is called a habit. When that's nothing, the section says so and how many games it looked at. Under it is everything that was counted, next to what's usual for Challenger junglers. The section is only left out when no games were counted. How it decides is in `scripts/coach/README.md`.
 
 ## What's left
 
 1. `lookUp` and `lookUpGame` in `lib/lookup/lookup.ts` for everyone else. `lookUp` returns a `Player` or one of four problems: not connected, not found, no ranked jungle games, or too many lookups. Each already has its own message.
-2. Finding habits without anyone writing them down.
+2. Habits for everyone else. The counting in `scripts/coach/habits.mjs` works for any player's games, but what it holds them against was studied with the personal key, so that has to be counted again with the production key first.
 3. A cache and a rate limit, so one visitor can't use up the key.
 4. Take `SHOW_UNRELEASED` off the pages and links.
 

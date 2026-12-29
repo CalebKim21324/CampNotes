@@ -12,6 +12,8 @@ process.env.SHOW_DRAFTS = "1"
 
 const { parseRiotId, playerPath, riotIdFromPath, isRegion } = await import("@/lib/lookup/id")
 const { championsOf } = await import("@/lib/lookup/champions")
+const { examplesOf } = await import("@/lib/lookup/examples")
+const { habitsIntro } = await import("@/lib/lookup/habits")
 const { lookUp, lookUpGame } = await import("@/lib/lookup/lookup")
 
 test("reads a Riot ID the way people type and paste it", () => {
@@ -47,7 +49,7 @@ const REVIEWS = [
   review("NA1_1", "MonkeyKing", false, [2, 4, 2], 20, 100), review("NA1_2", "Naafiri", true, [5, 0, 5], 30, 180),
   review("NA1_3", "MonkeyKing", true, [8, 2, 6], 30, 150), review("NA1_4", "Naafiri", true, [1, 1, 1], 20, 120), review("NA1_5", "Zac", false, [0, 5, 1], 25, 90),
 ]
-const HABITS = { games: 5, habits: { better: [{ title: "A", evidence: "B" }], good: [] } }
+const HABITS = { games: 5, habits: { better: [{ title: "A", evidence: "B" }], good: [], compared: [{ label: "C", mine: "1", usual: "2" }] } }
 
 /** A folder like .coach, for as long as `run` takes. */
 async function onThisComputer(files, run) {
@@ -75,13 +77,32 @@ test("champions: the most played first, then the one that won more, each over it
   assert.deepEqual(championsOf([]), [])
 })
 
+test("the example shows a game with a recording first, then the best and the worst of the others", () => {
+  const game = (id, total, video = null) => ({ id, video, score: total === null ? null : { total } })
+  const ids = (games) => examplesOf(games).map((g) => g.id)
+  assert.deepEqual(ids([game("a", 40), game("b", 10), game("c", 60, {}), game("d", 95), game("e", 10), game("f", null)]), ["c", "d", "b"], "of two as bad, the newer one")
+  assert.deepEqual(ids([game("a", 40), game("b", 60)]), ["a", "b"], "without a recording, the newest first")
+  assert.deepEqual(ids([game("a", null)]), ["a"])
+  assert.deepEqual(ids([]), [])
+})
+
+test("the line above the habits says how many games were counted, also when nothing came out of them", () => {
+  const habit = [{ title: "A", evidence: "B" }]
+  assert.equal(habitsIntro({ games: 40, better: habit, good: habit }), "What keeps coming back over the last 40 ranked jungle games: what to change, and what already works.")
+  assert.equal(habitsIntro({ games: 40, better: [], good: habit }), "What keeps coming back over the last 40 ranked jungle games: what already works.")
+  assert.match(habitsIntro({ games: 40, better: [], good: [] }), /^Nothing in the last 40 ranked jungle games stands out clearly .* no habit to name yet\.$/)
+  assert.match(habitsIntro({ games: 1, better: [], good: [] }), /^Nothing in the last ranked jungle game stands out/)
+})
+
 test("Caleb's own page is made from his reviewed games", () =>
   onThisComputer({ ...GAMES, "profile.json": HABITS }, async () => {
     const { player } = await lookUp("na", caleb)
     assert.deepEqual(player.games.map((g) => g.id), ["NA1_5", "NA1_4", "NA1_3", "NA1_2", "NA1_1"])
-    assert.deepEqual(player.habits, { games: 5, better: HABITS.habits.better, good: [] })
+    assert.deepEqual(player.habits, { games: 5, ...HABITS.habits })
     assert.equal(player.champions.length, 3)
     assert.ok(player.icon > 0, "his profile icon")
+    assert.equal(player.peak.tier, "MASTER")
+    assert.ok(player.peak.lp >= 240, "the peak, which is shown in place of the rank now")
     assert.deepEqual((await lookUp("na", { name: "KLOVE", tag: "caleb" })).player, player, "capitals don't matter")
     assert.equal((await lookUpGame("na", caleb, "NA1_3")).champion, "MonkeyKing")
     for (const id of ["NA1_9", "../profile", "NA1_3.json", ""]) assert.equal(await lookUpGame("na", caleb, id), null, id)

@@ -3,15 +3,16 @@ import Habits from "@/components/lookup/habits"
 import PlayerHero from "@/components/lookup/hero"
 import Days from "@/components/review/days"
 import { Averages } from "@/components/review/game-card"
+import { habitsIntro } from "@/lib/lookup/habits"
 import { playerPath } from "@/lib/lookup/id"
 import type { Player } from "@/lib/lookup/types"
 
-function Section({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
+function Section({ title, intro, children }: { title: string; intro: string; children?: React.ReactNode }) {
   return (
     <section>
       <h2 className="text-2xl sm:text-[1.75rem]">{title}</h2>
-      <p className="mb-8 mt-2.5 max-w-xl text-gray-500">{intro}</p>
-      {children}
+      <p className="mt-2.5 max-w-xl text-gray-500">{intro}</p>
+      {children && <div className="mt-8">{children}</div>}
     </section>
   )
 }
@@ -39,9 +40,9 @@ export default function Profile({ player, note }: { player: Player; note: React.
             <Champions champions={champions} />
           </Section>
         )}
-        {habits.better.length + habits.good.length > 0 && (
-          <Section title="Habits" intro={`What keeps coming back over ${habits.games} games: what to change, and what already works.`}>
-            <Habits habits={habits} />
+        {habits.games > 0 && (
+          <Section title="Habits" intro={habitsIntro(habits)}>
+            {habits.better.length + habits.good.length + (habits.compared?.length ?? 0) > 0 && <Habits habits={habits} />}
           </Section>
         )}
       </div>

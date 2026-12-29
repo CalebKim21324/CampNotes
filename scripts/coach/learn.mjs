@@ -19,6 +19,7 @@ import { TOPICS, WHEN, WHEN_TEXT, batches, choose, thinnest } from "./choose.mjs
 import { changes, diary, entry, guideIdeas } from "./diary.mjs"
 import { digest } from "./digest.mjs"
 import { grader } from "./grade.mjs"
+import { updateHabits } from "./habits.mjs"
 import { dayOf, stillToRead, takeLock } from "./lock.mjs"
 import { PRINCIPLES, isTrusted, loadPrinciples, recordText, savePrinciples, trusted, verdicts } from "./principles.mjs"
 import { COACH_DIR, readGame } from "./riot.mjs"
@@ -232,6 +233,12 @@ try {
   run("lessons.mjs")
 } catch {
   console.error("The lessons for Ask Camp Notes couldn't be worked out again, so the last ones stay.")
+}
+// Habits on the player's page are held against what's usual in these games, so they move along with them.
+try {
+  updateHabits(reads)
+} catch (error) {
+  console.error(`The habits couldn't be counted again, so the last ones stay: ${error.message}`)
 }
 
 if (limit) console.log(`The Claude plan's limit was reached after ${got.length} of ${next.length} games. Everything read so far is saved, and the next start goes on from there. (${limit})`)

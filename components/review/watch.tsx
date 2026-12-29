@@ -44,6 +44,7 @@ const stretch = ({ t, end, steps }: Fight) => [t - 6, Math.max(end, (steps.at(-1
  * The top of a review: the recording with the coach's notes beside it. The two follow each other: picking a note plays
  * it, and a note opens when the video reaches it. Without a recording, the notes and the game clock still work on their
  * own. `intro` goes above the recording and `score` above the notes, so a tall score never pushes the video down.
+ * `takeaways` go right under the recording, or under the intro when there is none.
  */
 export default function Watch({
   id,
@@ -52,7 +53,8 @@ export default function Watch({
   moments,
   intro,
   score,
-}: Pick<Review, "id" | "duration" | "video" | "moments"> & { intro: React.ReactNode; score?: React.ReactNode }) {
+  takeaways,
+}: Pick<Review, "id" | "duration" | "video" | "moments"> & { intro: React.ReactNode; score?: React.ReactNode; takeaways?: React.ReactNode }) {
   const media = useRef<HTMLVideoElement>(null)
   const player = useRef<HTMLDivElement>(null)
   const top = useRef<HTMLSpanElement>(null)
@@ -97,8 +99,9 @@ export default function Watch({
     const v = media.current!
     setCovered([-offset, v.duration - offset])
     if (v.videoHeight) setShape(v.videoWidth / v.videoHeight)
-    // Open on the start of the game, not the loading screen.
-    if (v.currentTime === 0 && offset > 0) v.currentTime = offset
+    // Open on the first moment, or the start of the game: never on the loading screen.
+    const first = Math.max(0, (pins[0]?.t ?? 0) - LEAD) + offset
+    if (v.currentTime === 0 && first > 0 && first < v.duration) v.currentTime = first
   }
 
   // The browser may have read the file, or given up on it, before React was listening.
@@ -213,11 +216,11 @@ export default function Watch({
         "grid gap-y-5",
         // With a video, this part is wider than the rest of the page. The notes take the height that's left and scroll beside it.
         video &&
-          "lg:mx-[calc((100%-min(100vw-4rem,84rem))/2)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-9 xl:grid-cols-[minmax(0,1fr)_26rem]",
+          "lg:mx-[calc((100%-min(100vw-4rem,84rem))/2)] lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr] lg:gap-x-6 lg:gap-y-9 xl:grid-cols-[minmax(0,1fr)_26rem]",
       )}
     >
-      {/* Lined up with the rest of the page, inside the wider part. */}
-      <div className={cn("-order-2 min-w-0", video && "lg:pl-[calc((min(100vw-4rem,84rem)-60rem)/2)]", video && !score && "lg:col-span-2")}>{intro}</div>
+      <div className={cn("-order-2 min-w-0", video && !score && "lg:col-span-2")}>{intro}</div>
+      {!video && takeaways && <div className="-order-1 mb-3 mt-5 min-w-0">{takeaways}</div>}
 
       {video ? (
         // On phones the player's parts are laid out on their own, so the video can stick to the top while the notes scroll by.
@@ -378,8 +381,10 @@ export default function Watch({
         </div>
       )}
 
+      {video && takeaways && <div className="mb-7 mt-3 min-w-0 lg:col-start-1 lg:row-start-3 lg:m-0">{takeaways}</div>}
+
       {/* The score and the notes are one column beside the video. Everywhere else they're on their own, with the score up top. */}
-      <div className={cn("contents", video && "lg:col-start-2 lg:row-end-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-5", video && (score ? "lg:row-start-1" : "lg:row-start-2"))}>
+      <div className={cn("contents", video && "lg:col-start-2 lg:row-end-4 lg:flex lg:min-w-0 lg:flex-col lg:gap-5", video && (score ? "lg:row-start-1" : "lg:row-start-2"))}>
         {score && <div className={cn("-order-1 mt-3 min-w-0", video && "lg:mt-0")}>{score}</div>}
         <section aria-label="Moments" className={cn("flex min-w-0 flex-col", video && "lg:relative lg:min-h-[24rem] lg:flex-1")}>
           <div className={cn("flex flex-col", video && "lg:absolute lg:inset-0")}>

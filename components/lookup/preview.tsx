@@ -3,22 +3,30 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import { SplashArt } from "@/components/motion"
-import RankEmblem, { rankName } from "@/components/rank-emblem"
+import { rankText } from "@/components/lookup/hero"
+import RankEmblem from "@/components/rank-emblem"
 import { championOf } from "@/components/review/format"
 import { lesson, Total } from "@/components/review/game-card"
 import Matchup from "@/components/review/matchup"
 import ResultTag from "@/components/review/result"
 import { profileIconUrl } from "@/lib/champions"
+import { examplesOf } from "@/lib/lookup/examples"
 import { playerPath, riotIdText } from "@/lib/lookup/id"
 import type { Player } from "@/lib/lookup/types"
 
-/** Caleb's page in short, as the example of what a lookup gives: who it is, and the last games with what to learn from each. */
-export default function Preview({ player: { id, region, icon, rank, champions, games } }: { player: Player }) {
+/** Caleb's page in short, as the example of what a lookup gives: who it is, and a few games with what to learn from each. */
+export default function Preview({ player: { id, region, icon, rank, peak, champions, games } }: { player: Player }) {
+  const examples = examplesOf(games)
+  const shown = peak ?? rank
   return (
     <Link
       href={playerPath(region, id)}
       className="group block overflow-hidden rounded-2xl border bg-paper transition-colors hover:border-brush/60"
     >
+      <span className="flex items-baseline gap-2.5 border-b bg-gray-50 px-5 py-3 text-sm text-gray-600">
+        <span className="font-semibold text-gray-900">Example</span>
+        This is my own page. I&apos;m Caleb.
+      </span>
       <span className="relative flex aspect-[16/7] items-end bg-gray-900">
         <SplashArt id={champions[0].id} sizes="(min-width: 768px) 520px, 100vw" position="50% 25%" eager />
         <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
@@ -28,18 +36,22 @@ export default function Preview({ player: { id, region, icon, rank, champions, g
           )}
           <span className="leading-snug">
             <span className="block font-display text-xl font-semibold tracking-tight">{riotIdText(id)}</span>
-            {rank && (
+            {shown && (
               <span className="mt-0.5 flex items-center gap-1.5 text-sm text-white/80">
-                <RankEmblem tier={rank.tier} alt="" className="-my-2 w-7" />
-                {rankName(rank.tier)}
-                {rank.division && ` ${rank.division}`}, {rank.lp} LP
+                <RankEmblem tier={shown.tier} alt="" className="-my-2 w-7" />
+                {peak && "Peak "}
+                {rankText(shown)}
               </span>
             )}
           </span>
         </span>
       </span>
+      <span className="block px-5 pt-4 text-[13px] leading-snug text-gray-600">
+        {games.length > examples.length ? `${examples.length} of my last ${games.length} games.` : "My last games."}{" "}
+        <span className="font-medium text-gray-900">50 out of 100 is a typical Challenger game.</span>
+      </span>
       <span className="block divide-y px-5">
-        {games.slice(0, 3).map((g) => (
+        {examples.map((g) => (
           <span key={g.id} className="flex items-center gap-4 py-3.5">
             <Matchup champion={championOf(g.champion).id} foe={championOf(g.foe).id} size={44} />
             <span className="min-w-0 flex-1 leading-snug">
@@ -53,12 +65,9 @@ export default function Preview({ player: { id, region, icon, rank, champions, g
           </span>
         ))}
       </span>
-      <span className="flex items-center justify-between gap-4 border-t bg-gray-50 px-5 py-3.5 text-sm">
-        <span className="text-gray-500">This is me, Caleb</span>
-        <span className="inline-flex items-center gap-1.5 font-medium text-gray-900">
-          See my page
-          <ArrowRight aria-hidden className="h-4 w-4 text-brushink transition-transform group-hover:translate-x-0.5" />
-        </span>
+      <span className="flex items-center justify-end gap-1.5 border-t bg-gray-50 px-5 py-3.5 text-sm font-medium text-gray-900">
+        See my page
+        <ArrowRight aria-hidden className="h-4 w-4 text-brushink transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
   )

@@ -10,6 +10,8 @@ import { dist, onLane, place, zone } from "./map.mjs"
 const LANE_OF = { TOP: "top", MIDDLE: "mid", BOTTOM: "bot", UTILITY: "bot" }
 /** First spawn and time until the next one, in seconds. Checked against the earliest kills in the studied games. */
 export const SPAWNS = { drake: { first: 300, next: 300 }, grubs: { first: 480 }, herald: { first: 900 }, baron: { first: 1200, next: 360 } }
+/** Map units: about one screen. */
+const SCREEN = 2500
 const RESPAWN = [10, 10, 12, 12, 14, 16, 20, 25, 28, 32.5, 35, 37.5, 40, 42.5, 45, 47.5, 50, 52.5]
 const KIND = { DRAGON: "drake", HORDE: "grubs", RIFTHERALD: "herald", BARON_NASHOR: "baron" }
 
@@ -177,6 +179,9 @@ export function readFor(whole, id, stop = null) {
   })
 
   // ---- Fights this jungler was in ----
+  /** Living teammates within a screen of a death, at the closest minute. Someone who fought along and got away isn't in the kill itself. */
+  const teammatesNear = (k) =>
+    game.participants.filter((p) => p.teamId === team && p.participantId !== id && !deadAt(p.participantId, k.t) && dist(position(p.participantId, k.t) ?? [Infinity, Infinity], [k.position.x, k.position.y]) < SCREEN).length
   const fights = []
   for (const k of kills) {
     const involved = k.killerId === id || k.victimId === id || k.assistingParticipantIds?.includes(id)
@@ -208,7 +213,7 @@ export function readFor(whole, id, stop = null) {
       t: Math.round(f.t), end: Math.round(f.end), type, lane, half: z.half, where: place(f.spot, team), foeIn, died,
       killed: victims.map((p) => p.championName), lost: lost.map((p) => p.championName), us: count(true), them: count(false),
       // Every death at its own time: a fight can last half a minute, and `t` is only when the first one fell.
-      order: f.kills.map((k) => ({ t: Math.floor(k.t), who: k.victimId === id ? "ME" : by[k.victimId].championName, ours: mine(k.victimId), helped: k.killerId === id || Boolean(k.assistingParticipantIds?.includes(id)) })),
+      order: f.kills.map((k) => ({ t: Math.floor(k.t), who: k.victimId === id ? "ME" : by[k.victimId].championName, ours: mine(k.victimId), helped: k.killerId === id || Boolean(k.assistingParticipantIds?.includes(id)), ...(k.victimId === id && { near: teammatesNear(k) }) })),
       // The state of the map as they walked in, not after the kills.
       context: context(Math.max(0, f.t - 20)), after: after(f.end), swing: Math.round(value(id, "gold", Math.min(end, f.end + 60)) - value(id, "gold", f.t)),
     }

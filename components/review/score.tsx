@@ -1,5 +1,5 @@
 import Portrait from "@/components/portrait"
-import { championOf } from "@/components/review/format"
+import { championOf, SCORE_PARTS } from "@/components/review/format"
 import { STANDING } from "@/components/review/tone"
 import type { Review, Score, ScorePart } from "@/components/review/types"
 import { cn } from "@/lib/utils"
@@ -108,7 +108,7 @@ const COLUMNS = "grid grid-cols-[6rem_minmax(0,1fr)_1.75rem_1.75rem] items-cente
 function Part({ part: p, foe, index }: { part: ScorePart; foe: string; index: number }) {
   return (
     <li className={cn(COLUMNS, "py-1.5")}>
-      <span className="text-sm font-medium text-gray-900">{p.label}</span>
+      <span className="text-sm font-medium text-gray-900">{SCORE_PARTS.find((x) => x.key === p.key)?.label}</span>
       <ScoreLine score={p.score} foe={p.foe} index={index + 1} />
       <span className="text-right font-display text-lg font-semibold leading-none tracking-tight text-gray-900">
         <span className="sr-only">You: </span>

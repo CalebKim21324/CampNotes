@@ -38,7 +38,7 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
 const comparedWith = (s: Study, champion: string) =>
   `Compared with ${s.games.toLocaleString("en-US")} games by ${s.players} Challenger junglers from the last ${s.days} days, ${s.sameChampion || "none"} of them on ${champion}.`
 
-/** One game's review: the verdict and score, the recording with its moments, then the fights, the plan, the numbers and what to take away. */
+/** One game's review: the verdict and score, the recording with its moments and what to take away, then the fights, the plan and the numbers. */
 export default function GameReview({ review, back }: { review: Review; back: { href: string; label: string } }) {
   const [champion, foe] = [championOf(review.champion), championOf(review.foe)]
   const facts = [
@@ -59,33 +59,46 @@ export default function GameReview({ review, back }: { review: Review; back: { h
             video={review.video}
             moments={review.moments}
             score={review.score && <ScoreCard score={review.score} champion={review.champion} foe={review.foe} />}
+            takeaways={
+              review.takeaways.length > 0 && (
+                <section aria-labelledby="takeaways">
+                  <h2 id="takeaways" className="text-2xl leading-tight">
+                    For your next game
+                  </h2>
+                  <div className="mt-4 max-w-3xl text-lg">
+                    <Points items={review.takeaways} />
+                  </div>
+                </section>
+              )
+            }
             intro={
               <header>
                 <Link href={back.href} className="inline-flex items-center gap-1.5 text-sm text-gray-500 transition-colors hover:text-gray-900">
                   <ArrowLeft aria-hidden className="h-4 w-4" />
                   {back.label}
                 </Link>
-                <div className="mt-6 flex items-center gap-4 sm:gap-5">
-                  <Matchup champion={champion.id} foe={foe.id} size={72} />
-                  <div>
-                    <h1 className="text-[1.75rem] leading-tight sm:text-[2.25rem]">
-                      {champion.name} against {foe.name}
-                    </h1>
-                    <dl className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                      <div>
-                        <dt className="sr-only">Result</dt>
-                        <dd>
-                          <ResultTag win={review.win} />
-                        </dd>
-                      </div>
-                      {facts.map((f) => (
-                        <div key={f.label} className="flex gap-1.5">
-                          <dt className="text-gray-500">{f.label}</dt>
-                          <dd className="font-medium tabular-nums text-gray-900">{f.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                {/* On phones the facts get the whole width, under the portrait. */}
+                <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 sm:gap-x-5 sm:gap-y-2">
+                  <div className="flex sm:row-span-2">
+                    <Matchup champion={champion.id} foe={foe.id} size={72} />
                   </div>
+                  <h1 className="text-[1.75rem] leading-tight sm:self-end sm:text-[2.25rem]">
+                    {champion.name} against {foe.name}
+                  </h1>
+                  <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm max-sm:col-span-2 sm:self-start">
+                    <div>
+                      <dt className="sr-only">Result</dt>
+                      <dd>
+                        <ResultTag win={review.win} />
+                      </dd>
+                    </div>
+                    {facts.map((f) => (
+                      <div key={f.label} className="flex gap-1.5">
+                        <dt className="text-gray-500">{f.label}</dt>
+                        <dd className="font-medium tabular-nums text-gray-900">{f.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
                 <p className="mt-7 max-w-3xl text-lg leading-relaxed text-gray-900">
                   <Rich text={review.verdict} />
@@ -127,14 +140,6 @@ export default function GameReview({ review, back }: { review: Review; back: { h
                     <Curve curve={review.curve} you={champion.name} foe={foe.name} />
                   </div>
                 )}
-              </Section>
-            )}
-
-            {review.takeaways.length > 0 && (
-              <Section title="For your next game">
-                <div className="max-w-2xl text-lg">
-                  <Points items={review.takeaways} />
-                </div>
               </Section>
             )}
           </div>

@@ -10,8 +10,12 @@ const column = "w-16 shrink-0 sm:w-20"
 
 const percent = (part: number, whole: number) => Math.round((part / whole) * 100)
 
+/** "Emerald II, 40 LP". From Master up there are no divisions. */
+export const rankText = (r: { tier: string; division?: string | null; lp: number }) => `${rankName(r.tier)}${r.division ? ` ${r.division}` : ""}, ${r.lp} LP`
+
 /** Who it is and how they rank, over the art of the champion they play most. Dark in both themes, like champion pages. */
-export default function PlayerHero({ player: { id, icon, rank, champions } }: { player: Player }) {
+export default function PlayerHero({ player: { id, icon, rank, peak, champions } }: { player: Player }) {
+  const shown = peak ?? rank
   const played = rank ? rank.wins + rank.losses : 0
   return (
     <div className="relative -mt-28 sm:-mt-32">
@@ -27,17 +31,19 @@ export default function PlayerHero({ player: { id, icon, rank, champions } }: { 
           </h1>
         </div>
         <div className="mt-4 flex items-center gap-4 sm:gap-5">
-          {rank ? (
+          {shown ? (
             <>
-              <RankEmblem tier={rank.tier} alt="" className={`${column} -my-2`} />
+              <RankEmblem tier={shown.tier} alt="" className={`${column} -my-2`} />
               <p className="leading-snug">
                 <span className="block text-lg font-semibold text-gray-900">
-                  {rankName(rank.tier)}
-                  {rank.division && ` ${rank.division}`}, {rank.lp} LP
+                  {peak && "Peak "}
+                  {rankText(shown)}
                 </span>
-                <span className="block text-sm tabular-nums text-gray-600">
-                  Won {percent(rank.wins, played)}% of {played} ranked games this season
-                </span>
+                {rank && (
+                  <span className="block text-sm tabular-nums text-gray-600">
+                    Won {percent(rank.wins, played)}% of {played} ranked games this season
+                  </span>
+                )}
               </p>
             </>
           ) : (
