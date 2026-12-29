@@ -29,7 +29,7 @@ export default function Hero() {
             </Link>
           </div>
         </div>
-        <div className="settle relative -mx-5 h-[22rem] [--d:130ms] [mask-image:linear-gradient(#000_72%,transparent_98%)] sm:mx-0 md:-ml-32 md:-mr-8 md:-mt-10 md:h-[34rem] lg:h-[42rem]">
+        <div className="settle relative -mx-5 h-[22rem] [--d:130ms] [mask-composite:intersect] [mask-image:linear-gradient(#000_72%,transparent_98%),linear-gradient(to_top_right,transparent_23%,#000_30%)] sm:mx-0 md:-ml-32 md:-mr-8 md:-mt-10 md:h-[34rem] lg:h-[42rem]">
           <img
             src="/monsters/hero.webp"
             srcSet="/monsters/hero.webp 1280w, /monsters/hero-2x.webp 2560w"
