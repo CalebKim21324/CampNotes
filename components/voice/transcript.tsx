@@ -51,10 +51,13 @@ function turns(lines: Line[]) {
   return out
 }
 
-/** Whether the end of the newest line is on screen, give or take a line, and clear of the navbar. */
-function newestInView(box: HTMLElement) {
-  const end = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
-  return end > 96 && end < Math.min(window.innerHeight, box.getBoundingClientRect().bottom) + 40
+/** The bottom of the navbar, and a little air. The same as scroll-mt-20 below. */
+const NAVBAR = 80
+
+/** Whether the end of the transcript is on screen, give or take a line, with all of the newest turn clear of the navbar. */
+function endInView(box: HTMLElement) {
+  const end = box.getBoundingClientRect().bottom
+  return end < window.innerHeight + 40 && end - (box.lastElementChild?.clientHeight ?? 0) > NAVBAR
 }
 
 /** Both sides of the conversation, newest at the bottom. */
@@ -70,28 +73,30 @@ export default function Transcript({
   announce: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const follows = useRef(true)
+  /** Whether new lines scroll the transcript, and whether they also scroll the page. */
+  const follows = useRef({ box: true, page: true })
 
-  // Scrolling away from the newest line, in here or on the page, stops following it. Scrolling back starts again.
+  // Scrolling away from the newest line stops following it, and scrolling back starts again. The page and the transcript
+  // are told apart, so a transcript that's off screen still keeps up.
   useEffect(() => {
     const onScroll = () => {
-      if (box.current) follows.current = newestInView(box.current)
+      if (box.current) follows.current.page = endInView(box.current)
     }
-    window.addEventListener("scroll", onScroll, { capture: true, passive: true })
-    return () => window.removeEventListener("scroll", onScroll, { capture: true })
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Keeps the newest line on screen. Typing a question always brings it back, and nothing else moves the page up.
+  // Keeps the newest line on screen. Typing a question or starting a new conversation always brings it back.
   useLayoutEffect(() => {
     const el = box.current
     const newest = el?.lastElementChild
-    const typed = lines.at(-1)?.typed
-    if (!newest || !(follows.current || typed)) return
+    const last = lines.at(-1)
+    if (!newest) return
+    if (last?.typed || last?.who === "note") follows.current = { box: true, page: true }
+    if (!follows.current.box) return
     el.scrollTop = el.scrollHeight
-    if (typed || newest.getBoundingClientRect().bottom > window.innerHeight) {
-      // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
-      newest.scrollIntoView({ block: "nearest", behavior: "instant" })
-    }
+    // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
+    if (follows.current.page) newest.scrollIntoView({ block: "nearest", behavior: "instant" })
   }, [lines, waiting])
 
   return (
@@ -101,7 +106,10 @@ export default function Transcript({
       aria-label="Transcript"
       aria-live={announce ? "polite" : "off"}
       tabIndex={0}
-      className="max-h-96 space-y-5 overflow-y-auto overscroll-contain border-t px-5 py-6 [scrollbar-width:thin] sm:px-8 [&>*]:scroll-my-6"
+      onScroll={({ currentTarget: el }) => {
+        follows.current.box = el.scrollHeight - el.scrollTop - el.clientHeight < 40
+      }}
+      className="max-h-96 space-y-5 overflow-y-auto overscroll-contain border-t px-5 py-6 [scrollbar-width:thin] sm:px-8 [&>*]:scroll-mb-6 [&>*]:scroll-mt-20"
     >
       {turns(lines).map((turn, i) =>
         turn[0].who === "note" ? (

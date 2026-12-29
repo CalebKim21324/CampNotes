@@ -145,8 +145,11 @@ export function useVoiceSession(data: VoiceData) {
   }
 
   async function open(kind: Kind, asked?: Line) {
+    // close() puts a question that's still waiting for its answer back in the text field.
+    const unanswered = current.current?.asked
+    const before = lines.filter((line) => line !== unanswered)
     close()
-    const attempt: Attempt = { kind, asked, before: lines, abort: new AbortController() }
+    const attempt: Attempt = { kind, asked, before, abort: new AbortController() }
     current.current = attempt
     const isCurrent = () => current.current === attempt
     const fail = (error: unknown) => {
@@ -154,7 +157,7 @@ export function useVoiceSession(data: VoiceData) {
     }
 
     setState({ phase: "connecting", kind })
-    if (lines.length) setLines((l) => addLine(l, { who: "note", text: "New conversation. The agent doesn't remember the one above." }))
+    if (before.length) setLines((l) => addLine(l, { who: "note", text: "New conversation. The agent doesn't remember the one above." }))
     if (asked) setLines((l) => addLine(l, asked))
 
     let signedUrl: string
