@@ -9,12 +9,12 @@ export interface Player {
   rank: { tier: string; division: string | null; lp: number; wins: number; losses: number } | null
   /** When it was last fetched, as a full ISO time. */
   updated: string
-  /** What the games in `games` have in common, the most important first. */
-  habits: { better: Habit[]; good: Habit[] }
-  /** Most played in the jungle this season, in order. */
-  champions: PlayerChampion[]
   /** Ranked games as jungler, newest first. */
   games: Game[]
+  /** What was played in those games, the most first. */
+  champions: PlayerChampion[]
+  /** What the last `games` games have in common, the most important first. */
+  habits: { games: number; better: Habit[]; good: Habit[] }
 }
 
 /** Something a player keeps doing. Texts can hold **key terms**. */
@@ -32,8 +32,9 @@ export interface PlayerChampion {
   id: string
   games: number
   wins: number
-  /** Averages over those games. */
+  /** Kills and assists for each death, over those games together. */
   kda: number
+  /** Jungle CS. */
   csPerMinute: number
 }
 

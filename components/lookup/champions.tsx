@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils"
 const number = "py-3 pl-4 text-right text-gray-900"
 const wide = "max-sm:hidden"
 /** Even steps between the numbers. The names take the rest. */
-const column = "sm:w-32"
+const column = "sm:w-36"
 
-/** The champions a player jungles with, next to where the tier list has them now. */
+/** The champions in a player's games, next to where the tier list has them now. */
 export default function Champions({ champions }: { champions: PlayerChampion[] }) {
   return (
     <table className="w-full tabular-nums">
@@ -31,7 +31,7 @@ export default function Champions({ champions }: { champions: PlayerChampion[] }
             KDA
           </th>
           <th scope="col" className={cn(column, wide)}>
-            CS a minute
+            Jungle CS a minute
           </th>
           <th scope="col" className={column}>
             Tier list now

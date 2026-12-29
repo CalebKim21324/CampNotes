@@ -13,3 +13,9 @@ export const SHOW_DRAFTS =
 export const SHOW_UNRELEASED = SHOW_DRAFTS
 
 export const published = <T extends { draft?: boolean }>(list: T[]) => list.filter((x) => SHOW_DRAFTS || !x.draft)
+
+/**
+ * Whether this is Caleb's own computer: `pnpm dev`, or a local build run with SHOW_DRAFTS=1. His reviewed games only show
+ * here, because Riot doesn't allow a public product on a personal API key. Never on Vercel, previews included.
+ */
+export const ON_THIS_COMPUTER = process.env.NODE_ENV === "development" || (process.env.SHOW_DRAFTS === "1" && !process.env.VERCEL)

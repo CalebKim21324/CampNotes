@@ -27,10 +27,10 @@ const COLUMNS =
 const SCORE = "col-start-2 row-start-1 justify-self-end lg:col-start-6"
 
 /** The whole game's score, colored by how it compares with a typical Challenger game. */
-function Total({ score, label }: { score: number; label: string }) {
+export function Total({ score, label, className }: { score: number; label: string; className?: string }) {
   const { fill, on } = STANDING[standing(score)]
   return (
-    <span className={cn("flex h-11 w-[3.25rem] items-center justify-center rounded-lg font-display text-[1.375rem] font-semibold leading-none tracking-tight", fill, on, SCORE)}>
+    <span className={cn("flex h-11 w-[3.25rem] items-center justify-center rounded-lg font-display text-[1.375rem] font-semibold leading-none tracking-tight", fill, on, className)}>
       <span className="sr-only">{label} </span>
       {score}
     </span>
@@ -85,7 +85,7 @@ export function Averages({ games }: { games: Game[] }) {
         <span className="block text-sm text-gray-600">50 is a typical Challenger game</span>
       </span>
       <Parts scores={scores} named />
-      <Total score={total} label="Overall" />
+      <Total score={total} label="Overall" className={SCORE} />
     </section>
   )
 }
@@ -106,7 +106,7 @@ function Team({ comp }: { comp: Comp }) {
 }
 
 /** The one line a review leads with: its first takeaway's **opening words**, or all of it if nothing is marked. */
-const lesson = (r: Game) => r.takeaways[0]?.match(/^\*\*(.+?)\*\*/)?.[1] ?? (r.takeaways[0] && plain(r.takeaways[0]))
+export const lesson = (r: Game) => r.takeaways[0]?.match(/^\*\*(.+?)\*\*/)?.[1] ?? (r.takeaways[0] && plain(r.takeaways[0]))
 
 /** One game, laid out the way trackers do it, with what to work on where they put badges. With `href` it links to its review. */
 export default function GameCard({ game: r, href }: { game: Game; href?: string }) {
@@ -152,7 +152,7 @@ export default function GameCard({ game: r, href }: { game: Game; href?: string 
         {r.score && (
           <>
             <Parts scores={Object.fromEntries(r.score.parts.map((p) => [p.key, p.score]))} details={r.score.parts} />
-            <Total score={r.score.total} label="Score" />
+            <Total score={r.score.total} label="Score" className={SCORE} />
           </>
         )}
 

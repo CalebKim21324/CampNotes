@@ -1,13 +1,18 @@
-// Run with: pnpm lookup:test. Riot IDs in and out of addresses, and an example player whose numbers agree with each other.
+// Run with: pnpm lookup:test. Riot IDs in and out of addresses, and Caleb's own page. The games here are made up.
 import "../voice/alias.mjs"
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
 import { test } from "node:test"
 
+// His games only show on his own computer, which a local run with drafts on counts as.
+process.env.SHOW_DRAFTS = "1"
+
 const { parseRiotId, playerPath, riotIdFromPath, isRegion } = await import("@/lib/lookup/id")
-const { example } = await import("@/lib/lookup/example")
-const { contents } = await import("@/lib/fundamentals")
-const { getChampion } = await import("@/lib/champions")
-const { lookUp } = await import("@/lib/lookup/lookup")
+const { championsOf } = await import("@/lib/lookup/champions")
+const { lookUp, lookUpGame } = await import("@/lib/lookup/lookup")
 
 test("reads a Riot ID the way people type and paste it", () => {
   const klove = { name: "Klove", tag: "Caleb" }
@@ -33,31 +38,80 @@ test("a player's address leads back to the same player", () => {
   for (const region of ["euw", "toString", ""]) assert.equal(isRegion(region), false, region)
 })
 
-test("the example player adds up", () => {
-  const { rank, champions, games, habits } = example
-  const sum = (list, of) => list.reduce((total, x) => total + of(x), 0)
-  assert.ok(sum(champions, (c) => c.games) <= rank.wins + rank.losses)
-  assert.ok(sum(champions, (c) => c.wins) <= rank.wins)
-  assert.deepEqual([...champions].sort((a, b) => b.games - a.games), champions)
-  assert.deepEqual([...games].sort((a, b) => b.start - a.start), games)
-  for (const g of games) {
-    const all = [...Object.values(g.comps.ours), ...Object.values(g.comps.theirs)]
-    assert.equal(new Set(all).size, 10, `${g.id}: a champion twice`)
-    for (const id of all) assert.ok(getChampion(id), id)
-    assert.ok(champions.some((c) => c.id === g.champion), g.champion)
-    assert.ok(g.build?.items.length, `${g.id} has no build`)
-    for (const s of [g.score.total, ...g.score.parts.map((p) => p.score)]) assert.ok(s >= 1 && s <= 99)
+/** A made-up review, with only what a player's page needs. */
+const review = (id, champion, win, kda, minutes, cs) => ({
+  id, champion, foe: "Shaco", win, kda, duration: minutes * 60, start: id.length * 1000 + Number(id.at(-1)), video: null, comps: { ours: {}, theirs: {} },
+  takeaways: [], curve: [{ m: 0, cs: 0 }, { m: minutes, cs }], score: null, build: null,
+})
+const REVIEWS = [
+  review("NA1_1", "MonkeyKing", false, [2, 4, 2], 20, 100), review("NA1_2", "Naafiri", true, [5, 0, 5], 30, 180),
+  review("NA1_3", "MonkeyKing", true, [8, 2, 6], 30, 150), review("NA1_4", "Naafiri", true, [1, 1, 1], 20, 120), review("NA1_5", "Zac", false, [0, 5, 1], 25, 90),
+]
+const HABITS = { games: 5, habits: { better: [{ title: "A", evidence: "B" }], good: [] } }
+
+/** A folder like .coach, for as long as `run` takes. */
+async function onThisComputer(files, run) {
+  const before = process.env.COACH_DIR
+  const home = (process.env.COACH_DIR = mkdtempSync(path.join(tmpdir(), "campnotes-test-")))
+  try {
+    mkdirSync(path.join(home, "reviews"))
+    for (const [name, content] of Object.entries(files)) writeFileSync(path.join(home, name), JSON.stringify(content))
+    return await run(home)
+  } finally {
+    if (before === undefined) delete process.env.COACH_DIR
+    else process.env.COACH_DIR = before
+    rmSync(home, { recursive: true, force: true })
   }
-  const said = [...habits.better, ...habits.good].map((h) => h.evidence).join(" ")
-  assert.ok(said.includes(`of ${sum(games, (g) => g.kda[1])}** deaths`))
-  for (const [, count, of] of said.matchAll(/\*\*(\d+) of (\d+)\*\*/g)) assert.ok(Number(count) <= Number(of))
+}
+const GAMES = Object.fromEntries(REVIEWS.map((r) => [`reviews/${r.id}.json`, r]))
+const caleb = parseRiotId("Klove#Caleb")
+
+test("champions: the most played first, then the one that won more, each over its games together", () => {
+  assert.deepEqual(championsOf(REVIEWS), [
+    { id: "Naafiri", games: 2, wins: 2, kda: 12, csPerMinute: 6 },
+    { id: "MonkeyKing", games: 2, wins: 1, kda: 3, csPerMinute: 5 },
+    { id: "Zac", games: 1, wins: 0, kda: 0.2, csPerMinute: 3.6 },
+  ])
+  assert.deepEqual(championsOf([]), [])
 })
 
-test("every habit links to a section of the fundamentals by its own title", () => {
-  const titles = new Map(contents().flatMap((part) => part.entries.map((e) => [`/fundamentals#${e.id}`, e.title])))
-  for (const { read } of [...example.habits.better, ...example.habits.good]) assert.equal(titles.get(read.href), read.label)
+test("Caleb's own page is made from his reviewed games", () =>
+  onThisComputer({ ...GAMES, "profile.json": HABITS }, async () => {
+    const { player } = await lookUp("na", caleb)
+    assert.deepEqual(player.games.map((g) => g.id), ["NA1_5", "NA1_4", "NA1_3", "NA1_2", "NA1_1"])
+    assert.deepEqual(player.habits, { games: 5, better: HABITS.habits.better, good: [] })
+    assert.equal(player.champions.length, 3)
+    assert.deepEqual((await lookUp("na", { name: "KLOVE", tag: "caleb" })).player, player, "capitals don't matter")
+    assert.equal((await lookUpGame("na", caleb, "NA1_3")).champion, "MonkeyKing")
+    for (const id of ["NA1_9", "../profile", "NA1_3.json", ""]) assert.equal(await lookUpGame("na", caleb, id), null, id)
+  }))
+
+test("without habits written down, or without games", async () => {
+  await onThisComputer(GAMES, async () => assert.deepEqual((await lookUp("na", caleb)).player.habits, { games: 0, better: [], good: [] }))
+  await onThisComputer({}, async () => assert.deepEqual(await lookUp("na", caleb), { problem: "not-connected" }))
 })
 
-test("nobody is looked up before there's a key for it", async () => {
-  assert.deepEqual(await lookUp("na", { name: "Klove", tag: "Caleb" }), { problem: "not-connected" })
-})
+test("nobody else is looked up before there's a key for it", () =>
+  onThisComputer(GAMES, async () => {
+    assert.deepEqual(await lookUp("na", { name: "Hide on bush", tag: "KR1" }), { problem: "not-connected" })
+    assert.equal(await lookUpGame("na", { name: "Hide on bush", tag: "KR1" }, "NA1_3"), null)
+  }))
+
+test("his games never show anywhere but on his computer", () =>
+  onThisComputer(GAMES, async (home) => {
+    const code = `import "./scripts/voice/alias.mjs"
+      const { lookUp, lookUpGame } = await import("@/lib/lookup/lookup")
+      const id = { name: "Klove", tag: "Caleb" }
+      console.log(JSON.stringify([await lookUp("na", id), await lookUpGame("na", id, "NA1_3")]))`
+    const run = (env) => {
+      const clean = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SHOW_DRAFTS|VERCEL|VERCEL_ENV|NODE_ENV|NODE_TEST_CONTEXT)$/.test(k)))
+      const { stdout, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", code], { env: { ...clean, COACH_DIR: home, ...env }, encoding: "utf8" })
+      assert.ok(stdout, stderr)
+      return JSON.parse(stdout)
+    }
+    const nothing = [{ problem: "not-connected" }, null]
+    assert.deepEqual(run({ NODE_ENV: "production" }), nothing, "the live site")
+    assert.deepEqual(run({ NODE_ENV: "production", VERCEL: "1", VERCEL_ENV: "preview" }), nothing, "a preview")
+    assert.deepEqual(run({ NODE_ENV: "production", VERCEL: "1", SHOW_DRAFTS: "1" }), nothing, "Vercel with drafts on")
+    assert.equal(run({ NODE_ENV: "production", SHOW_DRAFTS: "1" })[0].player?.games.length, 5, "a local build with drafts on")
+  }))

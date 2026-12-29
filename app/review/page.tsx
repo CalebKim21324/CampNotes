@@ -1,16 +1,20 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { getReviews } from "@/app/review/store"
 import { PageTransition } from "@/components/motion"
 import Days from "@/components/review/days"
 import { Averages } from "@/components/review/game-card"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
+import { getReviews } from "@/lib/reviews"
 
 export const metadata: Metadata = { title: "Game reviews" }
 
-/** Every reviewed game. Only in `pnpm dev`: see store.ts. */
+/** Read when someone opens the page, so no game ends up in a build. */
+export const dynamic = "force-dynamic"
+
+/** Every reviewed game. Only on Caleb's own computer: see lib/reviews.ts. */
 export default async function ReviewsPage() {
-  if (process.env.NODE_ENV !== "development") notFound()
+  if (!ON_THIS_COMPUTER) notFound()
   const reviews = await getReviews()
   return (
     <PageTransition>

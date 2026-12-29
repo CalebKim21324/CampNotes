@@ -1,7 +1,8 @@
 import { open, stat } from "node:fs/promises"
 import path from "node:path"
 
-import { getReview } from "@/app/review/store"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
+import { getReview } from "@/lib/reviews"
 
 const CHUNK = 1024 * 1024
 const missing = () => new Response("Not found", { status: 404 })
@@ -50,7 +51,7 @@ function stream(file: string, first: number, last: number) {
 
 /** The recording a review names, for the player. Seeking works because browsers ask for the part they need. */
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (process.env.NODE_ENV !== "development") return missing()
+  if (!ON_THIS_COMPUTER) return missing()
 
   // The address only picks the review; the path always comes from that review's own file.
   const file = (await getReview((await params).id))?.video?.file
