@@ -2,7 +2,7 @@
 import "../voice/alias.mjs"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { test } from "node:test"
@@ -15,6 +15,7 @@ const { championsOf } = await import("@/lib/lookup/champions")
 const { examplesOf } = await import("@/lib/lookup/examples")
 const { habitsIntro } = await import("@/lib/lookup/habits")
 const { lookUp, lookUpGame } = await import("@/lib/lookup/lookup")
+const { madeUp } = await import("@/lib/lookup/made-up")
 
 test("reads a Riot ID the way people type and paste it", () => {
   const klove = { name: "Klove", tag: "Caleb" }
@@ -111,6 +112,33 @@ test("Caleb's own page is made from his reviewed games", () =>
 test("without habits written down, or without games", async () => {
   await onThisComputer(GAMES, async () => assert.deepEqual((await lookUp("na", caleb)).player.habits, { games: 0, better: [], good: [] }))
   await onThisComputer({}, async () => assert.deepEqual(await lookUp("na", caleb), { problem: "not-connected" }))
+})
+
+test("the made-up player can't be a real one, and their page adds up", async () => {
+  assert.equal(parseRiotId(`${madeUp.id.name}#${madeUp.id.tag}`), null, "no account can have this name")
+  const { default: data } = await import("@/data/champions.json", { with: { type: "json" } })
+  for (const g of madeUp.games) {
+    const teams = [...Object.values(g.comps.ours), ...Object.values(g.comps.theirs)]
+    assert.equal(new Set(teams).size, 10, `${g.id}: ten different champions`)
+    for (const id of teams) assert.ok(Object.keys(data.champions).some((known) => known.toLowerCase() === id.toLowerCase()), id)
+    assert.deepEqual([g.comps.ours.JUNGLE, g.comps.theirs.JUNGLE], [g.champion, g.foe], g.id)
+    const parts = g.score.parts.map((p) => p.score)
+    assert.ok(Math.min(...parts) < g.score.total && g.score.total < Math.max(...parts), `${g.id}: the total is between its parts`)
+    assert.match(g.takeaways[0], /^\*\*[^*]+\*\*/, "opens with what to do")
+  }
+  const starts = madeUp.games.map((g) => g.start)
+  assert.deepEqual(starts, [...starts].sort((a, b) => b - a), "newest first")
+  madeUp.games.slice(1).forEach((g, i) => assert.ok(g.start + g.duration * 1000 < madeUp.games[i].start, `${g.id} ended before the next one`))
+  const counted = championsOf(madeUp.games.map((g) => ({ ...g, curve: [] })))
+  assert.deepEqual(madeUp.champions.map(({ csPerMinute, ...c }) => c), counted.map(({ csPerMinute, ...c }) => c))
+  assert.equal(madeUp.habits.games, madeUp.games.length)
+  const rules = readFileSync(new URL("../../lib/fundamentals.ts", import.meta.url), "utf8")
+  for (const { read } of [...madeUp.habits.better, ...madeUp.habits.good]) {
+    const [page, id] = read.href.split("#")
+    assert.equal(page, "/fundamentals")
+    assert.ok(rules.includes(`id: "${id}",\n`) || rules.includes(`id: "${id}",\r\n`), `${read.href} is a section`)
+    assert.ok(rules.includes(`title: "${read.label}"`), `${read.label} is its name`)
+  }
 })
 
 test("nobody else is looked up before there's a key for it", () =>

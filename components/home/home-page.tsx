@@ -12,8 +12,9 @@ import RisingStar from "@/components/rising-star"
 import TierGap, { GapKey, type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
-import { SHOW_UNRELEASED } from "@/lib/drafts"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
 import { guidesLine } from "@/lib/guides"
+import { examplePath } from "@/lib/lookup/made-up"
 import { peak } from "@/lib/owner"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
@@ -145,22 +146,32 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
           <HomeFundamentals />
         </section>
 
-        {SHOW_UNRELEASED && (
-          <section className="wide">
-            <div className="rounded-2xl border bg-paper/70 px-6 py-9 sm:px-10">
-              <div className="grid grid-cols-1 items-center gap-x-10 gap-y-7 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.05fr)]">
-                <RankEmblem tier="CHALLENGER" alt="" className="-my-8 w-44 max-lg:hidden" />
-                <div>
-                  <h2 className="text-xl sm:text-2xl">Go back over your own games</h2>
-                  <p className="mt-3 max-w-md text-gray-600">
-                    Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time.
-                  </p>
-                </div>
-                <LookupField />
+        <section className="wide">
+          <div className="rounded-2xl border bg-paper/70 px-6 py-9 sm:px-10">
+            <div
+              className={cn(
+                "grid grid-cols-1 items-center gap-x-10 gap-y-7",
+                ON_THIS_COMPUTER ? "lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.05fr)]" : "sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto]",
+              )}
+            >
+              <RankEmblem tier="CHALLENGER" alt="" className="-my-8 w-44 max-lg:hidden" />
+              <div>
+                <h2 className="text-xl sm:text-2xl">Go back over your own games</h2>
+                <p className="mt-3 max-w-md text-gray-600">
+                  Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time.
+                  {!ON_THIS_COMPUTER && " It isn't open yet, because Riot has to approve Camp Notes first."}
+                </p>
               </div>
+              {ON_THIS_COMPUTER ? (
+                <LookupField />
+              ) : (
+                <Link href={examplePath} className={cn(more, "justify-self-start")}>
+                  See an example
+                </Link>
+              )}
             </div>
-          </section>
-        )}
+          </div>
+        </section>
 
         <section>
           <PlayersToWatch>

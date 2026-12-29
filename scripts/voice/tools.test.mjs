@@ -5,6 +5,7 @@
 import "./alias.mjs"
 
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
@@ -729,6 +730,16 @@ test("the route answers with the library, made once with the site", async () => 
   const route = await import("@/app/ask/library/route")
   assert.equal(route.dynamic, "force-static")
   assert.deepEqual(await (await route.GET()).json(), asSent(await getLibrary()))
+})
+
+test("on the live site, neither the library nor a session can be had", () => {
+  const code = `import "./scripts/voice/alias.mjs"
+    const library = await (await import("@/app/ask/library/route")).GET()
+    const session = await (await import("@/app/api/voice/session/route")).POST(new Request("https://www.campnotes.lol/api/voice/session", { method: "POST", headers: { origin: "https://www.campnotes.lol", "sec-fetch-site": "same-origin" } }))
+    console.log(library.status, session.status)`
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SHOW_DRAFTS|VERCEL|VERCEL_ENV|NODE_TEST_CONTEXT|ELEVENLABS_.*)$/.test(k)))
+  const { stdout, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", code], { env: { ...env, NODE_ENV: "production" }, encoding: "utf8" })
+  assert.equal(stdout.trim(), "404 404", stderr)
 })
 
 /* Builds, guides and fundamentals as the agent gets them */

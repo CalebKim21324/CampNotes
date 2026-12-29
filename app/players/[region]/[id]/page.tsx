@@ -7,6 +7,7 @@ import Nothing from "@/components/lookup/nothing"
 import Profile from "@/components/lookup/profile"
 import { PageTransition } from "@/components/motion"
 import Updated from "@/components/updated"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
 import { isRegion, riotIdFromPath, riotIdText, type Region, type RiotId } from "@/lib/lookup/id"
 import { calebPath, getCaleb, isCaleb } from "@/lib/lookup/caleb"
 import { lookUp } from "@/lib/lookup/lookup"
@@ -15,7 +16,9 @@ import { OPGG_URL } from "@/lib/owner"
 
 type Props = PageProps<"/players/[region]/[id]">
 
+/** Nobody can be looked up anywhere else yet, and nothing links here, so there these addresses don't exist. */
 async function asked(params: Props["params"]) {
+  if (!ON_THIS_COMPUTER) return null
   const { region, id } = await params
   const riotId = riotIdFromPath(id)
   return isRegion(region) && riotId ? { region, id: riotId } : null

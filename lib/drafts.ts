@@ -7,15 +7,15 @@ export const SHOW_DRAFTS =
   process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview" || process.env.SHOW_DRAFTS === "1"
 
 /**
- * Whether to show the pages that are built but wait for Riot's production key: Ask Camp Notes and player lookup. Everywhere
- * else they answer 404 and nothing links to them. To open them to everyone, make this `true`.
+ * Whether to show Ask Camp Notes, which is built but not public yet. Everywhere else it answers 404 and nothing links to it.
+ * To open it to everyone, make this `true`.
  */
 export const SHOW_UNRELEASED = SHOW_DRAFTS
 
 export const published = <T extends { draft?: boolean }>(list: T[]) => list.filter((x) => SHOW_DRAFTS || !x.draft)
 
 /**
- * Whether this is Caleb's own computer: `pnpm dev`, or a local build run with SHOW_DRAFTS=1. His reviewed games only show
- * here, because Riot doesn't allow a public product on a personal API key. Never on Vercel, previews included.
+ * Whether this is Caleb's own computer: `pnpm dev`, or a local build run with SHOW_DRAFTS=1. His reviewed games, and
+ * the lookup that opens them, only work here, because Riot doesn't allow a public product on a personal API key. Never on Vercel, previews included.
  */
 export const ON_THIS_COMPUTER = process.env.NODE_ENV === "development" || (process.env.SHOW_DRAFTS === "1" && !process.env.VERCEL)

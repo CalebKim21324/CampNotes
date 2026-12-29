@@ -2,9 +2,10 @@ import Champions from "@/components/lookup/champions"
 import Habits from "@/components/lookup/habits"
 import PlayerHero from "@/components/lookup/hero"
 import Days from "@/components/review/days"
-import { Averages } from "@/components/review/game-card"
+import GameCard, { Averages } from "@/components/review/game-card"
 import { habitsIntro } from "@/lib/lookup/habits"
 import { playerPath } from "@/lib/lookup/id"
+import { madeUp } from "@/lib/lookup/made-up"
 import type { Player } from "@/lib/lookup/types"
 
 function Section({ title, intro, children }: { title: string; intro: string; children?: React.ReactNode }) {
@@ -24,15 +25,30 @@ function Section({ title, intro, children }: { title: string; intro: string; chi
 export default function Profile({ player, note }: { player: Player; note: React.ReactNode }) {
   const { games, champions, habits } = player
   const page = playerPath(player.region, player.id)
+  const invented = player === madeUp
   return (
     <article>
       <PlayerHero player={player} />
       <div className="mt-6">{note}</div>
       <div className="mt-14 space-y-20 sm:mt-16 sm:space-y-24">
-        <Section title="Recent games" intro="Scored next to how Challenger junglers play. Open one for its full review.">
+        <Section
+          title="Recent games"
+          intro={`Scored next to how Challenger junglers play. ${invented ? "In a real lookup, each one opens its full review." : "Open one for its full review."}`}
+        >
           <div className="space-y-10">
             <Averages games={games} />
-            <Days games={games} hrefOf={(g) => `${page}/${g.id}`} heading="h3" />
+            {invented ? (
+              // Not under their days: these were never played.
+              <ul className="space-y-2">
+                {games.map((g) => (
+                  <li key={g.id}>
+                    <GameCard game={g} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Days games={games} hrefOf={(g) => `${page}/${g.id}`} heading="h3" />
+            )}
           </div>
         </Section>
         {champions.length > 0 && (

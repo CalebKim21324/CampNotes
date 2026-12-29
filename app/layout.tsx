@@ -47,12 +47,8 @@ const nav: NavLink[] = [
   { href: "/tierlist", label: "Tier list", phone: true },
   { href: "/guides", label: "Guides", phone: true },
   { href: "/fundamentals", label: "Fundamentals" },
-  ...(SHOW_UNRELEASED
-    ? [
-        { href: "/players", label: "Lookup", phone: "roomy" as const },
-        { href: "/ask", label: "Ask" },
-      ]
-    : []),
+  { href: "/players", label: "Lookup", phone: "roomy" },
+  ...(SHOW_UNRELEASED ? [{ href: "/ask", label: "Ask" }] : []),
   { href: "/about", label: "About" },
 ]
 
@@ -69,12 +65,8 @@ const footerNav = [
     links: [
       { href: "/guides", label: "Champion guides" },
       { href: "/fundamentals", label: "Fundamentals" },
-      ...(SHOW_UNRELEASED
-        ? [
-            { href: "/players", label: "Player lookup" },
-            { href: "/ask", label: "Ask Camp Notes" },
-          ]
-        : []),
+      { href: "/players", label: "Player lookup" },
+      ...(SHOW_UNRELEASED ? [{ href: "/ask", label: "Ask Camp Notes" }] : []),
     ],
   },
   {

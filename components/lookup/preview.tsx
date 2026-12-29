@@ -12,20 +12,27 @@ import ResultTag from "@/components/review/result"
 import { profileIconUrl } from "@/lib/champions"
 import { examplesOf } from "@/lib/lookup/examples"
 import { playerPath, riotIdText } from "@/lib/lookup/id"
+import { examplePath, madeUp } from "@/lib/lookup/made-up"
 import type { Player } from "@/lib/lookup/types"
 
-/** Caleb's page in short, as the example of what a lookup gives: who it is, and a few games with what to learn from each. */
-export default function Preview({ player: { id, region, icon, rank, peak, champions, games } }: { player: Player }) {
+/**
+ * A player's page in short, as the example of what a lookup gives: who it is, and a few games with what to learn from each.
+ * It's Caleb's own on his computer, and the made-up player's for everyone else.
+ */
+export default function Preview({ player }: { player: Player }) {
+  const { id, region, icon, rank, peak, champions, games } = player
+  const invented = player === madeUp
   const examples = examplesOf(games)
   const shown = peak ?? rank
+  const whose = invented ? "their" : "my"
   return (
     <Link
-      href={playerPath(region, id)}
+      href={invented ? examplePath : playerPath(region, id)}
       className="group block overflow-hidden rounded-2xl border bg-paper transition-colors hover:border-brush/60"
     >
       <span className="flex items-baseline gap-2.5 border-b bg-gray-50 px-5 py-3 text-sm text-gray-600">
         <span className="font-semibold text-gray-900">Example</span>
-        This is my own page. I&apos;m Caleb.
+        {invented ? "This player is made up." : "This is my own page. I'm Caleb."}
       </span>
       <span className="relative flex aspect-[16/7] items-end bg-gray-900">
         <SplashArt id={champions[0].id} sizes="(min-width: 768px) 520px, 100vw" position="50% 25%" eager />
@@ -47,7 +54,7 @@ export default function Preview({ player: { id, region, icon, rank, peak, champi
         </span>
       </span>
       <span className="block px-5 pt-4 text-[13px] leading-snug text-gray-600">
-        {games.length > examples.length ? `${examples.length} of my last ${games.length} games.` : "My last games."}{" "}
+        {games.length > examples.length ? `${examples.length} of ${whose} last ${games.length} games.` : `${invented ? "Their" : "My"} last games.`}{" "}
         <span className="font-medium text-gray-900">50 out of 100 is a typical Challenger game.</span>
       </span>
       <span className="block divide-y px-5">
@@ -66,7 +73,7 @@ export default function Preview({ player: { id, region, icon, rank, peak, champi
         ))}
       </span>
       <span className="flex items-center justify-end gap-1.5 border-t bg-gray-50 px-5 py-3.5 text-sm font-medium text-gray-900">
-        See my page
+        {invented ? "See the whole page" : "See my page"}
         <ArrowRight aria-hidden className="h-4 w-4 text-brushink transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
