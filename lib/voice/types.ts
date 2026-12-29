@@ -89,19 +89,24 @@ export type LessonStrength = (typeof LESSON_STRENGTHS)[number]
 
 /** Something Challenger games showed, as the agent gets it. It never names a player. */
 export interface Lesson {
+  /** What to do, in one short sentence. */
   finding: string
+  /** Only there when a player would do the wrong thing without it. */
   unless?: string
-  /** The one comparison behind it, with the rate and the count on both sides. */
+  /** What was counted, as a sentence to say as it is. It also tells how sure it is, so nothing is left to put in other words. */
   evidence: string
-  strength: LessonStrength
   /** Only there when it goes against the author's own advice beside it. */
   differs?: true
 }
 
 export interface StudyLesson extends Lesson {
-  /** Topics of the fundamentals, and those in LESSON_TOPICS (lib/voice/tools.ts), the one it's most about first. */
+  strength: LessonStrength
+  /**
+   * Where it fits, best first: topics of the fundamentals, those in LESSON_TOPICS (lib/voice/tools.ts), and a guide's
+   * chapter like "Wukong mid-game".
+   */
   topics: string[]
-  /** The author's advice it goes against: a topic like "farm", or a guide's chapter like "Wukong mid-game". */
+  /** Those of its topics where the author's own advice says otherwise. */
   against: string[]
 }
 

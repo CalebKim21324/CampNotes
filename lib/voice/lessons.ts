@@ -31,19 +31,19 @@ function namesPlayer(players: { name: string }[]) {
 
 /** One lesson with only what the agent may have, or nothing if any of it is missing, too long, or names someone. */
 function toLesson(raw: unknown, isPrivate: (text: string) => boolean): StudyLesson[] {
-  const { rule, unless, grade, topics, evidence, agrees = [] } = Object(raw)
-  const numbers = Object(evidence?.[0]).short
-  const texts = [rule, numbers, ...(unless === undefined ? [] : [unless])]
+  const { rule, say, unless, tellUnless, grade, topics, agrees = [] } = Object(raw)
+  const texts = [rule, say, ...(tellUnless ? [unless] : [])]
   if (!LESSON_STRENGTHS.includes(grade) || !Array.isArray(topics) || !Array.isArray(agrees)) return []
   if (texts.some((t) => typeof t !== "string" || !t || t.length > MAX_TEXT || isPrivate(t))) return []
+  // "guide:Wukong mid-game" is a chapter, and anything else a topic of the fundamentals.
+  const against = agrees.filter((a) => Object(a).how === "goes against").map((a) => String(a.rule).replace(/^guide:/, ""))
   return [{
     finding: rule,
-    ...(unless && { unless }),
-    evidence: numbers,
+    ...(tellUnless && { unless }),
+    evidence: say,
     strength: grade as LessonStrength,
-    topics: topics.filter((t) => typeof t === "string"),
-    // "guide:Wukong mid-game" is a chapter, and anything else a topic of the fundamentals.
-    against: agrees.filter((a) => Object(a).how === "goes against").map((a) => String(a.rule).replace(/^guide:/, "")),
+    topics: [...new Set([...topics.filter((t) => typeof t === "string"), ...against])],
+    against,
   }]
 }
 

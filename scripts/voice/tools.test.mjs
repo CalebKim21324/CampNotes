@@ -987,9 +987,10 @@ test("everything voice/tools.json lets the agent ask for is understood", async (
 /* What Challenger games showed. All of it is made up here. */
 
 /** A lesson as lib/voice/lessons.ts hands it over. */
-const lesson = (finding, topics, more = {}) => ({ finding, unless: `Not when ${finding}.`, evidence: `${finding}: 60% of 100 with it, 40% of 90 without.`, strength: "strong", topics, against: [], ...more })
+const lesson = (finding, topics, more = {}) => ({ finding, evidence: `In Challenger games, ${finding} worked 60% of the time, against 40% without.`, strength: "strong", topics, against: [], ...more })
 const withLessons = (...list) => ({ ...library, lessons: { games: 1234, list } })
-const asAgent = ({ finding, unless, evidence, strength }, differs) => ({ finding, unless, evidence, strength, ...(differs && { differs }) })
+/** What the agent gets of it. How sure it is isn't in there: the sentence says so. */
+const asAgent = ({ finding, unless, evidence }, differs) => ({ finding, ...(unless && { unless }), evidence, ...(differs && { differs }) })
 const STUDY = { label: "Challenger study, 1,234 games" }
 const parsed = async (tool, params, from) => { const { sent, sources } = await ask(tool, params, from); return { ...JSON.parse(sent), sources } }
 
@@ -1009,9 +1010,9 @@ const PUUID = `${"aB3_-xYz".repeat(9)}q1W2e3`
 const PLAYERS = [{ name: "Fake Name", puuid: PUUID }, { name: "Zed's Wolf", puuid: "x" }, { name: "정글러", puuid: "y" }]
 /** A lesson as scripts/coach/lessons.mjs writes it, with more around it than the agent may have. */
 const written = (more = {}) => ({
-  id: "made-up", topics: ["farm"], rule: "Eat more camps.", why: "Fake Name does.", unless: "You're full.", grade: "strong", kind: "choice", reasons: ["Fake Name"],
+  id: "made-up", topics: ["farm"], rule: "Eat more camps.", say: "In Challenger games, eaters won 60% of the time, against 40% without.", why: "Fake Name does.", unless: "You're full.", grade: "strong", kind: "choice", reasons: ["Fake Name"],
   agrees: [{ how: "supports", rule: "farm" }, { how: "goes against", rule: "guide:Wukong mid-game", note: "Fake Name" }, { how: "goes against", rule: "smite" }],
-  evidence: [{ check: "x", short: "Ate well: 60% of 100 with it, 40% of 90 without.", text: "NA1_1234567890", games: 50 }, { short: "Fake Name again." }],
+  evidence: [{ check: "x", text: "Fake Name ate well in NA1_1234567890: 60% of 100.", games: 50 }],
   principles: [{ id: "p1", game: "NA1_1234567890" }], ...more,
 })
 const study = (...lessons) => ({ "players.json": PLAYERS, "lessons.json": { games: 321, players: 2, lessons, leftOut: [written({ rule: "Left out." })], pace: {} } })
@@ -1056,15 +1057,21 @@ test("lessons: never on Vercel", async () => {
 
 test("lessons: only the checked fields get through, and never a player or a game", async () => {
   const want = {
-    finding: "Eat more camps.", unless: "You're full.", evidence: "Ate well: 60% of 100 with it, 40% of 90 without.", strength: "strong", topics: ["farm"], against: ["Wukong mid-game", "smite"],
+    finding: "Eat more camps.", evidence: "In Challenger games, eaters won 60% of the time, against 40% without.", strength: "strong",
+    // What it goes against, it's also about.
+    topics: ["farm", "Wukong mid-game", "smite"], against: ["Wukong mid-game", "smite"],
   }
   assert.deepEqual(await inStudy(study(written()), readLessons), { games: 321, list: [want] })
-  assert.deepEqual((await inStudy(study(written({ unless: undefined, agrees: undefined })), readLessons)).list, [{ finding: want.finding, evidence: want.evidence, strength: "strong", topics: ["farm"], against: [] }])
+  assert.deepEqual((await inStudy(study(written({ unless: undefined, agrees: undefined })), readLessons)).list, [{ ...want, topics: ["farm"], against: [] }])
+  // Its exception only comes along when it's marked as one a player can't do without.
+  const { finding, ...others } = want
+  assert.deepEqual((await inStudy(study(written({ tellUnless: true })), readLessons)).list, [{ finding, unless: "You're full.", ...others }])
 
   const secrets = ["Fake Name farms.", "Watch FAKE NAME.", "It's fakename's way.", "Like fake-name does.", "Fake Name#NA1 did it.", "Zeds wolf did.", "Zed's Wolf did.", "정글러 did.", "In NA1_5712345678 it worked.", "Game 5712345678.", `By ${PUUID}.`]
-  const short = (text) => ({ evidence: [{ short: text }] })
-  const odd = [{ rule: undefined }, { rule: "" }, { rule: 7 }, { rule: "too long ".repeat(30) }, { grade: "left out" }, { grade: undefined }, { topics: "farm" }, { evidence: [] }, { evidence: undefined }, { unless: null }, { agrees: "none" }]
-  const bad = [...secrets.flatMap((text) => [{ rule: text }, { unless: text }, short(text)]), ...odd].map(written)
+  const odd = [{ rule: undefined }, { rule: "" }, { rule: 7 }, { rule: "too long ".repeat(30) }, { grade: "left out" }, { grade: undefined }, { topics: "farm" }, { agrees: "none" },
+    // Without its sentence there's nothing to say about it.
+    { say: undefined }, { say: "" }, { say: ["60%"] }, { say: "too long ".repeat(30) }, { tellUnless: true, unless: undefined }]
+  const bad = [...secrets.flatMap((text) => [{ rule: text }, { say: text }, { unless: text, tellUnless: true }]), ...odd].map(written)
   for (const one of bad) assert.deepEqual((await inStudy(study(one, written()), readLessons)).list, [want], JSON.stringify(one).slice(0, 200))
   // A champion or a word that's only part of a name is fine.
   assert.equal((await inStudy(study(written({ rule: "Zed and a wolf fake it." })), readLessons)).list.length, 1)
@@ -1080,41 +1087,65 @@ test("lessons: only the checked fields get through, and never a player or a game
   })
 })
 
-test("lessons: a topic gets the three surest that are most about it", async () => {
+test("lessons: a topic gets one, the surest that is most about it", async () => {
   const list = [
     lesson("Style", ["ganking"], { strength: "their style" }), lesson("Aside", ["farm", "drake", "ganking"]), lesson("Next", ["farm", "ganking"]),
-    lesson("Likely", ["ganking"], { strength: "likely" }), lesson("Sure", ["ganking", "farm"]), lesson("Other", ["pace"]),
+    lesson("Likely", ["ganking"], { strength: "likely" }), lesson("Sure", ["ganking", "farm"]), lesson("Sure too", ["ganking"]),
   ]
-  const from = withLessons(...list)
-  const [style, aside, next, likely, sure] = list
-  const { topics, sources } = await parsed("get_fundamentals", { topic: "ganking" }, from)
+  const [style, aside, next, likely, sure, too] = list
   const section = library.fundamentals.find((p) => p.id === "ganking")
-  assert.deepEqual(topics, [{ id: "ganking", title: section.title, summary: section.summary, text: section.text, challengers: [sure, likely, next].map((l) => asAgent(l)) }])
+  const { topics, sources } = await parsed("get_fundamentals", { topic: "ganking" }, withLessons(...list))
+  assert.deepEqual(topics, [{ id: "ganking", title: section.title, summary: section.summary, text: section.text, challengers: [asAgent(sure)] }])
   assert.deepEqual(sources, [{ label: `Fundamentals: ${section.title}`, href: "/fundamentals#ganking" }, STUDY])
-  assert.ok(![style, aside].some((l) => JSON.stringify(topics).includes(l.finding)))
 
-  // One against the author's own rule comes first and says so.
-  const against = lesson("Against", ["ganking"], { strength: "likely", against: ["ganking"] })
-  const r = await parsed("get_fundamentals", { topic: "ganking" }, withLessons(against, ...list))
-  assert.deepEqual(r.topics[0].challengers, [asAgent(against, true), asAgent(sure), asAgent(likely)])
+  const first = async (...lessons) => (await parsed("get_fundamentals", { topic: "ganking" }, withLessons(...lessons))).topics[0].challengers
+  // Being about it counts as much as being sure, and the file's order settles the rest.
+  assert.deepEqual(await first(too, sure), [asAgent(too)])
+  assert.deepEqual(await first(style, aside, next, likely), [asAgent(likely)])
+  assert.deepEqual(await first(style, aside, next), [asAgent(next)])
+  assert.deepEqual(await first(aside, style), [asAgent(style)])
+  // One against the author's own rule comes before a surer one, and says so.
+  const against = lesson("Against", ["farm", "ganking"], { strength: "likely", against: ["ganking"] })
+  assert.deepEqual(await first(...list, against), [asAgent(against, true)])
+  // An exception it can't do without comes along.
+  const unless = lesson("Unless", ["ganking"], { unless: "Not at night." })
+  assert.deepEqual(await first(unless), [{ finding: "Unless", unless: "Not at night.", evidence: unless.evidence }])
   // No lesson, no field, and no source for it.
-  assert.deepEqual(await parsed("get_fundamentals", { topic: "pets" }, from), await parsed("get_fundamentals", { topic: "pets" }))
+  assert.deepEqual(await parsed("get_fundamentals", { topic: "pets" }, withLessons(...list)), await parsed("get_fundamentals", { topic: "pets" }))
+})
+
+test("lessons: never more than one, but for how the top junglers play, and never how sure in a word of its own", async () => {
+  const everywhere = [
+    ...library.fundamentals.map(({ id }) => ["get_fundamentals", { topic: id }, id]), ...Object.keys(LESSON_TOPICS).map((id) => ["get_fundamentals", { topic: id }, id]),
+    ...Object.entries(library.guides).flatMap(([name, chapters]) => chapters.map(({ id }) => ["get_guide", { name, chapter: id }, `${name} ${id}`])),
+  ]
+  const places = everywhere.map(([, , place]) => place)
+  const from = withLessons(...["strong", "likely", "their style"].flatMap((strength, i) => [1, 2].map((n) => lesson(`${strength} ${n}`, places, { strength, against: i ? places : [] }))))
+  for (const [tool, params, place] of everywhere) {
+    const { topics, chapters } = await parsed(tool, params, from)
+    const found = (topics ?? chapters)[0].challengers
+    assert.equal(found.length, place === "style" ? 2 : 1, place)
+    // Everything about it is in the finding and in the sentence to say.
+    for (const l of found) assert.deepEqual(Object.keys(l), ["finding", "evidence", "differs"], place)
+  }
 })
 
 test("lessons: topics the fundamentals don't have", async () => {
   const ids = Object.keys(LESSON_TOPICS)
-  assert.deepEqual(ids, ["drake", "grubs", "herald", "baron", "behind", "after-a-kill", "fights", "pace"])
+  assert.deepEqual(ids, ["drake", "grubs", "herald", "baron", "behind", "after-a-kill", "their-jungler-died", "fights", "pace", "drake-or-grubs", "style"])
   const from = withLessons(...ids.map((id) => lesson(`About ${id}`, [id])))
   for (const id of ids) {
     const { topics, sources, ...rest } = await parsed("get_fundamentals", { topic: id }, from)
     assert.deepEqual(rest, {}, id)
     assert.deepEqual(topics.map((t) => [t.id, t.challengers]), [[id, [asAgent(lesson(`About ${id}`, [id]))]]])
-    assert.match(topics[0].summary, /^The fundamentals have no section on this yet.*\. This is what Challenger games show\.$/)
+    assert.match(topics[0].summary, /^What Challenger games show(\. The fundamentals cover parts of it in .+)?\.$/)
     assert.deepEqual(sources, [STUDY])
     // It points at sections that exist.
     for (const near of LESSON_TOPICS[id].near?.split(/, | and /) ?? []) assert.ok(library.fundamentals.some((p) => p.id === near), near)
   }
-  const phrases = { "when to take dragon": "drake", "nashor": "baron", "rift herald": "herald", "void grubs": "grubs", "playing from behind": "behind", "after a won fight": "after-a-kill", "skirmishes": "fights", "a good pace": "pace" }
+  const phrases = { "when to take dragon": "drake", "nashor": "baron", "rift herald": "herald", "void grubs": "grubs", "playing from behind": "behind", "after a won fight": "after-a-kill", "we killed their jungler": "their-jungler-died", "skirmishes": "fights", "a good pace": "pace",
+    "drake or grubs": "drake-or-grubs", "Drake or grubs?": "drake-or-grubs", "grubs or drake": "drake-or-grubs", "void grubs vs the first dragon": "drake-or-grubs",
+    "playstyle of the top junglers": "style", "what do the best junglers do": "style" }
   for (const [topic, id] of Object.entries(phrases)) assert.deepEqual((await parsed("get_fundamentals", { topic }, from)).topics.map((t) => t.id), [id], topic)
   // The author's own sections still answer to every word they did.
   for (const [topic, id] of Object.entries(TOPIC_PHRASES)) assert.deepEqual((await parsed("get_fundamentals", { topic }, from)).topics.map((t) => t.id), [id], topic)
@@ -1122,16 +1153,12 @@ test("lessons: topics the fundamentals don't have", async () => {
   // The outline only names them, and only those there's something on.
   const plain = await parsed("get_fundamentals", {})
   for (const topic of [undefined, "objectives", "drake or baron"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { ...plain, challenger_topics: ids }, topic)
-  assert.deepEqual(await parsed("get_fundamentals", { topic: "pizza" }, from), { topics: plain.topics, challenger_topics: ids, unknown_topic: "pizza", sources: null })
+  for (const topic of ["pizza", "grubs or herald"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { topics: plain.topics, challenger_topics: ids, unknown_topic: topic, sources: null })
   assert.deepEqual((await parsed("get_fundamentals", { topic: "drake" }, withLessons(lesson("Grubs", ["grubs"])))).challenger_topics, ["grubs"])
 })
 
-test("lessons: a guide's chapter gets two that fit, and always the ones against it", async () => {
-  const [name, chapters] = Object.entries(library.guides)[0]
-  const [drake, second, baron, gank, track, crab] = [
-    lesson("Drake", ["drake"]), lesson("Drake too", ["drake"]), lesson("Baron", ["baron"]), lesson("Gank", ["ganking", "tracking"]), lesson("Track", ["tracking"]), lesson("Crab", ["second-crab"]),
-  ]
-  const list = [drake, second, baron, gank, track, crab]
+test("lessons: a guide's chapter only gets one that was picked for it", async () => {
+  const [[name, chapters], [other]] = Object.entries(library.guides)
   const get = async (chapter, ...lessons) => {
     const { chapters: [{ challengers, ...rest }], sources } = await parsed("get_guide", { name, chapter }, withLessons(...lessons))
     const { href, ...passage } = chapters.find((c) => c.id === chapter)
@@ -1139,32 +1166,29 @@ test("lessons: a guide's chapter gets two that fit, and always the ones against 
     assert.deepEqual(sources, [{ label: `${name} guide: ${passage.title}`, href }, ...(challengers ? [STUDY] : [])])
     return challengers
   }
-  // The best one of each kind, not two on the same.
-  assert.deepEqual(await get("mid-game", ...list), [asAgent(drake), asAgent(baron)])
-  assert.deepEqual(await get("early-game", ...list), [asAgent(gank), asAgent(track)])
-  assert.equal(await get("first-clear", ...list), undefined)
-  for (const { id } of chapters.filter((c) => !["first-clear", "early-game", "mid-game"].includes(c.id))) assert.equal(await get(id, ...list), undefined, id)
+  // Lessons on what a chapter is about aren't enough: nobody asked for Baron there.
+  const list = ["drake", "baron", "ganking", "tracking", "smite", "first-camp", "fights"].map((topic) => lesson(`About ${topic}`, [topic]))
+  for (const { id } of chapters) assert.equal(await get(id, ...list), undefined, id)
 
-  const against = ["One", "Two", "Three"].map((finding) => lesson(finding, ["grubs"], { against: [`${name} mid-game`] }))
-  assert.deepEqual(await get("mid-game", ...list, against[0]), [asAgent(against[0], true), asAgent(drake)])
-  assert.deepEqual(await get("mid-game", ...list, ...against), against.map((l) => asAgent(l, true)))
-  // Also in a chapter that gets none otherwise, and never on another champion.
-  assert.deepEqual(await get("mistakes", ...list, lesson("Oops", ["farm"], { against: [`${name} mistakes`] })), [asAgent(lesson("Oops", ["farm"]), true)])
-  const [, [other]] = Object.entries(library.guides)
-  assert.ok(!JSON.stringify(await parsed("get_guide", { name: other, chapter: "mid-game" }, withLessons(...list, ...against))).includes("differs"))
-  // The outline and the build stay without.
-  assert.deepEqual(await parsed("get_guide", { name }, withLessons(...list, ...against)), await parsed("get_guide", { name }))
-  assert.deepEqual(await parsed("get_build", { name }, withLessons(...list, ...against)), await parsed("get_build", { name }))
+  const [fits, next] = [lesson("Fits", ["drake", `${name} mid-game`]), lesson("Fits too", ["drake", `${name} mid-game`])]
+  assert.deepEqual(await get("mid-game", ...list, fits, next), [asAgent(fits)])
+  assert.equal(await get("early-game", ...list, fits, next), undefined)
+  const against = lesson("Against", ["grubs", "farm", `${name} mid-game`], { strength: "likely", against: [`${name} mid-game`] })
+  assert.deepEqual(await get("mid-game", ...list, fits, against), [asAgent(against, true)])
+  // Never on another champion, and the outline and the build stay without.
+  const all = withLessons(...list, fits, against)
+  for (const [tool, params] of [["get_guide", { name: other, chapter: "mid-game" }], ["get_guide", { name }], ["get_build", { name }]]) assert.deepEqual(await parsed(tool, params, all), await parsed(tool, params))
 })
 
 test("lessons: every result stays small, however long and many they are", async () => {
   // As long as the reader lets through, and ten on every topic.
   const topics = [...library.fundamentals.map((p) => p.id), ...Object.keys(LESSON_TOPICS)]
-  const long = (i) => lesson("", topics, { finding: `${i}${"f".repeat(258)}`, unless: "u".repeat(260), evidence: "e".repeat(260), strength: "their style" })
+  const chapters = Object.entries(library.guides).flatMap(([name, list]) => list.map(({ id }) => `${name} ${id}`))
+  const long = (i) => lesson("", [...topics, ...chapters], { finding: `${i}${"f".repeat(258)}`, unless: "u".repeat(260), evidence: "e".repeat(260), strength: "their style" })
   const from = withLessons(...Array.from({ length: 10 }, (_, i) => long(i)))
   const grew = async (tool, params) => (await ask(tool, params, from)).sent.length - (await ask(tool, params)).sent.length
-  assert.ok((await grew("get_fundamentals", {})) < 120)
-  for (const { id } of library.fundamentals) assert.ok((await grew("get_fundamentals", { topic: id })) < 2700, id)
-  for (const topic of Object.keys(LESSON_TOPICS)) assert.ok((await ask("get_fundamentals", { topic }, from)).sent.length < 3000, topic)
-  for (const [name, chapters] of Object.entries(library.guides)) for (const { id } of chapters) assert.ok((await grew("get_guide", { name, chapter: id })) < 1800, `${name} ${id}`)
+  assert.ok((await grew("get_fundamentals", {})) < 150)
+  for (const { id } of library.fundamentals) assert.ok((await grew("get_fundamentals", { topic: id })) < 900, id)
+  for (const topic of Object.keys(LESSON_TOPICS)) assert.ok((await ask("get_fundamentals", { topic }, from)).sent.length < 1900, topic)
+  for (const [name, chapters] of Object.entries(library.guides)) for (const { id } of chapters) assert.ok((await grew("get_guide", { name, chapter: id })) < 900, `${name} ${id}`)
 })

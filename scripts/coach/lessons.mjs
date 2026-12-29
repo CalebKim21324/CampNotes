@@ -671,20 +671,17 @@ function evidence(name, says, graded, only) {
   const judged = only || !x.well ? [] : list.filter((r) => typeof r.well === "boolean")
   const wentWell = fewest(judged) >= 12 && { ...pair(judged, "well", "share"), clear: x.well.p < 0.05 }
   const { with: yes, without: no } = pair(list)
-  /** "38% of 200 with more people": a rate of so many moments, or a time or count over so many games. */
-  const side = (x, when) => (x.percent === undefined ? `${x.shown} ${when} (${x.of.toLocaleString("en-US")} games)` : `${x.shown} of ${x.of.toLocaleString("en-US")} ${when}`)
   const games = new Set(list.map((r) => r.game)).size
   /** What's left of the difference at the same odds of winning and time, or on the same champions for a habit. */
   const adjusted = +((only ? x.top : x).size * (NUMBERS.includes(unit) ? 1 : 100)).toFixed(1)
   const alike = sameTerms(x)
-  // Part of a gap can come from being ahead already. When that's a good part of it, the short sentence has to say so.
+  // Part of a gap can come from being ahead already. When that's a good part of it, it has to say so.
   const shrinks = yes.percent !== undefined && Math.abs(yes.percent - no.percent) - Math.abs(adjusted) >= 5
   return {
     check: name, grade: graded,
-    /** For Ask Camp Notes, which reads this one (lib/voice/lessons.ts). */
-    short: `${says.result}: ${side(yes, says.with)}, ${side(no, says.without)}${shrinks ? `, and ${alike} the gap is ${Math.round(Math.abs(adjusted))} points` : ""}.`,
     text: [
       `${says.result}: ${yes.shown} ${says.with} (${yes.of.toLocaleString("en-US")}), ${no.shown} ${says.without} (${no.of.toLocaleString("en-US")}), over ${games} games.`,
+      shrinks && `${alike}, the gap is ${Math.round(Math.abs(adjusted))} points.`.replace(/^./, (a) => a.toUpperCase()),
       [EVEN, NO_MORE].includes(graded) && `${isFact(name) && !name.startsWith("raptors") ? "" : `${sameTerms(x)}, `}that is ${graded}.`.replace(/^./, (a) => a.toUpperCase()),
       ![EVEN, NO_MORE].includes(graded) && wentWell && `The next minutes went well ${wentWell.with.shown} against ${wentWell.without.shown} of the time${wentWell.clear ? "" : ", which is no clear difference"}.`,
     ].filter(Boolean).join(" "),
@@ -738,9 +735,37 @@ function record(p, followed) {
 /** What a comparison can say: what went better, what usually happens, or what the two do differently. */
 const kindOf = (x) => (x.habit ? "habit" : isFact(x.name) ? "fact" : "choice")
 
+const ORDER = ["strong", "likely", "their style"]
+/**
+ * Ask Camp Notes says a lesson's `say` as it's written, since an agent that has to put numbers in its own words mixes up
+ * what they count. How it opens is how sure it is.
+ */
+const OPENINGS = { "their style": "The top junglers we study most ", likely: "In Challenger games, it looks like ", strong: "In Challenger games, " }
+const claimOf = (say) => Object.keys(OPENINGS).find((g) => say.startsWith(OPENINGS[g]))
+/** Short enough to be said whole. This is a mistake in the words, so it stops the run. */
+function checkForm({ id, rule, say }) {
+  const long = (text, most) => text.split(/\s+/).length > most
+  const wrong = long(rule, 20) ? "its rule is over 20 words" : long(say, 30) ? "its sentence is over 30 words" : !claimOf(say) ? "its sentence opens in another way"
+    : (say.match(/%/g) ?? []).length > 2 && "its sentence has more than two percentages"
+  if (wrong) throw new Error(`lessons-wording.json: ${id}: ${wrong}`)
+}
+/** The grade a lesson keeps once its sentence is held against its numbers. `others` are the other checks it can quote. */
+function heldTo(say, check, verdict, others) {
+  if (verdict.grade === "left out") return verdict
+  if (!say) return { grade: "left out", reasons: ["has no sentence to say yet"] }
+  const claim = claimOf(say)
+  const quoted = [...say.matchAll(/\{([\w-]+)\.(?:top\.)?with(?:out)?\}/g)].map(([, name]) => name)
+  const stray = quoted.find((name) => name !== check && !others.some((o) => o.check === name))
+  if (stray) throw new Error(`lessons-wording.json: a sentence quotes "${stray}", which its lesson doesn't test`)
+  // A sentence that's surer than its numbers is wrong. One that's less sure is only careful, and then so is the lesson.
+  const weak = [{ check, ...verdict }, ...others.filter((o) => quoted.includes(o.check))].find((o) => o.grade === "left out" || ORDER.indexOf(o.grade) > ORDER.indexOf(claim))
+  if (weak) return { grade: "left out", reasons: [`its sentence is ${claim}, and ${weak.check} is ${weak.grade} now`, ...verdict.reasons] }
+  return claim === verdict.grade ? verdict : { grade: claim, reasons: ["its sentence is no surer than that"] }
+}
+
 const lessons = []
 const leftOut = []
-for (const { check, way, says, also = [], principles = [], doubt, cap, ...words } of wording.lessons) {
+for (const { check, way, says, also = [], principles = [], doubt, cap, say, ...words } of wording.lessons) {
   const unknown = [check, cap, ...also.map((a) => a.check)].find((c) => c && !tests[c])
   if (unknown) throw new Error(`lessons-wording.json: ${words.id} asks for "${unknown}", which isn't counted here`)
   const x = tests[check]
@@ -752,8 +777,11 @@ for (const { check, way, says, also = [], principles = [], doubt, cap, ...words 
   const capped = cap && grade(tests[cap], way)
   if (verdict.grade === "strong" && capped && capped.grade !== "strong") verdict = { grade: "likely", reasons: [`${cap}: ${capped.reasons.join("; ")}`] }
   const more = also.map((a) => ({ ...a, grade: a.way === 0 ? EVEN : a.way === "no more" ? NO_MORE : grade(tests[a.check], a.way).grade }))
+  verdict = heldTo(say, check, verdict, more)
+  const told = { ...words, rule: fill(words.rule), ...(say && { say: fill(say) }) }
+  if (say) checkForm(told)
   const lesson = {
-    ...words, rule: fill(words.rule), why: fill(words.why), unless: fill(words.unless), kind: kindOf(x), ...verdict,
+    ...told, why: fill(words.why), unless: fill(words.unless), kind: kindOf(x), ...verdict,
     // A second number that stopped holding goes, without taking the lesson with it.
     evidence: [{ check, says, grade: verdict.grade }, ...more.filter((a) => a.grade !== "left out")].map((a) => evidence(a.check, a.says, a.grade, a.grade === "their style" && !tests[a.check].habit)),
     ...(principles.length && { principles: book.principles.filter((p) => principles.includes(p.id)).map((p) => ({ id: p.id, followed: record(p, true), notFollowed: record(p, false), games: new Set(p.cases.map((c) => c.game)).size })) }),
@@ -761,7 +789,6 @@ for (const { check, way, says, also = [], principles = [], doubt, cap, ...words 
   }
   ;(lesson.grade === "left out" ? leftOut : lessons).push(lesson)
 }
-const ORDER = ["strong", "likely", "their style"]
 lessons.sort((a, b) => ORDER.indexOf(a.grade) - ORDER.indexOf(b.grade))
 
 const games = new Set(sides.map((s) => s.read.id)).size
@@ -781,7 +808,7 @@ renameSync(`${file}.new`, file)
 
 console.log(`${games} games, ${sides.length} sides by ${played.length} junglers. ${output.tried} comparisons, ${output.passed} unlikely to be chance.`)
 for (const l of [...lessons, ...leftOut]) {
-  console.log(`\n${l.grade.toUpperCase()} ${l.id}${l.reasons.length ? ` (${l.reasons.join("; ")})` : ""}\n  ${l.rule}`)
+  console.log(`\n${l.grade.toUpperCase()} ${l.id}${l.reasons.length ? ` (${l.reasons.join("; ")})` : ""}\n  ${l.rule}${l.say ? `\n  "${l.say}"` : ""}`)
   for (const e of l.evidence) console.log(`  ${e.text}${e.top ? ` The two: ${e.top.with.shown} of ${e.top.with.of} against ${e.top.without.shown} of ${e.top.without.of}.` : ""}`)
 }
 if (output.notTested.length) console.log(`\nTrusted principles without a test here: ${output.notTested.join(", ")}`)
