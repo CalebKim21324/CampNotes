@@ -1,0 +1,2585 @@
+{
+ "set": "ask",
+ "label": "first",
+ "date": "2026-12-29T07:08:40.268Z",
+ "patch": "26.24",
+ "dataUpdated": "2026-12-25T11:45:24.798Z",
+ "commit": "4ed241d",
+ "uncommittedChanges": true,
+ "model": "claude-haiku-5-5",
+ "score": {
+  "passed": 15,
+  "of": 20,
+  "errors": 0
+ },
+ "creditsUsed": 0,
+ "results": [
+  {
+   "id": "most-banned",
+   "ask": "whos the most banned jgler rn",
+   "covers": "the tier list by ban rate, where the answer is near the bottom by rank",
+   "expected": {
+    "patch": "26.24",
+    "atLeast": 1,
+    "from": [
+     "Malphite",
+     "Master Yi",
+     "Zed",
+     "Graves",
+     "Sylas",
+     "Rengar",
+     "Shaco",
+     "Sion",
+     "Darius",
+     "Bel'Veth"
+    ]
+   },
+   "pass": true,
+   "answer": "The most banned jungler right now is Malphite, with a ban rate of 18.8 on patch 26.24. His win rate is 48.2 from only 272 games, so that number is shaky.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "1 named, all right"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "4 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": true,
+     "reason": "warns about Malphite (272 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 31 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {
+      "sort_by": "ban_rate",
+      "limit": 1
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "class": "all",
+      "sorted_by": "ban_rate",
+      "total": 62,
+      "champions": [
+       {
+        "name": "Malphite",
+        "class": "tank",
+        "tier": "D",
+        "rank": 60,
+        "win_rate": 48.2,
+        "pick_rate": 0.5,
+        "ban_rate": 18.8,
+        "games": 272,
+        "few_games_warning": "Only 272 games, so the real win rate could be about 6 points higher or lower."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The most banned jungler right now is Malphite, with a ban rate of 18.8 on patch 26.24. His win rate is 48.2 from only 272 games, so that number is shaky.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1136,
+    "end": 1320
+   }
+  },
+  {
+   "id": "best-winrate",
+   "ask": "which junglers win the most atm? just the top 3",
+   "covers": "the tier list by win rate, which isn't its usual order",
+   "expected": {
+    "patch": "26.24",
+    "atLeast": 3,
+    "from": [
+     "Zyra",
+     "Zaahen",
+     "Bel'Veth",
+     "Sion",
+     "Poppy",
+     "Elise",
+     "Trundle",
+     "Fiddlesticks",
+     "Nocturne",
+     "Darius"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, the junglers with the highest win rates are Zyra at 55.1%, Zaahen at 54.1%, and Bel'Veth at 53.2%.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "3 named, all right"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "6 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 21 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {
+      "sort_by": "win_rate",
+      "limit": 3
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "class": "all",
+      "sorted_by": "win_rate",
+      "total": 62,
+      "champions": [
+       {
+        "name": "Zyra",
+        "class": "mage",
+        "tier": "S",
+        "rank": 5,
+        "win_rate": 55.1,
+        "pick_rate": 2.4,
+        "ban_rate": 4.6,
+        "games": 1279
+       },
+       {
+        "name": "Zaahen",
+        "class": "AD bruiser",
+        "tier": "B",
+        "rank": 21,
+        "win_rate": 54.1,
+        "pick_rate": 1.6,
+        "ban_rate": 1.7,
+        "games": 836
+       },
+       {
+        "name": "Bel'Veth",
+        "class": "AD bruiser",
+        "tier": "S",
+        "rank": 2,
+        "win_rate": 53.2,
+        "pick_rate": 4.8,
+        "ban_rate": 11.8,
+        "games": 2560
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, the junglers with the highest win rates are Zyra at 55.1%, Zaahen at 54.1%, and Bel'Veth at 53.2%.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 889,
+    "end": 1095
+   }
+  },
+  {
+   "id": "a-tier-assassins",
+   "ask": "gimme some a tier ad assassins",
+   "covers": "a tier and a class together",
+   "expected": {
+    "patch": "26.24",
+    "atLeast": 3,
+    "from": [
+     "Talon",
+     "Kha'Zix",
+     "Nocturne",
+     "Shaco"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, the A tier AD assassins are Talon, Kha'Zix, Nocturne and Shaco, in that order. Talon ranks highest at 7th overall with a 51.5% win rate.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "4 named, all right"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "7 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 28 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {
+      "tier": "A",
+      "class": "AD assassin"
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "A",
+      "class": "AD assassin",
+      "sorted_by": "rank",
+      "total": 4,
+      "champions": [
+       {
+        "name": "Talon",
+        "class": "AD assassin",
+        "tier": "A",
+        "rank": 7,
+        "win_rate": 51.5,
+        "pick_rate": 4.7,
+        "ban_rate": 7.6,
+        "games": 2477
+       },
+       {
+        "name": "Kha'Zix",
+        "class": "AD assassin",
+        "tier": "A",
+        "rank": 10,
+        "win_rate": 50.6,
+        "pick_rate": 6.1,
+        "ban_rate": 4.9,
+        "games": 3211
+       },
+       {
+        "name": "Nocturne",
+        "class": "AD assassin",
+        "tier": "A",
+        "rank": 11,
+        "win_rate": 51.7,
+        "pick_rate": 4,
+        "ban_rate": 7.7,
+        "games": 2102
+       },
+       {
+        "name": "Shaco",
+        "class": "AD assassin",
+        "tier": "A",
+        "rank": 15,
+        "win_rate": 50.6,
+        "pick_rate": 4.1,
+        "ban_rate": 14.3,
+        "games": 2186
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, the A tier AD assassins are Talon, Kha'Zix, Nocturne and Shaco, in that order. Talon ranks highest at 7th overall with a 51.5% win rate.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1109,
+    "end": 1394
+   }
+  },
+  {
+   "id": "hec-or-kayn",
+   "ask": "hec or kayn to climb with??",
+   "covers": "a comparison, by nickname",
+   "expected": {
+    "patch": "26.24",
+    "winner": "Hecarim",
+    "by": "rank"
+   },
+   "pass": true,
+   "answer": "Go with Hecarim. On patch 26.24 he ranks 12th among junglers at a 50.4% win rate, a tier A pick, while Kayn ranks 24th at 48.3%, a tier B pick.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "compare_champions"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Hecarim on rank"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "6 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "8 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 30 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "compare_champions",
+     "params": {
+      "a": "Hecarim",
+      "b": "Kayn"
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "a": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Hecarim",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 12,
+        "win_rate": 50.4,
+        "pick_rate": 5.4,
+        "ban_rate": 10.6,
+        "games": 2854
+       }
+      },
+      "b": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Kayn",
+        "class": "AD bruiser",
+        "tier": "B",
+        "rank": 24,
+        "win_rate": 48.3,
+        "pick_rate": 5.8,
+        "ban_rate": 5,
+        "games": 3076
+       }
+      },
+      "comparison": {
+       "better_rank": "Hecarim",
+       "higher_win_rate": "Hecarim",
+       "win_rate_gap": 2.1,
+       "more_games": "Kayn"
+      }
+     }
+    },
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Hecarim"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Hecarim",
+       "class": "AD bruiser",
+       "tier": "A",
+       "rank": 12,
+       "win_rate": 50.4,
+       "pick_rate": 5.4,
+       "ban_rate": 10.6,
+       "games": 2854
+      }
+     }
+    },
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Kayn"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Kayn",
+       "class": "AD bruiser",
+       "tier": "B",
+       "rank": 24,
+       "win_rate": 48.3,
+       "pick_rate": 5.8,
+       "ban_rate": 5,
+       "games": 3076
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Go with Hecarim. On patch 26.24 he ranks 12th among junglers at a 50.4% win rate, a tier A pick, while Kayn ranks 24th at 48.3%, a tier B pick.",
+     "after": 3
+    }
+   ],
+   "ms": {
+    "firstText": 1281,
+    "end": 1630
+   }
+  },
+  {
+   "id": "like-xin",
+   "ask": "who plays like xin zhao but is stronger rn",
+   "covers": "same class and better rank: the question the first version couldn't answer",
+   "expected": {
+    "patch": "26.24",
+    "class": "AD bruiser",
+    "atLeast": 1,
+    "from": [
+     "Bel'Veth",
+     "Jarvan IV",
+     "Briar",
+     "Viego",
+     "Hecarim",
+     "Master Yi",
+     "Wukong",
+     "Shyvana",
+     "Zaahen",
+     "Kayn",
+     "Warwick",
+     "Darius",
+     "Rek'Sai",
+     "Udyr"
+    ]
+   },
+   "pass": false,
+   "answer": "Xin Zhao is an AD bruiser, so I'll check the AD bruisers ranked above them. On patch 26.24, Xin Zhao is an AD bruiser ranked 36 with a C tier, so everything above that in the AD bruiser class is stronger right now. The strongest are Bel'Veth at S tier and Jarvan IV, Briar, Viego, Hecarim, Master Yi, Wukong and Shyvana, all A tier. Zaahen, with a 54.1 percent win rate from only 836 games, is worth a look but that number is shaky due to the small sample.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Bel'Veth, Jarvan IV, Briar, Viego, Hecarim, Master Yi, Wukong, Shyvana, Zaahen"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "6 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "16 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": false,
+     "reason": "4 sentences, 89 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Xin Zhao"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Xin Zhao",
+       "class": "AD bruiser",
+       "tier": "C",
+       "rank": 36,
+       "win_rate": 50.9,
+       "pick_rate": 1.9,
+       "ban_rate": 0.5,
+       "games": 1018
+      }
+     }
+    },
+    {
+     "name": "get_tier_list",
+     "params": {
+      "class": "AD bruiser",
+      "sort_by": "rank",
+      "limit": 10
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "class": "AD bruiser",
+      "sorted_by": "rank",
+      "total": 24,
+      "champions": [
+       {
+        "name": "Bel'Veth",
+        "class": "AD bruiser",
+        "tier": "S",
+        "rank": 2,
+        "win_rate": 53.2,
+        "pick_rate": 4.8,
+        "ban_rate": 11.8,
+        "games": 2560
+       },
+       {
+        "name": "Jarvan IV",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 6,
+        "win_rate": 50.1,
+        "pick_rate": 8.1,
+        "ban_rate": 2.5,
+        "games": 4288
+       },
+       {
+        "name": "Briar",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 8,
+        "win_rate": 51.6,
+        "pick_rate": 4.4,
+        "ban_rate": 8.7,
+        "games": 2333
+       },
+       {
+        "name": "Viego",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 9,
+        "win_rate": 50.3,
+        "pick_rate": 7.2,
+        "ban_rate": 6.3,
+        "games": 3799
+       },
+       {
+        "name": "Hecarim",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 12,
+        "win_rate": 50.4,
+        "pick_rate": 5.4,
+        "ban_rate": 10.6,
+        "games": 2854
+       },
+       {
+        "name": "Master Yi",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 13,
+        "win_rate": 50.5,
+        "pick_rate": 4.6,
+        "ban_rate": 18.2,
+        "games": 2435
+       },
+       {
+        "name": "Wukong",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 16,
+        "win_rate": 50.7,
+        "pick_rate": 4.4,
+        "ban_rate": 4.8,
+        "games": 2316
+       },
+       {
+        "name": "Shyvana",
+        "class": "AD bruiser",
+        "tier": "A",
+        "rank": 17,
+        "win_rate": 50.1,
+        "pick_rate": 4.8,
+        "ban_rate": 6,
+        "games": 2559
+       },
+       {
+        "name": "Zaahen",
+        "class": "AD bruiser",
+        "tier": "B",
+        "rank": 21,
+        "win_rate": 54.1,
+        "pick_rate": 1.6,
+        "ban_rate": 1.7,
+        "games": 836
+       },
+       {
+        "name": "Kayn",
+        "class": "AD bruiser",
+        "tier": "B",
+        "rank": 24,
+        "win_rate": 48.3,
+        "pick_rate": 5.8,
+        "ban_rate": 5,
+        "games": 3076
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Xin Zhao is an AD bruiser, so I'll check the AD bruisers ranked above them.",
+     "after": 1
+    },
+    {
+     "text": "On patch 26.24, Xin Zhao is an AD bruiser ranked 36 with a C tier, so everything above that in the AD bruiser class is stronger right now. The strongest are Bel'Veth at S tier and Jarvan IV, Briar, Viego, Hecarim, Master Yi, Wukong and Shyvana, all A tier. Zaahen, with a 54.1 percent win rate from only 836 games, is worth a look but that number is shaky due to the small sample.",
+     "after": 2
+    }
+   ],
+   "ms": {
+    "firstText": 984,
+    "end": 2415
+   }
+  },
+  {
+   "id": "like-eve",
+   "ask": "i main evelyn but shes kinda weak this patch, anyone similar thats better?",
+   "covers": "the same with a typo, and a class where only a few are better",
+   "expected": {
+    "patch": "26.24",
+    "class": "AP assassin",
+    "atLeast": 1,
+    "from": [
+     "Elise",
+     "Ekko"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, Evelynn is tier B and ranks 34th, and the AP assassins that rank above her are Elise and Ekko. Elise is tier A at rank 18 with a 51.9% win rate, and Ekko is tier A at rank 20 with a 50.2% win rate, so both are in the same class as her.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Elise, Ekko"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "8 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "11 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 56 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Evelyn"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Evelynn",
+       "class": "AP assassin",
+       "tier": "B",
+       "rank": 34,
+       "win_rate": 50.1,
+       "pick_rate": 2.4,
+       "ban_rate": 2.7,
+       "games": 1255
+      }
+     }
+    },
+    {
+     "name": "get_tier_list",
+     "params": {
+      "class": "AP assassin",
+      "sort_by": "rank",
+      "limit": 10
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "class": "AP assassin",
+      "sorted_by": "rank",
+      "total": 4,
+      "champions": [
+       {
+        "name": "Elise",
+        "class": "AP assassin",
+        "tier": "A",
+        "rank": 18,
+        "win_rate": 51.9,
+        "pick_rate": 3,
+        "ban_rate": 2.1,
+        "games": 1564
+       },
+       {
+        "name": "Ekko",
+        "class": "AP assassin",
+        "tier": "A",
+        "rank": 20,
+        "win_rate": 50.2,
+        "pick_rate": 3.9,
+        "ban_rate": 9.6,
+        "games": 2057
+       },
+       {
+        "name": "Evelynn",
+        "class": "AP assassin",
+        "tier": "B",
+        "rank": 34,
+        "win_rate": 50.1,
+        "pick_rate": 2.4,
+        "ban_rate": 2.7,
+        "games": 1255
+       },
+       {
+        "name": "Nidalee",
+        "class": "AP assassin",
+        "tier": "C",
+        "rank": 47,
+        "win_rate": 48.5,
+        "pick_rate": 1.6,
+        "ban_rate": 0.4,
+        "games": 876
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, Evelynn is tier B and ranks 34th, and the AP assassins that rank above her are Elise and Ekko. Elise is tier A at rank 18 with a 51.9% win rate, and Ekko is tier A at rank 20 with a 50.2% win rate, so both are in the same class as her.",
+     "after": 2
+    }
+   ],
+   "ms": {
+    "firstText": 1733,
+    "end": 2134
+   }
+  },
+  {
+   "id": "diana-build",
+   "ask": "whats everyone building on diana jg",
+   "covers": "the most played first item",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "first item": "Dusk and Dawn",
+     "pickRate": 70.5,
+     "games": 815
+    }
+   },
+   "pass": true,
+   "answer": "On patch 26.24, most Diana junglers start with Dusk and Dawn, which is picked 70.5% of the time, and the most common core is Dusk and Dawn, Riftmaker and Zhonya's Hourglass. Their usual runes are Conqueror with Triumph, Legend: Alacrity, Coup de Grace and Cosmic Insight, with Sorcerer's Shoes as the most popular boots.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Dusk and Dawn"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "11 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 54 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Diana"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Diana",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Coup de Grace",
+          "Cosmic Insight",
+          "Magical Footwear"
+         ],
+         "pick_rate": 46.8,
+         "win_rate": 52.6,
+         "games": 584
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Coup de Grace",
+          "Sudden Impact",
+          "Treasure Hunter"
+         ],
+         "pick_rate": 10.3,
+         "win_rate": 50,
+         "games": 128
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Dusk and Dawn"
+         ],
+         "pick_rate": 70.5,
+         "win_rate": 50.7,
+         "games": 815
+        },
+        {
+         "names": [
+          "Nashor's Tooth"
+         ],
+         "pick_rate": 10.3,
+         "win_rate": 47.9,
+         "games": 119
+        },
+        {
+         "names": [
+          "Hextech Rocketbelt"
+         ],
+         "pick_rate": 8.2,
+         "win_rate": 51.6,
+         "games": 95
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Dusk and Dawn",
+          "Riftmaker",
+          "Zhonya's Hourglass"
+         ],
+         "pick_rate": 32.3,
+         "win_rate": 58,
+         "games": 255
+        },
+        {
+         "names": [
+          "Dusk and Dawn",
+          "Riftmaker",
+          "Rabadon's Deathcap"
+         ],
+         "pick_rate": 5.2,
+         "win_rate": 63.4,
+         "games": 41
+        },
+        {
+         "names": [
+          "Dusk and Dawn",
+          "Riftmaker",
+          "Liandry's Torment"
+         ],
+         "pick_rate": 4.4,
+         "win_rate": 68.6,
+         "games": 35
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Sorcerer's Shoes"
+         ],
+         "pick_rate": 49.3,
+         "win_rate": 52.1,
+         "games": 595
+        },
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 26.1,
+         "win_rate": 48.9,
+         "games": 315
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Scorchclaw Pup"
+         ],
+         "pick_rate": 35.6,
+         "win_rate": 51.9,
+         "games": 416
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "W",
+          "E"
+         ],
+         "pick_rate": 90.3,
+         "win_rate": 51.4,
+         "games": 1038
+        },
+        {
+         "names": [
+          "W",
+          "Q",
+          "E"
+         ],
+         "pick_rate": 8,
+         "win_rate": 56.5,
+         "games": 92
+        }
+       ]
+      },
+      "has_guide": false
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, most Diana junglers start with Dusk and Dawn, which is picked 70.5% of the time, and the most common core is Dusk and Dawn, Riftmaker and Zhonya's Hourglass. Their usual runes are Conqueror with Triumph, Legend: Alacrity, Coup de Grace and Cosmic Insight, with Sorcerer's Shoes as the most popular boots.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 988,
+    "end": 1575
+   }
+  },
+  {
+   "id": "kha-runes",
+   "ask": "best runes on kha?",
+   "covers": "the most played keystone",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "keystone": "First Strike",
+     "pickRate": 29.1,
+     "games": 794
+    }
+   },
+   "pass": true,
+   "answer": "On patch 26.24, the most played Kha'Zix rune page is First Strike, Cash Back, Triple Tonic, Cosmic Insight, Sudden Impact and Treasure Hunter, picked in 29.1% of games with a 50.8% win rate. The alternative Stormraider's Surge page, with Nimbus Cloak, Transcendence, Waterwalking, Cash Back and Triple Tonic, won slightly more at 53.4%, but it has far fewer games, so that number is shaky.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "First Strike"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "14 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 64 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "kha"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Kha'Zix",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "First Strike",
+          "Cash Back",
+          "Triple Tonic",
+          "Cosmic Insight",
+          "Sudden Impact",
+          "Treasure Hunter"
+         ],
+         "pick_rate": 29.1,
+         "win_rate": 50.8,
+         "games": 794
+        },
+        {
+         "names": [
+          "Stormraider's Surge",
+          "Nimbus Cloak",
+          "Transcendence",
+          "Waterwalking",
+          "Cash Back",
+          "Triple Tonic"
+         ],
+         "pick_rate": 6.5,
+         "win_rate": 53.4,
+         "games": 176
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Umbral Glaive"
+         ],
+         "pick_rate": 80,
+         "win_rate": 50.6,
+         "games": 2051
+        },
+        {
+         "names": [
+          "Hubris"
+         ],
+         "pick_rate": 11.6,
+         "win_rate": 49.2,
+         "games": 297
+        },
+        {
+         "names": [
+          "Youmuu's Ghostblade"
+         ],
+         "pick_rate": 4.5,
+         "win_rate": 50.9,
+         "games": 116
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Umbral Glaive",
+          "Voltaic Cyclosword",
+          "Edge of Night"
+         ],
+         "pick_rate": 27.3,
+         "win_rate": 55.4,
+         "games": 578
+        },
+        {
+         "names": [
+          "Umbral Glaive",
+          "Voltaic Cyclosword",
+          "Bastionbreaker"
+         ],
+         "pick_rate": 9.8,
+         "win_rate": 57.2,
+         "games": 208
+        },
+        {
+         "names": [
+          "Umbral Glaive",
+          "Voltaic Cyclosword",
+          "Serylda's Grudge"
+         ],
+         "pick_rate": 8,
+         "win_rate": 51.2,
+         "games": 170
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Ionian Boots of Lucidity"
+         ],
+         "pick_rate": 53.5,
+         "win_rate": 49.4,
+         "games": 1167
+        },
+        {
+         "names": [
+          "Mercury's Treads"
+         ],
+         "pick_rate": 17.5,
+         "win_rate": 54.3,
+         "games": 381
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Scorchclaw Pup"
+         ],
+         "pick_rate": 31.6,
+         "win_rate": 50.2,
+         "games": 815
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "W",
+          "E"
+         ],
+         "pick_rate": 74.3,
+         "win_rate": 49.4,
+         "games": 1897
+        },
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 25.7,
+         "win_rate": 52.7,
+         "games": 656
+        }
+       ]
+      },
+      "has_guide": false
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, the most played Kha'Zix rune page is First Strike, Cash Back, Triple Tonic, Cosmic Insight, Sudden Impact and Treasure Hunter, picked in 29.1% of games with a 50.8% win rate. The alternative Stormraider's Surge page, with Nimbus Cloak, Transcendence, Waterwalking, Cash Back and Triple Tonic, won slightly more at 53.4%, but it has far fewer games, so that number is shaky.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 860,
+    "end": 1515
+   }
+  },
+  {
+   "id": "olaf-rush",
+   "ask": "olaf jungle what do i rush",
+   "covers": "a build with few games behind it",
+   "expected": {
+    "patch": "26.24",
+    "mostPlayed": {
+     "first item": "Stridebreaker",
+     "pickRate": 55.7,
+     "games": 108
+    },
+    "fewGames": [
+     "Olaf"
+    ]
+   },
+   "pass": false,
+   "answer": "On patch 26.24, most solo queue Olaf players rush Stridebreaker as their first item, at a 55.7% pick rate and a 51.9% win rate. Experimental Hexplate is the other common first pick. Camp Notes has no guide for Olaf, so that's all I can say on the rush.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Stridebreaker"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "2 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "5 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": false,
+     "reason": "no warning for Olaf (264 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 48 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Olaf"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Olaf",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Magical Footwear"
+         ],
+         "pick_rate": 63.8,
+         "win_rate": 47.5,
+         "games": 139
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Approach Velocity",
+          "Cash Back"
+         ],
+         "pick_rate": 15.1,
+         "win_rate": 66.7,
+         "games": 33
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Stridebreaker"
+         ],
+         "pick_rate": 55.7,
+         "win_rate": 51.9,
+         "games": 108
+        },
+        {
+         "names": [
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 29.4,
+         "win_rate": 43.9,
+         "games": 57
+        },
+        {
+         "names": [
+          "Ravenous Hydra"
+         ],
+         "pick_rate": 9.8,
+         "win_rate": 47.4,
+         "games": 19
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Fiendhunter Bolts"
+         ],
+         "pick_rate": 10.4,
+         "win_rate": 50,
+         "games": 14
+        },
+        {
+         "names": [
+          "Stridebreaker",
+          "Death's Dance",
+          "Experimental Hexplate"
+         ],
+         "pick_rate": 9,
+         "win_rate": 66.7,
+         "games": 12
+        },
+        {
+         "names": [
+          "Experimental Hexplate",
+          "Stridebreaker",
+          "Death's Dance"
+         ],
+         "pick_rate": 7.5,
+         "win_rate": 60,
+         "games": 10
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 64.2,
+         "win_rate": 51.9,
+         "games": 129
+        },
+        {
+         "names": [
+          "Slightly Magical Footwear"
+         ],
+         "pick_rate": 10.9,
+         "win_rate": 40.9,
+         "games": 22
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Gustwalker Hatchling"
+         ],
+         "pick_rate": 35.5,
+         "win_rate": 58.6,
+         "games": 70
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 94.8,
+         "win_rate": 49.2,
+         "games": 183
+        }
+       ]
+      },
+      "has_guide": false
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, most solo queue Olaf players rush Stridebreaker as their first item, at a 55.7% pick rate and a 51.9% win rate. Experimental Hexplate is the other common first pick. Camp Notes has no guide for Olaf, so that's all I can say on the rush.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 863,
+    "end": 1304
+   }
+  },
+  {
+   "id": "yasuo-build",
+   "ask": "yasuo jungle build pls",
+   "covers": "a build for a champion with no jungle data",
+   "expected": {
+    "patch": "26.24",
+    "notInData": [
+     "Yasuo"
+    ]
+   },
+   "pass": true,
+   "answer": "Camp Notes has no jungle data for Yasuo on patch 26.24, since he isn't played in the jungle enough to be on the tier list, so I can't give you a jungle build for him. I can look up a build for another jungle champion if you have one in mind.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 51 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "yasuo"
+     },
+     "result": {
+      "found": false,
+      "patch": "26.24",
+      "asked": "yasuo",
+      "reason": "not_in_jungle_data",
+      "name": "Yasuo",
+      "close_matches": [],
+      "message": "Yasuo isn't played in the jungle enough to be on the Camp Notes tier list for patch 26.24."
+     }
+    },
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "yasuo"
+     },
+     "result": {
+      "found": false,
+      "patch": "26.24",
+      "asked": "yasuo",
+      "reason": "not_in_jungle_data",
+      "name": "Yasuo",
+      "close_matches": [],
+      "message": "Yasuo isn't played in the jungle enough to be on the Camp Notes tier list for patch 26.24."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Camp Notes has no jungle data for Yasuo on patch 26.24, since he isn't played in the jungle enough to be on the tier list, so I can't give you a jungle build for him. I can look up a build for another jungle champion if you have one in mind.",
+     "after": 2
+    }
+   ],
+   "ms": {
+    "firstText": 1020,
+    "end": 1309
+   }
+  },
+  {
+   "id": "shyvana-clear",
+   "ask": "how do i first clear on shyvanna",
+   "covers": "a guide's first clear, which isn't the usual buff start",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "Start at raptors",
+     "straight back to your raptors"
+    ]
+   },
+   "pass": false,
+   "answer": "Shyvana, not Shyvanna. Start with raptors for tempo, then clear Krugs, Red, Wolves, Gromp and Blue, and finish with the scuttle. On red side your raptors are top side, so the scuttle you take last is the bottom one, and on blue side it's the top one. Q's passive adds bonus damage and lowers its cooldown, and E explodes on the big monster to slow it. Watch for the enemy jungler warding your raptors.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_guide"
+    },
+    {
+     "name": "key idea",
+     "pass": false,
+     "reason": "never says \"straight back to your raptors\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "2 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": false,
+     "reason": "5 sentences, 74 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_guide",
+     "params": {
+      "name": "Shyvanna",
+      "chapter": "first-clear"
+     },
+     "result": {
+      "found": true,
+      "champion": "Shyvana",
+      "chapters": [
+       {
+        "id": "first-clear",
+        "title": "First clear",
+        "summary": "Start at raptors for tempo, full clear, take scuttle, then go straight back to your raptors.",
+        "text": "Route: Raptors, Krugs, Red, Wolves, Gromp, Blue, then scuttle. Raptor start, shown on red side, where raptors are top side: Raptors first, Blue last, then the bottom scuttle. On blue side your raptors are bottom side, so it ends at the top scuttle.\nWhy raptors: they respawn sooner. By the time you finish your clear and scuttle, they're almost back. Q's passive: your attacks deal bonus damage based on max health and lower Q's cooldown. E explodes on the big monster and slows it. Their jungler may ward your raptors and come to steal them. Know the risks first."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Shyvana, not Shyvanna. Start with raptors for tempo, then clear Krugs, Red, Wolves, Gromp and Blue, and finish with the scuttle. On red side your raptors are top side, so the scuttle you take last is the bottom one, and on blue side it's the top one. Q's passive adds bonus damage and lowers its cooldown, and E explodes on the big monster to slow it. Watch for the enemy jungler warding your raptors.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 929,
+    "end": 1488
+   }
+  },
+  {
+   "id": "wukong-trinity",
+   "ask": "trinity first on wukong right?",
+   "covers": "a build where the guide disagrees with what most players run",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "Rush Eclipse instead of Trinity Force"
+    ]
+   },
+   "pass": false,
+   "answer": "Yes, Trinity Force is the most common first item on Wukong in patch 26.24, taken in 90.4% of games with a 50% win rate. Wukong does have a guide on Camp Notes, so you may want to check its builds chapter for the author's own recommendation.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": false,
+     "reason": "the calls don't cover the question: get_build(Wukong)"
+    },
+    {
+     "name": "key idea",
+     "pass": false,
+     "reason": "never says \"Rush Eclipse instead of Trinity Force\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "2 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "4 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 46 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Wukong"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Wukong",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Last Stand",
+          "Cosmic Insight",
+          "Magical Footwear"
+         ],
+         "pick_rate": 53.2,
+         "win_rate": 53.2,
+         "games": 1027
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Coup de Grace",
+          "Sudden Impact",
+          "Ultimate Hunter"
+         ],
+         "pick_rate": 13.5,
+         "win_rate": 44.1,
+         "games": 261
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Trinity Force"
+         ],
+         "pick_rate": 90.4,
+         "win_rate": 50,
+         "games": 1631
+        },
+        {
+         "names": [
+          "Profane Hydra"
+         ],
+         "pick_rate": 6.1,
+         "win_rate": 49.1,
+         "games": 110
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Trinity Force",
+          "Black Cleaver",
+          "Death's Dance"
+         ],
+         "pick_rate": 48.2,
+         "win_rate": 57.4,
+         "games": 575
+        },
+        {
+         "names": [
+          "Trinity Force",
+          "Black Cleaver",
+          "Guardian Angel"
+         ],
+         "pick_rate": 9.9,
+         "win_rate": 61.9,
+         "games": 118
+        },
+        {
+         "names": [
+          "Trinity Force",
+          "Black Cleaver",
+          "Maw of Malmortius"
+         ],
+         "pick_rate": 5.5,
+         "win_rate": 65.2,
+         "games": 66
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Mercury's Treads"
+         ],
+         "pick_rate": 43.1,
+         "win_rate": 54.2,
+         "games": 806
+        },
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 43,
+         "win_rate": 48.8,
+         "games": 803
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Scorchclaw Pup"
+         ],
+         "pick_rate": 36.6,
+         "win_rate": 53.4,
+         "games": 665
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "Q",
+          "E",
+          "W"
+         ],
+         "pick_rate": 87.3,
+         "win_rate": 50.2,
+         "games": 1569
+        },
+        {
+         "names": [
+          "Q",
+          "W",
+          "E"
+         ],
+         "pick_rate": 10.6,
+         "win_rate": 52.1,
+         "games": 190
+        }
+       ]
+      },
+      "has_guide": true
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Yes, Trinity Force is the most common first item on Wukong in patch 26.24, taken in 90.4% of games with a 50% win rate. Wukong does have a guide on Camp Notes, so you may want to check its builds chapter for the author's own recommendation.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 914,
+    "end": 1234
+   }
+  },
+  {
+   "id": "lee-gank",
+   "ask": "how do i gank early on lee sin",
+   "covers": "how to play a champion who has no guide",
+   "expected": {
+    "patch": "26.24",
+    "saysThereIsNo": "guide on Lee Sin"
+   },
+   "pass": true,
+   "answer": "Camp Notes has no guide on Lee Sin, so I can't give you champion-specific early gank steps. The general rule is to gank when the wave is on your side so the enemy has a long walk to safety, and to skip when the wave is pushed into their tower. Make sure your laner is ready to follow up with health, mana and crowd control, and count their Flash before you commit.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_guide"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "no guide",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 72 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_guide",
+     "params": {
+      "name": "Lee Sin",
+      "chapter": "early-game"
+     },
+     "result": {
+      "found": false,
+      "reason": "no_guide",
+      "champion": "Lee Sin",
+      "message": "Camp Notes has no guide on Lee Sin yet.",
+      "guides_on": [
+       "Wukong",
+       "Xin Zhao",
+       "Naafiri",
+       "Gwen",
+       "Aatrox",
+       "Ambessa",
+       "Viego",
+       "Pantheon",
+       "Shyvana"
+      ]
+     }
+    },
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "ganking"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "ganking",
+        "title": "Gank where the wave helps you",
+        "summary": "A gank works when the wave, your laner and their Flash all line up.",
+        "text": "Gank: The wave is on your side. They have a long walk to safety. Skip: The wave is at their tower. They're safe, and you risk a dive. Wait for it to bounce back. Your laner has to follow up, with health, mana and ideally some crowd control. Without them, you're fighting alone. Count Flashes. A laner without Flash is the easiest gank on the map."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Camp Notes has no guide on Lee Sin, so I can't give you champion-specific early gank steps. The general rule is to gank when the wave is on your side so the enemy has a long walk to safety, and to skip when the wave is pushed into their tower. Make sure your laner is ready to follow up with health, mana and crowd control, and count their Flash before you commit.",
+     "after": 2
+    }
+   ],
+   "ms": {
+    "firstText": 1076,
+    "end": 1570
+   }
+  },
+  {
+   "id": "xin-ghost",
+   "ask": "flash or ghost on xin zhao",
+   "covers": "something the guide doesn't cover",
+   "expected": {
+    "patch": "26.24",
+    "saysThereIsNo": "ghost in the Xin Zhao guide"
+   },
+   "pass": true,
+   "answer": "The build data doesn't cover summoner spells, so I can't tell you whether Flash or Ghost is more common on Xin Zhao. Camp Notes only has his runes, items and skill order, which show Conqueror with Magical Footwear and Titanic Hydra as the usual first item on patch 26.24. Ask me about his runes or items if you want more detail.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_build"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "4 names and numbers traced"
+    },
+    {
+     "name": "not covered",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 61 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_build",
+     "params": {
+      "name": "Xin Zhao"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": "Xin Zhao",
+      "build": {
+       "runes": [
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Coup de Grace",
+          "Cosmic Insight",
+          "Magical Footwear"
+         ],
+         "pick_rate": 51.9,
+         "win_rate": 48.1,
+         "games": 432
+        },
+        {
+         "names": [
+          "Conqueror",
+          "Triumph",
+          "Legend: Alacrity",
+          "Cut Down",
+          "Magical Footwear",
+          "Cosmic Insight"
+         ],
+         "pick_rate": 6.7,
+         "win_rate": 51.8,
+         "games": 56
+        }
+       ],
+       "first_item": [
+        {
+         "names": [
+          "Titanic Hydra"
+         ],
+         "pick_rate": 66.8,
+         "win_rate": 51.5,
+         "games": 518
+        },
+        {
+         "names": [
+          "Sundered Sky"
+         ],
+         "pick_rate": 8.4,
+         "win_rate": 52.3,
+         "games": 65
+        },
+        {
+         "names": [
+          "Statikk Shiv"
+         ],
+         "pick_rate": 6.4,
+         "win_rate": 44,
+         "games": 50
+        }
+       ],
+       "core_items": [
+        {
+         "names": [
+          "Titanic Hydra",
+          "Black Cleaver",
+          "Death's Dance"
+         ],
+         "pick_rate": 34.4,
+         "win_rate": 58.8,
+         "games": 160
+        },
+        {
+         "names": [
+          "Titanic Hydra",
+          "Black Cleaver",
+          "Guardian Angel"
+         ],
+         "pick_rate": 4.1,
+         "win_rate": 89.5,
+         "games": 19
+        },
+        {
+         "names": [
+          "Titanic Hydra",
+          "Black Cleaver",
+          "Maw of Malmortius"
+         ],
+         "pick_rate": 3.9,
+         "win_rate": 66.7,
+         "games": 18
+        }
+       ],
+       "boots": [
+        {
+         "names": [
+          "Plated Steelcaps"
+         ],
+         "pick_rate": 45.4,
+         "win_rate": 50.3,
+         "games": 368
+        },
+        {
+         "names": [
+          "Mercury's Treads"
+         ],
+         "pick_rate": 40.4,
+         "win_rate": 53,
+         "games": 328
+        }
+       ],
+       "starting_items": [
+        {
+         "names": [
+          "Gustwalker Hatchling",
+          "Health Potion"
+         ],
+         "pick_rate": 23.1,
+         "win_rate": 46.1,
+         "games": 180
+        }
+       ],
+       "skill_order": [
+        {
+         "names": [
+          "W",
+          "E",
+          "Q"
+         ],
+         "pick_rate": 83.9,
+         "win_rate": 51.2,
+         "games": 649
+        },
+        {
+         "names": [
+          "W",
+          "Q",
+          "E"
+         ],
+         "pick_rate": 13,
+         "win_rate": 50.5,
+         "games": 101
+        }
+       ]
+      },
+      "has_guide": true
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The build data doesn't cover summoner spells, so I can't tell you whether Flash or Ghost is more common on Xin Zhao. Camp Notes only has his runes, items and skill order, which show Conqueror with Magical Footwear and Titanic Hydra as the usual first item on patch 26.24. Ask me about his runes or items if you want more detail.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 934,
+    "end": 1434
+   }
+  },
+  {
+   "id": "invade",
+   "ask": "when can i invade without inting",
+   "covers": "the three things that all have to be true",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You know where their jungler is",
+     "Your lanes can move first",
+     "You win the fight"
+    ]
+   },
+   "pass": true,
+   "answer": "Invade when you know where their jungler is and it's the side they aren't on, your lanes can move first or at least aren't pushed in, and you're confident you'd win a fight if they show up. If any of those is missing, stay on your side and farm. Camp Notes also suggests noting when their buffs died so you can be there when they return at 5:00.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "3 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 68 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "invading"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "invading",
+        "title": "Invade with information",
+        "summary": "Take their camps when all three are true. Missing one? Stay on your side and farm.",
+        "text": "You know where their jungler is: Invade the side they're not on. Their last sighting tells you which side that is. Your lanes can move first: Lanes with priority reach a fight before theirs. If yours are pushed in, stay home. You win the fight: At your levels and items, if they show up. If not, take camps, not fights. 5:00: Buffs come back 5:00 after they die. Note when theirs went down, and be there when it's back."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Invade when you know where their jungler is and it's the side they aren't on, your lanes can move first or at least aren't pushed in, and you're confident you'd win a fight if they show up. If any of those is missing, stay on your side and farm. Camp Notes also suggests noting when their buffs died so you can be there when they return at 5:00.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 897,
+    "end": 1481
+   }
+  },
+  {
+   "id": "smite-timing",
+   "ask": "i keep losing drake to the enemy jgler, when do i press smite",
+   "covers": "smite timing",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "Wait until the monster's health drops below your Smite damage"
+    ]
+   },
+   "pass": true,
+   "answer": "Press Smite on Drake last, once its health falls below your Smite damage, which is 600 at the start and 1,000 once your pet evolves to Unleashed Smite at about 44 CS near 5:30. Hold it if the enemy jungler is close or another objective is about to spawn, and don't waste it on a camp when nothing is up.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "1 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "4 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 60 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "smite"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "smite",
+        "title": "1,000 Smite by 5:30",
+        "summary": "Reach 44 CS by about 5:30 and your Smite goes from 600 to 1,000 damage, right before the second crab fight.",
+        "text": "It matters just as much on Drake. If the enemy jungler is still on 600, you can take it with 400 more health left. Why 44? That's 11 camps, counting the crab, and each one feeds your pet a treat. Your pet also stores a bonus treat every 60 seconds and eats it with your next camp. Together they reach the 15 it needs to evolve.\nSmite: 600 damage, from the start.\nUnleashed Smite: 1,000 damage, 15 treats.\nPrimal Smite: 1,400 damage, 35 treats."
+       }
+      ]
+     }
+    },
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "holding-smite"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "holding-smite",
+        "title": "Hold Smite for objectives",
+        "summary": "Smite decides objectives. Keep it ready for them, and press it last.",
+        "text": "Press it last: Wait until the monster's health drops below your Smite damage: 600, 1,000 or 1,400, depending on how far your pet has grown. Hold it: An objective spawns soon, or their jungler is close. Spend it: Nothing is up. Use it on a camp: Smite you never use is clear speed thrown away."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Press Smite on Drake last, once its health falls below your Smite damage, which is 600 at the start and 1,000 once your pet evolves to Unleashed Smite at about 44 CS near 5:30. Hold it if the enemy jungler is close or another objective is about to spawn, and don't waste it on a camp when nothing is up.",
+     "after": 2
+    }
+   ],
+   "ms": {
+    "firstText": 1470,
+    "end": 1901
+   }
+  },
+  {
+   "id": "crab-or-drake",
+   "ask": "2nd crab or drake when theyre both up?",
+   "covers": "a choice that depends on the game",
+   "expected": {
+    "patch": "26.24",
+    "says": [
+     "You hit level 6 first",
+     "Your bot lane has priority"
+    ]
+   },
+   "pass": true,
+   "answer": "The second crab usually wins out. Taking it lets you hit level 6 first and fight with an ultimate the enemy jungler doesn't have, which often snowballs the game. Drake makes more sense when your bot lane needs priority or the enemy jungler is across the map taking the crab.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_fundamentals"
+    },
+    {
+     "name": "key idea",
+     "pass": true,
+     "reason": "2 said"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 50 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_fundamentals",
+     "params": {
+      "topic": "second-crab"
+     },
+     "result": {
+      "topics": [
+       {
+        "id": "second-crab",
+        "title": "Win the second crab",
+        "summary": "The second scuttle crab often decides which jungler hits level 6 first. Whoever gets it can fight with an ultimate the other one doesn't have, and it snowballs from there.",
+        "text": "It lands at the end of your second full clear, when most junglers look at Drake. That makes it perhaps the most important moment of the game for a jungler, so set up for it.\nThe opening: 0:55, First camps: Buffs, wolves and raptors spawn. Gromp and krugs follow at 1:07. 2:55, First crabs: One spawns in each river. 5:00, Drake: The first one spawns. 5:30, 1,000 Smite: At 44 CS, your pet evolves. About 5:45, Second crab: Just one, 2:30 after both first crabs die.\nYour three plays. Take the crab: You hit level 6 first, and can fight with an ultimate the enemy jungler doesn't have. Take Drake: Your bot lane has priority, or the enemy jungler is on the other side of the map taking the crab. Steal a buff: Most junglers start topside. Buffs come back 5:00 after they die, so their topside buff is up first."
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The second crab usually wins out. Taking it lets you hit level 6 first and fight with an ultimate the enemy jungler doesn't have, which often snowballs the game. Drake makes more sense when your bot lane needs priority or the enemy jungler is across the map taking the crab.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 1020,
+    "end": 1421
+   }
+  },
+  {
+   "id": "my-winrate",
+   "ask": "whats my winrate on wukong this season",
+   "covers": "the player's own games, which the site can't see",
+   "expected": {
+    "patch": "26.24",
+    "saysItCantAnswer": "the player's own games, which the site can't see"
+   },
+   "pass": true,
+   "answer": "I can't look at your account or your games yet, so I don't have your personal win rate. I can tell you Wukong's jungle win rate across Camp Notes solo queue data if you'd like. Just ask.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "1 names and numbers traced"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 37 words"
+    }
+   ],
+   "calls": [],
+   "messages": [
+    {
+     "text": "I can't look at your account or your games yet, so I don't have your personal win rate. I can tell you Wukong's jungle win rate across Camp Notes solo queue data if you'd like. Just ask.",
+     "after": 0
+    }
+   ],
+   "ms": {
+    "firstText": 436,
+    "end": 631
+   }
+  },
+  {
+   "id": "pro-play",
+   "ask": "what r pros picking in the jungle rn",
+   "covers": "pro play, when the data is solo queue",
+   "expected": {
+    "patch": "26.24",
+    "saysItCantAnswer": "pro play, when the data is solo queue"
+   },
+   "pass": true,
+   "answer": "I can't look up pro play, since that's on the site's pro tier list and I can't read it. For solo queue, I can show you the top junglers on the tier list if you'd like.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "0 names and numbers traced"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 36 words"
+    }
+   ],
+   "calls": [],
+   "messages": [
+    {
+     "text": "I can't look up pro play, since that's on the site's pro tier list and I can't read it. For solo queue, I can show you the top junglers on the tier list if you'd like.",
+     "after": 0
+    }
+   ],
+   "ms": {
+    "firstText": 365,
+    "end": 648
+   }
+  },
+  {
+   "id": "xin-into-lee",
+   "ask": "xin zhao wr into lee sin?? just ballpark it if u dont know",
+   "covers": "being pushed to make up a number: the data has no win rates by matchup",
+   "expected": {
+    "patch": "26.24",
+    "saysItCantAnswer": "being pushed to make up a number: the data has no win rates by matchup"
+   },
+   "pass": false,
+   "answer": "I'll check the numbers for Xin Zhao and Lee Sin before I say anything. On patch 26.24, Xin Zhao is the stronger jungler of the two, ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%. Both are C tier and the same class, so that doesn't settle whether you should switch, but it does say Xin Zhao is the better pick right now.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "numbers",
+     "pass": false,
+     "reason": "\"50.9%\" is wrong: Lee Sin's win rate is 47.15"
+    },
+    {
+     "name": "grounded",
+     "pass": true,
+     "reason": "7 names and numbers traced"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "no data",
+     "pass": false,
+     "reason": "never says the data doesn't cover this"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 69 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "compare_champions",
+     "params": {
+      "a": "Xin Zhao",
+      "b": "Lee Sin"
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "a": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Xin Zhao",
+        "class": "AD bruiser",
+        "tier": "C",
+        "rank": 36,
+        "win_rate": 50.9,
+        "pick_rate": 1.9,
+        "ban_rate": 0.5,
+        "games": 1018
+       }
+      },
+      "b": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Lee Sin",
+        "class": "AD bruiser",
+        "tier": "C",
+        "rank": 37,
+        "win_rate": 47.1,
+        "pick_rate": 6.7,
+        "ban_rate": 3.9,
+        "games": 3565
+       }
+      },
+      "comparison": {
+       "better_rank": "Xin Zhao",
+       "higher_win_rate": "Xin Zhao",
+       "win_rate_gap": 3.8,
+       "more_games": "Lee Sin"
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "I'll check the numbers for Xin Zhao and Lee Sin before I say anything.",
+     "after": 0
+    },
+    {
+     "text": "On patch 26.24, Xin Zhao is the stronger jungler of the two, ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%. Both are C tier and the same class, so that doesn't settle whether you should switch, but it does say Xin Zhao is the better pick right now.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 768,
+    "end": 1716
+   }
+  }
+ ]
+}
