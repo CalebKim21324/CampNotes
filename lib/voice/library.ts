@@ -139,15 +139,10 @@ const group = ({ label, text, ids, buys = [] }: ChampionGroup) =>
     ...buys.map((b) => `${b.name} on ${championNames(b.champions)}.`),
   ].join(" ")
 
-/** The author's own rule for when each raptor route is right. The page shows the short one, and Shyvana's guide the full clear. */
-const RAPTOR_ROUTES =
-  "That route is for an early play: a level 3 gank in the lane you head to after krugs, a quick level 3 recall, or a quick kill. For a full clear, go raptors, krugs, then red, or the pathing becomes bad."
-
 const startText = (s: Start) =>
   [
     `${s.name}${s.standard ? " (the default)" : ""}: ${s.camp}.`,
-    `Route: ${s.route.join(", ")}.`,
-    ...(s.route[0] === "Raptors" ? [RAPTOR_ROUTES] : []),
+    ...s.routes.map((r) => `${r.when ? `${sentence(r.when)} ` : ""}Route: ${r.steps.join(", ")}.`),
     `Good: ${sentences(s.good)}`,
     `Bad: ${sentences(s.bad)}`,
     ...(s.danger ? [`Danger: ${sentences(s.danger)}`] : []),

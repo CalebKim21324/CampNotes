@@ -630,7 +630,18 @@ function StartCard({ start }: { start: Start }) {
         </span>
       </div>
       <div className={cn(pad, "space-y-7")}>
-        <Steps steps={start.route} />
+        <div className="space-y-5">
+          {start.routes.map((r) => (
+            <div key={r.steps.join()}>
+              {r.when && (
+                <p className="mb-2.5 leading-snug text-gray-700">
+                  <Rich text={r.when} />
+                </p>
+              )}
+              <Steps steps={r.steps} />
+            </div>
+          ))}
+        </div>
         <Checks good items={start.good} />
         <Checks good={false} items={start.bad} />
         {start.danger && <Checks good={false} danger items={start.danger} />}

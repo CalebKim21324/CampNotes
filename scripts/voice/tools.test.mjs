@@ -535,9 +535,6 @@ test("with Data Dragon every choice has its real name", async (t) => {
 
 /** The waits written like a clock in lib/fundamentals.ts, as the library has to write them. */
 const WAITS = [["5:00 after", "5 minutes after"], ["2:30 after", "2 minutes 30 seconds after"]]
-/** When each raptor route is right, as the author put it. Not on the page. */
-const RAPTOR_ROUTES =
-  "That route is for an early play: a level 3 gank in the lane you head to after krugs, a quick level 3 recall, or a quick kill. For a full clear, go raptors, krugs, then red, or the pathing becomes bad."
 const wordsOf = (text) =>
   WAITS.reduce((t, [clock, wait]) => t.replaceAll(clock, wait), text.replaceAll("**", "")).replace(/\]\([^)]*\)/g, " ").toLowerCase().match(/[\p{L}\p{N}%+']+/gu) ?? []
 /**
@@ -622,7 +619,7 @@ test("fundamentals: every section, in the author's words and no others", () => {
   const without = ({ title, ...rest }) => textsIn(rest)
   const [farm, crab, smite] = rules
   saysExactly(passages.get("pets"), [intro, ...textsIn(pets)], "good for", "pets")
-  saysExactly(passages.get("first-camp"), [...without(firstCamp), RAPTOR_ROUTES], `
+  saysExactly(passages.get("first-camp"), without(firstCamp), `
     the default Route Good Bad Danger and on Who starts raptors A real game What do you do
     Go back to raptors Gank bot best case Worst case`, "first-camp")
   saysExactly(passages.get("farm"), without(farm), "", "farm")
@@ -674,7 +671,7 @@ test("fundamentals: every label is on the text it belongs to", () => {
     pets: pets.flatMap((p) => [[p.name, p.perk, p.effect, "good for", p.goodFor]]),
     "first-camp": [
       ...firstCamp.starts.flatMap((s) => [
-        [s.name, s.standard ? "the default" : "", s.camp, "route", ...s.route, s.route[0] === "Raptors" ? RAPTOR_ROUTES : "", "good", ...s.good, "bad", ...s.bad, ...(s.danger ? ["danger", ...s.danger] : [])],
+        [s.name, s.standard ? "the default" : "", s.camp, ...s.routes.flatMap((r) => [r.when ?? "", "route", ...r.steps]), "good", ...s.good, "bad", ...s.bad, ...(s.danger ? ["danger", ...s.danger] : [])],
       ]),
       ...[...firstCamp.who, ...risk.groups].map((g) => [g.label, g.text, andList.format(g.ids.map(nameOf))]),
       ...scenario.clock.map((e) => [e.time, e.title, e.text]),
