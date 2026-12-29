@@ -1,0 +1,47 @@
+/* Deeper on a light page, brighter on the dark. Scrolling past sweeps the light across it and draws the stroke. */
+.gold {
+  --deep: #a96f06;
+  --bright: #dd9f1c;
+  color: transparent;
+  background: linear-gradient(100deg, var(--deep) 30%, var(--bright) 45%, var(--deep) 60%) 50% 0 / 240% 100%;
+  background-clip: text;
+}
+.stroke {
+  fill: #d9981a;
+}
+:global(.dark) .gold {
+  --deep: #f2b632;
+  --bright: #fff0bd;
+}
+:global(.dark) .stroke {
+  fill: #f2b632;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .gold {
+      animation: sweep linear both;
+      animation-timeline: view();
+    }
+    .stroke {
+      animation: draw ease-out both;
+      animation-timeline: view();
+      animation-range: cover 6% cover 30%;
+    }
+  }
+}
+@keyframes sweep {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -10% 0;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

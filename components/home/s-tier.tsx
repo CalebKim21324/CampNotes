@@ -20,18 +20,6 @@ export interface Pick {
   archetype: Archetype
 }
 
-/** The word that matters most in a heading: in gold, with a stroke of the same gold drawn under it. */
-export function Gold({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="relative mr-[0.08em] inline-block whitespace-nowrap">
-      <span className={css.gold}>{children}</span>
-      <svg aria-hidden viewBox="0 0 100 10" preserveAspectRatio="none" className={cn(css.stroke, "absolute -left-[2%] top-[90%] h-[0.3em] w-[106%]")}>
-        <path d="M0 7 C24 2.6 62 .8 100 2.6 C72 3.6 36 5.4 13 9 C8 9.8 1 9.2 0 7Z" />
-      </svg>
-    </span>
-  )
-}
-
 const pct = (n: number) => `${n.toFixed(1)}%`
 
 /**

@@ -40,41 +40,56 @@
     translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
 }
 
-.name {
-  color: rgb(var(--gray-400));
+/* Each name is a button that looks like one: a box with their face, lit up while they're on. */
+.pick {
+  color: rgb(var(--gray-600));
   transition:
-    color 0.25s,
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
     translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.pick {
-  opacity: 0;
-  scale: 0.7;
-  transition:
-    opacity 0.25s,
-    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
 .face {
-  opacity: 0.55;
+  opacity: 0.6;
   transition:
-    opacity 0.25s,
-    box-shadow 0.25s;
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.arrow {
+  opacity: 0.45;
+  transition:
+    opacity 0.2s,
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .lit {
   color: rgb(var(--gray-900));
 }
-.lit .pick {
-  opacity: 1;
-  scale: 1;
-}
 .lit .face {
   opacity: 1;
-  box-shadow:
-    0 0 0 2px #0b0e0c,
-    0 0 0 4px rgb(var(--gray-900));
+}
+@media (max-width: 767px) {
+  .lit .face {
+    box-shadow:
+      0 0 0 2px #0b0e0c,
+      0 0 0 4px rgb(var(--gray-900));
+  }
 }
 @media (min-width: 768px) {
+  .pick {
+    background-color: rgb(16 20 18 / 0.72);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+  .face {
+    opacity: 0.85;
+  }
   .lit {
     translate: 8px 0;
+    background-color: rgb(48 54 51 / 0.85);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+  }
+  .lit .arrow {
+    opacity: 1;
+    translate: 3px 0;
   }
 }
 
@@ -105,9 +120,9 @@
   .player,
   .framed,
   .here,
-  .name,
   .pick,
-  .face {
+  .face,
+  .arrow {
     transition: none;
   }
   .splash {

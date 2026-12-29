@@ -1,8 +1,9 @@
 import Link from "next/link"
 
+import Gold from "@/components/gold"
 import { HomeGuides } from "@/components/guide-cards"
 import HomeFundamentals from "@/components/home/fundamentals"
-import STier, { Gold } from "@/components/home/s-tier"
+import STier from "@/components/home/s-tier"
 import LookupField from "@/components/lookup/field"
 import { PageTransition } from "@/components/motion"
 import PlayersToWatch from "@/components/players-to-watch"
@@ -40,7 +41,7 @@ const more =
   "press inline-flex h-12 shrink-0 items-center rounded-lg border bg-paper/60 px-6 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
 
 /** A section's title with a line under it, and what goes beside them on wide screens. */
-function Head({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+function Head({ title, text, children }: { title: React.ReactNode; text: string; children?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-6 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -107,7 +108,14 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
         )}
 
         <section className="wide">
-          <Head title="Guides from someone who plays them" text={guidesLine()}>
+          <Head
+            title={
+              <>
+                <Gold>Guides</Gold> from someone who plays them
+              </>
+            }
+            text={guidesLine()}
+          >
             <p className="flex items-center gap-3 text-gray-600">
               <RankEmblem tier={peak.tier} alt="" className="-my-4 w-24" />
               <span className="leading-snug">
@@ -122,7 +130,14 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
         </section>
 
         <section className="wide">
-          <Head title="Jungle fundamentals" text="What to get right every game, whichever champion you play.">
+          <Head
+            title={
+              <>
+                Jungle <Gold>fundamentals</Gold>
+              </>
+            }
+            text="What to get right every game, whichever champion you play."
+          >
             <Link href="/fundamentals" className={cn(more, "self-start sm:self-auto")}>
               Read the fundamentals
             </Link>
@@ -149,7 +164,9 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
 
         <section>
           <PlayersToWatch>
-            <h2 className={heading}>Best junglers to learn from</h2>
+            <h2 className={heading}>
+              <Gold>Best junglers</Gold> to learn from
+            </h2>
             <p className="mt-3 text-gray-600">Pros and streamers worth watching, and what they&apos;ve won.</p>
           </PlayersToWatch>
           <p className="wide mt-6 text-xs text-gray-500">

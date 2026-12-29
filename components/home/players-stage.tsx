@@ -96,14 +96,14 @@ export default function PlayersStage({ players, children }: { players: Player[];
   return (
     // Like the S tier: it melts into a dark page, and on a light one it's a dark panel.
     <div className="dark relative isolate mx-5 overflow-hidden rounded-2xl bg-[#0b0e0c] text-ink dark:mx-auto dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent md:mx-auto md:w-[calc(100%-4rem)] md:max-w-[80rem]">
-      <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-8 sm:px-8 md:min-h-[600px] md:grid-cols-[13rem_minmax(0,1fr)_17.5rem] md:gap-x-6 md:py-0 lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:gap-x-8">
+      <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-8 sm:px-8 md:min-h-[640px] md:grid-cols-[13rem_minmax(0,1fr)_17.5rem] md:gap-x-6 md:py-0 lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:gap-x-8">
         <div className="z-10 flex flex-col md:justify-between md:gap-10 md:py-8">
           <div>{children}</div>
-          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-6 grid grid-cols-6 gap-2 md:mt-0 md:block">
+          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-6 grid grid-cols-6 gap-2 md:mt-0 md:block md:max-w-[15rem]">
             {players.map((p, i) => (
               <div key={p.name} role="presentation" className="contents md:block">
                 {players[i - 1]?.group !== p.group && (
-                  <p className={cn("hidden text-sm text-gray-500 md:block", i > 0 && "mt-5")}>{GROUPS.find((g) => g.id === p.group)!.title}</p>
+                  <p className={cn("hidden text-sm text-gray-500 md:block", i > 0 && "mt-4")}>{GROUPS.find((g) => g.id === p.group)!.title}</p>
                 )}
                 <button
                   ref={(el) => {
@@ -118,21 +118,21 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   onPointerEnter={(e) => e.pointerType === "mouse" && setOn(i)}
                   onFocus={() => setOn(i)}
                   onClick={() => setOn(i)}
-                  className={cn(css.name, i === on && css.lit, "group md:flex md:w-full md:items-center md:gap-3 md:py-1.5 md:text-left")}
+                  className={cn(css.pick, i === on && css.lit, "group md:mt-2 md:flex md:w-full md:items-center md:gap-3 md:rounded-lg md:p-1.5 md:pr-3 md:text-left")}
                 >
-                  <span className={cn(css.face, "relative block aspect-square overflow-hidden rounded-lg bg-white/10 md:hidden")}>
+                  <span className={cn(css.face, "relative block aspect-square overflow-hidden rounded-lg bg-white/10 md:h-9 md:w-9 md:shrink-0 md:rounded-md")}>
                     <Image
                       src={p.picture.src}
                       alt=""
                       fill
                       sizes="140px"
-                      className={cn("object-cover object-top", p.picture.cutout && (p.picture.width > p.picture.height ? "scale-[1.45] origin-[50%_12%]" : "scale-[1.7] origin-[62%_0%]"))}
+                      className={cn("object-cover object-top", p.picture.cutout && (p.picture.width > p.picture.height ? "origin-[50%_12%] scale-[1.45]" : "origin-[62%_0%] scale-[1.7]"))}
                     />
                   </span>
-                  <span className="font-display font-semibold leading-tight tracking-tighter max-md:sr-only md:text-[1.75rem] lg:text-[2.125rem]">{p.name}</span>
-                  <span className={cn(css.pick, "hidden lg:block")}>
-                    <Portrait id={p.champions[0].id} size={28} />
-                  </span>
+                  <span className="block font-display font-semibold leading-tight tracking-tight max-md:mt-2 max-md:text-center max-md:text-[11px] md:flex-1 md:text-lg lg:text-xl">{p.name}</span>
+                  <svg aria-hidden viewBox="0 0 16 16" className={cn(css.arrow, "hidden h-4 w-4 shrink-0 md:block")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 3 5 5-5 5" />
+                  </svg>
                 </button>
               </div>
             ))}
@@ -140,7 +140,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
         </div>
 
         <div className="relative mt-4 h-[19rem] overflow-hidden rounded-xl md:static md:mt-0 md:h-auto md:overflow-visible md:rounded-none" aria-hidden>
-          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[6%] md:right-[20%] lg:left-[14%] lg:right-[-3%]")}>
+          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[20%] md:right-[14%] lg:left-[14%] lg:right-[-3%]")}>
             {players.map((p, i) => (
               <Image key={p.name} src={p.art} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.shown, "object-cover object-[50%_20%]")} />
             ))}
@@ -159,7 +159,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   style={{ "--tall": `${p.picture.tall}%` } as React.CSSProperties}
                 />
               ) : (
-                <span key={p.name} className={cn(css.framed, i === on && css.here, "absolute bottom-6 left-1/2 block h-40 w-40 md:left-[34%] overflow-hidden rounded-2xl border-2 border-white/85 shadow-[0_18px_50px_rgb(0_0_0/0.6)] md:bottom-14 md:h-48 md:w-48 lg:h-56 lg:w-56")}>
+                <span key={p.name} className={cn(css.framed, i === on && css.here, "absolute bottom-6 left-1/2 block h-40 w-40 md:left-[43%] lg:left-[34%] overflow-hidden rounded-2xl border-2 border-white/85 shadow-[0_18px_50px_rgb(0_0_0/0.6)] md:bottom-14 md:h-48 md:w-48 lg:h-56 lg:w-56")}>
                   <Image src={p.picture.src} alt="" fill sizes="448px" className="object-cover" />
                 </span>
               ),
