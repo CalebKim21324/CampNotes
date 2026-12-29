@@ -155,9 +155,6 @@ body {
 .rift-board .rift-stand {
   transform: scale(1.12, 1.9);
 }
-.rift-open .rift-frame {
-  display: none;
-}
 .rift-label {
   font: 600 32px var(--font-body), sans-serif;
   fill: #fff;

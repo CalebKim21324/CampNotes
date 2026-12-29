@@ -172,8 +172,9 @@ function PoolCard({ guide }: { guide: Guide }) {
 }
 
 /**
- * A main as a loading-screen card, in the Master border Caleb earned on them (see LoadingCard on the About page for how the
- * art sits in the frame). Smaller screens leave the plan out.
+ * A main as a loading-screen card, in the Master border Caleb earned on them (game files, via CommunityDragon). The art sits
+ * inside the border's opening, measured on its 440 x 748 frame: 20px in at the sides, 14px at the top, 8px at the bottom, so
+ * its edges hide under the border while the crest overlaps it, as in game. Smaller screens leave the plan out.
  */
 function FramedCard({ guide }: { guide: Guide }) {
   const c = getChampion(guide.championId)
