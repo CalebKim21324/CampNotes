@@ -92,7 +92,7 @@ const short = (text: string) => (text.length > MAX_PASSED_ON ? `${text.slice(0, 
 
 /** What a new typed session is told about the last one, so "And his runes?" still makes sense. */
 const background = (question: string, answer: string) =>
-  `Background, not a message to reply to. In the conversation before this one the player asked: "${short(question)}" You answered: "${short(answer)}" Use it only to understand what their next message refers to. Look facts up again before you state them.`
+  `The player's last question was: "${short(question)}" Your answer was: "${short(answer)}"`
 
 /** Browsers name what went wrong with the microphone. Any other error means the service couldn't be reached. */
 function problemOf(error: unknown): Problem {
