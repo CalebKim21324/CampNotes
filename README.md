@@ -27,7 +27,7 @@ pnpm dev
 
 `pnpm data:lolps` saves LOL.PS's own tier list to `data/lolps.json`, and `pnpm compare:lolps` lines it up against ours. Their numbers stay local and out of git.
 
-`pnpm data:players` refreshes the junglers featured on the homepage: `data/players.json` and their photos in `public/players/`. What they've won, their champion art and their order are written by hand in `lib/players.ts`; the logos in `public/logos/` belong to their leagues, events and teams. Pro headshots belong to the LCK and Riot Games, and streamers' pictures come from their own channels. The blurbs are in `lib/players.ts`.
+`pnpm data:players` refreshes the junglers featured on the homepage: `data/players.json` and their photos in `public/players/`. What they've won, their champion art and their order are written by hand in `lib/players.ts`; events go by name, not logo, because Riot doesn't allow its logos without a license. Pro headshots belong to the LCK and Riot Games, and streamers' pictures come from their own channels. The blurbs are in `lib/players.ts`.
 
 `scripts/make-rift-map.py` redraws the homepage map from Riot's minimap. It only needs running if the map changes.
 

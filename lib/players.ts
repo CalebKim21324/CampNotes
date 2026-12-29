@@ -1,15 +1,18 @@
 import data from "@/data/players.json"
 
-/** Something a player has won, with the logo of what they won it in. */
-export interface Honour {
-  /** A logo in public/logos, or the solo queue server whose ladder they topped */
-  logo: Logo | Server
+/** Something a player has won: at an event, or the top of a server's solo queue ladder. */
+export type Honour = {
   title: string
   note: string
   /** How often, when it's more than once */
   times?: number
-}
-type Logo = "worlds" | "msi" | "ewc" | "lck" | "lcs" | "lec" | "lta" | "kespa" | "asia-masters" | "prime" | "geng"
+} & (
+  | {
+      /** The event's short name, for its plaque. Never its logo: Riot doesn't allow those without a license. */
+      event: string
+    }
+  | { server: Server }
+)
 export type Server = "KR" | "NA" | "EUW"
 
 interface Profile {
@@ -44,10 +47,10 @@ const PROFILES: Record<string, Profile> = {
     about: "Reached the Worlds 2026 final with Gen.G, then signed with Hanwha Life. Has been rank 1 in Korea more than once.",
     art: { id: "Nidalee", skin: 27 }, // DWG, from the Worlds win
     honours: [
-      { logo: "worlds", title: "World Champion", note: "2020, and Finals MVP" },
-      { logo: "msi", title: "MSI Champion", note: "2024 and 2025", times: 2 },
-      { logo: "ewc", title: "Esports World Cup", note: "Champion, 2025" },
-      { logo: "lck", title: "LCK Champion", note: "2020 to 2026", times: 6 },
+      { event: "Worlds", title: "Champion", note: "2020, and Finals MVP" },
+      { event: "MSI", title: "Champion", note: "2024 and 2025", times: 2 },
+      { event: "EWC", title: "Champion", note: "Esports World Cup 2025" },
+      { event: "LCK", title: "Champion", note: "2020 to 2026", times: 6 },
     ],
     picture: cutout("canyon", 637, 545, 68),
   },
@@ -56,9 +59,9 @@ const PROFILES: Record<string, Profile> = {
     about: "Went from Dplus Kia's academy team to Gen.G within a year. \u201cI'm confident I can play Qiyana better than anyone in the world.\u201d",
     art: { id: "Qiyana", skin: 2 }, // True Damage
     honours: [
-      { logo: "kespa", title: "KeSPA Cup", note: "Champion, 2026" },
-      { logo: "asia-masters", title: "Asia Masters", note: "Champion, 2026" },
-      { logo: "geng", title: "Signed by Gen.G", note: "November 2026" },
+      { event: "KeSPA", title: "Champion", note: "KeSPA Cup 2026" },
+      { event: "Asia", title: "Champion", note: "Asia Masters 2026" },
+      { event: "Gen.G", title: "Signed", note: "November 2026" },
     ],
     picture: cutout("sharvel", 606, 553, 68),
   },
@@ -67,10 +70,10 @@ const PROFILES: Record<string, Profile> = {
     about: "Polish jungler who came over from Europe in 2022. The only player to be MVP of both the LEC and the LCS.",
     art: { id: "Khazix" },
     honours: [
-      { logo: "lcs", title: "LCS Champion", note: "2022, 2024 and 2026", times: 3 },
-      { logo: "lta", title: "LTA Champion", note: "2025" },
-      { logo: "lec", title: "LEC MVP", note: "Summer 2021" },
-      { logo: "lcs", title: "LCS MVP", note: "Summer 2022" },
+      { event: "LCS", title: "Champion", note: "2022, 2024 and 2026", times: 3 },
+      { event: "LTA", title: "Champion", note: "2025" },
+      { event: "LEC", title: "MVP", note: "Summer 2021" },
+      { event: "LCS", title: "MVP", note: "Summer 2022" },
     ],
     picture: cutout("inspired", 708, 589, 70),
   },
@@ -80,10 +83,10 @@ const PROFILES: Record<string, Profile> = {
     art: { id: "LeeSin", skin: 11 }, // God Fist
     champions: ["LeeSin", "JarvanIV", "Viego"],
     honours: [
-      { logo: "lck", title: "LCK Champion", note: "Spring and Summer 2019", times: 2 },
-      { logo: "lck", title: "LCK Finals MVP", note: "Summer 2019" },
-      { logo: "worlds", title: "Worlds Semifinalist", note: "2019, with T1" },
-      { logo: "lck", title: "LCK All-Pro First Team", note: "2020" },
+      { event: "LCK", title: "Champion", note: "Spring and Summer 2019", times: 2 },
+      { event: "LCK", title: "Finals MVP", note: "Summer 2019" },
+      { event: "Worlds", title: "Semifinalist", note: "2019, with T1" },
+      { event: "LCK", title: "All-Pro First Team", note: "2020" },
     ],
     picture: cutout("clid", 689, 582, 62),
   },
@@ -93,9 +96,9 @@ const PROFILES: Record<string, Profile> = {
     art: { id: "Rengar" },
     champions: ["Rengar", "DrMundo", "Sylas"],
     honours: [
-      { logo: "NA", title: "Rank 1 North America", note: "December 2026" },
-      { logo: "KR", title: "Rank 1 Korea", note: "November 2025" },
-      { logo: "EUW", title: "Rank 1 EU West", note: "June 2025" },
+      { server: "NA", title: "Rank 1 North America", note: "December 2026" },
+      { server: "KR", title: "Rank 1 Korea", note: "November 2025" },
+      { server: "EUW", title: "Rank 1 EU West", note: "June 2025" },
     ],
     picture: { src: "/players/nattynatt-600.webp", width: 600, height: 600, cutout: false },
   },
@@ -104,9 +107,9 @@ const PROFILES: Record<string, Profile> = {
     about: "Streams solo queue and jungles for CGN Esports in the Prime League.",
     art: { id: "Khazix" },
     honours: [
-      { logo: "KR", title: "Rank 1 Korea", note: "July 2023" },
-      { logo: "EUW", title: "Rank 1 EU West", note: "More than once" },
-      { logo: "prime", title: "Prime League", note: "Champion, 2025" },
+      { server: "KR", title: "Rank 1 Korea", note: "July 2023" },
+      { server: "EUW", title: "Rank 1 EU West", note: "More than once" },
+      { event: "Prime", title: "Champion", note: "Prime League 2025" },
     ],
     picture: cutout("agurin", 378, 582, 78),
   },

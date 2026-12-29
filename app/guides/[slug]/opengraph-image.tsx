@@ -54,7 +54,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 64px", width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Brand color={DARK.ink} mark={DARK.brush} />
+            <Brand color={DARK.ink} />
             <Author size={0.9} />
           </div>
 

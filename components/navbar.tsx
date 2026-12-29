@@ -74,7 +74,7 @@ export default function Navbar({ links }: { links: NavLink[] }) {
         className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper/80 p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md max-md:w-full"
       >
         <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-gray-900 max-[374px]:px-2 md:h-9 md:pl-2.5" aria-label="Camp Notes home">
-          <Logo className="h-5 w-5 text-brush" />
+          <Logo className="h-5 w-5" />
           <span className="hidden font-display text-sm font-semibold tracking-tight min-[480px]:inline">Camp Notes</span>
         </Link>
         {links.map((l) => (

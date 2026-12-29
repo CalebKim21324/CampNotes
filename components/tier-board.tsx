@@ -6,7 +6,6 @@ import { ArrowDown, ArrowUp } from "lucide-react"
 
 import ClassTag from "@/components/class-tag"
 import ItemIcon from "@/components/item-icon"
-import Logo from "@/components/logo"
 import Portrait from "@/components/portrait"
 import Segmented from "@/components/segmented"
 import { switchFit } from "@/components/tier-queue"
@@ -146,7 +145,9 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
 function GuideMark({ className, label }: { className?: string; label: string }) {
   return (
     <span className={cn("items-center justify-center bg-brushink text-paper", className)}>
-      <Logo className="h-[62%] w-[62%]" />
+      <svg viewBox="0 0 100 100" aria-hidden className="h-[66%] w-[66%]" fill="currentColor">
+        <path d="M92 8C46 6 12 26 12 62c0 9 2 16 6 22 9-25 25-41 48-52-20 15-33 33-39 58 5 2 11 3 17 3 37 0 51-38 48-85Z" />
+      </svg>
       <span className="sr-only">{label}</span>
     </span>
   )

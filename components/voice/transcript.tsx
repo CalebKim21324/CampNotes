@@ -92,7 +92,7 @@ function Sources({ turn }: { turn: Line[] }) {
                   <Portrait id={champion.id} size={24} />
                 ) : (
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-brush/15">
-                    <Logo className="h-4 w-4 text-brushink" />
+                    <Logo className="h-4 w-4 text-gray-900" />
                   </span>
                 )}
                 <span className="truncate">{label}</span>
@@ -111,7 +111,7 @@ function Sources({ turn }: { turn: Line[] }) {
 
 /** The site's mark, in the margin beside what it says where there is one. */
 const Mark = ({ className }: { className?: string }) => (
-  <Logo className={`h-5 w-5 shrink-0 text-brush lg:absolute lg:-left-9 lg:top-1 ${className ?? ""}`} />
+  <Logo className={`h-5 w-5 shrink-0 text-gray-900 lg:absolute lg:-left-9 lg:top-1 ${className ?? ""}`} />
 )
 
 /** Both sides of the conversation, newest at the bottom. */

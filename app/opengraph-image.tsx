@@ -83,7 +83,7 @@ export default function Image() {
         </div>
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 24px 60px 72px", width: 640 }}>
-          <Brand color={DARK.ink} mark={DARK.brush} />
+          <Brand color={DARK.ink} />
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 88, lineHeight: 1, letterSpacing: "-0.035em" }}>Camp Notes</div>
             <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24 }}>

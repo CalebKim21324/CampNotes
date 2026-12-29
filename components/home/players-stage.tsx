@@ -26,20 +26,27 @@ const GROUPS = [
   { id: "pro", title: "Pros" },
   { id: "stream", title: "Streamers" },
 ]
-const SERVERS = ["KR", "NA", "EUW"]
 
-/** The logo of what they won: the event's or league's own, or for a rank 1 the Challenger emblem with the server's flag. */
-function Logo({ of }: { of: Honour["logo"] }) {
-  return (
-    <span className="relative flex h-10 w-11 shrink-0 items-center justify-center">
-      {SERVERS.includes(of) ? (
-        <>
+/** What they won it at: the event's name on a gold plaque, or for a rank 1 the Challenger emblem with the server's flag. */
+function Won({ honour }: { honour: Honour }) {
+  const box = "flex h-10 w-[4.25rem] shrink-0 items-center justify-center"
+  if ("server" in honour)
+    return (
+      <span className={box}>
+        <span className="relative">
           <RankEmblem tier="challenger" alt="" className="w-[58px] max-w-none" />
-          <Flag of={of as Server} />
-        </>
-      ) : (
-        <Image src={`/logos/${of}.webp`} alt="" fill sizes="88px" className="object-contain" />
+          <Flag of={honour.server} />
+        </span>
+      </span>
+    )
+  return (
+    <span
+      className={cn(
+        box,
+        "rounded-md bg-gradient-to-b from-[#f2c14e]/[0.16] to-[#f2c14e]/[0.05] font-display text-[13px] font-bold tracking-wide text-[#ffdf8f] shadow-[inset_0_0_0_1px_rgb(242_193_78/0.4)]",
       )}
+    >
+      {honour.event}
     </span>
   )
 }
@@ -181,8 +188,8 @@ export default function PlayersStage({ players, children }: { players: Player[];
               <p className="mt-0.5 text-gray-600">{p.team}</p>
               <ul className="mt-4 divide-y divide-white/10 border-y border-white/10" aria-label={`What ${p.name} has won`}>
                 {p.honours.map((h, n) => (
-                  <li key={h.title} className={cn(css.row, "flex items-center gap-4 py-3")} style={{ "--i": n } as React.CSSProperties}>
-                    <Logo of={h.logo} />
+                  <li key={n} className={cn(css.row, "flex items-center gap-4 py-3")} style={{ "--i": n } as React.CSSProperties}>
+                    <Won honour={h} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold leading-snug text-gray-900">{h.title}</span>
                       <span className="block text-sm text-gray-500">{h.note}</span>

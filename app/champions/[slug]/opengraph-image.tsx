@@ -61,7 +61,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         />
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, width: "100%" }}>
-          <Brand color={DARK.ink} mark={DARK.brush} />
+          <Brand color={DARK.ink} />
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             <Badge archetype={archetypeOf(c.id)} height={34} cut={DARK.paper} />

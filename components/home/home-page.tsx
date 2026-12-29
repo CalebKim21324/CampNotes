@@ -170,7 +170,7 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
             <p className="mt-3 text-gray-600">Pros and streamers worth watching, and what they&apos;ve won.</p>
           </PlayersToWatch>
           <p className="wide mt-6 text-xs text-gray-500">
-            Pro headshots by the LCK and Riot Games, others from Leaguepedia and the streamers&apos; own channels. Titles from Leaguepedia. Logos belong to their leagues and teams.
+            Pro headshots by the LCK and Riot Games, others from Leaguepedia and the streamers&apos; own channels. Titles from Leaguepedia.
           </p>
         </section>
       </div>

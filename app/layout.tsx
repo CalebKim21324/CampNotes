@@ -120,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="flex flex-col gap-10 md:flex-row md:justify-between">
                 <div className="max-w-xs">
                   <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
-                    <Logo className="h-5 w-5 text-brush" />
+                    <Logo className="h-5 w-5" />
                     <span className="font-display text-base font-semibold tracking-tight">Camp Notes</span>
                   </Link>
                   <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
