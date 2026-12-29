@@ -3,8 +3,8 @@
 Studies NA's best junglers, then reviews one of your own ranked games against them: jungle macro first, a score out of 100,
 and a frame by frame breakdown of the fights that went badly.
 
-**Local only.** It runs on the personal Riot key, which can't be used for anything public, so `/review` only exists in
-`pnpm dev`, and everything it saves stays in `.coach/`, which git ignores.
+**Local only.** It runs on the personal Riot key, which can't be used for anything public, so `/review` only opens in
+`pnpm dev` or a local build run with `SHOW_DRAFTS=1`, and everything it saves stays in `.coach/`, which git ignores.
 
 ```
 pnpm coach:fetch     # download recent games by top junglers (safe to stop and rerun)
