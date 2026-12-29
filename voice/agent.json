@@ -1,0 +1,54 @@
+{
+  "name": "Camp Notes voice",
+  "tags": ["camp-notes"],
+  "conversation_config": {
+    "agent": {
+      "language": "en",
+      "first_message": "Camp Notes here. Which jungler do you want to know about?",
+      "max_conversation_duration_message": "That's our two minutes. Start again if you want to keep going.",
+      "prompt": {
+        "llm": "claude-haiku-5-5",
+        "reasoning_effort": "none",
+        "temperature": 0
+      }
+    },
+    "asr": {
+      "keywords": [
+        "Ambessa", "Amumu", "Bel'Veth", "Briar", "Cho'Gath", "Diana", "Ekko", "Elise", "Evelynn", "Fiddlesticks",
+        "Gragas", "Graves", "Gwen", "Hecarim", "Ivern", "Jarvan", "Jax", "Jayce", "Karthus", "Kayn", "Kha'Zix",
+        "Kindred", "Lee Sin", "Lillia", "Malphite", "Naafiri", "Nidalee", "Nocturne", "Nunu", "Olaf", "Qiyana",
+        "Rek'Sai", "Rengar", "Sejuani", "Shaco", "Shyvana", "Sion", "Skarner", "Sylas", "Taliyah", "Trundle",
+        "Udyr", "Viego", "Volibear", "Wukong", "Xin Zhao", "Zaahen", "Zac", "Zed", "Zyra"
+      ]
+    },
+    "tts": {
+      "model_id": "eleven_v4_turbo",
+      "voice_id": "SAz9YHcvj6GT2YYXdXww",
+      "text_normalisation_type": "elevenlabs"
+    },
+    "conversation": {
+      "max_duration_seconds": 120,
+      "client_events": [
+        "conversation_initiation_metadata",
+        "ping",
+        "audio",
+        "interruption",
+        "user_transcript",
+        "agent_response",
+        "agent_response_correction",
+        "agent_response_complete",
+        "agent_tool_response",
+        "client_tool_call",
+        "client_error"
+      ]
+    }
+  },
+  "platform_settings": {
+    "auth": { "enable_auth": true },
+    "privacy": { "record_voice": false, "retention_days": 30 },
+    "call_limits": { "daily_limit": 200, "bursting_enabled": false },
+    "overrides": {
+      "conversation_config_override": { "conversation": { "text_only": true } }
+    }
+  }
+}

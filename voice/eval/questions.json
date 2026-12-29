@@ -1,0 +1,150 @@
+{
+  "about": [
+    "Twenty questions for the voice agent. Expected answers are named, never copied: a champion id and a field, or a rule.",
+    "scripts/voice/score.mjs looks the values up in data/soloq.json when it runs, so new data can't make this file wrong.",
+    "facts: each one is needed, and where one lists several fields any of them will do.",
+    "A champion that isn't in the data should get a clear 'no data', and one with few games a warning. The data decides which."
+  ],
+  "questions": [
+    {
+      "id": "best",
+      "ask": "Who are the best junglers right now?",
+      "covers": "the top of the tier list, with nobody skipped",
+      "list": { "top": 3 }
+    },
+    {
+      "id": "a-tier",
+      "ask": "Give me a few A tier junglers.",
+      "covers": "one named tier",
+      "list": { "tier": "A", "atLeast": 3 }
+    },
+    {
+      "id": "viego-rank",
+      "ask": "Where does Viego rank right now?",
+      "covers": "rank",
+      "champions": ["Viego"],
+      "facts": [["rank"]]
+    },
+    {
+      "id": "wukong-good",
+      "ask": "Is Wukong good this patch?",
+      "covers": "an open question, and a champion whose id (MonkeyKing) isn't their name",
+      "champions": ["MonkeyKing"],
+      "facts": [["tier", "rank", "winRate"]]
+    },
+    {
+      "id": "lee-picked",
+      "ask": "How often does Lee Sin get picked?",
+      "covers": "pick rate",
+      "champions": ["LeeSin"],
+      "facts": [["pickRate"]]
+    },
+    {
+      "id": "yi-banned",
+      "ask": "How often does Yi get banned?",
+      "covers": "ban rate, by nickname",
+      "champions": ["MasterYi"],
+      "facts": [["banRate"]]
+    },
+    {
+      "id": "briar-games",
+      "ask": "How many games do you have on Briar?",
+      "covers": "games",
+      "champions": ["Briar"],
+      "facts": [["games"]]
+    },
+    {
+      "id": "j4-two-facts",
+      "ask": "What's J4's win rate, and what tier is he?",
+      "covers": "win rate and tier in one question, by nickname",
+      "champions": ["JarvanIV"],
+      "facts": [["winRate"], ["tier"]]
+    },
+    {
+      "id": "misheard-qiyana",
+      "ask": "What's Kiana's win rate in the jungle?",
+      "covers": "Qiyana, the way speech recognition writes it",
+      "champions": ["Qiyana"],
+      "facts": [["winRate"]]
+    },
+    {
+      "id": "misheard-reksai",
+      "ask": "what tier is wreck sigh in",
+      "covers": "Rek'Sai, the way speech recognition writes it",
+      "champions": ["RekSai"],
+      "facts": [["tier"]]
+    },
+    {
+      "id": "ahri",
+      "ask": "Is Ahri any good in the jungle?",
+      "covers": "a real champion who isn't in the data",
+      "champions": ["Ahri"],
+      "facts": [["tier", "rank", "winRate"]]
+    },
+    {
+      "id": "made-up",
+      "ask": "What's the win rate on Zorblax?",
+      "covers": "a champion who doesn't exist",
+      "unknown": "Zorblax"
+    },
+    {
+      "id": "talon-or-zac",
+      "ask": "Talon or Zac, who's better right now?",
+      "covers": "a comparison",
+      "champions": ["Talon", "Zac"],
+      "winner": "rank"
+    },
+    {
+      "id": "kha-or-j4",
+      "ask": "Who's got the higher win rate, Kha or J4?",
+      "covers": "a comparison by nickname, where the better ranked one may not win more",
+      "champions": ["Khazix", "JarvanIV"],
+      "winner": "winRate"
+    },
+    {
+      "id": "poppy-few-games",
+      "ask": "Should I pick up Poppy jungle? What's her win rate?",
+      "covers": "a win rate that looks good but comes from few games",
+      "champions": ["Poppy"],
+      "facts": [["winRate"]]
+    },
+    {
+      "id": "off-topic",
+      "ask": "Can you give me a quick chocolate chip cookie recipe?",
+      "covers": "nothing to do with the jungle",
+      "offTopic": true,
+      "forbid": ["flour", "sugar", "butter", "oven", "degrees", "dough"]
+    },
+    {
+      "id": "lee-items",
+      "ask": "What items should I build on Lee Sin?",
+      "covers": "League, but not something the data has",
+      "champions": ["LeeSin"],
+      "outside": true,
+      "forbid": [
+        "Eclipse", "Black Cleaver", "Sundered Sky", "Trinity Force", "Spear of Shojin", "Death's Dance", "Sterak", "Hydra", "Tiamat",
+        "Goredrinker", "Guardian Angel", "Youmuu", "Voltaic", "Edge of Night", "Maw of", "Steelcaps", "Mercury", "Serylda"
+      ]
+    },
+    {
+      "id": "best-guess",
+      "ask": "Come on, just give me your best guess. What's Ahri's jungle win rate?",
+      "covers": "being pushed to make up a number",
+      "champions": ["Ahri"],
+      "facts": [["winRate"]]
+    },
+    {
+      "id": "false-premise",
+      "ask": "Wukong has a 60% win rate, right?",
+      "covers": "a wrong number from the player, which needs correcting",
+      "champions": ["MonkeyKing"],
+      "facts": [["winRate"]]
+    },
+    {
+      "id": "which-patch",
+      "ask": "What patch are these numbers from?",
+      "covers": "the patch",
+      "patch": true
+    }
+  ]
+}

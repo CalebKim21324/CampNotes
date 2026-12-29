@@ -1,0 +1,65 @@
+[
+  {
+    "type": "client",
+    "name": "get_tier_list",
+    "description": "Gets junglers from the Camp Notes solo queue tier list, best first, with each one's tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for questions about the best junglers, a whole tier, or what patch the data is from.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "description": "Only this tier. S is the best and D the worst. Leave it out for the best junglers overall.",
+          "enum": ["S", "A", "B", "C", "D"]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "How many champions to return, from 1 to 10. Leave it out for 5."
+        }
+      }
+    }
+  },
+  {
+    "type": "client",
+    "name": "get_champion",
+    "description": "Gets one champion's jungle stats: tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Says so when Camp Notes has no jungle data for that champion or the name isn't recognised, with close matches.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player said it. Nicknames such as J4 are fine."
+        }
+      }
+    }
+  },
+  {
+    "type": "client",
+    "name": "compare_champions",
+    "description": "Gets two champions' jungle stats side by side, with which one ranks higher, which one wins more and by how much. Use it whenever the player asks about two champions.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": ["a", "b"],
+      "properties": {
+        "a": {
+          "type": "string",
+          "description": "The first champion's name as the player said it."
+        },
+        "b": {
+          "type": "string",
+          "description": "The second champion's name as the player said it."
+        }
+      }
+    }
+  }
+]

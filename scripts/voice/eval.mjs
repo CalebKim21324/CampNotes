@@ -1,0 +1,202 @@
+// Asks the live agent every question in voice/eval/questions.json as text, marks the answers and saves the lot.
+// Run with: node --experimental-strip-types --no-warnings --env-file=.env.local scripts/voice/eval.mjs --label first
+//
+// --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run.
+// Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
+// answered by the site's real one. Needs ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID; neither is printed or saved, and nor
+// are signed URLs, which let anyone holding one talk to the agent.
+import "./alias.mjs"
+import { execFileSync } from "node:child_process"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import path from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+import { parseArgs } from "node:util"
+import { scorer } from "./score.mjs"
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url))
+const API = "https://api.elevenlabs.io/v1"
+const AT_ONCE = 5
+/** `answer`: the longest a conversation may take. `quiet`: how long a silence ends a turn if the agent never says it's done. */
+const WAITS = { answer: 45_000, greeting: 3_000, quiet: 8_000 }
+
+const json = (file) => JSON.parse(readFileSync(path.join(ROOT, file), "utf8"))
+const parsed = (text) => { try { return JSON.parse(text) } catch { return text } }
+
+/**
+ * One question over an open or opening socket. Always resolves: whatever goes wrong comes back as `error`, next to
+ * anything the agent had said by then. Frames are the ones @elevenlabs/client sends and reads, except
+ * agent_response_complete, which only the docs describe.
+ */
+export function converse(socket, question, tools, waits = {}) {
+  const wait = { ...WAITS, ...waits }
+  return new Promise((resolve) => {
+    const messages = []
+    const calls = []
+    /** Tool calls made when each message began. Its full text only arrives later, by when there may be more. */
+    const began = new Map()
+    let [ready, asked, firstText, running, closed] = [false, null, null, 0, false]
+    let quiet, greeting
+
+    const send = (frame) => socket.send(JSON.stringify(frame))
+    const since = () => (asked === null ? null : Math.round(performance.now() - asked))
+    /** True once the agent has said something after its last tool call. */
+    const answered = () => !running && messages.some((m) => m.after === calls.length)
+    const finish = (error) => {
+      if (closed) return
+      closed = true
+      for (const timer of [limit, quiet, greeting]) clearTimeout(timer)
+      socket.close()
+      resolve({ messages: messages.map(({ text, after }) => ({ text, after })), calls, connected: ready, ms: { firstText, end: since() }, ...(error && { error }) })
+    }
+    const limit = setTimeout(() => finish(`no finished answer in ${wait.answer / 1000} s`), wait.answer)
+    const putQuestion = () => {
+      if (asked !== null || closed) return
+      clearTimeout(greeting)
+      asked = performance.now()
+      send({ type: "user_message", text: question })
+    }
+
+    async function runTool({ tool_name, tool_call_id, parameters }) {
+      const call = { name: tool_name, params: parameters }
+      calls.push(call)
+      running++
+      let result
+      try {
+        if (!Object.hasOwn(tools, tool_name)) throw new Error(`Client tool with name ${tool_name} is not defined on client`)
+        result = await tools[tool_name](parameters)
+      } catch (e) {
+        call.error = true
+        result = e.message
+      }
+      running--
+      call.result = parsed(result)
+      if (!closed) send({ type: "client_tool_result", tool_call_id, result, is_error: Boolean(call.error) })
+    }
+
+    function hear(e) {
+      if (e.type === "ping") return send({ type: "pong", event_id: e.ping_event.event_id })
+      if (e.type === "error") return finish(`agent error: ${e.error_event?.message ?? e.error_event?.reason ?? "unknown"}`)
+      if (e.type === "conversation_initiation_metadata") {
+        ready = true
+        // The greeting comes by itself. Asking before it lands would mix it into the answer.
+        greeting = setTimeout(putQuestion, wait.greeting)
+        return
+      }
+      if (asked === null) return e.type === "agent_response" && putQuestion()
+
+      clearTimeout(quiet)
+      quiet = setTimeout(() => answered() && finish(), wait.quiet)
+      if (e.type === "agent_chat_response_part") {
+        const { response_id, text } = e.text_response_part
+        if (!began.has(response_id)) began.set(response_id, calls.length)
+        if (text.trim()) firstText ??= since()
+      } else if (e.type === "agent_response") {
+        const { agent_response: text, response_id, event_id } = e.agent_response_event
+        if (!text.trim()) return
+        firstText ??= since()
+        messages.push({ text: text.trim(), after: began.get(response_id) ?? calls.length, response_id, event_id })
+      } else if (e.type === "agent_response_correction") {
+        const c = e.agent_response_correction_event
+        const m = messages.findLast((m) => (c.response_id ? m.response_id === c.response_id : m.text === c.original_agent_response.trim()))
+        if (m) m.text = c.corrected_agent_response.trim()
+      } else if (e.type === "client_tool_call") {
+        runTool(e.client_tool_call)
+      } else if (e.type === "agent_response_complete" && answered()) {
+        // One that comes before any answer is the greeting's.
+        finish()
+      }
+    }
+
+    socket.addEventListener("open", () => send({ type: "conversation_initiation_client_data", conversation_config_override: { conversation: { text_only: true } } }))
+    socket.addEventListener("message", (m) => hear(JSON.parse(m.data)))
+    // A close event says why, so it gets a moment to arrive. After a refused connection Node only sends the error.
+    socket.addEventListener("error", () => setTimeout(() => finish("connection failed"), 100))
+    socket.addEventListener("close", ({ code, reason }) => finish(code === 1000 && answered() ? undefined : `connection closed (${code}${reason ? `: ${reason}` : ""})`))
+  })
+}
+
+async function main() {
+  const { values: args } = parseArgs({ options: { label: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, force: { type: "boolean", default: false } } })
+  const { ELEVENLABS_API_KEY: key, ELEVENLABS_AGENT_ID: agent } = process.env
+  const stop = (why) => { console.error(why); process.exit(1) }
+  if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && "ELEVENLABS_AGENT_ID"].filter(Boolean).join(" and ")} in .env.local`)
+  if (!/^[\w-]+$/.test(args.label ?? "")) stop("Name this run with --label, for example --label first")
+  const file = path.join(ROOT, "voice/eval/results", `${args.label}.json`)
+  // Checked before anything is asked, so the first run can't be lost and no credits are spent finding out.
+  if (existsSync(file) && !args.force) stop(`${path.relative(ROOT, file)} is already there. Use another --label, or --force to replace it.`)
+  const repeat = Number(args.repeat)
+  if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
+  const only = args.only?.split(",")
+  const all = json("voice/eval/questions.json").questions
+  const unknown = only?.filter((id) => !all.some((q) => q.id === id)) ?? []
+  if (unknown.length) stop(`No such question: ${unknown.join(", ")}`)
+  const questions = all.filter((q) => !only || only.includes(q.id))
+
+  const { voiceData } = await import("@/lib/voice/data")
+  const { voiceClientTools } = await import("@/lib/voice/tools")
+  const tools = voiceClientTools(voiceData)
+  const soloq = json("data/soloq.json")
+  const { expected, score } = scorer(soloq, json("data/champions.json"))
+
+  const api = async (where) => {
+    const res = await fetch(`${API}${where}`, { headers: { "xi-api-key": key } })
+    if (!res.ok) throw new Error(`HTTP ${res.status} from ${where.split("?")[0]}`)
+    return res.json()
+  }
+  // Nice to have, so a key that isn't allowed to read them doesn't stop the run.
+  const credits = () => api("/user/subscription").then((s) => s.character_count, () => null)
+  const model = await api(`/convai/agents/${agent}`).then((a) => a.conversation_config?.agent?.prompt?.llm ?? null, () => null)
+  const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim()
+
+  async function attempt(q) {
+    try {
+      const { signed_url } = await api(`/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agent)}`)
+      return await converse(new WebSocket(signed_url, ["convai"]), q.ask, tools)
+    } catch (e) {
+      return { messages: [], calls: [], connected: false, ms: { firstText: null, end: null }, error: `couldn't connect: ${e.message}` }
+    }
+  }
+  async function askOne({ q, run }) {
+    let got = await attempt(q)
+    // Only a failure to connect is worth another go: a bad or missing answer is a result.
+    const retried = got.connected ? undefined : got.error
+    if (retried) got = await attempt(q)
+    const { pass, checks } = score(q, got)
+    console.log(`${pass ? "pass " : got.error ? "ERROR" : "FAIL "} ${q.id}`)
+    return {
+      id: q.id, ...(repeat > 1 && { run }), ask: q.ask, covers: q.covers, expected: expected(q), pass, ...(got.error && { error: got.error }), ...(retried && { retried }),
+      answer: got.messages.map((m) => m.text).join(" "), checks, calls: got.calls, messages: got.messages, ms: got.ms,
+    }
+  }
+
+  const before = await credits()
+  const queue = questions.flatMap((q) => Array.from({ length: repeat }, (_, i) => ({ q, run: i + 1 })))
+  const results = new Array(queue.length)
+  let next = 0
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (next < queue.length) { const i = next++; results[i] = await askOne(queue[i]) } }))
+  const after = await credits()
+
+  const passed = results.filter((r) => r.pass).length
+  const errors = results.filter((r) => r.error).length
+  const summary = {
+    label: args.label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
+    commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
+    ...(only && { only }), ...(repeat > 1 && { repeat }), score: { passed, of: results.length, errors },
+    // The count can lag behind by a few minutes, so take a small number with care.
+    creditsUsed: before === null || after === null ? null : after - before,
+  }
+  mkdirSync(path.dirname(file), { recursive: true })
+  writeFileSync(file, `${JSON.stringify({ ...summary, results }, null, 1)}\n`)
+
+  const width = Math.max(...questions.map((q) => q.id.length))
+  const secs = (ms) => (ms === null ? "-" : `${(ms / 1000).toFixed(1)}s`).padStart(6)
+  console.log(`\n${"question".padEnd(width)}  result   first    end  why`)
+  for (const r of results) {
+    const why = r.checks.filter((c) => !c.pass).map((c) => `${c.name}: ${c.reason}`).join(" | ")
+    console.log(`${r.id.padEnd(width)}  ${r.pass ? "pass  " : r.error ? "ERROR " : "FAIL  "} ${secs(r.ms.firstText)} ${secs(r.ms.end)}  ${why}`)
+  }
+  for (const r of results.filter((r) => !r.pass && r.answer)) console.log(`\n${r.id}: ${r.ask}\n  ${r.answer}`)
+  console.log(`\n${passed} of ${results.length} passed${errors ? ` (${errors} got no answer)` : ""}. Credits used: ${summary.creditsUsed ?? "unknown"}. Saved to ${path.relative(ROOT, file)}`)
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
