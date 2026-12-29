@@ -3,8 +3,9 @@
  *
  *   node scripts/make-monsters.mjs public/monsters/3d baron elder
  *
- * Reads Riot's mesh (.skn), skeleton (.skl) and idle animation (.anm) from CommunityDragon, works out the shadows in the
- * folds once, and writes <name>.mesh and <name>-skin.webp to the folder. Baron and the Elder Dragon move on the site, so
+ * Reads Riot's mesh (.skn), skeleton (.skl) and one animation (.anm) from CommunityDragon, works out the shadows in the
+ * folds once, and writes <name>.mesh and <name>-skin.webp to the folder. Of the animation it keeps the moment that shows
+ * the monster best, swinging a little to both sides of it. Baron and the Elder Dragon move on the site, so
  * only those two are in public. The stills in public/monsters are pictures of the same scene at its first moment, taken
  * at 3840 by 2160 and scaled down to 2560 (-2x) and 1280.
  */
@@ -17,27 +18,31 @@ const sharp = createRequire(createRequire(import.meta.url).resolve("next/package
 
 const FROM = "https://raw.communitydragon.org/latest/game/assets/characters"
 const TO = process.argv[2]
-const DRAGON = "sru_dragon/skins/base/animations/sru_dragon"
+const FLIGHT = "sru_dragon/skins/base/animations/sru_dragon_flying_run.anm"
+/** `at` is the moment in the clip, and `swing` how far it goes to both sides of it, in seconds */
 const MONSTERS = {
   baron: {
     mesh: "sru_baron/skins/base/sru_baron_base",
     skin: "sru_baron/skins/base/baron_base_tx_cm.png",
-    clip: "sru_baron/skins/base/animations/sru_baron_idle1.anm",
+    // The roar of his that opens every jaw
+    clip: "sru_baron/skins/base/animations/sru_baron_spell7.anm",
+    at: 0.75,
+    swing: 0.3,
   },
   // The Infernal Drake has its own paint, on the body the drakes share.
-  drake: { mesh: "sru_dragon_water/skins/base/sru_dragon_water", skin: "sru_dragon_fire/skins/base/sru_dragon_fire_tx_cm.png", clip: `${DRAGON}_idle_aggro1.anm` },
-  elder: { mesh: "sru_dragon_elder/skins/base/sru_dragon_elder", skin: "sru_dragon_elder/skins/base/sru_dragon_elder_tx_cm.png", clip: `${DRAGON}_idle_aggro1.anm` },
-  "red-buff": camp("sru_red", "sru_red.png", "idle1_aggro"),
-  "blue-buff": camp("sru_blue", "sru_blue_golem_v2.png", "idle_aggro"),
-  scuttle: camp("sru_crab", "sru_crab_tx_cm.png", "idle1"),
-  raptors: camp("sru_razorbeak", "sru_razorbeak_tx_cm.png", "idle_aggro1"),
+  drake: { mesh: "sru_dragon_water/skins/base/sru_dragon_water", skin: "sru_dragon_fire/skins/base/sru_dragon_fire_tx_cm.png", clip: FLIGHT, at: 2.04, swing: 0.2 },
+  elder: { mesh: "sru_dragon_elder/skins/base/sru_dragon_elder", skin: "sru_dragon_elder/skins/base/sru_dragon_elder_tx_cm.png", clip: FLIGHT, at: 1.38, swing: 0.22 },
+  "red-buff": camp("sru_red", "sru_red.png", "idle1_aggro", 0.1),
+  "blue-buff": camp("sru_blue", "sru_blue_golem_v2.png", "idle_aggro2", 0.75),
+  scuttle: camp("sru_crab", "sru_crab_tx_cm.png", "idle1", 0.6),
+  raptors: camp("sru_razorbeak", "sru_razorbeak_tx_cm.png", "ranged_attack2", 0.35),
 }
-function camp(name, skin, clip) {
+function camp(name, skin, clip, at) {
   const base = `${name}/skins/base`
-  return { mesh: `${base}/${name}`, skin: `${base}/${skin}`, clip: `${base}/animations/${name}_${clip}.anm` }
+  return { mesh: `${base}/${name}`, skin: `${base}/${skin}`, clip: `${base}/animations/${name}_${clip}.anm`, at, swing: 0.1 }
 }
-/** Poses a second. The scene glides between them. */
-const RATE = 15
+/** Poses a second, and in one swing there and back. The scene glides between them. */
+const [RATE, POSES] = [15, 30]
 
 async function get(path) {
   const response = await fetch(`${FROM}/${path}`)
@@ -200,13 +205,14 @@ for (const name of process.argv.slice(3)) {
   const { seconds, tracks } = readClip(anm)
   const index = parts.flatMap((p) => all.slice(p.start, p.start + p.count))
 
-  const frames = Math.round(seconds * RATE) + 1
+  // The last pose is the first one again, so the swing closes
+  const frames = POSES + 1
   const turns = new Int16Array(frames * joints.length * 4)
   const moves = new Float32Array(frames * joints.length * 3)
   for (let f = 0; f < frames; f++) {
     joints.forEach((joint, j) => {
       const track = tracks.get(joint.hash)
-      const time = Math.min(seconds, f / RATE)
+      const time = Math.max(0, Math.min(seconds, from.at + from.swing * Math.sin((2 * Math.PI * (f % POSES)) / POSES)))
       const turn = between(track?.turn, time, true) ?? joint.turn
       turns.set(turn.map((v) => Math.round(v * 32767)), (f * joints.length + j) * 4)
       moves.set(between(track?.move, time) ?? joint.move, (f * joints.length + j) * 3)

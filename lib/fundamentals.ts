@@ -332,7 +332,7 @@ export const firstCamp: {
     {
       name: "Raptor start",
       camp: "Crimson Raptor and five Raptors",
-      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor", position: "54% 50%" }],
+      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor", position: "92% 40%" }],
       // Both routes are Caleb's own rule (2026-12-29).
       routes: [
         {

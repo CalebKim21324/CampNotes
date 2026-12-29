@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react"
 import type { MonsterName, Scene } from "./scene"
 
 /** The most dots worth drawing: a sharp big tile, without warming a laptop up */
-const MOST_DOTS = 2_400_000
+const MOST_DOTS = 1_500_000
 
 /**
  * A monster breathing in 3D over its still picture, turning its head to the cursor. It lies right over the still in
@@ -20,7 +20,7 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
     if (connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
-    const still = canvas.previousElementSibling!
+    const still = canvas.previousElementSibling as HTMLElement
     let at: [number, number] = [0.5, 0.5]
     const gone = new AbortController()
     let scene: Scene | undefined
@@ -42,6 +42,7 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
     }
     const stay = () => {
       canvas.style.opacity = "0"
+      still.style.opacity = "1"
       end()
     }
 
@@ -90,7 +91,7 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
         near.disconnect()
         try {
           const { LOOKS, loadMonster, monsterScene } = await import("./scene")
-          const model = await loadMonster(name, "/monsters/3d", gone.signal)
+          const model = await loadMonster(LOOKS[name].model ?? name, "/monsters/3d", gone.signal)
           if (gone.signal.aborted) return
           const made = await monsterScene(canvas, model, LOOKS[name])
           if (gone.signal.aborted) return made?.dispose()
@@ -98,6 +99,8 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
           scene = made
           onScreen.observe(canvas)
           canvas.style.opacity = "1"
+          // A cut-out moves out from in front of its still, which has to go then.
+          if (LOOKS[name].bare) still.style.opacity = "0"
         } catch {
           // Whatever went wrong, the still is there.
           stay()

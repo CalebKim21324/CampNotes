@@ -85,8 +85,8 @@ function Corner({ src }: { src: string }) {
 }
 
 /** Moves a picture up, so its monster's face stays clear of the words over the bottom. */
-function Raised({ children }: { children: React.ReactNode }) {
-  return <span className="absolute inset-x-0 -top-[18%] bottom-0">{children}</span>
+function Raised({ less, children }: { less?: boolean; children: React.ReactNode }) {
+  return <span className={cn("absolute inset-x-0 bottom-0", less ? "-top-[6%]" : "-top-[18%]")}>{children}</span>
 }
 
 /** What each lesson on reading the map looks like. */
@@ -111,7 +111,7 @@ const PICTURES: Record<MapRule["id"], React.ReactNode> = {
     </MapCrop>
   ),
   invading: (
-    <Raised>
+    <Raised less>
       <SplashArt src="/monsters/red-buff.webp" position="46% 50%" sizes="520px" />
     </Raised>
   ),
