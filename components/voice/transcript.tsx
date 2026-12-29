@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
+import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import type { Source } from "@/lib/voice/types"
 
 export interface Line {
   who: "you" | "agent" | "note"
@@ -9,10 +12,12 @@ export interface Line {
   /** The agent's own IDs for what it said, to find the line again when it corrects it. */
   event?: number
   response?: string
+  /** The pages it came from. */
+  sources?: Source[]
 }
 
 /** Speech recognition writes "..." when nobody spoke. */
-const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text)
+export const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text)
 
 export const addLine = (lines: Line[], line: Line) => (hasWords(line.text) ? [...lines, line] : lines)
 
@@ -28,7 +33,8 @@ export function addAgentLine(lines: Line[], line: Omit<Line, "who">): Line[] {
   const again =
     last?.who === "agent" &&
     ((line.response !== undefined && line.response === last.response) || (line.event === last.event && line.text.startsWith(last.text)))
-  return addLine(again ? lines.slice(0, -1) : lines, { who: "agent", ...line })
+  if (!again) return addLine(lines, { who: "agent", ...line })
+  return addLine(lines.slice(0, -1), { who: "agent", ...line, sources: [...(last.sources ?? []), ...(line.sources ?? [])] })
 }
 
 /** Cuts a line down to what was heard, after the visitor talked over it. */
@@ -51,13 +57,33 @@ function turns(lines: Line[]) {
   return out
 }
 
-/** The bottom of the navbar, and a little air. The same as scroll-mt-20 below. */
-const NAVBAR = 80
+const MAX_SOURCES = 4
 
-/** Whether the end of the transcript is on screen, give or take a line, with all of the newest turn clear of the navbar. */
-function endInView(box: HTMLElement) {
-  const end = box.getBoundingClientRect().bottom
-  return end < window.innerHeight + 40 && end - (box.lastElementChild?.clientHeight ?? 0) > NAVBAR
+/** The pages an answer came from. They open in a new tab, since leaving this one would end the conversation. */
+function Sources({ turn }: { turn: Line[] }) {
+  const byPage = new Map(turn.flatMap((line) => line.sources ?? []).map((source) => [source.href, source]))
+  if (!byPage.size) return null
+  return (
+    <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-500">
+      From
+      {[...byPage.values()].slice(0, MAX_SOURCES).map(({ href, label }) => (
+        <Link key={href} href={href} target="_blank" prefetch={false} className="underline underline-offset-2 hover:text-gray-900">
+          {label}
+          <ArrowUpRight aria-hidden className="mb-0.5 ml-0.5 inline h-3.5 w-3.5" />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </Link>
+      ))}
+    </p>
+  )
+}
+
+/** Where the top of something lands when the page scrolls it into view (scroll-padding-top in globals.css). */
+const TOP = 96
+
+/** Whether all of the card is on screen, give or take a line. */
+function inView(card: HTMLElement) {
+  const { top, bottom } = card.getBoundingClientRect()
+  return top > TOP - 40 && bottom < window.innerHeight + 40
 }
 
 /** Both sides of the conversation, newest at the bottom. */
@@ -75,28 +101,31 @@ export default function Transcript({
   const box = useRef<HTMLDivElement>(null)
   /** Whether new lines scroll the transcript, and whether they also scroll the page. */
   const follows = useRef({ box: true, page: true })
+  /** Said once. After that a line on its own marks where a new conversation starts. */
+  const firstNote = lines.find((line) => line.who === "note")
 
   // Scrolling away from the newest line stops following it, and scrolling back starts again. The page and the transcript
   // are told apart, so a transcript that's off screen still keeps up.
   useEffect(() => {
     const onScroll = () => {
-      if (box.current) follows.current.page = endInView(box.current)
+      const card = box.current?.parentElement
+      if (card) follows.current.page = inView(card)
     }
     window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  // Keeps the newest line on screen. Typing a question or starting a new conversation always brings it back.
+  // Keeps the newest line on screen, and the text field under it. Typing a question or starting a new conversation always
+  // brings them back.
   useLayoutEffect(() => {
     const el = box.current
-    const newest = el?.lastElementChild
     const last = lines.at(-1)
-    if (!newest) return
+    if (!el) return
     if (last?.typed || last?.who === "note") follows.current = { box: true, page: true }
     if (!follows.current.box) return
     el.scrollTop = el.scrollHeight
     // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
-    if (follows.current.page) newest.scrollIntoView({ block: "nearest", behavior: "instant" })
+    if (follows.current.page) el.parentElement?.scrollIntoView({ block: "nearest", behavior: "instant" })
   }, [lines, waiting])
 
   return (
@@ -109,13 +138,15 @@ export default function Transcript({
       onScroll={({ currentTarget: el }) => {
         follows.current.box = el.scrollHeight - el.scrollTop - el.clientHeight < 40
       }}
-      className="max-h-96 space-y-5 overflow-y-auto overscroll-contain border-t px-5 py-6 [scrollbar-width:thin] sm:px-8 [&>*]:scroll-mb-6 [&>*]:scroll-mt-20"
+      className="space-y-5 overflow-y-auto overscroll-contain rounded-t-xl border-b px-5 py-6 [scrollbar-width:thin] sm:px-8"
     >
       {turns(lines).map((turn, i) =>
-        turn[0].who === "note" ? (
+        turn[0] === firstNote ? (
           <p key={i} className="border-t pt-5 text-sm text-gray-500">
-            {turn[0].text}
+            {firstNote.text}
           </p>
+        ) : turn[0].who === "note" ? (
+          <hr key={i} />
         ) : (
           <div key={i}>
             <p className={cn("text-sm font-medium", turn[0].who === "agent" ? "text-brushink" : "text-gray-500")}>
@@ -126,6 +157,7 @@ export default function Transcript({
                 {line.text}
               </p>
             ))}
+            <Sources turn={turn} />
           </div>
         ),
       )}

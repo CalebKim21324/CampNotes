@@ -1,17 +1,19 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useConversationControls, type DisconnectionDetails, type HookOptions } from "@elevenlabs/react"
 
-import { addAgentLine, addHeardLine, addLine, correctLine, type Line } from "@/components/voice/transcript"
+import { addAgentLine, addHeardLine, addLine, correctLine, hasWords, type Line } from "@/components/voice/transcript"
 import { voiceClientTools } from "@/lib/voice/tools"
-import type { VoiceData } from "@/lib/voice/types"
+import type { Library, Source, VoiceData } from "@/lib/voice/types"
 
 /** The agent ends every session after this long (max_duration_seconds in voice/agent.json). */
 const LIMIT_MS = 120_000
-/** The page ends it too, in case the agent didn't, but leaves it time to say its goodbye. */
+/** Room for the agent's goodbye. The page ends a spoken session this long after, and a typed one this long before. */
 const GOODBYE_MS = 5_000
 /** How long to wait for a connection, and for the greeting before a typed question is sent. */
 const CONNECT_MS = 20_000
 const GREETING_MS = 3_000
+/** Less than the agent waits for a tool (response_timeout_secs in voice/tools.json), so it hears that this failed. */
+const LIBRARY_MS = 8_000
 
 export type Kind = "voice" | "text"
 export type Problem = "mic-blocked" | "mic-missing" | "mic-busy" | "not-configured" | "unavailable" | "dropped"
@@ -25,10 +27,12 @@ export type SessionState =
 /** One try at a session. Anything that arrives for a try that's no longer the current one is ignored. */
 interface Attempt {
   kind: Kind
-  /** The transcript before it, to go back to if it never gets going. */
-  before: Line[]
+  /** What it adds to the transcript while it connects, to take out again if it never gets going. */
+  opening: Line[]
   /** The last typed question, until something is said back. If nothing is, it goes back in the text field. */
   asked?: Line
+  /** The pages its tools have read for the next answer. */
+  sources: Source[]
   abort: AbortController
   mic?: MediaStream
   /** Keeps the screen on, since a phone that locks cuts the conversation off. */
@@ -51,6 +55,22 @@ async function getSignedUrl(signal: AbortSignal): Promise<string> {
   const res = await fetch("/api/voice/session", { method: "POST", signal })
   if (!res.ok) throw new Failure(res.status === 503 ? "not-configured" : "unavailable")
   return (await res.json()).signedUrl
+}
+
+let library: Promise<Library> | undefined
+
+/** Fetches the builds, guides and fundamentals the first time an answer needs them. If that fails, the next one tries again. */
+function fetchLibrary(): Promise<Library> {
+  library ??= fetch("/ask/library", { signal: AbortSignal.timeout(LIBRARY_MS) })
+    .then((res) => {
+      if (!res.ok) throw new Error(`The library answered ${res.status}`)
+      return res.json()
+    })
+    .catch((error) => {
+      library = undefined
+      throw error
+    })
+  return library
 }
 
 /** Browsers name what went wrong with the microphone. Any other error means the service couldn't be reached. */
@@ -109,7 +129,6 @@ function lendMic(mic: MediaStream, start: () => void) {
 /** Runs one conversation at a time, spoken or typed, and keeps its state and transcript. */
 export function useVoiceSession(data: VoiceData) {
   const { startSession, endSession, sendUserMessage } = useConversationControls()
-  const clientTools = useMemo(() => voiceClientTools(data), [data])
   const [state, setState] = useState<SessionState>({ phase: "idle" })
   const [lines, setLines] = useState<Line[]>([])
   // Lives here and not in the text field, so a question that never got through goes back in it.
@@ -125,18 +144,17 @@ export function useVoiceSession(data: VoiceData) {
     [],
   )
 
-  function close() {
+  /** Ends the current try. A question still waiting for its answer goes back in the text field, unless it's asked `again`. */
+  function close(again?: Line) {
     const attempt = current.current
     if (!attempt) return
     current.current = null
     release(attempt)
     endSession()
-    const { live, before, asked } = attempt
-    if (!live) setLines(before)
-    if (!asked) return
-    setLines((l) => l.filter((line) => line !== asked))
+    const { live, opening, asked } = attempt
+    setLines((l) => l.filter((line) => line !== asked && (live || !opening.includes(line))))
     // In front of anything typed since, so neither is lost.
-    setDraft((d) => (d ? `${asked.text} ${d}` : asked.text))
+    if (asked && asked !== again) setDraft((d) => (d ? `${asked.text} ${d}` : asked.text))
   }
 
   function finish(next: SessionState) {
@@ -145,11 +163,9 @@ export function useVoiceSession(data: VoiceData) {
   }
 
   async function open(kind: Kind, asked?: Line) {
-    // close() puts a question that's still waiting for its answer back in the text field.
-    const unanswered = current.current?.asked
-    const before = lines.filter((line) => line !== unanswered)
-    close()
-    const attempt: Attempt = { kind, asked, before, abort: new AbortController() }
+    close(asked)
+    const note: Line = { who: "note", text: "New conversation. Camp Notes doesn't remember anything above this line." }
+    const attempt: Attempt = { kind, asked, opening: asked ? [note, asked] : [note], sources: [], abort: new AbortController() }
     current.current = attempt
     const isCurrent = () => current.current === attempt
     const fail = (error: unknown) => {
@@ -157,8 +173,10 @@ export function useVoiceSession(data: VoiceData) {
     }
 
     setState({ phase: "connecting", kind })
-    if (before.length) setLines((l) => addLine(l, { who: "note", text: "New conversation. The agent doesn't remember the one above." }))
-    if (asked) setLines((l) => addLine(l, asked))
+    setLines((l) => {
+      const last = l.at(-1)
+      return [...l, ...(last && last.who !== "note" ? [note] : []), ...(asked ? [asked] : [])]
+    })
 
     let signedUrl: string
     try {
@@ -182,9 +200,17 @@ export function useVoiceSession(data: VoiceData) {
       if (asked) sendUserMessage(asked.text)
     }
 
+    // Whoever is reading doesn't need to know that a typed session ended: their next question starts another. One that
+    // was cut off is asked again there, but only once, so not if it's the one this session started with.
+    const endTyped = (problem: Problem) => {
+      if (!isCurrent()) return
+      if (attempt.asked && attempt.asked !== asked) return void open("text", attempt.asked)
+      finish(attempt.asked ? { phase: "error", kind, problem } : { phase: "idle" })
+    }
+
     const options: HookOptions = {
       signedUrl,
-      clientTools,
+      clientTools: voiceClientTools(data, fetchLibrary, (sources) => attempt.sources.push(...sources)),
       // For lendMic. The page takes its own once it's connected.
       useWakeLock: false,
       // The one override the agent allows. Without it a typed session would ask for the microphone too.
@@ -194,8 +220,11 @@ export function useVoiceSession(data: VoiceData) {
         // The SDK has a stream of its own by now. This one was held until then so no browser asks twice.
         release(attempt)
         attempt.endsAt = Date.now() + LIMIT_MS
+        if (kind === "text") {
+          attempt.timer = setTimeout(() => endTyped("unavailable"), LIMIT_MS - GOODBYE_MS)
+          return void setTimeout(goLive, GREETING_MS)
+        }
         attempt.timer = setTimeout(() => finish({ phase: "idle", ended: "time" }), LIMIT_MS + GOODBYE_MS)
-        if (kind === "text") return void setTimeout(goLive, GREETING_MS)
         goLive()
         navigator.wakeLock?.request("screen").then(
           (lock) => {
@@ -211,13 +240,17 @@ export function useVoiceSession(data: VoiceData) {
       onMessage: ({ role, message, event_id, response_id }) => {
         if (!isCurrent()) return
         if (role === "user") {
+          // Something else was said before the answer came. Typed questions are taken care of in ask().
+          if (kind === "voice") attempt.sources = []
           setLines((l) => addHeardLine(l, message))
         } else if (kind === "text" && !attempt.live) {
           // The greeting asks what they'd like to know. They've already said, so it's left out.
           goLive()
-        } else {
+        } else if (hasWords(message)) {
+          const { sources } = attempt
+          attempt.sources = []
           attempt.asked = undefined
-          setLines((l) => addAgentLine(l, { text: message, event: event_id, response: response_id }))
+          setLines((l) => addAgentLine(l, { text: message, event: event_id, response: response_id, sources }))
         }
       },
       onAgentResponseCorrection: (c) => {
@@ -230,7 +263,10 @@ export function useVoiceSession(data: VoiceData) {
         else fail(error)
       },
       onDisconnect: (details) => {
-        if (isCurrent()) finish(endOf(attempt, details))
+        if (!isCurrent()) return
+        const end = endOf(attempt, details)
+        if (kind === "voice") finish(end)
+        else endTyped(end.phase === "error" ? end.problem : "unavailable")
       },
     }
     attempt.timer = setTimeout(() => fail(new Failure("unavailable")), CONNECT_MS)
@@ -255,6 +291,7 @@ export function useVoiceSession(data: VoiceData) {
       if (text === draft) setDraft("")
       if (!attempt) return void open("text", asked)
       attempt.asked = asked
+      attempt.sources = []
       setLines((l) => addLine(l, asked))
       try {
         sendUserMessage(asked.text)

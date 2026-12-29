@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403)
 
   const key = process.env.ELEVENLABS_API_KEY
-  const agent = process.env.ELEVENLABS_AGENT_ID
+  const agent = process.env.ELEVENLABS_ASK_AGENT_ID
   if (!key || !agent) return json({ error: "not_configured" }, 503)
 
   try {
