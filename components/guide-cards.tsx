@@ -5,9 +5,9 @@ import ClassTag from "@/components/class-tag"
 import { DraftTag } from "@/components/fundamentals"
 import { SplashArt } from "@/components/motion"
 import { archetypeOf } from "@/lib/archetypes"
-import { championSlug, getChampion, itemUrl, spellUrl } from "@/lib/champions"
+import { championSlug, fullSplashUrl, getChampion, itemUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, SPELLS } from "@/lib/guide-data"
-import { glance, mainGuides, moreGuides, type Guide } from "@/lib/guides"
+import { glance, guideSkin, mainGuides, moreGuides, STANDS, type Guide } from "@/lib/guides"
 import { masteryOf } from "@/lib/owner"
 import { getSoloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
@@ -23,6 +23,9 @@ import { cn } from "@/lib/utils"
 const hookOf = (text: string) => text.replace(/\*\*/g, "").split(/(?<=[.!?])\s/)[0]
 /** Data Dragon writes some titles in lowercase ("the Monkey King"): start them all with a capital. */
 const titleOf = (title: string) => title.charAt(0).toUpperCase() + title.slice(1)
+
+/** A main in their skin, head to toe, in a card that's taller than it is wide. */
+const TallArt = ({ id }: { id: string }) => <SplashArt src={fullSplashUrl(id, guideSkin(id))} position={`${STANDS[id] ?? "50%"} 0`} still sizes="1215px" />
 
 /** One square slot: an item or an ability. */
 function Slot({ src, name, size, label }: { src: string; name: string; size: number; label?: string }) {
@@ -105,7 +108,7 @@ function MainCard({ guide }: { guide: Guide }) {
       >
         <div className="flex flex-1">
           <div className="relative w-[36%] shrink-0 bg-gray-100">
-            <SplashArt id={c.id} sizes="(min-width: 768px) 170px, 36vw" className="object-[50%_18%]" />
+            <TallArt id={c.id} />
             {mastery && (
               <span
                 title={`My mastery points on ${c.name}`}
@@ -147,7 +150,7 @@ function PoolCard({ guide }: { guide: Guide }) {
         className="group flex h-full flex-col overflow-hidden rounded-xl border bg-paper/70 backdrop-blur-[2px] transition-colors duration-300 hover:border-brush/70"
       >
         <div className="relative aspect-[3/2] bg-gray-100">
-          <SplashArt id={c.id} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
+          <SplashArt id={c.id} skin={guideSkin(c.id)} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
         </div>
         <div className="flex flex-1 flex-col p-4">
           <h3 className="truncate text-xl leading-tight">{c.name}</h3>
@@ -179,7 +182,7 @@ function FramedCard({ guide }: { guide: Guide }) {
     <li>
       <Link href={`/guides/${championSlug(c.id)}`} className="group relative block aspect-[440/748] text-white transition-[translate] duration-500 ease-out hover:-translate-y-1.5 motion-reduce:transition-none">
         <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-[#0b100d]">
-          <SplashArt id={c.id} sizes="1280px" className="object-[50%_18%]" />
+          <TallArt id={c.id} />
           <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 via-40% to-transparent to-75%" />
         </span>
         <Image src="/frames/master.png" alt="" fill sizes="290px" className="pointer-events-none select-none" />
@@ -213,7 +216,7 @@ export function HomeGuides() {
         {moreGuides.map((g) => (
           <li key={g.championId}>
             <Link href={`/guides/${championSlug(g.championId)}`} className={cn(tile, "bg-[#0b100d] text-white")}>
-              <SplashArt id={g.championId} sizes="720px" className="object-[50%_20%]" />
+              <SplashArt id={g.championId} skin={guideSkin(g.championId)} sizes="720px" className="object-[50%_20%]" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
               <span className="relative">{getChampion(g.championId).name}</span>
             </Link>

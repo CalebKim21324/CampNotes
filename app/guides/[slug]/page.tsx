@@ -9,7 +9,7 @@ import { GuidePart, Rich } from "@/components/guide-parts"
 import { PageTransition } from "@/components/motion"
 import ProBuild from "@/components/pro-build"
 import { championBySlug, championSlug } from "@/lib/champions"
-import { getGuide, glance, guides } from "@/lib/guides"
+import { getGuide, guideSkin, glance, guides } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
 import { getStats } from "@/lib/pro"
 import { roster } from "@/lib/roster"
@@ -35,7 +35,7 @@ export default async function GuidePage({ params }: Props) {
   return (
     <PageTransition id={c.id}>
       <article>
-        <ChampionHero id={c.id} name={c.name}>
+        <ChampionHero id={c.id} skin={guideSkin(c.id)} name={c.name}>
           <p className="mt-3 text-lg text-gray-700">
             Guide by{" "}
             <Link href="/about" className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">

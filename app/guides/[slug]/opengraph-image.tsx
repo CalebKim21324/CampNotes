@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 
 import { archetypeOf } from "@/lib/archetypes"
 import { championBySlug, championSlug, itemUrl, splashUrl } from "@/lib/champions"
-import { getGuide, glance, guides } from "@/lib/guides"
+import { getGuide, glance, guides, guideSkin } from "@/lib/guides"
 import { Author, Badge, Brand, DARK, firstSentence, fonts, Marked } from "@/lib/og"
 import { getSoloq } from "@/lib/soloq"
 
@@ -19,7 +19,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { hook, core } = glance(getGuide(c.id)!)
   const tier = getSoloq(c.id)?.tier
   // A missing splash leaves the card plain instead of failing the build.
-  const art = await fetch(splashUrl(c.id))
+  const art = await fetch(splashUrl(c.id, guideSkin(c.id)))
   const splash = art.ok ? await art.arrayBuffer() : null
 
   return new ImageResponse(
@@ -48,7 +48,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             width: 1200,
             height: 630,
             display: "flex",
-            backgroundImage: "linear-gradient(180deg, rgba(9,12,10,0.55) 0%, rgba(9,12,10,0) 26%, rgba(9,12,10,0) 70%, rgba(9,12,10,0.6) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(9,12,10,0.9) 0%, rgba(9,12,10,0.72) 17%, rgba(9,12,10,0) 42%, rgba(9,12,10,0) 70%, rgba(9,12,10,0.6) 100%)",
           }}
         />
 

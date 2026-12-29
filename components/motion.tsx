@@ -17,23 +17,28 @@ export function PageTransition({ id, children }: { id?: string; children: React.
 }
 
 /**
- * Splash art filling its frame, drifting a little as the page scrolls past: a champion's by `id`, or any other by `src`.
+ * Splash art filling its frame, drifting a little as the page scrolls past: a champion's by `id` and `skin`, or any other by `src`.
  * The frame needs `relative` and rounded corners.
  */
 export function SplashArt({
   id,
+  skin,
   src,
   sizes,
   position,
+  still,
   eager,
   className,
   children,
 }: {
   id?: string
+  skin?: number
   src?: string
   sizes: string
   /** CSS object-position, to keep the subject in frame. */
   position?: string
+  /** Keeps the art in place, for a tight frame that shows all of it. */
+  still?: boolean
   /** For art at the top of a page, which shouldn't wait until it's scrolled to. */
   eager?: boolean
   className?: string
@@ -44,7 +49,7 @@ export function SplashArt({
   const sharp = src?.startsWith("/monsters/") && `${src} 1280w, ${src.replace(".webp", "-2x.webp")} 2560w`
   return (
     <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
-      <span className="drift absolute inset-x-0 -inset-y-[6%]">
+      <span className={still ? "absolute inset-0" : "drift absolute inset-x-0 -inset-y-[6%]"}>
         <span className="absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
           {sharp ? (
             <img
@@ -59,7 +64,7 @@ export function SplashArt({
             />
           ) : (
             <Image
-              src={src ?? splashUrl(id!)}
+              src={src ?? splashUrl(id!, skin)}
               alt=""
               fill
               sizes={sizes}
