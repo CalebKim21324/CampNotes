@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 
 /** How far from the title the cursor is still felt: 7 times the font size, most of the homepage's first screen. */
 const REACH = 700
@@ -18,7 +18,8 @@ export function useLight(home: [number, number], draw: (at: { x: number; y: numb
   })
 
   const [homeX, homeY] = home
-  useEffect(() => {
+  // A plain effect is cleaned up a while after its page has gone, and a frame in between would find nothing to draw on.
+  useLayoutEffect(() => {
     const el = svg.current!
     const at = { x: homeX, y: homeY, near: 0 }
     latest.current(at, el)

@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useRef } from "react"
+import { useId, useLayoutEffect, useRef } from "react"
 
 import data from "@/components/title/letters.json"
 import css from "@/components/title/title.module.css"
@@ -45,7 +45,8 @@ export default function Title({ className }: { className?: string }) {
     ward.current!.style.transform = `rotate(${(5 * at.near * Math.max(-1, Math.min(1, (at.x - WARD) / 240))).toFixed(2)}deg)`
   })
 
-  useEffect(() => {
+  // Before paint, like use-light.ts, so that it's cleaned up the moment the title goes.
+  useLayoutEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const circles = rings.current!.children
     const area = svg.current!.closest("section")
