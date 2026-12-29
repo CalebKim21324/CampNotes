@@ -35,7 +35,7 @@ export default function Composer({
             maxLength={300}
             autoComplete="off"
             enterKeyHint="send"
-            className="h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-paper px-4 text-base text-gray-900"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-gray-500 bg-paper px-4 text-base text-gray-900"
           />
           {/* aria-disabled and not disabled, which would drop keyboard focus from the button just pressed. */}
           <button
@@ -53,7 +53,8 @@ export default function Composer({
             <button
               type="button"
               aria-disabled={busy}
-              onClick={() => onAsk(question)}
+              // A double click would ask it twice.
+              onClick={(e) => e.detail < 2 && onAsk(question)}
               className="press min-h-9 rounded-lg border px-3 py-1.5 text-left text-sm text-gray-600 hover:bg-gray-100 hover:text-gray-900 aria-disabled:cursor-default aria-disabled:text-gray-400 aria-disabled:hover:bg-transparent"
             >
               {question}

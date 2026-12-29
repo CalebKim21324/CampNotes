@@ -20,7 +20,6 @@ function describe(state: SessionState): [label: string, detail: string] {
       return ["Connecting", state.kind === "voice" ? "Your browser may ask to use the microphone." : "Your question is on its way."]
     case "live":
       if (state.kind === "text") return ["Text only", "The microphone is off, and answers come as text."]
-      // The same detail for both, so a screen reader only hears the word that changed.
       return [state.speaking ? "Speaking" : "Listening", "Ask out loud. You can talk over an answer to cut in."]
     case "error":
       return PROBLEMS[state.problem]
@@ -46,13 +45,17 @@ function TimeLeft({ endsAt }: { endsAt: number }) {
   )
 }
 
-/** What the agent is doing, announced to screen readers as it changes, and the time left. */
+/** What the agent is doing, and the time left. */
 export default function Status({ state }: { state: SessionState }) {
   const [label, detail] = describe(state)
   const talking = state.phase === "live" && state.speaking
   return (
     <div className="flex items-start justify-between gap-4">
-      <div role="status" aria-atomic="false">
+      {/* Told to screen readers as it changes, except whose turn it is, which would be read out over the agent's answers. */}
+      <p role="status" className="sr-only">
+        {describe(state.phase === "live" ? { ...state, speaking: false } : state).join(". ")}
+      </p>
+      <div>
         <p
           className={cn(
             "flex items-center gap-2.5 font-display text-xl font-semibold tracking-tight",

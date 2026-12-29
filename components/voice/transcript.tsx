@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 
 export interface Line {
   who: "you" | "agent" | "note"
   text: string
+  typed?: boolean
   /** The agent's own IDs for what it said, to find the line again when it corrects it. */
   event?: number
   response?: string
@@ -14,6 +15,12 @@ export interface Line {
 const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text)
 
 export const addLine = (lines: Line[], line: Line) => (hasWords(line.text) ? [...lines, line] : lines)
+
+/** Adds what was heard, unless it's a typed question, still waiting for its answer, that the server repeats back. */
+export function addHeardLine(lines: Line[], text: string): Line[] {
+  const unanswered = lines.slice(lines.findLastIndex((l) => l.who === "agent") + 1)
+  return unanswered.some((l) => l.typed && l.text === text.trim()) ? lines : addLine(lines, { who: "you", text })
+}
 
 /** Adds what the agent said. The same response can be sent again as it grows, and then it replaces what's there. */
 export function addAgentLine(lines: Line[], line: Omit<Line, "who">): Line[] {
@@ -44,6 +51,12 @@ function turns(lines: Line[]) {
   return out
 }
 
+/** Whether the end of the newest line is on screen, give or take a line, and clear of the navbar. */
+function newestInView(box: HTMLElement) {
+  const end = box.lastElementChild?.getBoundingClientRect().bottom ?? 0
+  return end > 96 && end < Math.min(window.innerHeight, box.getBoundingClientRect().bottom) + 40
+}
+
 /** Both sides of the conversation, newest at the bottom. */
 export default function Transcript({
   lines,
@@ -57,12 +70,28 @@ export default function Transcript({
   announce: boolean
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const atEnd = useRef(true)
+  const follows = useRef(true)
 
-  // Follows the conversation, unless the visitor scrolled up to read something. Asking a question brings it back.
+  // Scrolling away from the newest line, in here or on the page, stops following it. Scrolling back starts again.
+  useEffect(() => {
+    const onScroll = () => {
+      if (box.current) follows.current = newestInView(box.current)
+    }
+    window.addEventListener("scroll", onScroll, { capture: true, passive: true })
+    return () => window.removeEventListener("scroll", onScroll, { capture: true })
+  }, [])
+
+  // Keeps the newest line on screen. Typing a question always brings it back, and nothing else moves the page up.
   useLayoutEffect(() => {
     const el = box.current
-    if (el && (atEnd.current || lines.at(-1)?.who === "you")) el.scrollTop = el.scrollHeight
+    const newest = el?.lastElementChild
+    const typed = lines.at(-1)?.typed
+    if (!newest || !(follows.current || typed)) return
+    el.scrollTop = el.scrollHeight
+    if (typed || newest.getBoundingClientRect().bottom > window.innerHeight) {
+      // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
+      newest.scrollIntoView({ block: "nearest", behavior: "instant" })
+    }
   }, [lines, waiting])
 
   return (
@@ -72,10 +101,7 @@ export default function Transcript({
       aria-label="Transcript"
       aria-live={announce ? "polite" : "off"}
       tabIndex={0}
-      onScroll={({ currentTarget: el }) => {
-        atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
-      }}
-      className="max-h-96 space-y-5 overflow-y-auto overscroll-contain border-t px-5 py-6 [scrollbar-width:thin] sm:px-8"
+      className="max-h-96 space-y-5 overflow-y-auto overscroll-contain border-t px-5 py-6 [scrollbar-width:thin] sm:px-8 [&>*]:scroll-my-6"
     >
       {turns(lines).map((turn, i) =>
         turn[0].who === "note" ? (

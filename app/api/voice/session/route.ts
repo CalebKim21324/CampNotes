@@ -4,15 +4,17 @@ const json = (body: object, status = 200) => Response.json(body, { status, heade
 
 /**
  * Whether the request comes from a page on this site. Browsers set these headers themselves, so another site can't
- * start sessions on this account from its visitors' browsers. A script can send any header it likes, so this doesn't
- * stop someone calling the route directly. What limits that is the agent's daily cap in voice/agent.json.
+ * start sessions from its visitors' browsers. That's all this stops: a script can send any headers, so anyone can still
+ * call this route. The agent's daily cap (voice/agent.json) and the account's credits are the only limits on that, so it
+ * needs a real rate limit before it's public.
  */
 function fromThisSite({ headers }: Request) {
   const site = headers.get("sec-fetch-site")
-  if (site) return site === "same-origin"
-  // Browsers too old for Sec-Fetch-Site still name the page's origin on a POST.
   const origin = headers.get("origin")
-  return origin !== null && URL.canParse(origin) && new URL(origin).host === headers.get("host")
+  if (site && site !== "same-origin") return false
+  // Browsers too old for Sec-Fetch-Site still name the page's origin on a POST.
+  if (origin) return URL.canParse(origin) && new URL(origin).host === headers.get("host")
+  return site !== null
 }
 
 /**

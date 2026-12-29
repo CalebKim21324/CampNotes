@@ -27,8 +27,8 @@ function Panel({ data }: { data: VoiceData }) {
         <Status state={state} />
         <TalkButton state={state} onTalk={talk} onStop={stop} />
         <p className="mt-4 text-sm leading-relaxed text-gray-500">
-          Talking needs your microphone so the agent can hear you. The sound goes to ElevenLabs, the service behind the voice, and the
-          microphone turns off when you stop.
+          Talking needs your microphone so the agent can hear you, and it turns off when you stop. What you say or type goes to
+          ElevenLabs, the service behind the agent.
         </p>
       </div>
       {lines.length > 0 && (
