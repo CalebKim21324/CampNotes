@@ -25,6 +25,7 @@ export function SplashArt({
   src,
   sizes,
   position,
+  eager,
   className,
 }: {
   id?: string
@@ -32,6 +33,8 @@ export function SplashArt({
   sizes: string
   /** CSS object-position, to keep the subject in frame. */
   position?: string
+  /** For art at the top of a page, which shouldn't wait until it's scrolled to. */
+  eager?: boolean
   className?: string
 }) {
   return (
@@ -42,6 +45,7 @@ export function SplashArt({
           alt=""
           fill
           sizes={sizes}
+          loading={eager ? "eager" : undefined}
           style={position ? { objectPosition: position } : undefined}
           className={cn(
             "object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none",

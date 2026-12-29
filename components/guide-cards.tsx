@@ -40,7 +40,7 @@ function Slot({ src, name, size, label }: { src: string; name: string; size: num
 }
 
 /** The champion's solo queue tier: its letter on a tile, then the word. */
-function Tier({ id, small }: { id: string; small?: boolean }) {
+export function Tier({ id, small }: { id: string; small?: boolean }) {
   const tier = getSoloq(id)?.tier
   if (!tier) return null
   return (

@@ -30,6 +30,12 @@ export interface Review {
   build?: Build | null
 }
 
+/** A game in a list (see GameCard): one of your reviews, or a game of a player who was looked up. */
+export interface Game extends Pick<Review, "id" | "champion" | "foe" | "win" | "kda" | "duration" | "start" | "comps" | "takeaways" | "build"> {
+  video?: Recording | null
+  score?: { total: number; parts: (Pick<ScorePart, "key" | "score"> & { detail?: string })[] } | null
+}
+
 /** Your runes and items in the game. */
 export interface Build {
   runes: {
