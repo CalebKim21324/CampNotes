@@ -4,7 +4,7 @@
 // --set ask (the default) is Ask Camp Notes, with the questions in voice/eval/ask.json and ELEVENLABS_ASK_AGENT_ID.
 // --set voice is the voice agent, with voice/eval/questions.json and ELEVENLABS_AGENT_ID.
 // --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run. --extra also asks
-// the voice set's "extra" questions, which are scored apart from the twenty.
+// a set's "extra" questions, which are scored apart from the twenty.
 // Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
 // answered by the site's real one. Also needs ELEVENLABS_API_KEY. Neither it nor an agent's id is printed or saved, and nor
 // are signed URLs, which let anyone holding one talk to the agent.
@@ -131,7 +131,7 @@ export async function askSources(patch) {
   const names = (list) => Object.fromEntries(Object.entries(list).map(([id, { name }]) => [id, name]))
   const classOf = (id) => { const { kind, damage } = archetypeOf(id); return damage ? `${damage.toUpperCase()} ${kind}` : kind }
   return {
-    builds: json("data/soloq-builds.json").patches[patch].champions, items: names(dd.items), runes: names(dd.perks),
+    builds: json("data/soloq-builds.json").patches[patch].champions, items: names(dd.items), runes: names(dd.perks), spells: names(dd.summoners),
     classOf: Object.fromEntries(Object.keys(json("data/champions.json").champions).map((id) => [id, classOf(id)])),
   }
 }

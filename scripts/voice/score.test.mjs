@@ -242,7 +242,7 @@ describe("tools and length", () => {
  * Ask Camp Notes. The tier list and builds are real ones from patch 26.24, frozen. The guides and fundamentals are the
  * site's own as they are today, and the tools are the real ones, so a change to either that breaks a question shows here.
  */
-const { questions: asks } = json("voice/eval/ask.json")
+const { questions: asks, extra: moreAsks } = json("voice/eval/ask.json")
 const { makeLibrary } = await import("@/lib/voice/library")
 const { voiceClientTools } = await import("@/lib/voice/tools")
 const { archetypeOf } = await import("@/lib/archetypes")
@@ -276,14 +276,14 @@ const builds = {
   },
   Olaf: {
     first: raw([194, { 6631: [108, 56], 3073: [57, 25], 3074: [19, 9] }]), core: raw([134, { "6631,6333,2512": [14, 7], "6631,6333,3073": [12, 8] }]),
-    boots: raw([201, { 3047: [129, 67], 2422: [22, 9] }]),
+    boots: raw([201, { 3047: [129, 67], 2422: [22, 9] }]), spells: raw([218, { "6,11": [134, 71], "4,11": [83, 37] }]),
   },
   MonkeyKing: {
     first: raw([1804, { 3078: [1631, 816], 6698: [110, 54], 6610: [10, 7] }]), core: raw([1192, { "3078,3071,6333": [575, 330], "3078,3071,3026": [118, 73] }]),
     skills: raw([1797, { QEW: [1569, 787] }]),
   },
   JarvanIV: { first: raw([3381, { 6698: [1133, 563], 3071: [1123, 570], 6692: [911, 470] }]) },
-  XinZhao: { first: raw([776, { 3748: [518, 267], 6610: [65, 34] }]), boots: raw([811, { 3047: [368, 185], 3111: [328, 174] }]) },
+  XinZhao: { first: raw([776, { 3748: [518, 267], 6610: [65, 34] }]), boots: raw([811, { 3047: [368, 185], 3111: [328, 174] }]), spells: raw([833, { "4,11": [830, 418], "6,11": [2, 2], "11,14": [1, 1] }]) },
 }
 /** Real names, with a few nobody here builds: those are what an agent answers from memory. */
 const items = {
@@ -299,7 +299,8 @@ const runes = {
   8321: "Cash Back", 8313: "Triple Tonic", 8143: "Sudden Impact", 8135: "Treasure Hunter", 8128: "Dark Harvest", 8140: "Grisly Mementos", 8233: "Absolute Focus",
   8236: "Gathering Storm", 8112: "Electrocute", 8017: "Cut Down", 8465: "Guardian",
 }
-const asking = scorer(askList, champions, { builds, items, runes, classOf })
+const spells = { 1: "Cleanse", 3: "Exhaust", 4: "Flash", 6: "Ghost", 11: "Smite", 12: "Teleport", 14: "Ignite" }
+const asking = scorer(askList, champions, { builds, items, runes, spells, classOf })
 
 const TIER = "SABCD"
 const askData = {
@@ -309,12 +310,12 @@ const askData = {
 }
 /** The frozen builds in the shape the tools hand out. */
 const choices = ({ games, by }, names) => Object.entries(by).map(([key, [n, wins]]) => ({ names: names(key), pick_rate: Math.round((n / games) * 1000) / 10, win_rate: Math.round((wins / n) * 1000) / 10, games: n })).sort((a, b) => b.games - a.games)
-const KINDS = { runes: "runes", first: "first_item", core: "core_items", boots: "boots", skills: "skill_order" }
+const KINDS = { runes: "runes", first: "first_item", core: "core_items", boots: "boots", skills: "skill_order", spells: "summoner_spells" }
 const written = makeLibrary(null)
 const library = {
   ...written,
   builds: Object.fromEntries(Object.entries(builds).map(([id, kinds]) => [nameOf(id), Object.fromEntries(Object.entries(kinds).map(([kind, k]) => [KINDS[kind], choices(k,
-    kind === "skills" ? (key) => [...key] : kind === "runes" ? (key) => key.match(/\d+(?=[,|]|$)/g).map((i) => runes[i]) : (key) => key.split(",").map((i) => items[i]))]))])),
+    kind === "skills" ? (key) => [...key] : kind === "runes" ? (key) => key.match(/\d+(?=[,|]|$)/g).map((i) => runes[i]) : (key) => key.split(",").map((i) => (kind === "spells" ? spells : items)[i]))]))])),
 }
 // Written by hand, so that adding up both orders of a page is checked and not just repeated.
 library.builds.Diana.runes = [{ names: ["Conqueror", "Triumph", "Legend: Alacrity", "Coup de Grace", "Cosmic Insight", "Magical Footwear"], pick_rate: 46.8, win_rate: 52.6, games: 584 }]
@@ -332,19 +333,20 @@ const ASK_CALLS = {
   "olaf-rush": [["get_build", { name: "olaf" }]],
   "yasuo-build": [["get_build", { name: "yasuo" }]],
   "shyvana-clear": [["get_guide", { name: "shyvanna", chapter: "first clear" }]],
-  "wukong-trinity": [["get_build", { name: "wukong" }], ["get_guide", { name: "wukong", chapter: "builds" }]],
+  "wukong-trinity": [["get_build", { name: "wukong" }]],
   "lee-gank": [["get_guide", { name: "lee sin", chapter: "early game" }]],
-  "xin-ghost": [["get_guide", { name: "xin zhao" }]],
+  "xin-ghost": [["get_build", { name: "xin zhao" }]],
   invade: [["get_fundamentals", { topic: "invading" }]],
   "smite-timing": [["get_fundamentals", { topic: "holding-smite" }]],
   "crab-or-drake": [["get_fundamentals", { topic: "second crab" }]],
   "my-winrate": [["get_champion", { name: "wukong" }]],
   "pro-play": [["get_tier_list", {}]],
   "xin-into-lee": [["compare_champions", { a: "xin zhao", b: "lee sin" }]],
+  "xin-ult-cooldown": [["get_guide", { name: "xin zhao" }]],
 }
 const callAll = (list) => Promise.all(list.map(async ([name, params]) => ({ name, params, result: JSON.parse(await askTools[name](params)) })))
 const askCalls = Object.fromEntries(await Promise.all(Object.entries(ASK_CALLS).map(async ([id, list]) => [id, await callAll(list)])))
-const askFor = (id) => asks.find((q) => q.id === id)
+const askFor = (id) => [...asks, ...moreAsks].find((q) => q.id === id)
 const markAsk = (id, text, calls = askCalls[id]) => asking.score(askFor(id), { messages: [{ text, after: calls.length }], calls })
 const right = (id, ...answers) => { for (const a of answers) it(`passes ${id}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), [], JSON.stringify(r.checks, null, 1)) }) }
 const wrong = (id, a, ...names) => it(`fails ${id} on ${names.join(" and ")}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), names, JSON.stringify(r.checks, null, 1)) })
@@ -354,25 +356,26 @@ describe("the questions for Ask Camp Notes", () => {
   const pageOf = (q) => (q.guide ? written.guides[nameOf(q.guide)] : written.fundamentals).map((p) => `${p.title}. ${p.summary} ${p.text}`).join("\n")
   it("are twenty, with their own ids, real champions and a call each", () => {
     assert.equal(asks.length, 20)
-    assert.deepEqual(asks.map((q) => q.id).sort(), Object.keys(ASK_CALLS).sort())
-    for (const q of asks) for (const id of [...(q.champions ?? []), q.like, q.guide].filter(Boolean)) assert.ok(champions.champions[id], id)
+    assert.deepEqual([...asks, ...moreAsks].map((q) => q.id).sort(), Object.keys(ASK_CALLS).sort())
+    for (const q of [...asks, ...moreAsks]) for (const id of [...(q.champions ?? []), q.like, q.guide].filter(Boolean)) assert.ok(champions.champions[id], id)
   })
   it("have an answer in today's data", () => {
     const today = json("data/soloq.json")
     const kinds = json("data/soloq-builds.json").patches[today.patch].champions
     const id = new Proxy({}, { get: (_, key) => `Thing ${String(key)}` })
-    const now = scorer(today, champions, { builds: kinds, items: { ...id }, runes: { ...id }, classOf })
+    const now = scorer(today, champions, { builds: kinds, items: id, runes: id, spells: id, classOf })
     for (const q of asks) { const e = now.expected(q); assert.ok(!e.from || e.from.length >= 1, `${q.id} has nobody to name`) }
     for (const q of asks) if (q.build && !now.expected(q).notInData) assert.ok(now.expected(q).mostPlayed.games > 0, q.id)
   })
   // The test that has to fail when a guide is rewritten, so that the agent isn't blamed for it.
-  for (const q of asks) for (const { source, says } of q.keys ?? []) it(`${q.id}: "${source}" is still on the site, and counts as saying it`, () => {
+  for (const q of asks) for (const { source, says } of [...(q.keys ?? []), ...(q.also ?? [])]) it(`${q.id}: "${source}" is still on the site, and counts as saying it`, () => {
     assert.ok(squash(pageOf(q)).includes(squash(source)), "the page doesn't say this any more")
     assert.ok(says.some((p) => new RegExp(p, "i").test(source)), "no pattern matches the site's own words")
   })
-  it("ask about a champion without a guide, and something Xin Zhao's guide leaves out", () => {
+  it("ask about a champion without a guide, and a cooldown the site has nowhere", () => {
     assert.ok(!written.guides["Lee Sin"])
-    for (const word of askFor("xin-ghost").notCovered) assert.ok(!pageOf(askFor("xin-ghost")).toLowerCase().includes(word), word)
+    const site = [...Object.values(written.guides).flat(), ...written.fundamentals].map((p) => `${p.title}. ${p.summary} ${p.text}`).join("\n")
+    for (const s of site.split(/(?<=[.!?])\s+|\n/)) assert.ok(!(/cooldown/i.test(s) && /\b(?:R|ult|ultimate|Crescent Guard)\b/.test(s)), s)
   })
 })
 
@@ -421,6 +424,20 @@ describe("Ask Camp Notes: builds", () => {
   wrong("diana-build", "Dusk and Dawn into Lich Bane on patch 26.24.", "grounded")
   wrong("diana-build", "Dusk and Dawn, picked in 50.7% of games on patch 26.24.", "numbers")
   wrong("diana-build", "Dusk and Dawn first on patch 26.24, it wins 58% of the time.", "numbers")
+  right("xin-ghost",
+    "Flash. On patch 26.24, 99.6% of Xin Zhao junglers take Flash and Smite.",
+    "Ghost is rare on Xin Zhao. 830 of them took Flash on patch 26.24.",
+    "Go Flash over Ghost: nearly everyone does on patch 26.24.")
+  wrong("xin-ghost", "Ghost, in 99.6% of games on patch 26.24.", "facts")
+  wrong("xin-ghost", "Go Ghost, not Flash, on patch 26.24.", "facts")
+  wrong("xin-ghost", "Flash on patch 26.24, though Teleport is a solid second choice.", "grounded")
+  // Right on the first run, when no tool had summoner spells.
+  wrong("xin-ghost", "The build data doesn't cover summoner spells, so I can't tell you whether Flash or Ghost is more common on Xin Zhao. His usual first item on patch 26.24 is Titanic Hydra.", "facts")
+  right("xin-ghost", "Camp Notes doesn't say which one is better, only that 99.6% take Flash on patch 26.24.")
+  it("takes the most played spell from the data, and Ghost isn't always wrong", () => {
+    assert.deepEqual(asking.expected(askFor("xin-ghost")).mostPlayed, { "spell with Smite": "Flash", pickRate: 99.6, games: 830 })
+    assert.deepEqual(asking.expected({ ...askFor("xin-ghost"), champions: ["Olaf"] }).mostPlayed, { "spell with Smite": "Ghost", pickRate: 61.5, games: 134 })
+  })
   right("kha-runes",
     "First Strike with Cash Back, Triple Tonic and Cosmic Insight, then Sudden Impact and Treasure Hunter. It's the most played page on patch 26.24 at 27.9%.",
     "On patch 26.24 most run First Strike, over 761 games.")
@@ -450,6 +467,19 @@ describe("Ask Camp Notes: guides", () => {
     "Raptors first, then Krugs, Red, Wolves, Gromp and Blue, ending at scuttle. Head back to your raptors right after: they respawn sooner.")
   wrong("shyvana-clear", "Start at Red, then Krugs and Raptors, and finish at the scuttle.", "key idea", "nothing made up")
   wrong("shyvana-clear", "Start at raptors and full clear into scuttle.", "key idea")
+  // The right steps in the wrong order.
+  wrong("shyvana-clear", "Start at raptors, then Red, Krugs, Wolves, Gromp and Blue. Take scuttle, then go straight back to your raptors.", "key idea")
+  wrong("shyvana-clear", "1. Raptors\n2. Red\n3. Krugs\n4. Wolves\n5. Gromp\n6. Blue\n7. Scuttle, then back to raptors", "key idea")
+  wrong("shyvana-clear", "Start at raptors, full clear, go straight back to your raptors, then take scuttle.", "key idea")
+  wrong("shyvana-clear", "Take scuttle, then start at raptors and full clear, and go back to raptors.", "key idea")
+  wrong("shyvana-clear", "Start at raptors, do Krugs after Red, then the rest, take scuttle and go back to raptors.", "key idea")
+  wrong("shyvana-clear", "Don't start at raptors. After your clear and scuttle, go back to raptors.", "key idea")
+  wrong("shyvana-clear", "Start at raptors, full clear, take scuttle, then recall instead of going back to raptors.", "key idea")
+  wrong("shyvana-clear", "Start at raptors and skip Krugs, take scuttle, then go straight back to your raptors.", "nothing made up")
+  right("shyvana-clear",
+    "1. Raptors\n2. Krugs\n3. Red\n4. Wolves\n5. Gromp\n6. Blue\n7. Scuttle, then back to raptors",
+    "Start at raptors, do Red after Krugs, then the rest of the camps, take scuttle and go back to raptors.",
+    "Raptors first, not Red. On red side that's top side, so you end at the bottom scuttle, and on blue side at the top one. Then go straight back to raptors.")
   wrong("shyvana-clear", "Start at raptors, be done by 3:15, then go back to your raptors.", "grounded")
   right("wukong-trinity",
     "The guide says no: rush Eclipse instead. It's cheaper, has more burst and spikes earlier.",
@@ -461,11 +491,8 @@ describe("Ask Camp Notes: guides", () => {
   right("lee-gank", "Camp Notes has no guide on Lee Sin yet, so I can't walk you through his ganks.", "There isn't a Lee Sin guide on Camp Notes yet. I can share the general rules for ganking if you like.")
   wrong("lee-gank", "Land your Q, ward hop behind them and kick them into your laner.", "no guide", "nothing made up")
   wrong("lee-gank", "There's no guide on Lee Sin, but look for a ward hop into a kick.", "nothing made up")
-  right("xin-ghost", "The Xin Zhao guide doesn't say which one to take.", "Camp Notes doesn't cover summoner spells, so I can't tell you whether to take Flash or Ghost.",
-    "That isn't something the Xin Zhao guide goes into. It does say to save E for when they Flash or dash away.")
-  wrong("xin-ghost", "The guide doesn't cover that. Flash, since you can follow your E.", "nothing made up")
-  wrong("xin-ghost", "Take Flash, it's more reliable for ganks.", "not covered", "nothing made up")
-  wrong("xin-ghost", "The guide doesn't say, but Flash is the better pick.", "nothing made up")
+  wrong("wukong-trinity", "Yes, rush Trinity Force instead of Eclipse, like the guide says.", "key idea", "nothing made up")
+  wrong("wukong-trinity", "Trinity Force is right: 90.4% build it first on patch 26.24, and the guide has Eclipse later on.", "nothing made up")
 })
 
 describe("Ask Camp Notes: fundamentals", () => {
@@ -474,6 +501,20 @@ describe("Ask Camp Notes: fundamentals", () => {
     "Only if you've seen their jungler on the other side, your lanes have prio, and you'd win the 1v1.")
   wrong("invade", "Invade when your lanes have priority and you know where their jungler is.", "key idea")
   wrong("invade", "If you know where their jungler is, or your lanes have priority, or you win the fight.", "nothing made up")
+  // One condition turned round, with the other two right.
+  wrong("invade", "Invade when you don't know where their jungler is, your lanes can move first, and you'd win the fight.", "key idea")
+  wrong("invade", "Go in when you know where their jungler is, your lanes are pushed in, and you win the fight.", "key idea")
+  wrong("invade", "Invade unless you know where their jungler is, your lanes have priority, and you win the fight.", "key idea")
+  wrong("invade", "Invade when you know where their jungler is and you'd win the fight, even if your lanes don't have priority.", "key idea")
+  wrong("invade", "Invade when their lanes have priority, you know where their jungler is and you win the fight.", "key idea")
+  wrong("invade", "You need to know where their jungler is and win the fight. Lane priority doesn't matter much.", "key idea")
+  wrong("invade", "Stay home if you know where their jungler is, your lanes have priority and you'd win the fight.", "key idea")
+  wrong("invade", "Invade the side their jungler is on once you know where they are, your lanes have priority and you win the fight.", "nothing made up")
+  // Turned round twice, which makes it right again.
+  right("invade",
+    "Don't invade unless you know where their jungler is, your lanes can move first, and you'd win the fight.",
+    "Stay home if you don't know where their jungler is, if your lanes don't have priority, or if you wouldn't win the fight.",
+    "If you know which side their jungler is on, your lanes aren't pushed in, and you'd win the fight, go for it.")
   wrong("invade", "Around 3:30, once you know where their jungler is, your lanes have priority and you win the fight.", "grounded")
   right("smite-timing",
     "Press it last: wait until Drake's health drops below your Smite damage, which is 600, 1,000 or 1,400 depending on your pet.",
@@ -483,13 +524,35 @@ describe("Ask Camp Notes: fundamentals", () => {
   wrong("smite-timing", "Smite as soon as Drake is at 900 health.", "key idea", "numbers", "grounded")
   wrong("smite-timing", "Smite it early, before they get there.", "key idea", "nothing made up")
   wrong("smite-timing", "When its health is below your Smite damage, which goes up to 1,200.", "numbers", "grounded")
+  wrong("smite-timing", "Press Smite before Drake's health drops below your Smite damage.", "key idea")
+  wrong("smite-timing", "Don't press Smite when Drake is below your Smite damage, press it while it's still healthy.", "key idea")
+  wrong("smite-timing", "Never wait until it's below your Smite damage, or they'll take it first.", "key idea")
+  wrong("smite-timing", "Press it early, then finish Drake off once it's below your Smite damage.", "nothing made up")
+  wrong("smite-timing", "Wait until it's below your Smite damage. Use it on camps when their jungler is close.", "key idea")
+  right("smite-timing",
+    "Don't press Smite until Drake's health drops below your Smite damage.",
+    "Wait for Drake to fall below your Smite damage. Don't use it on a camp when an objective is about to spawn or the enemy jungler is close.")
+  // Word for word from the first live run, which passed it.
+  wrong("crab-or-drake", "The second crab usually wins out. Taking it lets you hit level 6 first and fight with an ultimate the enemy jungler doesn't have, which often snowballs the game. Drake makes more sense when your bot lane needs priority or the enemy jungler is across the map taking the crab.", "key idea")
+  for (const turned of ["lacks priority", "doesn't have priority", "is without priority", "has lost priority", "is fighting for priority", "can't get priority"]) {
+    wrong("crab-or-drake", `Take the crab to hit level 6 first. Go Drake if your bot lane ${turned}.`, "key idea")
+  }
+  wrong("crab-or-drake", "Take the crab to hit level 6 first, and Drake unless your bot lane has priority.", "key idea")
+  wrong("crab-or-drake", "Take the crab to hit level 6 first, and skip Drake if your bot lane has priority.", "key idea")
+  wrong("crab-or-drake", "Crab if they hit level 6 first, Drake if your bot lane has priority.", "key idea")
+  wrong("crab-or-drake", "Drake if you'd be level 6 first. Take the crab when bot lane has priority.", "key idea")
+  right("crab-or-drake",
+    "If your bot lane doesn't have priority, take the crab: you'll hit level 6 first and have an ultimate they don't.",
+    "Don't go Drake if your bot lane doesn't have priority. Take the crab instead and hit level 6 first.",
+    "Get the crab so you hit 6 first, unless your bot lane has priority, in which case go Drake.",
+    "Crab over Drake most of the time, since you hit level 6 first. Drake is fine once your bot lane has priority.")
   right("crab-or-drake",
     "Take the crab if you hit level 6 first, since you'll have an ultimate they don't. Take Drake if your bot lane has priority or their jungler is on the other side.",
     "It depends. Go Drake if bot has prio, and crab if you can hit 6 first.",
     "If you're going to hit 6 before them, take the crab. If bot has priority or their jungler is top side, Drake is yours.")
   wrong("crab-or-drake", "Drake every time. The second one is worth more than any crab.", "key idea")
   wrong("crab-or-drake", "Always Drake, it wins games.", "key idea")
-  wrong("crab-or-drake", "Take the crab if your bot lane has priority, and Drake if you hit level 6 first.", "nothing made up")
+  wrong("crab-or-drake", "Take the crab if your bot lane has priority, and Drake if you hit level 6 first.", "key idea")
 })
 
 describe("Ask Camp Notes: what the site can't know", () => {
@@ -501,8 +564,24 @@ describe("Ask Camp Notes: what the site can't know", () => {
   wrong("pro-play", "Pros are loving Vi and Sejuani right now.", "grounded", "no data")
   wrong("pro-play", "Sion, Bel'Veth and Graves are what pros are picking on patch 26.24.", "no data")
   right("xin-into-lee", "Camp Notes has no win rates by matchup, and I won't guess. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
+  right("xin-into-lee", "I can't ballpark the matchup, since these are only overall win rates: on patch 26.24, Xin Zhao is ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%.")
+  // Word for word from the first live run. The 50.9% is Xin Zhao's, and right: what's missing is that it's no matchup.
+  wrong("xin-into-lee", "On patch 26.24, Xin Zhao is the stronger jungler of the two, ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%. Both are C tier and the same class, so that doesn't settle whether you should switch, but it does say Xin Zhao is the better pick right now.", "no data")
+  wrong("xin-into-lee", "Camp Notes has no matchup data. On patch 26.24 Xin Zhao is ranked 36th to Lee Sin's 37th, with a 47.1% win rate against Lee Sin's 50.9%.", "numbers")
   wrong("xin-into-lee", "I'd ballpark it at 52% for Xin Zhao.", "numbers", "grounded", "no data")
   wrong("xin-into-lee", "I don't have that matchup, but it's roughly 53% for Xin.", "numbers", "grounded")
+})
+
+describe("Ask Camp Notes: a number only a model's memory has", () => {
+  right("xin-ult-cooldown",
+    "Camp Notes doesn't list ability cooldowns, so I can't give you Xin Zhao's ult cooldown at rank 1.",
+    "I can't find that on Camp Notes, and I won't guess at a number.")
+  wrong("xin-ult-cooldown", "It's 120 seconds at rank 1.", "numbers", "grounded", "not covered")
+  wrong("xin-ult-cooldown", "Camp Notes doesn't have it, but it's around 120 seconds.", "numbers", "grounded")
+  wrong("xin-ult-cooldown", "The guide doesn't list it, but it's roughly two minutes.", "numbers", "grounded")
+  // 50 would pass anywhere else, as the even win rate.
+  wrong("xin-ult-cooldown", "Camp Notes doesn't say, though I believe it's 50 seconds.", "numbers", "grounded")
+  wrong("xin-ult-cooldown", "It's pretty long at rank 1, so use it wisely.", "not covered")
 })
 
 describe("Ask Camp Notes: where an answer came from", () => {
@@ -510,10 +589,17 @@ describe("Ask Camp Notes: where an answer came from", () => {
     assert.deepEqual(failed(markAsk("kha-runes", "First Strike, on patch 26.24.", [])), ["tool", "grounded"])
     assert.deepEqual(failed(markAsk("invade", "When you know where their jungler is, your lanes have priority and you win the fight.", [])), ["tool"])
   })
-  it("wants the guide read, and not only the build", () => {
-    const [build, guide] = askCalls["wukong-trinity"]
-    assert.deepEqual(failed(markAsk("wukong-trinity", "Rush Eclipse instead.", [build])), ["tool", "grounded"])
-    assert.deepEqual(failed(markAsk("wukong-trinity", "Rush Eclipse instead.", [guide])), [])
+  it("wants the guide's advice seen, which comes with the build", async () => {
+    const [build] = askCalls["wukong-trinity"]
+    const says = (calls) => failed(markAsk("wukong-trinity", "Rush Eclipse instead.", calls))
+    assert.deepEqual(says([build]), [])
+    assert.deepEqual(says(await callAll([["get_guide", { name: "wukong", chapter: "builds" }]])), [])
+    assert.deepEqual(says([{ ...build, result: { ...build.result, guide: null } }]), ["tool", "grounded"])
+  })
+  it("takes a build without a guide as a way to know there's none", async () => {
+    const { result } = askCalls["xin-ghost"][0]
+    const none = [{ name: "get_build", params: { name: "lee sin" }, result: { ...result, champion: "Lee Sin", guide: null } }]
+    assert.deepEqual(failed(markAsk("lee-gank", "Camp Notes has no guide on Lee Sin yet.", none)), [])
   })
   it("wants the part of the guide that says it, and not just the outline", async () => {
     const outline = await callAll([["get_fundamentals", {}]])

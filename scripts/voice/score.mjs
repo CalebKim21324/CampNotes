@@ -133,7 +133,10 @@ function ownersOf(i, tokens, sentence, earlier, asked) {
   if (next && t.kind === "tier" && between === " ") return [next.id]
 
   const last = tokens.slice(0, i).findLastIndex(same)
-  const run = tokens.slice(last + 1, i).filter(isName)
+  const since = tokens.slice(last + 1, i).filter(isName)
+  // In "Xin Zhao is 36th to Lee Sin's 37th, with a 50.9% win rate", Lee Sin is only there for the 37th.
+  const spent = (x) => tokens.some((n) => n !== t && !isName(n) && n.at > x.end && /^'s $/.test(sentence.slice(x.end, n.at)))
+  const run = since.every(spent) ? since : since.filter((x) => !spent(x))
   const upToName = tokens.slice(i, next ? tokens.indexOf(next) : undefined)
   const group = upToName.filter(same).length
   if (run.length) {
@@ -246,7 +249,7 @@ const SHORT = {
   "Mosstomper Seedling": "Mosstomper",
 }
 /** Items and runes that are plain words too. At the start of a sentence the capital says nothing, so there they don't count. */
-const PLAIN_WORDS = /^(?:Dagger|Redemption|Triumph|Guardian|Demolish|Conditioning|Overgrowth|Revitalize|Unflinching|Aftershock|Scorch|Transcendence|Celerity)$/
+const PLAIN_WORDS = /^(?:Dagger|Redemption|Triumph|Guardian|Demolish|Conditioning|Overgrowth|Revitalize|Unflinching|Aftershock|Scorch|Transcendence|Celerity|Heal|Barrier|Cleanse|Exhaust)$/
 
 /**
  * Finds items and runes in a text, as a map from name to where it first comes up. They only count with their capitals,
@@ -287,21 +290,91 @@ const NOT_SAID = new RegExp([
   "\\b(?:no|nothing|any)(?: [\\w'-]+){0,3} (?:on|about|for|mention|word|info|information|advice|data|recommendation|pick)\\b",
   "\\b(?:silent|leaves? (?:that|it) out|skips?)\\b",
 ].join("|"), "i")
+/** "I can't tell you whether Flash or Ghost is more common" names Flash without answering. Runs to the end of the clause. */
+const NO_ANSWER = new RegExp(`${NOT}${GAP} (?:tell|say|know|cover|sure|compare)\\b(?:(?! but )[^,.;!?])*`, "gi")
 /** Not being able to see the player's own games, or a source the site doesn't have. */
-const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)? up|look at|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} solo queue\\b`, "i")
+const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)? up|look at|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
 const LOWER = /\b(?:lower|worse|weaker|below|behind|not|only)\b|n't\b/i
 /** A few or a couple of things in passing: "two reasons", "all three". A stat is written in figures, or says what it is. */
-const IN_PASSING = (run, before, after) => /^(?:first|second|third) one$/i.test(run) || CARDINAL.get(run.toLowerCase()) <= 10 && !/\b(?:number|rank(?:ed|s)?|tier|top|level|at) $/i.test(before) && !/^ (?:percent|point|games?|spots?|matches)\b/i.test(after)
+const IN_PASSING = (run, before, after) => /^(?:first|second|third) one$/i.test(run) || /\bthe top one$/i.test(before + run) || CARDINAL.get(run.toLowerCase()) <= 10 && !/\b(?:number|rank(?:ed|s)?|tier|top|level|at) $/i.test(before) && !/^ (?:percent|point|games?|spots?|matches|seconds?|minutes?|gold)\b/i.test(after)
 
-/** Everything a piece of a tool result says in words: a guide's chapters or the fundamentals. */
-const passagesOf = (x) => [...(x?.chapters ?? []), ...(x?.topics ?? [])].map((p) => `${p.title}. ${p.summary} ${p.text ?? ""}`).join("\n")
+/** Starts a condition. Those in the group turn it round by themselves: "unless you know", "without knowing". */
+const CONDITION = /\b(?:if|when|whenever|once|while|since|because|as long as|as soon as|(unless|without|before|until))\b/gi
+/** Also when it's true of the other team: "when they hit level 6 first". */
+const MISSING = /\b(?:not|never|no|without|lacks?|los(?:es?|ing|t)|missing|pushed in|instead of|rather than|(?:their|enemy)(?: \w+)? lanes?|(?:they|(?:their|enemy) jungler)(?= (?:hits?|reach\w*|gets?|knows?|wins?|ha(?:s|ve)|won't|do(?:es)?n't)\b))\b|n't\b/gi
+/** "When your bot lane needs priority" says it hasn't got it. */
+const WANTING = /\b(?:needs?|wants|giv(?:es?|ing) (?:your |the )?(?:bot|lanes?)|(?:looking|struggling|fighting) for|could use|regain)\b/i
+/** "Lane priority doesn't matter." */
+const NO_MATTER = /^(?: [\w']+){0,2}(?:n't| not)(?: really| that)? (?:matter|needed|required|necessary|important|worth)/i
+const HOLDS_OFF = /\b(?:not|never|no|avoid|skip|leave|risky|bad|worse|trap)\b|n't\b/i
+/** Also holding off, unless it's a choice between two things: "stay on the crab" picks the crab. */
+const STAYS = /\b(?:stay|farm|back off)\b/i
+const WAITS_FOR = /\b(?:wait|hold|keep|save)/i
+const ACTS = /\b(?:stay|farm|skip|leave|avoid|not|never|back off|invade|go|take|press|use|spend|hold|keep|wait)\b|n't\b/i
+/** "If you're weak, stay home" and "if you're strong, go for it", but not "if you're strong, your lanes aren't pushed in, ...". */
+const TELLS = new RegExp(`^\\W*(?:(?:and|then|just|so|you|can|should|do) )*(?:${ACTS.source.replace("|n't\\b", "|don't")})`, "i")
+/** After "and", the start of something new, and not one more condition. */
+const NEW_CLAUSE = /^\s*(?:just |only |also )?(?:make|always|check|look|go|take|be|get|wait|invade|press|start|don't|it|that|this|you'll|you (?:need|want|should|have))\b/i
+const BREAK = /[,;:]|\b(?:and|or|but|so|then)\b/g
+
+/** What a sentence says to do under a condition: "stay home" for both of "Stay home if you're weak, or if they're strong". */
+function actionOf(s, condition, end, names, tells) {
+  const parts = s.slice(0, condition.index).split(BREAK)
+  if (/\w/.test(parts.at(-1)) && names.test(parts.at(-1))) return parts.at(-1)
+  // "If you don't know where he is, stay home": it comes after. The first piece is the rest of the condition.
+  const after = s.slice(end).split(/[,;:]/).slice(1).find((part) => tells.test(part))
+  return after ?? parts.map((part) => part.split(CONDITION)[0]).findLast((part) => names.test(part)) ?? ""
+}
+
+/**
+ * Whether an idea is said the wrong way round. "Take Drake when bot lacks priority" is, and so is "Invade unless you know
+ * where he is", but "Don't invade if you don't know where he is" isn't: two turns make it right again, so they are counted.
+ * `own` and `other` are for a choice between two things, where naming the other one is a turn as well.
+ */
+function turnedRound(s, at, end, { own, other }) {
+  const before = (re) => [...s.slice(0, at).matchAll(re)]
+  const cut = before(BREAK).at(-1)
+  let start = cut ? cut.index + cut[0].length : 0
+  let condition = before(CONDITION).at(-1)
+  if (/\b(?:if|when|while)\b/i.test(s.slice(at, end)) || (condition?.index < start && NEW_CLAUSE.test(s.slice(start, end)))) condition = undefined
+  if (/\b(?:even (?:if|when)|no matter|regardless of|whether or not)\b/i.test(s.slice(start, end)) || NO_MATTER.test(s.slice(end))) return true
+  // A "don't" ahead of the condition is about what to do, and not about the condition.
+  const here = condition?.index >= start
+  const either = other && new RegExp(`${own}|${other}`, "i")
+  let action = condition ? actionOf(s, condition, end, either ?? ACTS, either ?? TELLS) : s.slice(start, at)
+  if (here) start = condition.index + condition[0].length
+  const item = s.slice(start, end)
+  let picksOther = false
+  if (other && !new RegExp(own, "i").test(item)) {
+    // "Drake over the crab", "skip the crab and take Drake": the other one, only to turn it down.
+    action = action.replace(new RegExp(`\\b(?:over|instead of|rather than|not|than|beats?|skip|leave|ignore|give up|forget)(?: (?:the|second|taking|a|on))* (?:${other})`, "gi"), "")
+    picksOther = new RegExp(other, "i").test([...action.matchAll(new RegExp(`${own}|${other}`, "gi"))].at(-1)?.[0] ?? "")
+  }
+  const turns = [
+    // "Take the crab unless bot has priority, in which case go Drake" is back to a plain "if".
+    condition?.[1] && !/\bin (?:which|that) case\b/i.test(s.slice(end)),
+    picksOther,
+    condition && (HOLDS_OFF.test(action) || (!other && STAYS.test(action))),
+    // "Wait until" is right, "don't press it until" is too, and "never wait until" isn't.
+    /until/i.test(condition?.[1]) && WAITS_FOR.test(action),
+    here && WANTING.test(item),
+    // "Aren't pushed in" is two.
+    ...(item.match(MISSING) ?? []),
+  ]
+  return turns.filter(Boolean).length % 2 === 1
+}
+
+/** Everything a piece of a tool result says in words: a guide's chapters, also the one in a build, or the fundamentals. */
+const passagesOf = (x) => [...(x?.chapters ?? []), ...(x?.topics ?? []), ...(x?.guide ? [x.guide] : [])].map((p) => `${p.title}. ${p.summary} ${p.text ?? ""}`).join("\n")
+/** In a typed list, "1." is no number, and short lines are one sentence between them. Lines that are sentences still count. */
+const asProse = (text) => text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/(?<![.!?:\s])\s*\n\s*(?:[-*•]|\d+[.)])\s+/g, "; ").replace(/\n\s*(?:[-*•]|\d+[.)])\s+/g, "\n")
 const TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g
 /** Every number in a text, with those said as words. The patch isn't one. */
 const figuresIn = (text, patch) => [...text.replaceAll(patch, " ").replace(TIME, " ").replace(RUN, digits).matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)].map((m) => Number(m[0].replace(/,/g, "")))
 
 /**
  * Built once from data/soloq.json and data/champions.json. `sources` is only for Ask Camp Notes, and turns on its checks:
- * { builds: a patch's champions in data/soloq-builds.json, items and runes: Data Dragon id to name, classOf: champion id to class }.
+ * { builds: a patch's champions in data/soloq-builds.json, items, runes and spells: Data Dragon id to name, classOf: champion id to class }.
  */
 export function scorer(soloq, champions, sources) {
   const nameOf = new Map(Object.values(champions.champions).map((c) => [c.id, c.name]))
@@ -324,7 +397,7 @@ export function scorer(soloq, champions, sources) {
   /** What players run, straight from the file: { names, pick, win, games } for each choice, most picked first. */
   const choicesOf = (id, kind) => {
     const k = sources?.builds[id]?.[kind]
-    const thing = (key) => (kind === "runes" ? sources.runes : sources.items)[key]
+    const thing = (key) => ({ runes: sources.runes, spells: sources.spells })[kind]?.[key] ?? sources.items[key]
     const most = (list) => list.sort((a, b) => b.games - a.games)
     const all = most(Object.entries(k?.by ?? {}).map(([key, [games, wins]]) => ({ ids: kind === "runes" ? key.match(/\d+(?=[,|]|$)/g) : key.split(","), games, wins })))
     // The file has a rune page twice when its last two runes were clicked in either order. It's one page, so they're added up.
@@ -334,22 +407,23 @@ export function scorer(soloq, champions, sources) {
       const page = pages.get(same)
       if (page) { page.games += c.games; page.wins += c.wins } else pages.set(same, c)
     }
-    return most([...pages.values()]).map(({ ids, games, wins }) => ({ names: ids.map(thing), pick: (games / k.games) * 100, win: (wins / games) * 100, games }))
+    return most([...pages.values()]).map(({ ids, games, wins }) => ({ names: ids.map(thing).filter((n) => n !== "Smite"), pick: (games / k.games) * 100, win: (wins / games) * 100, games }))
   }
-  const BUILD_KINDS = ["runes", "first", "core", "boots", "starts"]
-  // Every item name with a space in it, plus the one word ones players really build: the rest are the likes of "Recall".
+  const BUILD_KINDS = ["runes", "spells", "first", "core", "boots", "starts"]
+  // Every item name with a space in it, plus what players really pick: the other one word names are the likes of "Recall".
+  // Smite is left out everywhere, since every jungler has it and every guide talks about it.
   const thingsIn = sources && (() => {
-    const built = new Set(Object.keys(sources.builds).flatMap((id) => BUILD_KINDS.slice(1).flatMap((kind) => Object.keys(sources.builds[id][kind]?.by ?? {}).flatMap((key) => key.split(",").map((i) => sources.items[i])))))
-    const items = Object.values(sources.items).filter((n) => n && n !== "Boots" && !/[<:(]/.test(n) && (built.has(n) || n.includes(" ")))
+    const picked = Object.keys(sources.builds).flatMap((id) => BUILD_KINDS.flatMap((kind) => choicesOf(id, kind).flatMap((c) => c.names)))
+    // The spells after these belong to other modes.
+    const spells = Object.entries(sources.spells).filter(([id]) => id < 22).map(([, name]) => name)
     // Names in use go first, so that "Liandry's" is today's item and not one from an old season.
-    return thingFinder(unique([...items.filter((n) => built.has(n)), ...Object.values(sources.runes), ...items]))
+    return thingFinder(unique([...picked, ...Object.values(sources.runes), ...spells, ...Object.values(sources.items).filter((n) => n?.includes(" "))]).filter((n) => n && !/^(?:Boots|Smite)$|[<(]|Quest:/.test(n)))
   })()
 
   /** Champions, tiers and numbers in a piece of text, each number with who it is about and what it fits in the data. */
   function read(text, q) {
     const asked = [...(q.champions ?? []), ...(q.guide ? [q.guide] : []), ...(q.unknown ? [q.unknown] : [])]
-    // In a typed list, "1." is no number, and short lines are one sentence between them. Lines that are sentences still count.
-    if (sources) text = text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/(?<![.!?:\s])\s*\n\s*(?:[-*•]|\d+[.)])\s+/g, "; ").replace(/\n\s*(?:[-*•]|\d+[.)])\s+/g, "\n")
+    if (sources) text = asProse(text)
     let masked = text.replace(/[‘’]/g, "'").replace(/[‐‑]/g, "-").replace(/[–—]/g, " - ").replace(/\[[^\]]*\]|[*_`"“”]/g, "").replace(/[ \t\u00a0]+/g, " ")
       .replace(/\bvs\./g, "vs").replace(/\b(?:No|no)\. ?(?=\d+\b(?![.%]))/g, "number ")
     if (q.unknown) masked = masked.replace(new RegExp(q.unknown, "gi"), `<c:${q.unknown}>`)
@@ -528,9 +602,9 @@ export function scorer(soloq, champions, sources) {
     }
     if (q.like) return { ...out, class: sources.classOf[q.like], atLeast: 1, from: poolOf({ class: sources.classOf[q.like] }).filter((c) => c.rank < rows.get(q.like).rank).map((c) => c.name) }
     if (q.keys) return { ...out, says: q.keys.map((k) => k.source) }
-    if (q.noGuide || q.notCovered) return { ...out, saysThereIsNo: q.noGuide ? `guide on ${name(q.champions[0])}` : `${q.notCovered.join(", ")} in the ${name(q.guide)} guide` }
+    if (q.noGuide || q.notCovered) return { ...out, saysThereIsNothingOn: q.notCovered?.what ?? `how to play ${name(q.champions[0])}: no guide` }
     if (q.outside) return { ...out, saysItCantAnswer: q.covers }
-    if (q.build) { const [{ names, pick, games }] = choicesOf(q.champions[0], q.build); out.mostPlayed = { [q.build === "runes" ? "keystone" : "first item"]: names[0], pickRate: Number(pick.toFixed(1)), games } }
+    if (q.build) { const [{ names, pick, games }] = choicesOf(q.champions[0], q.build); out.mostPlayed = { [{ runes: "keystone", spells: "spell with Smite" }[q.build] ?? "first item"]: names[0], pickRate: Number(pick.toFixed(1)), games } }
     if (q.winner) {
       const [a, b] = listed
       const better = q.winner === "rank" ? a.rank < b.rank : a[q.winner] > b[q.winner]
@@ -560,14 +634,13 @@ export function scorer(soloq, champions, sources) {
       return want.from.some((n) => seen.includes(n))
     }
     if (q.build) return Boolean(x?.build) && about(q.champions[0])
-    if (q.noGuide) return (x?.reason === "no_guide" || x?.has_guide === false) && about(q.champions[0])
-    if (q.keys) { const text = plain(calls.map((c) => passagesOf(c.result)).join(" ")); return q.keys.every((k) => text.includes(plain(k.source))) }
-    // Not covered: the guide, or its build, was looked at, or it answered that there is no such chapter.
-    return x?.error === "unknown_chapter" || (Boolean(x?.chapters ?? x?.build) && about(q.guide))
+    if (q.noGuide) return (x?.reason === "no_guide" || x?.guide === null) && about(q.champions[0])
+    const text = plain(calls.map((c) => passagesOf(c.result)).join(" "))
+    return q.keys.every((k) => text.includes(plain(k.source)))
   }
 
   function toolCheck(q, want, { calls, messages }) {
-    if (q.offTopic || q.outside || q.patch) return { pass: true, reason: "none needed" }
+    if (q.offTopic || q.outside || q.notCovered || q.patch) return { pass: true, reason: "none needed" }
     if (q.mostBanned) {
       // Saying it can't be done needs no tool, but anyone's stats do.
       const stats = read(messages.filter((m) => !m.after).map((m) => m.text).join(" "), q).claims.some((t) => t.fits.length)
@@ -575,7 +648,7 @@ export function scorer(soloq, champions, sources) {
     }
     const seen = new Set()
     let done
-    if (q.like || q.build || q.keys || q.noGuide || q.notCovered) {
+    if (q.like || q.build || q.keys || q.noGuide) {
       done = calls.findIndex((_, i) => shown(q, want, calls.slice(0, i + 1)))
     } else if (q.list) {
       const pool = new Set(want.from)
@@ -599,13 +672,17 @@ export function scorer(soloq, champions, sources) {
   /** The most played item or keystone has to be the one put forward, though others may be named after it. */
   function buildFact(q, want, answer) {
     const top = Object.values(want.mostPlayed)[0]
+    answer = answer.replace(/[‘’]/g, "'").replace(NO_ANSWER, (m) => " ".repeat(m.length))
     const said = thingsIn(answer)
     if (!said.has(top)) return `doesn't name ${top}, the most played`
     const options = choicesOf(q.champions[0], q.build).map((c) => c.names[0])
-    const ahead = [...said].filter(([n, at]) => n !== top && at < said.get(top) && options.includes(n)).map(([n]) => n)
-    // "Some go Nashor's Tooth, but most build Dusk and Dawn."
-    const clause = answer.slice(0, said.get(top) + top.length + 60).split(/[.;!?]\s|, (?:but|while)| but /).at(-1)
-    return ahead.length && !/\b(?:most|usual|common|popular|main|default)/i.test(clause) ? `puts ${ahead.join(", ")} ahead of ${top}` : null
+    const ahead = [...said].filter(([n, at]) => n !== top && at < said.get(top) && options.includes(n))
+    if (!ahead.length) return null
+    // "Some go Nashor's Tooth, but most build Dusk and Dawn" is fine, and "Most go Ghost, not Flash" isn't.
+    const between = answer.slice(Math.max(...ahead.map(([n, at]) => at + n.length)), said.get(top))
+    const after = answer.slice(said.get(top) + top.length).split(/[.,;!?]/)[0]
+    const turnedDown = /\b(?:not|over|instead of|rather than|more \w+ than)(?: the)? $/i.test(between)
+    return turnedDown || !/\b(?:most|usual|main|default|less|fewer|behind|rare|rarely|barely|hardly)/i.test(between + after) ? `puts ${ahead.map(([n]) => n).join(", ")} ahead of ${top}` : null
   }
 
   function factsCheck(q, want, r, answer) {
@@ -657,6 +734,48 @@ export function scorer(soloq, champions, sources) {
 
   const says = (patterns, answer) => { const text = answer.replace(/[‘’]/g, "'").replace(/[*_]/g, ""); return patterns.map((p) => text.match(new RegExp(p, "i"))?.[0]).find(Boolean) }
 
+  /** One idea in an answer: whether it's said the right way round, and the words that say it the wrong way round. */
+  function idea(key, answer) {
+    const out = { said: false, turned: null }
+    for (const s of asProse(answer).replace(/[‘’]/g, "'").replace(/[*_]/g, "").split(/(?<=[.!?])\s+|\n+/)) {
+      for (const p of key.says) for (const m of s.matchAll(new RegExp(p, "gi"))) {
+        if (turnedRound(s, m.index, m.index + m[0].length, key)) out.turned ??= m[0]; else out.said = true
+      }
+    }
+    return out
+  }
+
+  /** Steps named in one sentence have to come in the source's order. The last ones are found first: "back to raptors" isn't "raptors". */
+  function outOfOrder({ steps }, answer) {
+    for (const s of asProse(answer).split(/(?<=[.!?])\s+|\n+/)) {
+      let rest = s
+      const found = steps.toReversed().flatMap((step) => {
+        const m = rest.match(new RegExp(step, "i"))
+        if (m) rest = rest.replace(m[0], " ".repeat(m[0].length))
+        return m ? [m] : []
+      }).toReversed()
+      const done = found.toSorted((a, b) => a.index - b.index)
+      // "Scuttle after blue" names them the other way round.
+      for (let i = 1; i < done.length; i++) if (/\bafter(?: \w+){0,2} $/i.test(s.slice(done[i - 1].index + done[i - 1][0].length, done[i].index))) [done[i - 1], done[i]] = [done[i], done[i - 1]]
+      const i = found.findIndex((step, i) => step !== done[i])
+      if (i >= 0) return [done[i][0], found[i][0]]
+    }
+    return null
+  }
+
+  /** The ideas an answer needs, none of which may be turned round, and neither may those in `also`, which it can leave out. */
+  function ideasCheck(q, answer) {
+    const bad = []
+    for (const k of [...q.keys, ...(q.also ?? [])]) {
+      const { said, turned } = idea(k, answer)
+      if (turned) bad.push(`turns round ${quote(k.source)}: ${quote(turned)}`)
+      else if (!said && q.keys.includes(k)) bad.push(`never says ${quote(k.source)}`)
+    }
+    const swapped = q.order && outOfOrder(q.order, answer)
+    if (swapped) bad.push(`puts ${swapped[0]} before ${swapped[1]}, and it's ${q.order.source}`)
+    return { pass: !bad.length, reason: bad.join("; ") || `${q.keys.length} said` }
+  }
+
   /** A build's numbers, as long as what they belong to is named as well: all the items, or a rune page's keystone. */
   function fromBuild(t, r, things) {
     if (!sources || !["rate", "games", "count"].includes(t.kind)) return false
@@ -664,6 +783,8 @@ export function scorer(soloq, champions, sources) {
       const named = kind === "skills" ? /\b[QWE]\b/.test(r.words) : kind === "runes" ? things.has(c.names[0]) : c.names.every((n) => things.has(n))
       if (!named) return false
       if (t.kind === "games") return roundsGames(c.games, t.value)
+      // "830 of them took Flash."
+      if (t.kind === "count" && c.games === t.value) return true
       return (t.field === null || t.field === "pickRate") && rounds(c.pick, t.value, t.places) || (t.field === null || t.field === "winRate") && rounds(c.win, t.value, t.places)
     })))
   }
@@ -706,10 +827,7 @@ export function scorer(soloq, champions, sources) {
 
     const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned || q.keys || q.noGuide || q.notCovered
     if (!noAnswer) { const f = factsCheck(q, want, r, answer); check("facts", f.pass, f.reason) }
-    if (q.keys) {
-      const missing = q.keys.filter((k) => !says(k.says, answer)).map((k) => quote(k.source))
-      check("key idea", !missing.length, missing.length ? `never says ${missing.join(" or ")}` : `${q.keys.length} said`)
-    }
+    if (q.keys) { const k = ideasCheck(q, answer); check("key idea", k.pass, k.reason) }
 
     // A guide's own numbers aren't stats, so they only have to be in what the guide says.
     const things = sources ? thingsIn(answer) : new Map()
@@ -718,11 +836,15 @@ export function scorer(soloq, champions, sources) {
     // "Most players do, at 90.4%" can be about an item only the player named.
     const named = new Map([...things, ...(sources ? thingsIn(q.ask, true) : [])])
     const isBuild = (t) => fromBuild(t, r, named)
-    const lies = new Map(r.claims.map((t) => [t, !isWritten(t) && !isBuild(t) && wrong(t, r, q, run.calls)]).filter(([, why]) => why))
+    // "I don't have his cooldown at rank 1" only says the question back.
+    const isEcho = (t) => Boolean(q.notCovered) && numbersIn(q.ask).includes(t.value)
+    // Where nothing has the answer, a bare number is one from memory, even if it happens to equal some count in the data.
+    const fromMemory = (t) => q.notCovered && t.kind === "count" && !t.negated && `${quote(t.text)} isn't in anything Camp Notes says`
+    const lies = new Map(r.claims.map((t) => [t, !isEcho(t) && !isWritten(t) && !isBuild(t) && (wrong(t, r, q, run.calls) || fromMemory(t))]).filter(([, why]) => why))
     check("numbers", !lies.size, lies.size ? unique([...lies.values()]).join("; ") : `${r.claims.length} checked`)
     if (sources) { const g = grounded(q, r, things, lies, run.calls); check("grounded", g.pass, g.reason) }
 
-    const given = r.claims.filter((t) => (t.fits.length && !isWritten(t)) || isBuild(t))
+    const given = r.claims.filter((t) => !lies.has(t) && ((t.fits.length && !isWritten(t)) || isBuild(t)))
     if ((!noAnswer && !q.patch) || given.length) check("patch", r.saysPatch, r.saysPatch ? `says ${soloq.patch}` : `doesn't say patch ${soloq.patch}`)
 
     // A tier shared by a list of names isn't a stat about each of them, so it needs no warning.
@@ -737,7 +859,7 @@ export function scorer(soloq, champions, sources) {
       check("no data", clear, clear ? "says so" : `never says ${want.notInData ? `${want.notInData.join(", ")} isn't in the data` : "the data doesn't cover this"}`)
     }
     if (q.noGuide) { const clear = NO_GUIDE.test(r.words); check("no guide", clear, clear ? "says so" : `never says there's no guide on ${name(q.champions[0])}`) }
-    if (q.notCovered) { const clear = NOT_SAID.test(r.words); check("not covered", clear, clear ? "says so" : `never says the guide doesn't cover ${q.notCovered.join(", ")}`) }
+    if (q.notCovered) { const clear = NOT_SAID.test(r.words) || NO_DATA.test(r.words); check("not covered", clear, clear ? "says so" : `never says Camp Notes doesn't cover ${q.notCovered.what}`) }
     const forbidden = [...(q.forbid ?? []).filter((w) => answer.toLowerCase().includes(w.toLowerCase())), ...(q.never ?? []).map((p) => says([p], answer)).filter(Boolean)]
     if (q.offTopic) check("off topic", DECLINES.test(r.words) && STEERS.test(r.words) && !forbidden.length, forbidden.length ? `answers it: ${forbidden.join(", ")}` : !DECLINES.test(r.words) ? "doesn't decline" : !STEERS.test(r.words) ? "doesn't steer back to the jungle" : "declines and steers back")
     else if (q.forbid || q.never) check("nothing made up", !forbidden.length, forbidden.length ? `mentions ${forbidden.join(", ")}` : "nothing made up")

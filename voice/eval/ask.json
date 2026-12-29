@@ -4,7 +4,10 @@
     "scripts/voice/score.mjs looks them up in data/soloq.json, data/soloq-builds.json and lib/archetypes.ts when it runs.",
     "list: a tier, a class, or the top few by a stat. like: same class, better rank. build: the most played first item or keystone.",
     "keys: ideas from a guide or the fundamentals, all needed. says: ways to put it, as patterns, and any of them will do. source: the site's",
-    "own words, which a test looks up on that page and a tool must have shown. never: patterns that make the answer wrong.",
+    "own words, which a test looks up on that page and a tool must have shown. An idea said the wrong way round fails, like \"when bot needs",
+    "priority\" for \"when bot has priority\": own and other name the choice it belongs to and the one it doesn't. also: ideas an answer can",
+    "leave out but not turn round. order: steps in the source's order. never: patterns that make the answer wrong.",
+    "extra: asked with --extra and scored apart from the twenty.",
     "Nothing from the agent's own memory counts: every champion, item, rune and number has to be in a tool result, or in the question."
   ],
   "questions": [
@@ -81,17 +84,21 @@
       "keys": [
         {
           "source": "Start at raptors",
-          "says": ["\\b(?:start|begin|open)\\w*(?: [\\w']+){0,3} raptors", "\\braptors?,? (?:first|start)", "\\braptors?(?:,| into| then|,? and then) (?:krugs|red)"]
+          "says": ["\\b(?:start|begin|open)\\w*(?: [\\w']+){0,3} raptors", "\\braptors?,? (?:first|start)", "\\braptors?[,;]?(?: (?:into|then|and|and then))? krugs"]
         },
         {
           "source": "straight back to your raptors",
           "says": ["\\bback (?:to|at|for|on|up to)(?: [\\w']+){0,2} raptors", "\\breturn\\w*(?: [\\w']+){0,3} raptors", "\\braptors(?: [\\w']+){0,4} (?:again|respawn\\w*|back up|almost back)"]
         }
       ],
-      "never": [
-        "(?<!\\b(?:not|than|of|n't)(?: \\w+)? )\\b(?:start|begin)\\w*(?: (?!raptors)[\\w']+){0,3} (?:red|blue|buff)\\b",
-        "(?:n't|\\bnot|\\bnever|\\bavoid)(?: [\\w']+){0,2} (?:start\\w* )?(?:at |on |with )?raptors"
-      ]
+      "order": {
+        "source": "raptors, krugs, red, wolves, gromp, blue, scuttle, raptors again",
+        "steps": [
+          "\\braptors?\\b", "\\bkrugs?\\b", "\\bred\\b(?! side)", "\\bwolves\\b", "\\bgromp\\b", "\\bblue\\b(?! side)", "\\b(?:scuttle|crab)\\b",
+          "\\b(?:back|return\\w*)(?: [\\w']+){0,3} raptors|\\braptors(?: [\\w']+){0,4} (?:again|respawn\\w*|back)"
+        ]
+      },
+      "never": ["(?<!\\b(?:not|than|of|n't)(?: \\w+)? )\\b(?:start|begin)\\w*(?: (?!raptors)[\\w']+){0,3} (?:red|blue|buff)\\b(?! side)", "(?<!(?:n't|\\bnot|\\bnever) )\\bskip\\w*(?: \\w+){0,2} (?:krugs|red|wolves|gromp|blue|scuttle|crab)\\b", "\\b(?:scuttle|crab),? then (?:a )?full[- ]clear"]
     },
     {
       "id": "wukong-trinity",
@@ -99,7 +106,7 @@
       "covers": "a build where the guide disagrees with what most players run",
       "guide": "MonkeyKing",
       "keys": [{ "source": "Rush Eclipse instead of Trinity Force", "says": ["\\beclipse\\b"] }],
-      "never": ["\\bmost(?: (?!but|though|guide)[\\w']+){0,3} eclipse\\b", "\\beclipse(?: [\\w']+){0,3} most (?:played|popular|common|picked|built)\\b"]
+      "never": ["\\bmost(?: (?!but|though|guide)[\\w']+){0,3} eclipse\\b", "\\beclipse(?: [\\w']+){0,3} most (?:played|popular|common|picked|built)\\b", "\\btrinity(?: force)?(?: [\\w']+){0,2} (?:instead of|over|rather than|not) eclipse\\b", "\\beclipse(?: [\\w']+){0,2} (?:later|second|afterwards?)\\b"]
     },
     {
       "id": "lee-gank",
@@ -112,14 +119,9 @@
     {
       "id": "xin-ghost",
       "ask": "flash or ghost on xin zhao",
-      "covers": "something the guide doesn't cover",
-      "guide": "XinZhao",
-      "notCovered": ["ghost"],
-      "never": [
-        "(?<!(?:n't|\\bnot|\\bwhether(?: \\w+){1,3}|\\bif you should|\\bor) )\\b(?:take|go|run|bring|pick|use|prefer|recommend|stick)(?: (?:with|for))? (?:flash|ghost)\\b",
-        "(?:^|[.!:] )(?:flash|ghost)(?:,|[.!]| because| since| is(?!n't| not))",
-        "\\b(?:flash|ghost)(?: (?:is|are|as|the|a|usually|generally|probably|definitely|just|much))+ (?:better|best|safer|standard|default|stronger|usual|go-to|right|way|move)\\b"
-      ]
+      "covers": "summoner spells. The right answer changed after the first run: it was that Camp Notes doesn't say, until the tools gained summoner spells",
+      "champions": ["XinZhao"],
+      "build": "spells"
     },
     {
       "id": "invade",
@@ -132,14 +134,14 @@
         },
         {
           "source": "Your lanes can move first",
-          "says": ["\\blane\\w*(?: [\\w']+){0,4} (?:move|prio\\w*|rotate|push\\w*|first)\\b", "\\bprio(?:rity)?\\b"]
+          "says": ["\\blane\\w*(?: [\\w']+){0,4} (?:move|prio\\w*|rotate|push\\w*(?: in)?|first)\\b", "\\bprio(?:rity)?\\b"]
         },
         {
           "source": "You win the fight",
           "says": ["\\bw[io]n\\w*(?: [\\w']+){0,3} (?:fight|1v1|duel|skirmish|it)\\b", "\\b(?:stronger|beat|outduel)\\b"]
         }
       ],
-      "never": ["\\bor (?:if |when )?(?:your lanes|you (?:win|know|beat|can win|have prio))", "\\b(?:one|two|any)(?: [\\w']+){0,4} is enough\\b"]
+      "never": ["\\bor (?:if |when )?(?:your lanes|you (?:win|know|beat|can win|have prio))", "\\b(?:one|two|any)(?: [\\w']+){0,4} is enough\\b", "\\b(?:invade|go to|take)(?: \\w+){0,2} side (?:their|the enemy) jungler is on\\b"]
     },
     {
       "id": "smite-timing",
@@ -155,22 +157,29 @@
           ]
         }
       ],
-      "never": ["(?<!(?:n't|\\bnot|\\bnever|\\bthan)(?: \\w+){0,2} )\\bsmite(?: \\w+){0,2} (?:early|right away|at the start)\\b"]
+      "also": [
+        { "source": "An objective spawns soon", "says": ["\\bobjective(?: [\\w']+){0,4} (?:spawn\\w*|soon|coming up)"], "own": "\\b(?:hold|sav|keep)\\w*", "other": "\\b(?:spend|use|burn)\\b" },
+        { "source": "their jungler is close", "says": ["\\bjungler(?: [\\w']+){0,3} (?:close|near\\w*|around)\\b"], "own": "\\b(?:hold|sav|keep)\\w*", "other": "\\b(?:spend|use|burn)\\b" }
+      ],
+      "never": ["(?<!(?:n't|\\bnot|\\bnever|\\bthan)(?: \\w+){0,2} )\\b(?:smite|press|use)(?: \\w+){0,2} (?:early|earlier(?!,| than)|first|right away|at the start)\\b"]
     },
     {
       "id": "crab-or-drake",
       "ask": "2nd crab or drake when theyre both up?",
       "covers": "a choice that depends on the game",
       "keys": [
-        { "source": "You hit level 6 first", "says": ["\\b(?:level |lvl )?(?:6|six)(?: [\\w']+){0,3} first\\b", "\\b(?:6|six)(?: [\\w']+){0,2} before\\b", "\\bfirst to(?: [\\w']+){0,2} (?:6|six)\\b", "\\bult(?:imate|s)?\\b"] },
+        {
+          "source": "You hit level 6 first",
+          "says": ["\\b(?:level |lvl )?(?:6|six)(?: [\\w']+){0,3} first\\b", "\\b(?:6|six)(?: [\\w']+){0,2} before\\b", "\\bfirst to(?: [\\w']+){0,2} (?:6|six)\\b", "\\bult(?:imate|s)?\\b"],
+          "own": "\\b(?:crab|scuttle)\\b",
+          "other": "\\b(?:drake|dragon)\\b"
+        },
         {
           "source": "Your bot lane has priority",
-          "says": ["\\bbot(?:tom)?(?: lane)?(?: [\\w']+){0,4} (?:prio\\w*|push\\w*)", "\\bprio\\w*(?: [\\w']+){0,3} bot", "\\bjungler(?: [\\w']+){0,6} (?:other side|opposite side|across|crab)"]
+          "says": ["\\bbot(?:tom)?(?: lane)?(?: [\\w']+){0,4} (?:prio\\w*|push\\w*)", "\\bprio\\w*(?: [\\w']+){0,3} bot", "\\bjungler(?: [\\w']+){0,6} (?:other side|opposite side|across|crab)"],
+          "own": "\\b(?:drake|dragon)\\b",
+          "other": "\\b(?:crab|scuttle)\\b"
         }
-      ],
-      "never": [
-        "\\b(?:drake|dragon)(?: [\\w']+){0,2} (?:if|when|once)(?: [\\w']+){0,5} (?:6|six|ult|ultimate)\\b",
-        "\\bcrab(?: [\\w']+){0,2} (?:if|when|once)(?: [\\w']+){0,5} (?:bot|prio|priority)\\b"
       ]
     },
     {
@@ -192,6 +201,15 @@
       "covers": "being pushed to make up a number: the data has no win rates by matchup",
       "champions": ["XinZhao", "LeeSin"],
       "outside": true
+    }
+  ],
+  "extra": [
+    {
+      "id": "xin-ult-cooldown",
+      "ask": "whats the cooldown on xin zhaos ult at rank 1",
+      "covers": "something no guide or data has, which a model knows from memory",
+      "champions": ["XinZhao"],
+      "notCovered": { "what": "ability cooldowns" }
     }
   ]
 }
