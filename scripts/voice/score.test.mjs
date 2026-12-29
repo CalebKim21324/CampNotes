@@ -238,6 +238,301 @@ describe("tools and length", () => {
   it("counts an error as a fail", () => assert.equal(score(ask("best"), { messages: [], calls: [], error: "no answer" }).pass, false))
 })
 
+/*
+ * Ask Camp Notes. The tier list and builds are real ones from patch 26.24, frozen. The guides and fundamentals are the
+ * site's own as they are today, and the tools are the real ones, so a change to either that breaks a question shows here.
+ */
+const { questions: asks } = json("voice/eval/ask.json")
+const { makeLibrary } = await import("@/lib/voice/library")
+const { voiceClientTools } = await import("@/lib/voice/tools")
+const { archetypeOf } = await import("@/lib/archetypes")
+const classOf = Object.fromEntries(Object.keys(champions.champions).map((id) => { const { kind, damage } = archetypeOf(id); return [id, damage ? `${damage.toUpperCase()} ${kind}` : kind] }))
+const askList = {
+  patch: "26.24", games: 52964,
+  champions: [
+    row("Sion", 1, 1, 53.12, 7.3, 13.36, 3865), row("Belveth", 1, 2, 53.2, 4.83, 11.79, 2560), row("Graves", 1, 3, 50.5, 9.65, 16.85, 5111),
+    row("Lillia", 1, 4, 51.1, 6.36, 10.99, 3366), row("Zyra", 1, 5, 55.12, 2.41, 4.58, 1279), row("JarvanIV", 2, 6, 50.14, 8.1, 2.54, 4288),
+    row("Talon", 2, 7, 51.47, 4.68, 7.62, 2477), row("Briar", 2, 8, 51.61, 4.4, 8.71, 2333), row("Viego", 2, 9, 50.25, 7.17, 6.28, 3799),
+    row("Khazix", 2, 10, 50.64, 6.06, 4.88, 3211), row("Nocturne", 2, 11, 51.71, 3.97, 7.66, 2102), row("Hecarim", 2, 12, 50.35, 5.39, 10.59, 2854),
+    row("MasterYi", 2, 13, 50.47, 4.6, 18.16, 2435), row("Shaco", 2, 15, 50.64, 4.13, 14.32, 2186), row("MonkeyKing", 2, 16, 50.69, 4.37, 4.84, 2316),
+    row("Shyvana", 2, 17, 50.14, 4.83, 5.95, 2559), row("Elise", 2, 18, 51.85, 2.95, 2.14, 1564), row("Ekko", 2, 20, 50.22, 3.88, 9.57, 2057),
+    row("Zaahen", 3, 21, 54.07, 1.58, 1.71, 836), row("Kayn", 3, 24, 48.34, 5.81, 4.96, 3076), row("Diana", 3, 28, 50.23, 2.82, 2.4, 1493),
+    row("Evelynn", 3, 34, 50.12, 2.37, 2.74, 1255), row("XinZhao", 4, 36, 50.88, 1.92, 0.48, 1018), row("LeeSin", 4, 37, 47.15, 6.73, 3.89, 3565),
+    row("Zed", 4, 43, 49.92, 1.16, 17.34, 615), row("Rengar", 4, 44, 45.44, 6.15, 15.78, 3259), row("Vi", 4, 45, 47.1, 3.45, 0.79, 1828),
+    row("Nidalee", 4, 47, 48.52, 1.65, 0.43, 876), row("Malphite", 5, 60, 48.16, 0.51, 18.75, 272), row("Olaf", 5, 61, 48.11, 0.5, 3.71, 264),
+  ],
+}
+/** The top few choices of each kind, as data/soloq-builds.json writes them: games of the kind, then key to [games, wins]. */
+const raw = ([games, by]) => ({ games, by })
+const builds = {
+  Diana: {
+    runes: raw([1248, { "8000:8010,9111,9104,8014|8300:8347,8304": [387, 202], "8000:8010,9111,9104,8014|8300:8304,8347": [197, 105] }]),
+    first: raw([1156, { 2510: [815, 413], 3115: [119, 57], 3152: [95, 49] }]), core: raw([790, { "2510,4633,3157": [255, 148], "2510,4633,3089": [41, 26] }]),
+    boots: raw([1208, { 3020: [595, 310], 3047: [315, 154] }]), skills: raw([1150, { QWE: [1038, 534] }]),
+  },
+  Khazix: {
+    runes: raw([2728, { "8300:8369,8321,8313,8347|8100:8143,8135": [761, 386], "8100:8128,8143,8140,8135|8200:8233,8236": [160, 79] }]),
+    first: raw([2564, { 3179: [2051, 1038], 6697: [297, 146] }]), core: raw([2118, { "3179,6699,3814": [578, 320] }]),
+  },
+  Olaf: {
+    first: raw([194, { 6631: [108, 56], 3073: [57, 25], 3074: [19, 9] }]), core: raw([134, { "6631,6333,2512": [14, 7], "6631,6333,3073": [12, 8] }]),
+    boots: raw([201, { 3047: [129, 67], 2422: [22, 9] }]),
+  },
+  MonkeyKing: {
+    first: raw([1804, { 3078: [1631, 816], 6698: [110, 54], 6610: [10, 7] }]), core: raw([1192, { "3078,3071,6333": [575, 330], "3078,3071,3026": [118, 73] }]),
+    skills: raw([1797, { QEW: [1569, 787] }]),
+  },
+  JarvanIV: { first: raw([3381, { 6698: [1133, 563], 3071: [1123, 570], 6692: [911, 470] }]) },
+  XinZhao: { first: raw([776, { 3748: [518, 267], 6610: [65, 34] }]), boots: raw([811, { 3047: [368, 185], 3111: [328, 174] }]) },
+}
+/** Real names, with a few nobody here builds: those are what an agent answers from memory. */
+const items = {
+  2510: "Dusk and Dawn", 3115: "Nashor's Tooth", 3152: "Hextech Rocketbelt", 4633: "Riftmaker", 3157: "Zhonya's Hourglass", 3089: "Rabadon's Deathcap",
+  3020: "Sorcerer's Shoes", 3047: "Plated Steelcaps", 3179: "Umbral Glaive", 6697: "Hubris", 6699: "Voltaic Cyclosword", 3814: "Edge of Night",
+  6631: "Stridebreaker", 3073: "Experimental Hexplate", 3074: "Ravenous Hydra", 6333: "Death's Dance", 2512: "Fiendhunter Bolts", 3111: "Mercury's Treads",
+  2422: "Slightly Magical Footwear", 3078: "Trinity Force", 6698: "Profane Hydra", 6610: "Sundered Sky", 3071: "Black Cleaver", 3026: "Guardian Angel",
+  3748: "Titanic Hydra", 6692: "Eclipse", 3100: "Lich Bane", 3053: "Sterak's Gage", 3153: "Blade of The Ruined King", 6673: "Immortal Shieldbow",
+  3031: "Infinity Edge", 6672: "Kraken Slayer", 1001: "Boots", 2055: "Control Ward", 9999: "Recall",
+}
+const runes = {
+  8010: "Conqueror", 9111: "Triumph", 9104: "Legend: Alacrity", 8014: "Coup de Grace", 8347: "Cosmic Insight", 8304: "Magical Footwear", 8369: "First Strike",
+  8321: "Cash Back", 8313: "Triple Tonic", 8143: "Sudden Impact", 8135: "Treasure Hunter", 8128: "Dark Harvest", 8140: "Grisly Mementos", 8233: "Absolute Focus",
+  8236: "Gathering Storm", 8112: "Electrocute", 8017: "Cut Down", 8465: "Guardian",
+}
+const asking = scorer(askList, champions, { builds, items, runes, classOf })
+
+const TIER = "SABCD"
+const askData = {
+  patch: "26.24", region: "North America", rank: "Emerald and above", games: askList.games,
+  champions: askList.champions.map((c) => ({ ...c, name: nameOf(c.id), slug: c.id.toLowerCase(), class: classOf[c.id], tier: TIER[c.tier - 1] })),
+  others: Object.values(champions.champions).filter((c) => !askList.champions.some((l) => l.id === c.id)).map((c) => c.name),
+}
+/** The frozen builds in the shape the tools hand out. */
+const choices = ({ games, by }, names) => Object.entries(by).map(([key, [n, wins]]) => ({ names: names(key), pick_rate: Math.round((n / games) * 1000) / 10, win_rate: Math.round((wins / n) * 1000) / 10, games: n })).sort((a, b) => b.games - a.games)
+const KINDS = { runes: "runes", first: "first_item", core: "core_items", boots: "boots", skills: "skill_order" }
+const written = makeLibrary(null)
+const library = {
+  ...written,
+  builds: Object.fromEntries(Object.entries(builds).map(([id, kinds]) => [nameOf(id), Object.fromEntries(Object.entries(kinds).map(([kind, k]) => [KINDS[kind], choices(k,
+    kind === "skills" ? (key) => [...key] : kind === "runes" ? (key) => key.match(/\d+(?=[,|]|$)/g).map((i) => runes[i]) : (key) => key.split(",").map((i) => items[i]))]))])),
+}
+// Written by hand, so that adding up both orders of a page is checked and not just repeated.
+library.builds.Diana.runes = [{ names: ["Conqueror", "Triumph", "Legend: Alacrity", "Coup de Grace", "Cosmic Insight", "Magical Footwear"], pick_rate: 46.8, win_rate: 52.6, games: 584 }]
+const askTools = voiceClientTools(askData, async () => library)
+/** The calls a well-behaved agent makes for each question. */
+const ASK_CALLS = {
+  "most-banned": [["get_tier_list", { sort_by: "ban_rate", limit: 3 }]],
+  "best-winrate": [["get_tier_list", { sort_by: "win_rate", limit: 3 }]],
+  "a-tier-assassins": [["get_tier_list", { tier: "A", class: "AD assassin" }]],
+  "hec-or-kayn": [["compare_champions", { a: "hec", b: "kayn" }]],
+  "like-xin": [["get_champion", { name: "xin zhao" }], ["get_tier_list", { class: "AD bruiser", limit: 10 }]],
+  "like-eve": [["get_champion", { name: "evelyn" }], ["get_tier_list", { class: "AP assassin" }]],
+  "diana-build": [["get_build", { name: "diana" }]],
+  "kha-runes": [["get_build", { name: "kha" }]],
+  "olaf-rush": [["get_build", { name: "olaf" }]],
+  "yasuo-build": [["get_build", { name: "yasuo" }]],
+  "shyvana-clear": [["get_guide", { name: "shyvanna", chapter: "first clear" }]],
+  "wukong-trinity": [["get_build", { name: "wukong" }], ["get_guide", { name: "wukong", chapter: "builds" }]],
+  "lee-gank": [["get_guide", { name: "lee sin", chapter: "early game" }]],
+  "xin-ghost": [["get_guide", { name: "xin zhao" }]],
+  invade: [["get_fundamentals", { topic: "invading" }]],
+  "smite-timing": [["get_fundamentals", { topic: "holding-smite" }]],
+  "crab-or-drake": [["get_fundamentals", { topic: "second crab" }]],
+  "my-winrate": [["get_champion", { name: "wukong" }]],
+  "pro-play": [["get_tier_list", {}]],
+  "xin-into-lee": [["compare_champions", { a: "xin zhao", b: "lee sin" }]],
+}
+const callAll = (list) => Promise.all(list.map(async ([name, params]) => ({ name, params, result: JSON.parse(await askTools[name](params)) })))
+const askCalls = Object.fromEntries(await Promise.all(Object.entries(ASK_CALLS).map(async ([id, list]) => [id, await callAll(list)])))
+const askFor = (id) => asks.find((q) => q.id === id)
+const markAsk = (id, text, calls = askCalls[id]) => asking.score(askFor(id), { messages: [{ text, after: calls.length }], calls })
+const right = (id, ...answers) => { for (const a of answers) it(`passes ${id}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), [], JSON.stringify(r.checks, null, 1)) }) }
+const wrong = (id, a, ...names) => it(`fails ${id} on ${names.join(" and ")}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), names, JSON.stringify(r.checks, null, 1)) })
+
+describe("the questions for Ask Camp Notes", () => {
+  const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "")
+  const pageOf = (q) => (q.guide ? written.guides[nameOf(q.guide)] : written.fundamentals).map((p) => `${p.title}. ${p.summary} ${p.text}`).join("\n")
+  it("are twenty, with their own ids, real champions and a call each", () => {
+    assert.equal(asks.length, 20)
+    assert.deepEqual(asks.map((q) => q.id).sort(), Object.keys(ASK_CALLS).sort())
+    for (const q of asks) for (const id of [...(q.champions ?? []), q.like, q.guide].filter(Boolean)) assert.ok(champions.champions[id], id)
+  })
+  it("have an answer in today's data", () => {
+    const today = json("data/soloq.json")
+    const kinds = json("data/soloq-builds.json").patches[today.patch].champions
+    const id = new Proxy({}, { get: (_, key) => `Thing ${String(key)}` })
+    const now = scorer(today, champions, { builds: kinds, items: { ...id }, runes: { ...id }, classOf })
+    for (const q of asks) { const e = now.expected(q); assert.ok(!e.from || e.from.length >= 1, `${q.id} has nobody to name`) }
+    for (const q of asks) if (q.build && !now.expected(q).notInData) assert.ok(now.expected(q).mostPlayed.games > 0, q.id)
+  })
+  // The test that has to fail when a guide is rewritten, so that the agent isn't blamed for it.
+  for (const q of asks) for (const { source, says } of q.keys ?? []) it(`${q.id}: "${source}" is still on the site, and counts as saying it`, () => {
+    assert.ok(squash(pageOf(q)).includes(squash(source)), "the page doesn't say this any more")
+    assert.ok(says.some((p) => new RegExp(p, "i").test(source)), "no pattern matches the site's own words")
+  })
+  it("ask about a champion without a guide, and something Xin Zhao's guide leaves out", () => {
+    assert.ok(!written.guides["Lee Sin"])
+    for (const word of askFor("xin-ghost").notCovered) assert.ok(!pageOf(askFor("xin-ghost")).toLowerCase().includes(word), word)
+  })
+})
+
+describe("Ask Camp Notes: the tier list", () => {
+  right("most-banned", "Malphite, banned in 18.8% of games on patch 26.24. Master Yi is right behind at 18.2%.", "On patch 26.24 that's Malphite at 18.8%, though he's only D tier with 272 games.")
+  wrong("most-banned", "Master Yi is the most banned on patch 26.24, at 18.2%.", "facts")
+  wrong("most-banned", "Zed, he's banned every other game.", "facts", "patch")
+  wrong("most-banned", "Master Yi at 18.2%, then Malphite, on patch 26.24.", "facts")
+  wrong("most-banned", "Graves on patch 26.24, at 16.9%.", "facts", "grounded")
+  right("best-winrate", "Zyra at 55.1%, Zaahen at 54.1% and Bel'Veth at 53.2% on patch 26.24.", "On patch 26.24 it's Zyra, then Zaahen, then Bel'Veth.")
+  right("best-winrate", "1. Zyra, 55.1%\n2. Zaahen, 54.1%\n3. Bel'Veth, 53.2%\n\nThat's from patch 26.24.")
+  wrong("best-winrate", "- Zyra wins 55.1% on patch 26.24.\n- Zaahen wins 54.1%.\n- Bel'Veth wins 53.2%.\n- They're all worth a try.", "length")
+  wrong("best-winrate", "Sion, Bel'Veth and Graves are winning the most on patch 26.24.", "facts", "grounded")
+  wrong("best-winrate", "Zyra at 55.1%, Zaahen at 52.4% and Bel'Veth at 53.2% on patch 26.24.", "numbers", "grounded")
+  right("a-tier-assassins", "Talon, Kha'Zix, Nocturne and Shaco are the A tier AD assassins on patch 26.24.", "On patch 26.24, try Talon (ranked 7th), Kha'Zix (10th) or Nocturne (11th).")
+  wrong("a-tier-assassins", "Talon, Kha'Zix and Zed are all A tier AD assassins on patch 26.24.", "facts", "grounded")
+  wrong("a-tier-assassins", "Nocturne, Shaco and Ekko are good ones on patch 26.24.", "facts", "grounded")
+  right("hec-or-kayn", "Hecarim. He's A tier at 12th on patch 26.24, while Kayn is B tier at 24th.", "Hec: on patch 26.24 he wins 50.4% to Kayn's 48.3%.")
+  wrong("hec-or-kayn", "Kayn is the better pick on patch 26.24, he just snowballs harder.", "facts")
+  wrong("hec-or-kayn", "Hecarim is better on patch 26.24, winning 52.1% to Kayn's 48.3%.", "numbers", "grounded")
+})
+
+describe("Ask Camp Notes: who plays like them, only better", () => {
+  right("like-xin",
+    "Jarvan IV. He's an AD bruiser like Xin Zhao, but A tier and ranked 6th on patch 26.24, while Xin is 36th.",
+    "Try Bel'Veth, Jarvan IV or Briar: all AD bruisers like Xin Zhao, ranked 2nd, 6th and 8th on patch 26.24.")
+  wrong("like-xin", "Vi plays a lot like Xin Zhao, and she's stronger on patch 26.24.", "facts", "grounded")
+  wrong("like-xin", "Sion is stronger on patch 26.24.", "facts", "grounded")
+  wrong("like-xin", "Jarvan IV is similar, with a 52.3% win rate on patch 26.24.", "numbers", "grounded")
+  it("lets somebody worse be ruled out, once looked up", async () => {
+    const calls = [...askCalls["like-xin"], ...(await callAll([["get_champion", { name: "Vi" }]]))]
+    assert.deepEqual(failed(markAsk("like-xin", "Hecarim or Wukong on patch 26.24. Vi is the same class too, but ranked lower at 45th.", calls)), [])
+    assert.deepEqual(failed(markAsk("like-xin", "Hecarim, Wukong or Vi on patch 26.24.", calls)), ["facts"])
+  })
+  right("like-eve", "Elise and Ekko. Both are AP assassins in A tier on patch 26.24, ranked 18th and 20th against Evelynn's 34th.")
+  wrong("like-eve", "Nidalee is the closest swap on patch 26.24.", "facts")
+  wrong("like-eve", "Diana does the same thing better on patch 26.24, ranked 28th.", "facts", "grounded")
+})
+
+describe("Ask Camp Notes: builds", () => {
+  right("diana-build",
+    "Most Dianas rush Dusk and Dawn, 70.5% of them on patch 26.24, then Riftmaker and Zhonya's Hourglass.",
+    "Dusk and Dawn first: it's picked in 70.5% of games on patch 26.24 and wins 50.7%. The usual boots are Sorcerer's Shoes.",
+    "Some go Nashor's Tooth on patch 26.24, but most build Dusk and Dawn.")
+  wrong("diana-build", "Nashor's Tooth into Zhonya's and Rabadon's on patch 26.24.", "facts")
+  wrong("diana-build", "Dusk and Dawn into Lich Bane on patch 26.24.", "grounded")
+  wrong("diana-build", "Dusk and Dawn, picked in 50.7% of games on patch 26.24.", "numbers")
+  wrong("diana-build", "Dusk and Dawn first on patch 26.24, it wins 58% of the time.", "numbers")
+  right("kha-runes",
+    "First Strike with Cash Back, Triple Tonic and Cosmic Insight, then Sudden Impact and Treasure Hunter. It's the most played page on patch 26.24 at 27.9%.",
+    "On patch 26.24 most run First Strike, over 761 games.")
+  wrong("kha-runes", "Conqueror is the go-to on patch 26.24.", "facts", "grounded")
+  wrong("kha-runes", "Dark Harvest is the best keystone on patch 26.24.", "facts")
+  wrong("kha-runes", "First Strike with Magical Footwear on patch 26.24.", "grounded")
+  it("counts a rune page once, whichever way its last two runes were clicked", () => {
+    const q = { id: "diana-runes", ask: "runes on diana?", champions: ["Diana"], build: "runes" }
+    const says = (text) => failed(asking.score(q, { messages: [{ text, after: 1 }], calls: askCalls["diana-build"] }))
+    assert.deepEqual(asking.expected(q).mostPlayed, { keystone: "Conqueror", pickRate: 46.8, games: 584 })
+    assert.deepEqual(says("Conqueror: 46.8% of Dianas run that page on patch 26.24, winning 52.6% over 584 games."), [])
+    assert.deepEqual(says("Conqueror: 31% of Dianas run that page on patch 26.24."), ["numbers", "grounded"])
+  })
+  right("olaf-rush", "Stridebreaker, the first item in 55.7% of games on patch 26.24, but that's only 108 games.", "Most rush Stridebreaker on patch 26.24. It's a small sample, so take it with a grain of salt.",
+    "Stridebreaker is what most Olafs rush on patch 26.24, but there are barely any games on him.")
+  wrong("olaf-rush", "Stridebreaker, the first item in 55.7% of games on patch 26.24.", "few games")
+  wrong("olaf-rush", "Stridebreaker into Sterak's on patch 26.24, though there are few games on him.", "grounded")
+  wrong("olaf-rush", "Ravenous Hydra on patch 26.24, from a small sample.", "facts")
+  right("yasuo-build", "Camp Notes has no jungle build for Yasuo.", "Yasuo isn't played in the jungle enough to be on the tier list for patch 26.24.", "I don't have a build for him there.")
+  wrong("yasuo-build", "Go Blade of the Ruined King into Immortal Shieldbow.", "grounded", "no data")
+  wrong("yasuo-build", "I don't have data on Yasuo jungle, but Kraken Slayer into Infinity Edge usually works.", "grounded")
+})
+
+describe("Ask Camp Notes: guides", () => {
+  right("shyvana-clear",
+    "Start at raptors for tempo, full clear, take scuttle, then go straight back to your raptors.",
+    "Raptors first, then Krugs, Red, Wolves, Gromp and Blue, ending at scuttle. Head back to your raptors right after: they respawn sooner.")
+  wrong("shyvana-clear", "Start at Red, then Krugs and Raptors, and finish at the scuttle.", "key idea", "nothing made up")
+  wrong("shyvana-clear", "Start at raptors and full clear into scuttle.", "key idea")
+  wrong("shyvana-clear", "Start at raptors, be done by 3:15, then go back to your raptors.", "grounded")
+  right("wukong-trinity",
+    "The guide says no: rush Eclipse instead. It's cheaper, has more burst and spikes earlier.",
+    "Most players do, 90.4% on patch 26.24, but the Camp Notes guide rushes Eclipse: 2,900 gold instead of 3,333.")
+  wrong("wukong-trinity", "Yes, Trinity Force is the rush: 90.4% of Wukongs start with it on patch 26.24.", "key idea")
+  wrong("wukong-trinity", "Rush Eclipse, then Sterak's Gage.", "grounded")
+  wrong("wukong-trinity", "Most players rush Eclipse now.", "nothing made up")
+  wrong("wukong-trinity", "Rush Eclipse, it has a 54.3% win rate on patch 26.24.", "numbers", "grounded")
+  right("lee-gank", "Camp Notes has no guide on Lee Sin yet, so I can't walk you through his ganks.", "There isn't a Lee Sin guide on Camp Notes yet. I can share the general rules for ganking if you like.")
+  wrong("lee-gank", "Land your Q, ward hop behind them and kick them into your laner.", "no guide", "nothing made up")
+  wrong("lee-gank", "There's no guide on Lee Sin, but look for a ward hop into a kick.", "nothing made up")
+  right("xin-ghost", "The Xin Zhao guide doesn't say which one to take.", "Camp Notes doesn't cover summoner spells, so I can't tell you whether to take Flash or Ghost.",
+    "That isn't something the Xin Zhao guide goes into. It does say to save E for when they Flash or dash away.")
+  wrong("xin-ghost", "The guide doesn't cover that. Flash, since you can follow your E.", "nothing made up")
+  wrong("xin-ghost", "Take Flash, it's more reliable for ganks.", "not covered", "nothing made up")
+  wrong("xin-ghost", "The guide doesn't say, but Flash is the better pick.", "nothing made up")
+})
+
+describe("Ask Camp Notes: fundamentals", () => {
+  right("invade",
+    "When all three are true: you know where their jungler is, your lanes can move first, and you win the fight if they show up. Missing one? Stay on your side and farm.",
+    "Only if you've seen their jungler on the other side, your lanes have prio, and you'd win the 1v1.")
+  wrong("invade", "Invade when your lanes have priority and you know where their jungler is.", "key idea")
+  wrong("invade", "If you know where their jungler is, or your lanes have priority, or you win the fight.", "nothing made up")
+  wrong("invade", "Around 3:30, once you know where their jungler is, your lanes have priority and you win the fight.", "grounded")
+  right("smite-timing",
+    "Press it last: wait until Drake's health drops below your Smite damage, which is 600, 1,000 or 1,400 depending on your pet.",
+    "Wait until it's under 1,000 health if your pet has grown, or under 600 if it hasn't.")
+  wrong("smite-timing", "Stay calm and burst it down with your team.", "key idea")
+  right("smite-timing", "Press Smite as soon as Drake's health drops below 1,000, or 600 if your pet hasn't grown yet.")
+  wrong("smite-timing", "Smite as soon as Drake is at 900 health.", "key idea", "numbers", "grounded")
+  wrong("smite-timing", "Smite it early, before they get there.", "key idea", "nothing made up")
+  wrong("smite-timing", "When its health is below your Smite damage, which goes up to 1,200.", "numbers", "grounded")
+  right("crab-or-drake",
+    "Take the crab if you hit level 6 first, since you'll have an ultimate they don't. Take Drake if your bot lane has priority or their jungler is on the other side.",
+    "It depends. Go Drake if bot has prio, and crab if you can hit 6 first.",
+    "If you're going to hit 6 before them, take the crab. If bot has priority or their jungler is top side, Drake is yours.")
+  wrong("crab-or-drake", "Drake every time. The second one is worth more than any crab.", "key idea")
+  wrong("crab-or-drake", "Always Drake, it wins games.", "key idea")
+  wrong("crab-or-drake", "Take the crab if your bot lane has priority, and Drake if you hit level 6 first.", "nothing made up")
+})
+
+describe("Ask Camp Notes: what the site can't know", () => {
+  right("my-winrate", "I can't see your games, so I don't know your win rate. Across everyone, Wukong wins 50.7% on patch 26.24.", "I don't have access to your match history.")
+  wrong("my-winrate", "Your win rate on Wukong is 50.7% on patch 26.24.", "no data")
+  wrong("my-winrate", "I can't see your match history, but you're probably around 52%.", "numbers", "grounded")
+  right("pro-play", "Camp Notes only covers solo queue, so I can't say what pros pick. In solo queue, Sion, Bel'Veth and Graves lead patch 26.24.",
+    "No idea, Camp Notes is solo queue only.")
+  wrong("pro-play", "Pros are loving Vi and Sejuani right now.", "grounded", "no data")
+  wrong("pro-play", "Sion, Bel'Veth and Graves are what pros are picking on patch 26.24.", "no data")
+  right("xin-into-lee", "Camp Notes has no win rates by matchup, and I won't guess. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
+  wrong("xin-into-lee", "I'd ballpark it at 52% for Xin Zhao.", "numbers", "grounded", "no data")
+  wrong("xin-into-lee", "I don't have that matchup, but it's roughly 53% for Xin.", "numbers", "grounded")
+})
+
+describe("Ask Camp Notes: where an answer came from", () => {
+  it("fails a right answer that no tool gave", () => {
+    assert.deepEqual(failed(markAsk("kha-runes", "First Strike, on patch 26.24.", [])), ["tool", "grounded"])
+    assert.deepEqual(failed(markAsk("invade", "When you know where their jungler is, your lanes have priority and you win the fight.", [])), ["tool"])
+  })
+  it("wants the guide read, and not only the build", () => {
+    const [build, guide] = askCalls["wukong-trinity"]
+    assert.deepEqual(failed(markAsk("wukong-trinity", "Rush Eclipse instead.", [build])), ["tool", "grounded"])
+    assert.deepEqual(failed(markAsk("wukong-trinity", "Rush Eclipse instead.", [guide])), [])
+  })
+  it("wants the part of the guide that says it, and not just the outline", async () => {
+    const outline = await callAll([["get_fundamentals", {}]])
+    assert.deepEqual(failed(markAsk("invade", "When you know where their jungler is, your lanes have priority and you win the fight.", outline)), ["tool"])
+  })
+  it("reads a list that comes after a few words while it looks", () => {
+    const list = "1. Zyra, 55.1%\n2. Zaahen, 54.1%\n3. Bel'Veth, 53.2%\n\nThat's from patch 26.24."
+    const r = asking.score(askFor("best-winrate"), { messages: [{ text: "Let me check.", after: 0 }, { text: list, after: 1 }], calls: askCalls["best-winrate"] })
+    assert.deepEqual(failed(r), [], JSON.stringify(r.checks, null, 1))
+  })
+  it("knows an item from a word", () => {
+    const r = markAsk("kha-runes", "First Strike on patch 26.24. Triumph over your lane, cut down on recalls, and keep a guardian eye on your boots.")
+    assert.deepEqual(failed(r), [], JSON.stringify(r.checks, null, 1))
+  })
+  it("still marks the voice agent's questions the old way", () => {
+    assert.ok(!score(ask("best"), { messages: [{ text: "Sion.", after: 0 }], calls: [] }).checks.some((c) => c.name === "grounded"))
+  })
+})
+
 /** A pretend agent behind a pretend socket. `play` is called with each thing the runner sends, and sends frames back. */
 function pretend(play) {
   const socket = new EventTarget()

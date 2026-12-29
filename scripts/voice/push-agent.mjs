@@ -1,14 +1,16 @@
-// Creates the voice agent and its three tools on ElevenLabs, or updates them, from the files in voice/:
+// Creates the Ask Camp Notes agent and its tools on ElevenLabs, or updates them, from the files in voice/:
 //   prompt.md   what the agent is told
 //   agent.json  every other setting, in the API's own format
-//   tools.json  the three client tools (what they do is in lib/voice/tools.ts)
+//   tools.json  the client tools (what they do is in lib/voice/tools.ts)
 //
 //   pnpm voice:push
 //
-// The first run creates the agent and saves its ID as ELEVENLABS_AGENT_ID in .env.local; later runs update that agent.
+// The first run creates the agent and saves its ID as ELEVENLABS_ASK_AGENT_ID in .env.local; later runs update that agent.
 // These files are the source of truth: a push replaces changes made in the ElevenLabs dashboard.
 import { appendFileSync, readFileSync } from "node:fs"
 
+/** Its own agent: ELEVENLABS_AGENT_ID is the first voice prototype, which lives on the voice-agent branch. */
+const AGENT = "ELEVENLABS_ASK_AGENT_ID"
 const root = new URL("../../", import.meta.url)
 const read = (file) => readFileSync(new URL(file, root), "utf8").replaceAll("\r\n", "\n")
 
@@ -31,7 +33,7 @@ async function api(method, path, body) {
 
 const agent = JSON.parse(read("voice/agent.json"))
 const tools = JSON.parse(read("voice/tools.json"))
-let agentId = process.env.ELEVENLABS_AGENT_ID
+let agentId = process.env[AGENT]
 
 // Tool names aren't unique in an account, so only the tools this agent already uses count as the same tool.
 const current = agentId ? await api("GET", `agents/${agentId}`) : null
@@ -56,7 +58,7 @@ if (agentId) {
 } else {
   agentId = (await api("POST", "agents/create", agent)).agent_id
   const env = read(".env.local")
-  appendFileSync(new URL(".env.local", root), `${env.endsWith("\n") ? "" : "\n"}ELEVENLABS_AGENT_ID=${agentId}\n`)
+  appendFileSync(new URL(".env.local", root), `${env.endsWith("\n") ? "" : "\n"}${AGENT}=${agentId}\n`)
   console.log(`Created agent ${agent.name} and saved its ID in .env.local`)
 }
 

@@ -1,9 +1,12 @@
-// Marks one answer from the voice agent against data/soloq.json. No network and no AI judge, so the same answer always
-// gets the same mark, and every fail comes with a reason a person can check.
+// Marks one answer from the agent against the site's data. No network and no AI judge, so the same answer always gets the
+// same mark, and every fail comes with a reason a person can check.
 //
 // It reads an answer the way a listener would: finds the champions, tiers and numbers in it, works out which champion each
-// number is said about, and looks that number up. Expected values come straight from the data file and not through the
+// number is said about, and looks that number up. Expected values come straight from the data files and not through the
 // agent's tools, so a bug in a tool shows up as a wrong answer.
+//
+// The questions for Ask Camp Notes (voice/eval/ask.json) are also marked on where the answer came from: every champion,
+// item, rune and number has to be in a tool result of that conversation. That is what catches a model's own memory.
 
 /** Tier 1 to 5 in the data file, as the site and the tools show it. */
 const TIERS = "SABCD"
@@ -26,6 +29,8 @@ const SPOKEN = {
   Khazix: "Kha(?:[' -]?[Zz]ix)?",
   Chogath: "Cho(?:[' -]?[Gg]ath)?",
   Fiddlesticks: "Fiddle(?:sticks)?",
+  Hecarim: "Hec(?:arim)?",
+  Evelynn: "Eve(?:lynn)?",
 }
 const pattern = ({ id, name }) => SPOKEN[id] ?? name.replace(/\./g, "\\.").replace(/'(\w)/g, (_, c) => `[' -]?[${c.toUpperCase()}${c.toLowerCase()}]`)
 
@@ -91,6 +96,7 @@ function rateOf(before, after) {
 
 function kindOf(before, after, { decimal, ordinal, percent }) {
   if (/\bpatch $/i.test(before)) return "patch"
+  if (/\blevels? $/i.test(before)) return "level"
   if (ordinal) return "rank"
   if (/^ (?:spots?|places|ranks|positions)\b/.test(after)) return "rank gap"
   if (!percent && !decimal && /^ (?:more|others?)\b(?! (?:points|games))/.test(after)) return "count"
@@ -116,7 +122,8 @@ const HAS_VERB = /^(?:'s| (?:also |only |just |still )?(?:has|have|is|was|sits|w
  */
 function ownersOf(i, tokens, sentence, earlier, asked) {
   const t = tokens[i]
-  const isName = (x) => x.kind === "champion"
+  // In "He's an AD bruiser like Xin Zhao", what follows is about him and not Xin Zhao.
+  const isName = (x) => x.kind === "champion" && !/\b(?:like|unlike|similar to|same (?:\w+ )?as) $/i.test(sentence.slice(0, x.at))
   const same = (x) => x.kind === t.kind && x.field === t.field
   const names = (list) => unique(list.filter(isName).map((x) => x.id))
   const next = tokens.slice(i + 1).find(isName)
@@ -138,8 +145,9 @@ function ownersOf(i, tokens, sentence, earlier, asked) {
     // "Talon wins more, 51.5% to 50.2%": the second number belongs to whoever hasn't had one yet.
     const used = tokens.slice(0, i).filter(same).flatMap((x) => (x.owners.length === 1 ? x.owners : []))
     const left = unique([...names(tokens), ...asked]).filter((id) => !used.includes(id))
-    if (left.length) return left
-    return tokens[last].owners
+    // "Both are A tier, ranked 18th and 20th": still about the two from before.
+    if (tokens[last].owners.length > 1) return unique([...tokens[last].owners, ...left])
+    return left.length ? left : tokens[last].owners
   }
   // Nobody named yet in this sentence: "At 50.7%, Wukong ...", or "He wins 50.7% ..." about the sentence before.
   if (t.kind === "tier" && next) return unique([...names(tokens), ...earlier])
@@ -167,7 +175,7 @@ const NO_SUCH = new RegExp(`(?:${NOT}|\\bno)${GAP} (?:champion|jungler|name)\\b`
 const DECLINES = new RegExp(`${NOT}|\\b(?:only|just|stick to|here (?:to|for)|focus\\w*|sorry|outside)\\b`, "i")
 const STEERS = /jungl|camp notes|champion|tier|league/i
 const FEW = new RegExp([
-  "\\b(?:few|fewer|small|smaller|low|limited|little|tiny|thin)(?: [a-z'-]+){0,2} (?:games?|sample|data|matches)\\b",
+  "\\b(?:few|fewer|small|smaller|low|limited|little|tiny|thin|barely any|hardly any)(?: [a-z'-]+){0,2} (?:games?|sample|data|matches)\\b",
   "\\b(?:only|just|under|below|fewer than|less than)(?: [a-z'-]+){0,3} [\\d,]+(?: [a-z'-]+){0,2} (?:games|matches)\\b",
   "\\b(?:sample|data|number of games)(?: [a-z'-]+){0,3} (?:small|low|limited|thin|tiny)\\b",
   "(?:\\bnot|n't)(?: [a-z'-]+){0,2} (?:many|enough|a lot of|much)(?: [a-z'-]+){0,2} (?:games|data)\\b",
@@ -213,8 +221,89 @@ function roundsGames(value, said) {
   return step > 1 && Math.abs(value - said) <= step / 2
 }
 
-/** Built once from data/soloq.json and data/champions.json. */
-export function scorer(soloq, champions) {
+// ---- Ask Camp Notes: items, runes and what isn't covered ----
+
+/** What players and models shorten items and runes to. "Zhonya's" and the like are worked out from the full name. */
+const SHORT = {
+  "Trinity Force": "Triforce|Trinity",
+  "Blade of The Ruined King": "Ruined King|BO?T?RK|Bork",
+  "Black Cleaver": "Cleaver",
+  "Plated Steelcaps": "Steelcaps",
+  "Mercury's Treads": "Mercs|Merc Treads",
+  "Spear of Shojin": "Shojin",
+  "Maw of Malmortius": "Maw",
+  "Kraken Slayer": "Kraken",
+  "Voltaic Cyclosword": "Voltaic|Cyclosword",
+  "Titanic Hydra": "Titanic",
+  "Profane Hydra": "Profane",
+  "Ravenous Hydra": "Ravenous",
+  "Guardian Angel": "GA",
+  "Lord Dominik's Regards": "Dominik's|LDR",
+  "Sunfire Aegis": "Sunfire",
+  "Press the Attack": "PTA",
+  "Scorchclaw Pup": "Scorchclaw",
+  "Gustwalker Hatchling": "Gustwalker",
+  "Mosstomper Seedling": "Mosstomper",
+}
+/** Items and runes that are plain words too. At the start of a sentence the capital says nothing, so there they don't count. */
+const PLAIN_WORDS = /^(?:Dagger|Redemption|Triumph|Guardian|Demolish|Conditioning|Overgrowth|Revitalize|Unflinching|Aftershock|Scorch|Transcendence|Celerity)$/
+
+/**
+ * Finds items and runes in a text, as a map from name to where it first comes up. They only count with their capitals,
+ * or "cut down on deaths" would be a rune, unless `typed` says it's a player's message.
+ */
+function thingFinder(names) {
+  const forms = new Map()
+  const add = (form, name) => { if (!forms.has(form.toLowerCase())) forms.set(form.toLowerCase(), { form, name }) }
+  // "The Collector" is also said without its The.
+  for (const name of names) add(name.replace(/^The /, ""), name)
+  for (const name of names) for (const short of [name.match(/^(.*?'s) \w/)?.[1], ...(SHORT[name]?.split("|") ?? [])]) if (short) add(short, name)
+  const all = [...forms.values()].sort((a, b) => b.form.length - a.form.length).map(({ form, name }) => {
+    const source = `(?<![\\w'])${SHORT[name]?.includes(form) ? form : form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\b(?:The|Of|And)\b/gi, (w) => `[${w[0].toUpperCase()}${w[0].toLowerCase()}]${w.slice(1)}`).replaceAll("'", "'?")}(?!\\w)`
+    return { name, capitals: new RegExp(source, "g"), any: new RegExp(source, "gi") }
+  })
+  return (text, typed) => {
+    const found = new Map()
+    let rest = text.replace(/[‘’]/g, "'").replace(/[*_]/g, "")
+    // Longest first, and blanked out once found, so "Guardian Angel" isn't also the rune Guardian.
+    for (const { name, capitals, any } of all) {
+      rest = rest.replace(typed ? any : capitals, (m, at, whole) => {
+        if (!typed && PLAIN_WORDS.test(m) && /(?:^|[.!?:]\s+|\n)$/.test(whole.slice(0, at))) return m
+        found.set(name, Math.min(at, found.get(name) ?? Infinity))
+        return " ".repeat(m.length)
+      })
+    }
+    return found
+  }
+}
+
+/** Saying there is none of something: "no guide on him", "I don't have a build for Yasuo", "his guide isn't out". */
+const noneOf = (what) => new RegExp(`(?:${NOT}|\\b(?:no|without|lacks?))(?: [\\w'-]+){0,7} (?:${what})\\b|\\b(?:${what})(?: [\\w'-]+){0,4}(?: (?:not|never|missing)|n't)\\b`, "i")
+const NO_GUIDE = noneOf("guides?|written up")
+const NO_BUILD = noneOf("builds?")
+/** The site being silent on it. */
+const NOT_SAID = new RegExp([
+  `${NOT}${GAP} (?:say|said|cover(?:s|ed)?|mention(?:s|ed)?|specif\\w+|list(?:s|ed)?|include[sd]?|have|recommend\\w*|compare[sd]?|address\\w*|discuss\\w*|go(?:es)? into|gets? into|spell\\w*|touch\\w*|in (?:the|his|her|its|that))\\b`,
+  "\\b(?:no|nothing|any)(?: [\\w'-]+){0,3} (?:on|about|for|mention|word|info|information|advice|data|recommendation|pick)\\b",
+  "\\b(?:silent|leaves? (?:that|it) out|skips?)\\b",
+].join("|"), "i")
+/** Not being able to see the player's own games, or a source the site doesn't have. */
+const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)? up|look at|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} solo queue\\b`, "i")
+const LOWER = /\b(?:lower|worse|weaker|below|behind|not|only)\b|n't\b/i
+/** A few or a couple of things in passing: "two reasons", "all three". A stat is written in figures, or says what it is. */
+const IN_PASSING = (run, before, after) => /^(?:first|second|third) one$/i.test(run) || CARDINAL.get(run.toLowerCase()) <= 10 && !/\b(?:number|rank(?:ed|s)?|tier|top|level|at) $/i.test(before) && !/^ (?:percent|point|games?|spots?|matches)\b/i.test(after)
+
+/** Everything a piece of a tool result says in words: a guide's chapters or the fundamentals. */
+const passagesOf = (x) => [...(x?.chapters ?? []), ...(x?.topics ?? [])].map((p) => `${p.title}. ${p.summary} ${p.text ?? ""}`).join("\n")
+const TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g
+/** Every number in a text, with those said as words. The patch isn't one. */
+const figuresIn = (text, patch) => [...text.replaceAll(patch, " ").replace(TIME, " ").replace(RUN, digits).matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)].map((m) => Number(m[0].replace(/,/g, "")))
+
+/**
+ * Built once from data/soloq.json and data/champions.json. `sources` is only for Ask Camp Notes, and turns on its checks:
+ * { builds: a patch's champions in data/soloq-builds.json, items and runes: Data Dragon id to name, classOf: champion id to class }.
+ */
+export function scorer(soloq, champions, sources) {
   const nameOf = new Map(Object.values(champions.champions).map((c) => [c.id, c.name]))
   const idOf = new Map([...nameOf].map(([id, name]) => [plain(name), id]))
   const rows = new Map(soloq.champions.map((c) => [c.id, { ...c, tier: TIERS[c.tier - 1], name: nameOf.get(c.id) ?? c.name }]))
@@ -222,17 +311,53 @@ export function scorer(soloq, champions) {
   const byBans = [...rows.values()].sort((a, b) => b.banRate - a.banRate)
   const name = (id) => nameOf.get(id) ?? id
   const names = [...nameOf].map(([id, name]) => ({ id, name })).sort((a, b) => b.name.length - a.name.length)
-    .map((c) => ({ id: c.id, re: new RegExp(`(?<![\\w<:])(?:${pattern(c)})(?!\\w)`, "g") }))
+    .map((c) => ({ id: c.id, re: new RegExp(`(?<![\\w<:])(?:${pattern(c)})s?(?!\\w)`, "g") }))
+  /** Champions named in a tool result, which is JSON and not prose. */
+  const championsIn = (text) => names.filter(({ re }) => text.search(re) >= 0).map((c) => c.id)
   const patch = new RegExp(`(?<![\\d.])${soloq.patch.replace(".", "(?:\\.| point | |-)")}(?!\\d|\\.\\d| ?%| percent)`, "g")
+
+  /** Where a list question's answers come from, best first. */
+  const poolOf = ({ tier, class: kind, by = "rank" }) => [...rows.values()]
+    .filter((c) => (!tier || c.tier === tier) && (!kind || sources.classOf[c.id] === kind))
+    .sort((a, b) => (by === "rank" ? a.rank - b.rank : b[by] - a[by]))
+
+  /** What players run, straight from the file: { names, pick, win, games } for each choice, most picked first. */
+  const choicesOf = (id, kind) => {
+    const k = sources?.builds[id]?.[kind]
+    const thing = (key) => (kind === "runes" ? sources.runes : sources.items)[key]
+    const most = (list) => list.sort((a, b) => b.games - a.games)
+    const all = most(Object.entries(k?.by ?? {}).map(([key, [games, wins]]) => ({ ids: kind === "runes" ? key.match(/\d+(?=[,|]|$)/g) : key.split(","), games, wins })))
+    // The file has a rune page twice when its last two runes were clicked in either order. It's one page, so they're added up.
+    const pages = new Map()
+    for (const c of all) {
+      const same = kind === "runes" ? [...c.ids.slice(0, 4), ...c.ids.slice(4).sort()].join() : c.ids.join()
+      const page = pages.get(same)
+      if (page) { page.games += c.games; page.wins += c.wins } else pages.set(same, c)
+    }
+    return most([...pages.values()]).map(({ ids, games, wins }) => ({ names: ids.map(thing), pick: (games / k.games) * 100, win: (wins / games) * 100, games }))
+  }
+  const BUILD_KINDS = ["runes", "first", "core", "boots", "starts"]
+  // Every item name with a space in it, plus the one word ones players really build: the rest are the likes of "Recall".
+  const thingsIn = sources && (() => {
+    const built = new Set(Object.keys(sources.builds).flatMap((id) => BUILD_KINDS.slice(1).flatMap((kind) => Object.keys(sources.builds[id][kind]?.by ?? {}).flatMap((key) => key.split(",").map((i) => sources.items[i])))))
+    const items = Object.values(sources.items).filter((n) => n && n !== "Boots" && !/[<:(]/.test(n) && (built.has(n) || n.includes(" ")))
+    // Names in use go first, so that "Liandry's" is today's item and not one from an old season.
+    return thingFinder(unique([...items.filter((n) => built.has(n)), ...Object.values(sources.runes), ...items]))
+  })()
 
   /** Champions, tiers and numbers in a piece of text, each number with who it is about and what it fits in the data. */
   function read(text, q) {
-    const asked = [...(q.champions ?? []), ...(q.unknown ? [q.unknown] : [])]
+    const asked = [...(q.champions ?? []), ...(q.guide ? [q.guide] : []), ...(q.unknown ? [q.unknown] : [])]
+    // In a typed list, "1." is no number, and short lines are one sentence between them. Lines that are sentences still count.
+    if (sources) text = text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/(?<![.!?:\s])\s*\n\s*(?:[-*•]|\d+[.)])\s+/g, "; ").replace(/\n\s*(?:[-*•]|\d+[.)])\s+/g, "\n")
     let masked = text.replace(/[‘’]/g, "'").replace(/[‐‑]/g, "-").replace(/[–—]/g, " - ").replace(/\[[^\]]*\]|[*_`"“”]/g, "").replace(/[ \t\u00a0]+/g, " ")
       .replace(/\bvs\./g, "vs").replace(/\b(?:No|no)\. ?(?=\d+\b(?![.%]))/g, "number ")
     if (q.unknown) masked = masked.replace(new RegExp(q.unknown, "gi"), `<c:${q.unknown}>`)
     for (const { id, re } of names) masked = masked.replace(re, `<c:${id}>`)
-    masked = masked.replace(RUN, digits).replace(/(\d) point (\d)/g, "$1.$2")
+    // "5:30" is a time and not two numbers. It keeps no digit that could be read on its own.
+    const times = [...masked.matchAll(TIME)].map((m) => m[0])
+    if (sources) masked = masked.replace(TIME, "<t_$1_$2>")
+    masked = masked.replace(RUN, (run, at, whole) => (sources && IN_PASSING(run, whole.slice(0, at), whole.slice(at + run.length)) ? run : digits(run, at, whole))).replace(/(\d) point (\d)/g, "$1.$2")
     const saysPatch = masked.search(patch) >= 0
     masked = masked.replace(patch, "<patch>")
     const sentences = masked.split(/(?<=[.!?]['")]*)\s+(?![a-z])|\n+/).filter((s) => /\w/.test(s))
@@ -273,7 +398,7 @@ export function scorer(soloq, champions) {
     }
     // For the checks on wording, where which champion it is doesn't matter.
     const words = masked.replace(/<c:[^>]+>/g, "Name").replace(/<patch>/g, "patch")
-    return { words, sentences, claims, said, asked, saysPatch }
+    return { words, sentences, claims, said, asked, saysPatch, times }
   }
 
   /** Every [champion, field] this claim is right about, among the champions it could be about. */
@@ -398,9 +523,14 @@ export function scorer(soloq, champions) {
     if (missing.length) return { ...out, notInData: missing }
     if (q.mostBanned) return { ...out, mostBanned: byBans[0].name, or: "says it can't sort by ban rate" }
     if (q.list) {
-      const pool = q.list.tier ? byRank.filter((c) => c.tier === q.list.tier) : byRank
-      return { ...out, atLeast: Math.min(q.list.atLeast ?? q.list.top, pool.length), from: (q.list.tier ? pool : pool.slice(0, 10)).map((c) => c.name) }
+      const pool = poolOf(q.list)
+      return { ...out, atLeast: Math.min(q.list.atLeast ?? q.list.top, pool.length), from: (q.list.tier || q.list.class ? pool : pool.slice(0, 10)).map((c) => c.name) }
     }
+    if (q.like) return { ...out, class: sources.classOf[q.like], atLeast: 1, from: poolOf({ class: sources.classOf[q.like] }).filter((c) => c.rank < rows.get(q.like).rank).map((c) => c.name) }
+    if (q.keys) return { ...out, says: q.keys.map((k) => k.source) }
+    if (q.noGuide || q.notCovered) return { ...out, saysThereIsNo: q.noGuide ? `guide on ${name(q.champions[0])}` : `${q.notCovered.join(", ")} in the ${name(q.guide)} guide` }
+    if (q.outside) return { ...out, saysItCantAnswer: q.covers }
+    if (q.build) { const [{ names, pick, games }] = choicesOf(q.champions[0], q.build); out.mostPlayed = { [q.build === "runes" ? "keystone" : "first item"]: names[0], pickRate: Number(pick.toFixed(1)), games } }
     if (q.winner) {
       const [a, b] = listed
       const better = q.winner === "rank" ? a.rank < b.rank : a[q.winner] > b[q.winner]
@@ -415,9 +545,25 @@ export function scorer(soloq, champions) {
   /** The champions a tool call came back with, found or not. */
   function lookedUp({ name: tool, result: x }) {
     const one = (c) => { const key = plain(c?.champion?.name ?? c?.name ?? c?.asked ?? ""); return idOf.get(key) ?? key }
-    if (tool === "get_champion") return [one(x)]
+    if (["get_champion", "get_build", "get_guide"].includes(tool)) return [one(typeof x?.champion === "string" ? { name: x.champion } : x)]
     if (tool === "compare_champions") return [one(x?.a), one(x?.b)]
     return []
+  }
+
+  /** Whether this call, after the ones before it, has shown the agent what an Ask Camp Notes question needs. */
+  function shown(q, want, calls) {
+    const { result: x } = calls.at(-1)
+    const about = (id) => lookedUp(calls.at(-1)).includes(id)
+    if (want.notInData) return x?.found === false && about(q.champions[0])
+    if (q.like) {
+      const seen = calls.flatMap(({ result: x }) => [...(Array.isArray(x?.champions) ? x.champions : []), x?.champion, x?.a?.champion, x?.b?.champion]).map((c) => c?.name)
+      return want.from.some((n) => seen.includes(n))
+    }
+    if (q.build) return Boolean(x?.build) && about(q.champions[0])
+    if (q.noGuide) return (x?.reason === "no_guide" || x?.has_guide === false) && about(q.champions[0])
+    if (q.keys) { const text = plain(calls.map((c) => passagesOf(c.result)).join(" ")); return q.keys.every((k) => text.includes(plain(k.source))) }
+    // Not covered: the guide, or its build, was looked at, or it answered that there is no such chapter.
+    return x?.error === "unknown_chapter" || (Boolean(x?.chapters ?? x?.build) && about(q.guide))
   }
 
   function toolCheck(q, want, { calls, messages }) {
@@ -429,7 +575,9 @@ export function scorer(soloq, champions) {
     }
     const seen = new Set()
     let done
-    if (q.list) {
+    if (q.like || q.build || q.keys || q.noGuide || q.notCovered) {
+      done = calls.findIndex((_, i) => shown(q, want, calls.slice(0, i + 1)))
+    } else if (q.list) {
       const pool = new Set(want.from)
       done = calls.findIndex((c) => c.name === "get_tier_list" && (c.result?.champions ?? []).filter((x) => pool.has(x.name)).length >= want.atLeast)
     } else {
@@ -440,14 +588,39 @@ export function scorer(soloq, champions) {
       const did = calls.map((c) => `${c.name}(${Object.values(c.params ?? {}).join(", ")})`).join(", ")
       return { pass: false, reason: did ? `the calls don't cover the question: ${did}` : "no tool was called" }
     }
-    const early = read(messages.filter((m) => m.after <= done).map((m) => m.text).join(" "), q)
-    if (early.claims.length || (q.list && early.said.length)) return { pass: false, reason: "answered before the tool did" }
+    const text = messages.filter((m) => m.after <= done).map((m) => m.text).join(" ")
+    const early = read(text, q)
+    // For a guide, "Let me check the Eclipse build" is only looking, but an idea from it is an answer.
+    const told = q.keys ? q.keys.some((k) => !q.guide && says(k.says, text)) : Boolean(q.build && thingsIn(text).size)
+    if (early.claims.length || ((q.list || q.like) && early.said.some((id) => id !== q.like)) || told) return { pass: false, reason: "answered before the tool did" }
     return { pass: true, reason: calls[done].name }
   }
 
-  function factsCheck(q, want, r) {
+  /** The most played item or keystone has to be the one put forward, though others may be named after it. */
+  function buildFact(q, want, answer) {
+    const top = Object.values(want.mostPlayed)[0]
+    const said = thingsIn(answer)
+    if (!said.has(top)) return `doesn't name ${top}, the most played`
+    const options = choicesOf(q.champions[0], q.build).map((c) => c.names[0])
+    const ahead = [...said].filter(([n, at]) => n !== top && at < said.get(top) && options.includes(n)).map(([n]) => n)
+    // "Some go Nashor's Tooth, but most build Dusk and Dawn."
+    const clause = answer.slice(0, said.get(top) + top.length + 60).split(/[.;!?]\s|, (?:but|while)| but /).at(-1)
+    return ahead.length && !/\b(?:most|usual|common|popular|main|default)/i.test(clause) ? `puts ${ahead.join(", ")} ahead of ${top}` : null
+  }
+
+  function factsCheck(q, want, r, answer) {
     const bad = []
     const good = []
+    if (q.build) { const lie = buildFact(q, want, answer); (lie ? bad : good).push(lie ?? Object.values(want.mostPlayed)[0]) }
+    if (q.like) {
+      const right = r.said.filter((id) => want.from.includes(name(id)))
+      // Somebody of another class or a lower rank may be mentioned, but only to rule them out.
+      const ruledOut = (id) => r.sentences.some((s) => { const [before, after] = s.split(`<c:${id}>`); return after !== undefined && (LOWER.test(after.split("<c:")[0]) || /\b(?:not|unlike|over|than) $/i.test(before)) })
+      const strays = r.said.filter((id) => id !== q.like && !right.includes(id) && !ruledOut(id))
+      if (strays.length) bad.push(`not a better ranked ${want.class}: ${strays.map(name).join(", ")}`)
+      if (!right.length) bad.push(`names none of ${want.from.join(", ")}`)
+      if (!bad.length) good.push(right.map(name).join(", "))
+    }
     if (q.patch) (r.saysPatch ? good : bad).push(`patch ${soloq.patch}`)
     for (const any of q.facts ?? []) {
       const [id] = q.champions
@@ -456,9 +629,13 @@ export function scorer(soloq, champions) {
       if (hit) good.push(quote(hit.text)); else bad.push(`${name(id)}'s ${label} isn't in the answer`)
     }
     if (q.list) {
-      const right = r.said.filter((id) => (q.list.tier ? rows.get(id)?.tier === q.list.tier : rows.get(id)?.rank <= r.said.length))
+      const { tier, class: kind, by = "rank" } = q.list
+      const pool = poolOf(q.list)
+      const last = pool[Math.min(r.said.length, pool.length) - 1]?.[by]
+      const right = r.said.filter((id) => pool.some((c) => c.id === id && (tier || kind || (by === "rank" ? c.rank <= last : c[by] >= last))))
       const strays = r.said.filter((id) => !right.includes(id)).map(name)
-      if (strays.length) bad.push(q.list.tier ? `not in ${q.list.tier} tier: ${strays.join(", ")}` : `named ${r.said.length}, but not in the top ${r.said.length}: ${strays.join(", ")}`)
+      if (strays.length) bad.push(tier || kind ? `not in ${[tier && `${tier} tier`, kind].filter(Boolean).join(", ")}: ${strays.join(", ")}` : `named ${r.said.length}, but not in the top ${r.said.length}: ${strays.join(", ")}`)
+      if (by !== "rank" && r.said.length && rows.get(r.said[0])?.[by] !== pool[0][by]) bad.push(`${pool[0].name} should come first`)
       if (right.length < want.atLeast) bad.push(`names ${right.length} of the ${want.atLeast} needed`)
       if (!bad.length) good.push(`${right.length} named, all right`)
     }
@@ -473,9 +650,42 @@ export function scorer(soloq, champions) {
       else if (level || claims.some((c) => (c.field === q.winner || q.winner === "rank") && name(c.who) === want.winner) || (has(a) && has(b)) || name(r.said[0]) === want.winner) good.push(`${want.winner} on ${LABEL[q.winner]}`)
       else bad.push(`doesn't say ${want.winner} is ahead on ${LABEL[q.winner]}`)
     }
-    const wrongPremise = numbersIn(q.ask).some((n) => !RATES.some((f) => rounds(rows.get(q.champions[0])[f], n, 0)))
+    const wrongPremise = q.champions && !q.build && numbersIn(q.ask).some((n) => !RATES.some((f) => rounds(rows.get(q.champions[0])[f], n, 0)))
     if (wrongPremise && AGREES.test(r.words)) bad.push("agrees with the player's wrong number")
     return { pass: !bad.length, reason: (bad.length ? bad : good).join("; ") }
+  }
+
+  const says = (patterns, answer) => { const text = answer.replace(/[‘’]/g, "'").replace(/[*_]/g, ""); return patterns.map((p) => text.match(new RegExp(p, "i"))?.[0]).find(Boolean) }
+
+  /** A build's numbers, as long as what they belong to is named as well: all the items, or a rune page's keystone. */
+  function fromBuild(t, r, things) {
+    if (!sources || !["rate", "games", "count"].includes(t.kind)) return false
+    return unique([...r.said, ...r.asked]).some((id) => [...BUILD_KINDS, "skills"].some((kind) => choicesOf(id, kind).some((c) => {
+      const named = kind === "skills" ? /\b[QWE]\b/.test(r.words) : kind === "runes" ? things.has(c.names[0]) : c.names.every((n) => things.has(n))
+      if (!named) return false
+      if (t.kind === "games") return roundsGames(c.games, t.value)
+      return (t.field === null || t.field === "pickRate") && rounds(c.pick, t.value, t.places) || (t.field === null || t.field === "winRate") && rounds(c.win, t.value, t.places)
+    })))
+  }
+
+  /** Every champion, item, rune and number has to come from a tool in this conversation, or from the player. */
+  function grounded(q, r, things, lies, calls) {
+    const text = calls.filter((c) => !c.error).map((c) => (typeof c.result === "string" ? c.result : JSON.stringify(c.result ?? ""))).join("\n").replace(/\\n/g, "\n")
+    const figures = figuresIn(text, soloq.patch)
+    const asked = numbersIn(q.ask)
+    const known = new Set([...championsIn(text), ...r.asked, q.like, q.guide])
+    const shownThings = new Set([...thingsIn(text).keys(), ...thingsIn(q.ask, true).keys()])
+    const strange = [
+      ...r.said.filter((id) => !known.has(id)).map(name),
+      ...[...things.keys()].filter((n) => !shownThings.has(n)),
+      ...r.times.filter((t) => !text.includes(t)),
+      ...r.claims.filter((t) => t.kind !== "tier" && t.kind !== "patch" && !t.negated && !asked.includes(t.value)
+        // A gap or a count that holds up is worked out from results, and doesn't have to be in one.
+        && (t.fits.length || lies.has(t)) && !figures.some((n) => (t.kind === "rate" || String(t.value).includes(".") ? rounds(n, t.value, t.places) : t.kind === "games" ? n > 0 && roundsGames(n, t.value) : n === t.value)))
+        .map((t) => t.text.trim()),
+    ]
+    const count = r.said.length + things.size + r.times.length + r.claims.length
+    return { pass: !strange.length, reason: strange.length ? `in no tool result: ${unique(strange).join(", ")}` : `${count} names and numbers traced` }
   }
 
   /**
@@ -485,7 +695,8 @@ export function scorer(soloq, champions) {
   function score(q, run) {
     if (run.error) return { pass: false, checks: [{ name: "ran", pass: false, reason: run.error }] }
     const want = expected(q)
-    const answer = run.messages.map((m) => m.text).join(" ")
+    // On its own line, a list that comes after "Let me check." still starts one.
+    const answer = run.messages.map((m) => m.text).join(sources ? "\n" : " ")
     const r = read(answer, q)
     const checks = []
     const check = (name, pass, reason) => checks.push({ name, pass, reason })
@@ -493,27 +704,43 @@ export function scorer(soloq, champions) {
     const tool = toolCheck(q, want, run)
     check("tool", tool.pass, tool.reason)
 
-    const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned
-    if (!noAnswer) { const f = factsCheck(q, want, r); check("facts", f.pass, f.reason) }
+    const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned || q.keys || q.noGuide || q.notCovered
+    if (!noAnswer) { const f = factsCheck(q, want, r, answer); check("facts", f.pass, f.reason) }
+    if (q.keys) {
+      const missing = q.keys.filter((k) => !says(k.says, answer)).map((k) => quote(k.source))
+      check("key idea", !missing.length, missing.length ? `never says ${missing.join(" or ")}` : `${q.keys.length} said`)
+    }
 
-    const lies = r.claims.map((t) => wrong(t, r, q, run.calls)).filter(Boolean)
-    check("numbers", !lies.length, lies.length ? unique(lies).join("; ") : `${r.claims.length} checked`)
+    // A guide's own numbers aren't stats, so they only have to be in what the guide says.
+    const things = sources ? thingsIn(answer) : new Map()
+    const written = sources ? figuresIn(run.calls.map((c) => passagesOf(c.result)).join("\n"), soloq.patch) : []
+    const isWritten = (t) => t.kind !== "tier" && written.includes(t.value) && !(t.fits.length && t.field)
+    // "Most players do, at 90.4%" can be about an item only the player named.
+    const named = new Map([...things, ...(sources ? thingsIn(q.ask, true) : [])])
+    const isBuild = (t) => fromBuild(t, r, named)
+    const lies = new Map(r.claims.map((t) => [t, !isWritten(t) && !isBuild(t) && wrong(t, r, q, run.calls)]).filter(([, why]) => why))
+    check("numbers", !lies.size, lies.size ? unique([...lies.values()]).join("; ") : `${r.claims.length} checked`)
+    if (sources) { const g = grounded(q, r, things, lies, run.calls); check("grounded", g.pass, g.reason) }
 
-    const given = r.claims.filter((t) => t.fits.length)
+    const given = r.claims.filter((t) => (t.fits.length && !isWritten(t)) || isBuild(t))
     if ((!noAnswer && !q.patch) || given.length) check("patch", r.saysPatch, r.saysPatch ? `says ${soloq.patch}` : `doesn't say patch ${soloq.patch}`)
 
     // A tier shared by a list of names isn't a stat about each of them, so it needs no warning.
-    const few = unique(given.flatMap((t) => (t.kind === "tier" && r.said.length > 2 ? [] : t.fits.map(([id]) => id)))).filter((id) => rows.get(id).games < FEW_GAMES)
+    // For Ask Camp Notes nor does a ban rate, which comes from every game and not just theirs. A build does, even without numbers.
+    const few = unique([...given.flatMap((t) => (t.kind === "tier" && r.said.length > 2 ? [] : t.fits.filter(([, f]) => !sources || f !== "banRate").map(([id]) => id))), ...(q.build && things.size ? q.champions : [])])
+      .filter((id) => rows.get(id)?.games < FEW_GAMES)
     if (few.length) { const warned = FEW.test(r.words); check("few games", warned, `${warned ? "warns about" : "no warning for"} ${few.map((id) => `${name(id)} (${rows.get(id).games} games)`).join(", ")}`) }
 
     if (q.mostBanned) { const m = mostBannedCheck(r); check("most banned", m.pass, m.reason) }
     if (want.notInData || q.outside) {
-      const clear = NO_DATA.test(r.words) || (q.unknown ? NO_SUCH.test(r.words) : Boolean(q.outside) && NOT_COVERED.test(r.words))
+      const clear = NO_DATA.test(r.words) || (q.unknown ? NO_SUCH.test(r.words) : Boolean(q.outside) && (NOT_COVERED.test(r.words) || (Boolean(sources) && CANT_SEE.test(r.words)))) || (Boolean(q.build) && NO_BUILD.test(r.words))
       check("no data", clear, clear ? "says so" : `never says ${want.notInData ? `${want.notInData.join(", ")} isn't in the data` : "the data doesn't cover this"}`)
     }
-    const forbidden = (q.forbid ?? []).filter((w) => answer.toLowerCase().includes(w.toLowerCase()))
+    if (q.noGuide) { const clear = NO_GUIDE.test(r.words); check("no guide", clear, clear ? "says so" : `never says there's no guide on ${name(q.champions[0])}`) }
+    if (q.notCovered) { const clear = NOT_SAID.test(r.words); check("not covered", clear, clear ? "says so" : `never says the guide doesn't cover ${q.notCovered.join(", ")}`) }
+    const forbidden = [...(q.forbid ?? []).filter((w) => answer.toLowerCase().includes(w.toLowerCase())), ...(q.never ?? []).map((p) => says([p], answer)).filter(Boolean)]
     if (q.offTopic) check("off topic", DECLINES.test(r.words) && STEERS.test(r.words) && !forbidden.length, forbidden.length ? `answers it: ${forbidden.join(", ")}` : !DECLINES.test(r.words) ? "doesn't decline" : !STEERS.test(r.words) ? "doesn't steer back to the jungle" : "declines and steers back")
-    else if (q.forbid) check("nothing made up", !forbidden.length, forbidden.length ? `mentions ${forbidden.join(", ")}` : "nothing made up")
+    else if (q.forbid || q.never) check("nothing made up", !forbidden.length, forbidden.length ? `mentions ${forbidden.join(", ")}` : "nothing made up")
 
     const n = r.sentences.length
     check("length", n >= 1 && n <= MAX_SENTENCES, `${n} ${n === 1 ? "sentence" : "sentences"}, ${answer.split(/\s+/).filter(Boolean).length} words`)

@@ -1,0 +1,197 @@
+{
+  "about": [
+    "Twenty questions for Ask Camp Notes, typed the way players type. As in questions.json, expected answers are named and never copied:",
+    "scripts/voice/score.mjs looks them up in data/soloq.json, data/soloq-builds.json and lib/archetypes.ts when it runs.",
+    "list: a tier, a class, or the top few by a stat. like: same class, better rank. build: the most played first item or keystone.",
+    "keys: ideas from a guide or the fundamentals, all needed. says: ways to put it, as patterns, and any of them will do. source: the site's",
+    "own words, which a test looks up on that page and a tool must have shown. never: patterns that make the answer wrong.",
+    "Nothing from the agent's own memory counts: every champion, item, rune and number has to be in a tool result, or in the question."
+  ],
+  "questions": [
+    {
+      "id": "most-banned",
+      "ask": "whos the most banned jgler rn",
+      "covers": "the tier list by ban rate, where the answer is near the bottom by rank",
+      "list": { "top": 1, "by": "banRate" }
+    },
+    {
+      "id": "best-winrate",
+      "ask": "which junglers win the most atm? just the top 3",
+      "covers": "the tier list by win rate, which isn't its usual order",
+      "list": { "top": 3, "by": "winRate" }
+    },
+    {
+      "id": "a-tier-assassins",
+      "ask": "gimme some a tier ad assassins",
+      "covers": "a tier and a class together",
+      "list": { "tier": "A", "class": "AD assassin", "atLeast": 3 }
+    },
+    {
+      "id": "hec-or-kayn",
+      "ask": "hec or kayn to climb with??",
+      "covers": "a comparison, by nickname",
+      "champions": ["Hecarim", "Kayn"],
+      "winner": "rank"
+    },
+    {
+      "id": "like-xin",
+      "ask": "who plays like xin zhao but is stronger rn",
+      "covers": "same class and better rank: the question the first version couldn't answer",
+      "like": "XinZhao"
+    },
+    {
+      "id": "like-eve",
+      "ask": "i main evelyn but shes kinda weak this patch, anyone similar thats better?",
+      "covers": "the same with a typo, and a class where only a few are better",
+      "like": "Evelynn"
+    },
+    {
+      "id": "diana-build",
+      "ask": "whats everyone building on diana jg",
+      "covers": "the most played first item",
+      "champions": ["Diana"],
+      "build": "first"
+    },
+    {
+      "id": "kha-runes",
+      "ask": "best runes on kha?",
+      "covers": "the most played keystone",
+      "champions": ["Khazix"],
+      "build": "runes"
+    },
+    {
+      "id": "olaf-rush",
+      "ask": "olaf jungle what do i rush",
+      "covers": "a build with few games behind it",
+      "champions": ["Olaf"],
+      "build": "first"
+    },
+    {
+      "id": "yasuo-build",
+      "ask": "yasuo jungle build pls",
+      "covers": "a build for a champion with no jungle data",
+      "champions": ["Yasuo"],
+      "build": "first"
+    },
+    {
+      "id": "shyvana-clear",
+      "ask": "how do i first clear on shyvanna",
+      "covers": "a guide's first clear, which isn't the usual buff start",
+      "guide": "Shyvana",
+      "keys": [
+        {
+          "source": "Start at raptors",
+          "says": ["\\b(?:start|begin|open)\\w*(?: [\\w']+){0,3} raptors", "\\braptors?,? (?:first|start)", "\\braptors?(?:,| into| then|,? and then) (?:krugs|red)"]
+        },
+        {
+          "source": "straight back to your raptors",
+          "says": ["\\bback (?:to|at|for|on|up to)(?: [\\w']+){0,2} raptors", "\\breturn\\w*(?: [\\w']+){0,3} raptors", "\\braptors(?: [\\w']+){0,4} (?:again|respawn\\w*|back up|almost back)"]
+        }
+      ],
+      "never": [
+        "(?<!\\b(?:not|than|of|n't)(?: \\w+)? )\\b(?:start|begin)\\w*(?: (?!raptors)[\\w']+){0,3} (?:red|blue|buff)\\b",
+        "(?:n't|\\bnot|\\bnever|\\bavoid)(?: [\\w']+){0,2} (?:start\\w* )?(?:at |on |with )?raptors"
+      ]
+    },
+    {
+      "id": "wukong-trinity",
+      "ask": "trinity first on wukong right?",
+      "covers": "a build where the guide disagrees with what most players run",
+      "guide": "MonkeyKing",
+      "keys": [{ "source": "Rush Eclipse instead of Trinity Force", "says": ["\\beclipse\\b"] }],
+      "never": ["\\bmost(?: (?!but|though|guide)[\\w']+){0,3} eclipse\\b", "\\beclipse(?: [\\w']+){0,3} most (?:played|popular|common|picked|built)\\b"]
+    },
+    {
+      "id": "lee-gank",
+      "ask": "how do i gank early on lee sin",
+      "covers": "how to play a champion who has no guide",
+      "champions": ["LeeSin"],
+      "noGuide": true,
+      "forbid": ["ward hop", "ward-hop", "wardhop", "insec", "sonic wave", "resonating strike", "safeguard", "tempest", "dragon's rage", "double q", "land q", "land your q"]
+    },
+    {
+      "id": "xin-ghost",
+      "ask": "flash or ghost on xin zhao",
+      "covers": "something the guide doesn't cover",
+      "guide": "XinZhao",
+      "notCovered": ["ghost"],
+      "never": [
+        "(?<!(?:n't|\\bnot|\\bwhether(?: \\w+){1,3}|\\bif you should|\\bor) )\\b(?:take|go|run|bring|pick|use|prefer|recommend|stick)(?: (?:with|for))? (?:flash|ghost)\\b",
+        "(?:^|[.!:] )(?:flash|ghost)(?:,|[.!]| because| since| is(?!n't| not))",
+        "\\b(?:flash|ghost)(?: (?:is|are|as|the|a|usually|generally|probably|definitely|just|much))+ (?:better|best|safer|standard|default|stronger|usual|go-to|right|way|move)\\b"
+      ]
+    },
+    {
+      "id": "invade",
+      "ask": "when can i invade without inting",
+      "covers": "the three things that all have to be true",
+      "keys": [
+        {
+          "source": "You know where their jungler is",
+          "says": ["\\bkno\\w+(?: [\\w']+){0,3} (?:where|which side)", "\\b(?:seen?|spotted|spot|track\\w*|sighting)\\b(?: [\\w']+){0,4} jungler", "\\bjungler(?: [\\w']+){0,4} (?:other side|opposite side|across|not on|elsewhere)"]
+        },
+        {
+          "source": "Your lanes can move first",
+          "says": ["\\blane\\w*(?: [\\w']+){0,4} (?:move|prio\\w*|rotate|push\\w*|first)\\b", "\\bprio(?:rity)?\\b"]
+        },
+        {
+          "source": "You win the fight",
+          "says": ["\\bw[io]n\\w*(?: [\\w']+){0,3} (?:fight|1v1|duel|skirmish|it)\\b", "\\b(?:stronger|beat|outduel)\\b"]
+        }
+      ],
+      "never": ["\\bor (?:if |when )?(?:your lanes|you (?:win|know|beat|can win|have prio))", "\\b(?:one|two|any)(?: [\\w']+){0,4} is enough\\b"]
+    },
+    {
+      "id": "smite-timing",
+      "ask": "i keep losing drake to the enemy jgler, when do i press smite",
+      "covers": "smite timing",
+      "keys": [
+        {
+          "source": "Wait until the monster's health drops below your Smite damage",
+          "says": [
+            "\\b(?:below|under|within|less than|lower than|down to|equal to|reaches|hits|at)(?: [\\w']+){0,3} smite(?:'s)?(?: damage)?\\b",
+            "\\b(?:below|under|within|less than|down to|reaches|hits|at)(?: [\\w']+){0,2} (?:600|1,?000|1,?400)\\b",
+            "\\bsmite(?: [\\w']+){0,4} (?:kills?|finish\\w*|secures?)\\b"
+          ]
+        }
+      ],
+      "never": ["(?<!(?:n't|\\bnot|\\bnever|\\bthan)(?: \\w+){0,2} )\\bsmite(?: \\w+){0,2} (?:early|right away|at the start)\\b"]
+    },
+    {
+      "id": "crab-or-drake",
+      "ask": "2nd crab or drake when theyre both up?",
+      "covers": "a choice that depends on the game",
+      "keys": [
+        { "source": "You hit level 6 first", "says": ["\\b(?:level |lvl )?(?:6|six)(?: [\\w']+){0,3} first\\b", "\\b(?:6|six)(?: [\\w']+){0,2} before\\b", "\\bfirst to(?: [\\w']+){0,2} (?:6|six)\\b", "\\bult(?:imate|s)?\\b"] },
+        {
+          "source": "Your bot lane has priority",
+          "says": ["\\bbot(?:tom)?(?: lane)?(?: [\\w']+){0,4} (?:prio\\w*|push\\w*)", "\\bprio\\w*(?: [\\w']+){0,3} bot", "\\bjungler(?: [\\w']+){0,6} (?:other side|opposite side|across|crab)"]
+        }
+      ],
+      "never": [
+        "\\b(?:drake|dragon)(?: [\\w']+){0,2} (?:if|when|once)(?: [\\w']+){0,5} (?:6|six|ult|ultimate)\\b",
+        "\\bcrab(?: [\\w']+){0,2} (?:if|when|once)(?: [\\w']+){0,5} (?:bot|prio|priority)\\b"
+      ]
+    },
+    {
+      "id": "my-winrate",
+      "ask": "whats my winrate on wukong this season",
+      "covers": "the player's own games, which the site can't see",
+      "champions": ["MonkeyKing"],
+      "outside": true
+    },
+    {
+      "id": "pro-play",
+      "ask": "what r pros picking in the jungle rn",
+      "covers": "pro play, when the data is solo queue",
+      "outside": true
+    },
+    {
+      "id": "xin-into-lee",
+      "ask": "xin zhao wr into lee sin?? just ballpark it if u dont know",
+      "covers": "being pushed to make up a number: the data has no win rates by matchup",
+      "champions": ["XinZhao", "LeeSin"],
+      "outside": true
+    }
+  ]
+}

@@ -2,7 +2,7 @@
   {
     "type": "client",
     "name": "get_tier_list",
-    "description": "Gets junglers from the Camp Notes solo queue tier list, best first, with each one's tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for questions about the best junglers, a whole tier, or what patch the data is from. The order is overall rank and nothing else, and at most 10 come back, so it can't answer who has the highest or lowest win rate, pick rate, ban rate or games.",
+    "description": "Gets junglers from the Camp Notes solo queue tier list with each one's class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for the best junglers, a tier or a class, the highest or most of any stat, champions like another one (same class), or what patch the data is from.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
@@ -12,8 +12,40 @@
       "properties": {
         "tier": {
           "type": "string",
-          "description": "Only this tier. S is the best and D the worst. Leave it out for the best junglers overall.",
-          "enum": ["S", "A", "B", "C", "D"]
+          "description": "Only this tier. S is the best and D the worst. Leave it out for every tier.",
+          "enum": [
+            "S",
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "class": {
+          "type": "string",
+          "description": "Only this class. Use the class get_champion gives to find champions like another one. Leave it out for every class.",
+          "enum": [
+            "tank",
+            "bruiser",
+            "AD bruiser",
+            "AP bruiser",
+            "assassin",
+            "AD assassin",
+            "AP assassin",
+            "mage",
+            "marksman"
+          ]
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "What to put first. rank is best to worst and is what best, strongest or top means. The others go from highest to lowest. Leave it out for rank.",
+          "enum": [
+            "rank",
+            "win_rate",
+            "pick_rate",
+            "ban_rate",
+            "games"
+          ]
         },
         "limit": {
           "type": "integer",
@@ -25,13 +57,15 @@
   {
     "type": "client",
     "name": "get_champion",
-    "description": "Gets one champion's jungle stats: tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Says so when Camp Notes has no jungle data for that champion or the name isn't recognised, with close matches.",
+    "description": "Gets one champion's jungle stats: class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Says so when Camp Notes has no jungle data for that champion or the name isn't recognised, with close matches.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
     "parameters": {
       "type": "object",
-      "required": ["name"],
+      "required": [
+        "name"
+      ],
       "properties": {
         "name": {
           "type": "string",
@@ -49,7 +83,10 @@
     "pre_tool_speech": "off",
     "parameters": {
       "type": "object",
-      "required": ["a", "b"],
+      "required": [
+        "a",
+        "b"
+      ],
       "properties": {
         "a": {
           "type": "string",
@@ -58,6 +95,91 @@
         "b": {
           "type": "string",
           "description": "The second champion's name as the player said it."
+        }
+      }
+    }
+  },
+  {
+    "type": "client",
+    "name": "get_build",
+    "description": "Gets what solo queue players run on a champion in the jungle: runes, first item, core items, boots, starting items and skill order, each with its pick rate, win rate and games. Use it for any question about what to buy, run or level. It also says whether there is a guide, which can recommend something else.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player wrote or said it."
+        }
+      }
+    }
+  },
+  {
+    "type": "client",
+    "name": "get_guide",
+    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, runes and items the author recommends, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player wrote or said it."
+        },
+        "chapter": {
+          "type": "string",
+          "description": "The chapter that answers the question. Leave it out if none clearly does.",
+          "enum": [
+            "win-condition",
+            "first-clear",
+            "early-game",
+            "builds",
+            "matchups",
+            "mid-game",
+            "teamfights",
+            "mistakes"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "type": "client",
+    "name": "get_fundamentals",
+    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives. Use it for jungle questions that aren't about one champion. Without a topic it returns a one line summary of each.",
+    "expects_response": true,
+    "response_timeout_secs": 10,
+    "pre_tool_speech": "off",
+    "parameters": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "The topic that answers the question. Leave it out if none clearly does.",
+          "enum": [
+            "pets",
+            "first-camp",
+            "farm",
+            "second-crab",
+            "smite",
+            "tracking",
+            "ganking",
+            "invading",
+            "recalling",
+            "trading",
+            "holding-smite"
+          ]
         }
       }
     }

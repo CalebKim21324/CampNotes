@@ -1,18 +1,31 @@
-// Tests the voice agent's tools against the data files themselves. No stats are written down here, since the data
-// changes every patch: cases that depend on it pick their champion by rule, and names are only expected to be listed
-// if they are today. Run with: node --experimental-strip-types --no-warnings --test scripts/voice/tools.test.mjs
+// Tests Ask Camp Notes' tools and its library against the data files and the guides themselves. No stats are written
+// down here, since the data changes every patch: cases that depend on it pick their champion by rule, and names are
+// only expected to be listed if they are today. Needs no network: the one test that asks Data Dragon is skipped offline.
+// Run with: node --experimental-strip-types --no-warnings --test scripts/voice/tools.test.mjs
 import "./alias.mjs"
 
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-const { voiceData } = await import("@/lib/voice/data")
-const { FEW_GAMES, createVoiceTools, voiceClientTools } = await import("@/lib/voice/tools")
+// As in a preview, where the site shows drafts: Ask Camp Notes still mustn't.
+process.env.SHOW_DRAFTS = "1"
 
-const read = (file) => JSON.parse(readFileSync(new URL(`../../data/${file}`, import.meta.url), "utf8"))
+const { archetypeOf } = await import("@/lib/archetypes")
+const { getDdragon } = await import("@/lib/ddragon")
+const fundamentals = await import("@/lib/fundamentals")
+const { ITEMS, RUNE_TREES, RUNES, SHARDS, SPELLS } = await import("@/lib/guide-data")
+const { guides } = await import("@/lib/guides")
+const { voiceData } = await import("@/lib/voice/data")
+const { getLibrary, makeLibrary } = await import("@/lib/voice/library")
+const { FEW_GAMES, createVoiceTools, voiceClientTools } = await import("@/lib/voice/tools")
+const { CLASSES, SORTS } = await import("@/lib/voice/types")
+
+const sourceOf = (file) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
+const read = (file) => JSON.parse(sourceOf(`data/${file}`))
 const soloq = read("soloq.json")
-const names = Object.values(read("champions.json").champions).map((c) => c.name)
+const champions = read("champions.json").champions
+const names = Object.values(champions).map((c) => c.name)
 
 const LETTERS = ["S", "A", "B", "C", "D"]
 const raw = soloq.champions.filter((c) => names.includes(c.name)).sort((a, b) => a.rank - b.rank)
@@ -20,17 +33,41 @@ const listed = new Set(raw.map((c) => c.name))
 const others = names.filter((n) => !listed.has(n))
 const inTier = (letter) => raw.filter((c) => LETTERS[c.tier - 1] === letter)
 
+const CLASS_NAMES = {
+  "tank": "tank", "bruiser ad": "AD bruiser", "bruiser ap": "AP bruiser", "assassin ad": "AD assassin",
+  "assassin ap": "AP assassin", "mage": "mage", "marksman": "marksman",
+}
+const classOf = ({ id }) => {
+  const { kind, damage } = archetypeOf(id)
+  return CLASS_NAMES[damage ? `${kind} ${damage}` : kind]
+}
+const slugOf = ({ id }) => (id === "MonkeyKing" ? "wukong" : id.toLowerCase())
+
 // Built here rather than taken from lib/voice/data.ts, which has a test of its own.
 const data = {
   patch: soloq.patch,
   region: soloq.region,
   rank: soloq.rank,
   games: soloq.games,
-  champions: raw.map((c) => ({ ...c, tier: LETTERS[c.tier - 1] })),
+  champions: raw.map((c) => ({ ...c, tier: LETTERS[c.tier - 1], class: classOf(c), slug: slugOf(c) })),
   others,
 }
-const tools = createVoiceTools(data)
-const handlers = voiceClientTools(data)
+
+/** Stands in for Data Dragon: every name is made of its id, so a build can be traced back to the data file. */
+const fakeDdragon = () => ({
+  version: "test",
+  items: new Proxy({}, { get: (_, id) => ({ name: `item ${id}`, icon: "" }) }),
+  perks: new Proxy({}, { get: (_, id) => ({ name: `rune ${id}`, icon: "", tree: 0 }) }),
+  trees: {},
+  summoners: {},
+})
+/** As the page gets it: through JSON, which drops anything undefined. */
+const asSent = (value) => JSON.parse(JSON.stringify(value))
+const library = asSent(makeLibrary(fakeDdragon()))
+const tools = createVoiceTools(data, async () => library)
+const handlers = voiceClientTools(data, async () => library)
+/** For tests that must not need the library. */
+const noLibrary = async () => assert.fail("the library was fetched")
 const source = `${soloq.region} solo queue, ${soloq.rank}`
 
 /** The champion a name was taken for, listed or not, or null. */
@@ -43,19 +80,31 @@ const withRows = (...rows) =>
   createVoiceTools({
     ...data,
     champions: rows.map((r, i) => ({
-      tier: "S", rank: i + 1, winRate: 50, pickRate: 5, banRate: 5, games: 1000, ...r,
+      slug: r.name.toLowerCase(), class: "tank", tier: "S", rank: i + 1, winRate: 50, pickRate: 5, banRate: 5, games: 1000, ...r,
     })),
     others: [],
-  })
+  }, noLibrary)
 
 test("what the page is given matches the data files", () => {
   const { champions, others: unlisted, ...rest } = voiceData
   assert.deepEqual(rest, { patch: soloq.patch, region: soloq.region, rank: soloq.rank, games: soloq.games })
-  assert.deepEqual(champions, raw.map(({ name, tier, rank, winRate, pickRate, banRate, games }) => ({
-    name, tier: LETTERS[tier - 1], rank, winRate, pickRate, banRate, games,
+  assert.deepEqual(champions, raw.map(({ id, name, tier, rank, winRate, pickRate, banRate, games }) => ({
+    name, slug: slugOf({ id }), class: classOf({ id }), tier: LETTERS[tier - 1], rank, winRate, pickRate, banRate, games,
   })))
   assert.ok(others.length > 0)
   assert.deepEqual([...unlisted].sort(), [...others].sort())
+})
+
+test("classes read like the site's badges", () => {
+  for (const c of data.champions) assert.ok(CLASSES.includes(c.class), `${c.name}: ${c.class}`)
+  // Written out, so a change to the labels themselves is noticed too.
+  const known = {
+    "Sion": "tank", "Wukong": "AD bruiser", "Lillia": "AP bruiser", "Kha'Zix": "AD assassin", "Elise": "AP assassin",
+    "Zyra": "mage", "Graves": "marksman",
+  }
+  for (const [name, label] of Object.entries(known)) {
+    if (listed.has(name)) assert.equal(tools.get_champion({ name }).champion.class, label, name)
+  }
 })
 
 test("every listed champion is found by name, with the numbers in the data file", () => {
@@ -68,6 +117,7 @@ test("every listed champion is found by name, with the numbers in the data file"
     const { few_games_warning, ...row } = r.champion
     assert.deepEqual(row, {
       name: c.name,
+      class: classOf(c),
       tier: LETTERS[c.tier - 1],
       rank: c.rank,
       win_rate: Number(c.winRate.toFixed(1)),
@@ -191,7 +241,7 @@ test("a name with one letter missing or doubled never gets another jungler's num
 
 test("a champion the data has never heard of isn't mistaken for a jungler", () => {
   // As if every unlisted champion were newer than data/champions.json.
-  const blind = createVoiceTools({ ...data, others: [] })
+  const blind = createVoiceTools({ ...data, others: [] }, noLibrary)
   for (const name of others) {
     const r = blind.get_champion({ name })
     assert.equal(r.found, false, `${name} became ${r.champion?.name}`)
@@ -244,7 +294,7 @@ test("tier list: no tier is the whole list, best first, five at a time", () => {
     assert.equal(r.source, source)
     assert.deepEqual(r.champions.map((c) => c.rank), raw.slice(0, 5).map((c) => c.rank))
   }
-  const shuffled = createVoiceTools({ ...data, champions: [...data.champions].reverse() })
+  const shuffled = createVoiceTools({ ...data, champions: [...data.champions].reverse() }, noLibrary)
   assert.deepEqual(shuffled.get_tier_list({}), tools.get_tier_list({}))
 })
 
@@ -257,7 +307,7 @@ test("tier list: limits are kept between 1 and 10", () => {
 
 test("tier list: a tier that doesn't exist is an error, not an empty list", () => {
   for (const tier of ["F", "Z tier", "S+", "best", 1, "S and A"]) {
-    assert.deepEqual(tools.get_tier_list({ tier }), { error: "unknown_tier", asked: String(tier), valid_tiers: LETTERS })
+    assert.deepEqual(tools.get_tier_list({ tier }), { error: "unknown_tier", asked: String(tier), valid: LETTERS })
   }
 })
 
@@ -317,26 +367,587 @@ test("compare: level numbers, a missing side, and the same champion twice", () =
   assert.ok(!("comparison" in same))
 })
 
-test("garbage from the model never throws and never finds a champion", () => {
+const CLASS_PHRASES = {
+  "ad bruisers": "AD bruiser", "AD-Bruiser junglers": "AD bruiser", "ap fighters": "AP bruiser", "bruiser": "bruiser",
+  "Fighters": "bruiser", "assassins": "assassin", "the ad assassins": "AD assassin", "AP assassin": "AP assassin",
+  "tanks": "tank", "tanky junglers": "tank", "mages": "mage", "AP mage": "mage", "adc": "marksman", "ADCs": "marksman",
+  "marksmen": "marksman", "tank class": "tank", "all": "all", "all classes": "all", "": "all",
+}
+test("tier list: every class, however it's written", () => {
+  for (const [asked, label] of Object.entries(CLASS_PHRASES)) {
+    // "bruiser" is both kinds of bruiser.
+    const want = raw.filter((c) => label === "all" || classOf(c) === label || classOf(c).split(" ")[1] === label)
+    const r = tools.get_tier_list({ class: asked, limit: 10 })
+    assert.equal(r.class, label, asked)
+    assert.equal(r.total, want.length, asked)
+    assert.deepEqual(r.champions.map((c) => c.name), want.slice(0, 10).map((c) => c.name), asked)
+  }
+  for (const label of CLASSES) assert.equal(tools.get_tier_list({ class: label }).class, label)
+})
+
+const SORT_PHRASES = {
+  "win rate": "win_rate", "winrate": "win_rate", "highest win rate": "win_rate", "WR": "win_rate", "ban rate": "ban_rate",
+  "most banned": "ban_rate", "bans": "ban_rate", "pick rate": "pick_rate", "most popular": "pick_rate", "most picked": "pick_rate",
+  "games": "games", "most played": "games", "rank": "rank", "best": "rank", "": "rank",
+}
+test("tier list: sorted by any stat, in any tier and class", () => {
+  const FIELD = { win_rate: "winRate", pick_rate: "pickRate", ban_rate: "banRate", games: "games" }
+  /** Highest first, by hand: take the best that's left each time, and the better rank when level. */
+  const order = (list, field) => {
+    const left = [...list], out = []
+    while (left.length) {
+      const best = left.reduce((a, b) => (b[field] > a[field] || (b[field] === a[field] && b.rank < a.rank) ? b : a))
+      out.push(...left.splice(left.indexOf(best), 1))
+    }
+    return out
+  }
+  for (const sort of SORTS) {
+    for (const tier of ["all", ...LETTERS]) {
+      for (const label of ["all", ...CLASSES]) {
+        const fits = raw.filter((c) => (tier === "all" || LETTERS[c.tier - 1] === tier) && (label === "all" || classOf(c) === label))
+        const want = sort === "rank" ? fits : order(fits, FIELD[sort])
+        const r = tools.get_tier_list({ tier, class: label, sort_by: sort, limit: 10 })
+        assert.deepEqual([r.tier, r.class, r.sorted_by, r.total], [tier, label, sort, want.length])
+        assert.deepEqual(r.champions.map((c) => c.name), want.slice(0, 10).map((c) => c.name), `${sort} ${tier} ${label}`)
+      }
+    }
+  }
+  for (const [asked, sort] of Object.entries(SORT_PHRASES)) assert.equal(tools.get_tier_list({ sort_by: asked }).sorted_by, sort, asked)
+})
+
+test("tier list: a class or an order that doesn't exist is an error, not a guess", () => {
+  for (const asked of ["support", "ad", "ap", "bruisers and tanks", "ap tank", "constructor", 3]) {
+    const r = tools.get_tier_list({ class: asked })
+    assert.deepEqual([r.error, r.asked], ["unknown_class", String(asked)])
+    assert.deepEqual([...r.valid].sort(), [...CLASSES, "bruiser", "assassin"].sort())
+  }
+  for (const asked of ["lowest win rate", "worst", "kda", "win rate and ban rate", "toString"]) {
+    assert.deepEqual(tools.get_tier_list({ sort_by: asked }), { error: "unknown_sort", asked, valid: [...SORTS] })
+  }
+})
+
+/* The library */
+
+const builds = read("soloq-builds.json").patches[soloq.patch]?.champions ?? {}
+const one = (n) => Math.round(n * 10) / 10
+/** The file counts a rune page once for each order its two secondary runes were picked in. It's one page, named by the more played order. */
+function bothOrders(by) {
+  const flip = (key) => key.replace(/(\d+),(\d+)$/, "$2,$1")
+  return Object.entries(by).flatMap(([key, [games, wins]]) => {
+    const [more, won] = by[flip(key)] ?? [0, 0]
+    return more > games || (more === games && more && flip(key) < key) ? [] : [[key, [games + more, wins + won]]]
+  })
+}
+/** A champion's build worked out from data/soloq-builds.json, by the champion pages' rules, with the stand-in names. */
+function expectedBuild(id, missing = () => false) {
+  const top = (kind, count, namesOf) => {
+    const k = builds[id]?.[kind]
+    if (!k || k.games < 30) return []
+    return (kind === "runes" ? bothOrders(k.by) : Object.entries(k.by))
+      .filter(([, [games]]) => games >= 10 && one((games / k.games) * 100) >= 3)
+      .sort(([, [a]], [, [b]]) => b - a)
+      .slice(0, count)
+      .filter(([key]) => !key.split(/[:|,]/).some(missing))
+      .map(([key, [games, wins]]) => ({
+        names: namesOf(key), pick_rate: one((games / k.games) * 100), win_rate: one((wins / games) * 100), games,
+      }))
+  }
+  const items = (key) => key.split(",").map((item) => `item ${item}`)
+  const all = {
+    // "8000:8010,9111|8100:8143" is two trees, each with its runes.
+    runes: top("runes", 2, (key) => key.split("|").flatMap((tree) => tree.split(":")[1].split(",")).map((rune) => `rune ${rune}`)),
+    first_item: top("first", 3, items),
+    core_items: top("core", 3, items),
+    boots: top("boots", 2, items),
+    starting_items: top("starts", 1, (key) => {
+      const counts = new Map()
+      for (const item of items(key)) counts.set(item, (counts.get(item) ?? 0) + 1)
+      return [...counts].map(([item, n]) => (n > 1 ? `${n} ${item}` : item))
+    }),
+    skill_order: top("skills", 2, (key) => key.split("")),
+  }
+  return Object.fromEntries(Object.entries(all).filter(([, list]) => list.length))
+}
+
+test("builds: every name and number is the data file's", () => {
+  let choices = 0
+  for (const c of raw) {
+    const want = expectedBuild(c.id)
+    assert.deepEqual(library.builds[c.name] ?? {}, want, c.name)
+    choices += Object.values(want).flat().length
+  }
+  assert.ok(choices > raw.length)
+  for (const name of Object.keys(library.builds)) assert.ok(listed.has(name), name)
+})
+
+test("builds: no rune page is listed twice", () => {
+  for (const [name, { runes = [] }] of Object.entries(library.builds)) {
+    const pages = runes.map(({ names }) => [...names.slice(0, -2), ...names.slice(-2).sort()].join())
+    assert.equal(new Set(pages).size, pages.length, name)
+  }
+})
+
+test("builds: a choice with a name that can't be found is left out", () => {
+  const c = raw.find((x) => expectedBuild(x.id).first_item?.length > 1 && expectedBuild(x.id).runes)
+  const item = expectedBuild(c.id).first_item[0].names[0].slice("item ".length)
+  const rune = expectedBuild(c.id).runes[0].names[0].slice("rune ".length)
+  const real = fakeDdragon()
+  const without = (names, id) => new Proxy(names, { get: (list, key) => (key === id ? undefined : list[key]) })
+  const dd = { ...real, items: without(real.items, item), perks: without(real.perks, rune) }
+  const got = asSent(makeLibrary(dd)).builds
+  for (const x of raw) assert.deepEqual(got[x.name] ?? {}, expectedBuild(x.id, (id) => id === item || id === rune), x.name)
+  assert.ok(!JSON.stringify(got).includes("undefined"))
+})
+
+test("without Data Dragon there are no builds, and everything else is the same", async () => {
+  const bare = asSent(makeLibrary(null))
+  assert.deepEqual(bare, { ...library, builds: {} })
+  const r = await createVoiceTools(data, async () => bare).get_build({ name: raw[0].name })
+  assert.deepEqual([r.found, r.reason, r.champion], [false, "no_build", raw[0].name])
+})
+
+test("with Data Dragon every choice has its real name", async (t) => {
+  const dd = await getDdragon()
+  if (!dd) return t.skip("Data Dragon can't be reached")
+  const live = asSent(await getLibrary())
+  for (const [name, build] of Object.entries(library.builds)) {
+    for (const [kind, choices] of Object.entries(build)) {
+      const real = choices.map(({ names: list, ...numbers }) => ({
+        ...numbers,
+        names: list.map((n) => n.replace(/item (\w+)/, (_, id) => dd.items[id].name).replace(/rune (\w+)/, (_, id) => dd.perks[id].name)),
+      }))
+      assert.deepEqual(live.builds[name][kind].map(({ names, ...numbers }) => ({ ...numbers, names })), real, `${name} ${kind}`)
+    }
+  }
+  assert.doesNotMatch(JSON.stringify(live.builds), /undefined|<|"names":\[[^\]]*"\d+"/)
+})
+
+const wordsOf = (text) =>
+  text.replace(/\]\([^)]*\)/g, " ").toLowerCase().match(/[\p{L}\p{N}%+']+/gu) ?? []
+/**
+ * Checks that a passage says everything it should, word for word, and nothing else: every phrase has to be in it, each
+ * in a place of its own, and what's left over can only be the few words that join them up.
+ */
+function saysExactly(passage, phrases, joiners, label) {
+  const said = wordsOf(`${passage.summary} ${passage.text}`)
+  const free = said.map(() => true)
+  const wanted = phrases.map(wordsOf).filter((p) => p.length).sort((a, b) => b.length - a.length)
+  for (const phrase of wanted) {
+    const at = said.findIndex((_, i) => phrase.every((word, j) => free[i + j] && said[i + j] === word))
+    assert.ok(at >= 0, `${label} lost: ${phrase.join(" ")}`)
+    phrase.forEach((_, j) => (free[at + j] = false))
+  }
+  const allowed = new Set(wordsOf(joiners))
+  const added = said.filter((word, i) => free[i] && !allowed.has(word))
+  assert.deepEqual(added, [], `${label} added words`)
+}
+
+const nameOf = (id) => champions[id].name
+const camps = (start) => {
+  // The order the map numbers the camps in, from the component that draws it.
+  const list = sourceOf("components/jungle-map.tsx").match(new RegExp(`${start}: \\{\\s+order: \\[([^\\]]+)\\]`))[1]
+  return list.replace(/[",]/g, " ")
+}
+/** Everything one part of a guide shows: its text, and the names behind its icons. */
+const SHOWN = {
+  points: (p) => p.items,
+  clear: (p) => [camps(p.start), p.caption],
+  steps: (p) => p.steps,
+  combo: (p, id) => [...p.keys, ...[...new Set(p.keys)].filter((k) => k !== "Auto").map((k) => SPELLS[id][k].name)],
+  swap: (p) => [p.from, p.to].map((i) => `${ITEMS[i].name} ${ITEMS[i].gold.toLocaleString("en-US")} gold`),
+  build: (p) => [
+    ...p.slots.flat().map((s) => ITEMS[s.id].name),
+    ...p.slots.flat().filter((s) => s.when).map((s) => `${ITEMS[s.id].name} ${s.when}`),
+    ...(p.then ? [p.then.label, ...p.then.ids.map((i) => ITEMS[i].name)] : []),
+  ],
+  runes: (p) => [
+    ...[p.primary, p.secondary].flatMap((ids) => [RUNE_TREES[RUNES[ids[0]].tree].name, ...ids.map((i) => RUNES[i].name)]),
+    ...p.shards.map((s) => SHARDS[s].name),
+  ],
+  skills: (p, id) => [...p.max.map((k) => `${k} ${SPELLS[id][k].name}`), p.levels ? [...p.levels].join(" ") : ""],
+  champions: (p) => [p.label, ...p.ids.map(nameOf)],
+}
+const GUIDE_JOINERS = "Route then scuttle Combo instead of Items or and Runes with Shards Skill order max Level by level"
+
+test("guides: every written chapter, in the author's words and no others", () => {
+  assert.ok(guides.length > 0)
+  assert.deepEqual(Object.keys(library.guides), guides.map((g) => nameOf(g.championId)))
+  for (const g of guides) {
+    const chapters = g.chapters.filter((c) => c.summary)
+    const passages = library.guides[nameOf(g.championId)]
+    assert.deepEqual(passages.map((p) => [p.id, p.title]), chapters.map((c) => [c.id, c.title]))
+    chapters.forEach((c, i) => {
+      const parts = (c.parts ?? []).flatMap((p) => SHOWN[p.kind](p, g.championId))
+      saysExactly(passages[i], [c.summary, ...parts], GUIDE_JOINERS, `${g.championId} ${c.id}`)
+      assert.deepEqual(wordsOf(passages[i].summary), wordsOf(c.summary))
+    })
+  }
+})
+
+/** Every text in a piece of lib/fundamentals.ts, with champion names for ids. Pictures and settings aren't text. */
+function textsIn(value, key = "") {
+  if (["id", "itemId", "item", "kind", "color", "art", "at", "you", "them"].includes(key)) return []
+  if (key === "ids" || key === "champions") return value.map(nameOf)
+  if (typeof value === "string") return [value]
+  if (typeof value === "number") return value ? [value.toLocaleString("en-US")] : []
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([k, v]) => textsIn(v, Array.isArray(value) ? key : k))
+  }
+  return []
+}
+
+test("fundamentals: every section, in the author's words and no others", () => {
+  const { pets, firstCamp, rules, opening, crabOptions, smiteStages, mapRules, contents } = fundamentals
+  const page = sourceOf("app/fundamentals/page.tsx")
+  const intro = page.match(/<Rich text="(All three [^"]+)"/)[1]
+  const passages = new Map(library.fundamentals.map((p) => [p.id, p]))
+  assert.deepEqual([...passages.values()].map((p) => [p.id, p.title]), contents().flatMap((part) => part.entries.map((e) => [e.id, e.title])))
+
+  const without = ({ title, ...rest }) => textsIn(rest)
+  const [farm, crab, smite] = rules
+  saysExactly(passages.get("pets"), [intro, ...textsIn(pets)], "good for", "pets")
+  saysExactly(passages.get("first-camp"), without(firstCamp), `
+    the default Route Good Bad Danger and on Who starts raptors A real game What do you do
+    Go back to raptors Gank bot best case Worst case`, "first-camp")
+  saysExactly(passages.get("farm"), without(farm), "", "farm")
+  saysExactly(passages.get("second-crab"), [...without(crab), ...textsIn(opening), ...textsIn(crabOptions)], "the opening your three plays", "second-crab")
+  saysExactly(passages.get("smite"), [...without(smite), ...textsIn(smiteStages)], "damage treats from the start", "smite")
+  for (const r of mapRules) {
+    saysExactly(passages.get(r.id), without(r), "gank skip do avoid they you take press hold spend it last", r.id)
+  }
+})
+
+test("guides: combos, skills, items and runes keep their order", () => {
+  const orList = new Intl.ListFormat("en-GB", { type: "disjunction" })
+  const lines = {
+    steps: (p) => p.steps.join(", then "),
+    combo: (p) => `Combo: ${p.keys.join(", ")}.`,
+    swap: (p) => `${ITEMS[p.to].name} instead of ${ITEMS[p.from].name}.`,
+    build: (p) => `Items: ${p.slots.map((slot) => orList.format(slot.map((s) => ITEMS[s.id].name))).join(", then ")}.`,
+    skills: (p) => `max ${p.max.join(", then ")}.${p.levels ? ` Level by level: ${[...p.levels].join(", ")}.` : ""}`,
+  }
+  let checked = 0
+  for (const g of guides) {
+    for (const c of g.chapters.filter((x) => x.summary)) {
+      // Without the names and prices in brackets, which the order doesn't depend on.
+      const text = library.guides[nameOf(g.championId)].find((p) => p.id === c.id).text.replace(/ \([^)]*\)/g, "")
+      for (const part of c.parts ?? []) {
+        if (part.kind === "runes") {
+          const at = [...part.primary, ...part.secondary].map((id) => text.indexOf(RUNES[id].name))
+          assert.deepEqual(at, [...at].sort((a, b) => a - b), `${g.championId} runes`)
+        }
+        if (!(part.kind in lines)) continue
+        assert.ok(text.includes(lines[part.kind](part)), `${g.championId} ${c.id}: ${lines[part.kind](part)}`)
+        checked++
+      }
+    }
+  }
+  assert.ok(checked > guides.length)
+})
+
+test("fundamentals: every label is on the text it belongs to", () => {
+  const { pets, firstCamp, opening, crabOptions, smiteStages, mapRules } = fundamentals
+  const rule = (id) => mapRules.find((r) => r.id === id)
+  const { scenario, risk } = firstCamp
+  const andList = new Intl.ListFormat("en-GB", { type: "conjunction" })
+  const [gank, plan, trade, smite] = ["ganking", "recalling", "trading", "holding-smite"].map(rule)
+  const together = {
+    pets: pets.flatMap((p) => [[p.name, p.perk, p.effect, "good for", p.goodFor]]),
+    "first-camp": [
+      ...firstCamp.starts.flatMap((s) => [
+        [s.name, s.standard ? "the default" : "", s.camp, "route", ...s.route, "good", ...s.good, "bad", ...s.bad, ...(s.danger ? ["danger", ...s.danger] : [])],
+      ]),
+      ...[...firstCamp.who, ...risk.groups].map((g) => [g.label, g.text, andList.format(g.ids.map(nameOf))]),
+      ...scenario.clock.map((e) => [e.time, e.title, e.text]),
+      ["go back to raptors", scenario.stay, "gank bot best case", scenario.best, "worst case", scenario.worst, scenario.lesson],
+    ],
+    "second-crab": [opening.flatMap((m) => [m.time, m.title, m.detail]), crabOptions.flatMap((o) => [o.title, o.when])],
+    smite: smiteStages.map((s) => [s.name, s.damage.toLocaleString("en-US"), "damage", s.treats ? `${s.treats} treats` : "from the start"]),
+    ganking: [["gank", gank.gank, "skip", gank.skip, ...gank.tips]],
+    invading: [rule("invading").checks.flatMap((c) => [c.title, c.text])],
+    recalling: [["do", ...plan.steps, "avoid", ...plan.avoid]],
+    trading: [["they take", trade.theirs, "you take", trade.yours]],
+    "holding-smite": [["press it last", smite.last], ["hold it", smite.hold], ["spend it", smite.spend]],
+  }
+  for (const [id, groups] of Object.entries(together)) {
+    const said = ` ${wordsOf(library.fundamentals.find((p) => p.id === id).text).join(" ")} `
+    for (const texts of groups) assert.ok(said.includes(` ${wordsOf(texts.join(" ")).join(" ")} `), `${id}: ${texts.join(" ")}`)
+  }
+})
+
+test("no markup, ids or gaps in anything the agent reads", () => {
+  const ids = [
+    ...Object.values(champions).map((c) => c.id).filter((id) => !names.includes(id)),
+    ...Object.keys(ITEMS), ...Object.keys(RUNES), "attackSpeed", "adaptiveForce", "healthScaling",
+  ]
+  const bareId = new RegExp(`\\b(${ids.join("|")})\\b`)
+  const passages = [...Object.values(library.guides).flat(), ...library.fundamentals]
+  assert.ok(passages.length > 11)
+  for (const { id, title, summary, text, href } of passages) {
+    for (const words of [title, summary, text]) {
+      assert.doesNotMatch(words, /\*|\]\(|\[|undefined|null|NaN|\.\.| [.,]| {2}/, `${href} ${words}`)
+      assert.doesNotMatch(words, bareId, href)
+    }
+    assert.match(summary, /[.!?]$/, href)
+    if (text) assert.match(text, /[.!?]$/, href)
+    assert.ok(href.endsWith(`#${id}`))
+  }
+})
+
+test("drafts stay out, even where the site shows them", () => {
+  const drafted = [guides[0], fundamentals.mapRules[0], fundamentals.firstCamp]
+  const before = drafted.map((x) => x.draft)
+  try {
+    for (const x of drafted) x.draft = true
+    const got = makeLibrary(null)
+    assert.ok(!(nameOf(guides[0].championId) in got.guides))
+    assert.equal(Object.keys(got.guides).length, guides.length - 1)
+    assert.deepEqual(got.fundamentals, library.fundamentals.filter((p) => ![drafted[1].id, drafted[2].id].includes(p.id)))
+  } finally {
+    drafted.forEach((x, i) => (x.draft = before[i]))
+  }
+})
+
+test("the route answers with the library, made once with the site", async () => {
+  const route = await import("@/app/ask/library/route")
+  assert.equal(route.dynamic, "force-static")
+  assert.deepEqual(await (await route.GET()).json(), asSent(await getLibrary()))
+})
+
+/* Builds, guides and fundamentals as the agent gets them */
+
+test("get_build: what the library has, and whether there's a guide", async () => {
+  for (const c of raw) {
+    const r = await tools.get_build({ name: c.name })
+    if (!library.builds[c.name]) assert.equal(r.reason, "no_build", c.name)
+    else {
+      const has_guide = guides.some((g) => g.championId === c.id)
+      assert.deepEqual(r, { found: true, patch: soloq.patch, source, champion: c.name, build: library.builds[c.name], has_guide })
+    }
+  }
+  assert.equal((await tools.get_build({ name: others[0] })).reason, "not_in_jungle_data")
+  assert.equal((await tools.get_build({ name: "Bananaman" })).reason, "unknown_champion")
+})
+
+test("get_guide: an outline, a chapter in full, and no guide", async () => {
+  for (const [name, passages] of Object.entries(library.guides)) {
+    const outline = await tools.get_guide({ name })
+    assert.deepEqual(outline, { found: true, champion: name, chapters: passages.map(({ id, title, summary }) => ({ id, title, summary })) })
+    for (const { id, title, summary, text } of passages) {
+      for (const chapter of [id, title, title.toUpperCase()]) {
+        const r = await tools.get_guide({ name, chapter })
+        assert.deepEqual(r, { found: true, champion: name, chapters: [{ id, title, summary, ...(text && { text }) }] }, `${name} ${chapter}`)
+      }
+    }
+  }
+  const without = raw.find((c) => !library.guides[c.name])
+  const r = await tools.get_guide({ name: without.name, chapter: "first-clear" })
+  assert.deepEqual([r.found, r.reason, r.champion, r.guides_on], [false, "no_guide", without.name, Object.keys(library.guides)])
+  assert.ok(r.message.includes(without.name))
+  assert.equal((await tools.get_guide({ name: others.find((n) => !library.guides[n]) })).reason, "not_in_jungle_data")
+  assert.equal((await tools.get_guide({ name: "Bananaman" })).reason, "unknown_champion")
+})
+
+test("get_guide: a champion that drops off the tier list keeps its guide", async () => {
+  const [name] = Object.keys(library.guides)
+  const gone = { ...data, champions: data.champions.filter((c) => c.name !== name), others: [...others, name] }
+  const later = createVoiceTools(gone, async () => library)
+  assert.equal((await later.get_guide({ name, chapter: "first-clear" })).chapters[0].id, "first-clear")
+  assert.equal((await later.get_build({ name })).reason, "not_in_jungle_data")
+})
+
+const CHAPTER_PHRASES = {
+  "clear": "first-clear", "jungle path": "first-clear", "pathing": "first-clear", "full clear route": "first-clear", "runes": "builds",
+  "items": "builds", "what to buy": "builds", "skill order": "builds", "build": "builds", "teamfight": "teamfights",
+  "team fighting": "teamfights", "drake": "mid-game", "objectives": "mid-game", "baron": "mid-game", "when to gank": "early-game",
+  "early game": "early-game", "ganking": "early-game", "counterganks": "early-game", "matchup": "matchups", "counters": "matchups",
+  "common mistake": "mistakes", "win conditions": "win-condition", "game plan": "win-condition",
+}
+const TOPIC_PHRASES = {
+  "crab": "second-crab", "scuttle crabs": "second-crab", "invade": "invading", "when to invade": "invading", "counter jungling": "invading",
+  "when to gank": "ganking", "ganks": "ganking", "pet": "pets", "which pet": "pets", "raptor start": "first-camp", "buff start": "first-camp",
+  "jungle path": "first-camp", "farming": "farm", "enemy jungler": "tracking", "warding": "tracking", "when to recall": "recalling",
+  "trade": "trading", "smite": "smite", "hold smite": "holding-smite", "saving smite for drake": "holding-smite",
+}
+test("chapters and topics by the words people use for them", async () => {
+  const [name] = Object.keys(library.guides)
+  for (const [asked, id] of Object.entries(CHAPTER_PHRASES)) {
+    const r = await tools.get_guide({ name, chapter: asked })
+    assert.deepEqual(r.chapters?.map((c) => c.id), [id], asked)
+  }
+  for (const [asked, id] of Object.entries(TOPIC_PHRASES)) {
+    const r = await tools.get_fundamentals({ topic: asked })
+    assert.deepEqual(r.topics.map((t) => t.id), [id], asked)
+    assert.ok(r.topics[0].text && !("unknown_topic" in r), asked)
+  }
+})
+
+test("a phrase that fits two sections gets the outline, and one that fits none is called unknown", async () => {
+  const [name, passages] = Object.entries(library.guides)[0]
+  const short = (list) => list.map(({ id, title, summary }) => ({ id, title, summary }))
+  for (const chapter of ["early clear", "runes or matchups", "gank or teamfight"]) {
+    assert.deepEqual(await tools.get_guide({ name, chapter }), { found: true, champion: name, chapters: short(passages) }, chapter)
+  }
+  for (const chapter of ["pizza", "constructor", "(", "12"]) {
+    assert.deepEqual(await tools.get_guide({ name, chapter }), { error: "unknown_chapter", asked: chapter, valid: passages.map((p) => p.id) })
+  }
+  const topics = short(library.fundamentals)
+  for (const topic of [undefined, "", "drake", "objectives", "farm or gank"]) {
+    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics }, topic)
+  }
+  for (const topic of ["pizza", "[", "support"]) {
+    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics, unknown_topic: topic })
+  }
+})
+
+test("the library is fetched when first needed, once, and again after a failure", async () => {
+  const [name] = Object.keys(library.guides)
+  let fetches = 0
+  const counted = createVoiceTools(data, async () => (fetches++, library))
+  counted.get_tier_list({})
+  counted.get_champion({ name })
+  await counted.get_build({ name: "Bananaman" })
+  assert.equal(fetches, 0)
+  await Promise.all([counted.get_build({ name }), counted.get_guide({ name }), counted.get_fundamentals({})])
+  await counted.get_guide({ name })
+  assert.equal(fetches, 1)
+
+  const failures = [() => Promise.reject(new Error("offline")), () => { throw new Error("offline") }, async () => null, async () => ({}), async () => "<html>"]
+  for (const fail of failures) {
+    let tries = 0
+    const flaky = createVoiceTools(data, () => (tries++ ? Promise.resolve(library) : fail()))
+    const during = await Promise.all([flaky.get_build({ name: raw[0].name }), flaky.get_guide({ name }), flaky.get_fundamentals({})])
+    for (const r of during) assert.deepEqual([r.error, typeof r.message], ["unavailable", "string"])
+    assert.equal(tries, 1)
+    assert.equal((await flaky.get_guide({ name })).found, true)
+    assert.equal((await flaky.get_fundamentals({})).topics.length, library.fundamentals.length)
+    assert.equal(tries, 2)
+  }
+})
+
+/* Sources */
+
+/** What a call sends the agent, and the pages it reports. */
+async function ask(tool, params, from = library) {
+  const reported = []
+  const sent = await voiceClientTools(data, async () => from, (sources) => reported.push(sources))[tool](params)
+  assert.ok(reported.length <= 1, tool)
+  return { sent, sources: reported[0] ?? null }
+}
+
+test("sources: each answer reports its pages, and only to the page", async () => {
+  const [name, passages] = Object.entries(library.guides).find(([n]) => listed.has(n))
+  const slug = slugOf(raw.find((c) => c.name === name))
+  const other = raw.find((c) => c.name !== name)
+  const page = { label: name, href: `/champions/${slug}` }
+  const cases = [
+    ["get_tier_list", { class: "tank" }, [{ label: "Solo queue tier list", href: "/tierlist/soloq" }]],
+    ["get_champion", { name }, [page]],
+    ["compare_champions", { a: name, b: other.name }, [page, { label: other.name, href: `/champions/${slugOf(other)}` }]],
+    ["compare_champions", { a: name, b: name }, [page]],
+    ["compare_champions", { a: "Bananaman", b: name }, [page]],
+    ["get_build", { name }, [{ label: `${name} build`, href: `/champions/${slug}` }]],
+    ["get_guide", { name }, [{ label: `${name} guide`, href: `/guides/${slug}` }]],
+    ["get_guide", { name, chapter: "clear" }, [{ label: `${name} guide: First clear`, href: `/guides/${slug}#first-clear` }]],
+    ["get_fundamentals", {}, [{ label: "Jungle fundamentals", href: "/fundamentals" }]],
+    ["get_fundamentals", { topic: "farm" }, [{ label: `Fundamentals: ${library.fundamentals.find((p) => p.id === "farm").title}`, href: "/fundamentals#farm" }]],
+    // Nothing was found, so there's nothing to point at.
+    ["get_tier_list", { tier: "Z" }, null],
+    ["get_champion", { name: "Bananaman" }, null],
+    ["get_champion", { name: others[0] }, null],
+    ["compare_champions", {}, null],
+    ["get_build", { name: others[0] }, null],
+    ["get_guide", { name: raw.find((c) => !library.guides[c.name]).name }, null],
+    ["get_guide", { name, chapter: "pizza" }, null],
+    ["get_fundamentals", { topic: "pizza" }, null],
+  ]
+  for (const [tool, params, want] of cases) {
+    const { sent, sources } = await ask(tool, params)
+    assert.deepEqual(sources, want, `${tool} ${JSON.stringify(params)}`)
+    assert.doesNotMatch(sent, /href|"\/|sources|slug/, tool)
+  }
+  assert.equal((await ask("get_build", { name }, null)).sources, null)
+  assert.ok(passages.length)
+})
+
+test("sources: every link leads to a page and a section that exist", async () => {
+  const hrefs = new Set()
+  const collect = async (tool, params) => (await ask(tool, params)).sources?.forEach((s) => hrefs.add(s.href))
+  await collect("get_tier_list", {})
+  await collect("get_fundamentals", {})
+  for (const { id } of library.fundamentals) await collect("get_fundamentals", { topic: id })
+  for (const { name } of raw) for (const tool of ["get_champion", "get_build", "get_guide"]) await collect(tool, { name })
+  for (const [name, passages] of Object.entries(library.guides)) for (const { id } of passages) await collect("get_guide", { name, chapter: id })
+  assert.ok(hrefs.size > raw.length)
+
+  // The sitemap lists every page from the same lists the pages are made from.
+  const { default: sitemap } = await import("@/app/sitemap")
+  const pages = new Set(sitemap().map((p) => new URL(p.url).pathname))
+  const anchors = { "/fundamentals": fundamentals.contents().flatMap((part) => part.entries.map((e) => e.id)) }
+  for (const g of guides) anchors[`/guides/${slugOf({ id: g.championId })}`] = g.chapters.map((c) => c.id)
+  for (const href of hrefs) {
+    const [page, anchor] = href.split("#")
+    assert.ok(pages.has(page), href)
+    if (anchor) assert.ok(anchors[page].includes(anchor), href)
+  }
+  // Those lists are what the pages put on their sections.
+  assert.match(sourceOf("app/guides/[slug]/page.tsx"), /guide\.chapters\.map\(\(ch\) => \(\s*<section key=\{ch\.id\} id=\{ch\.id\}/)
+  const page = sourceOf("app/fundamentals/page.tsx")
+  for (const id of ['"pets"', "{farm.id}", "{crab.id}", "{smite.id}"]) assert.ok(page.includes(`<section id=${id}`), id)
+  const sections = sourceOf("components/fundamentals.tsx")
+  assert.ok(sections.includes("<section id={firstCamp.id}"))
+  assert.equal(sections.match(/<section id=\{rule\.id\}/g).length, new Set(fundamentals.mapRules.map((r) => r.kind)).size)
+})
+
+test("sources: a page that fails to show them doesn't lose the answer", async () => {
+  const quiet = console.error
+  console.error = () => {}
+  try {
+    const broken = voiceClientTools(data, async () => library, () => { throw new Error("no") })
+    assert.deepEqual(JSON.parse(broken.get_champion({ name: raw[0].name })), tools.get_champion({ name: raw[0].name }))
+    assert.deepEqual(JSON.parse(await broken.get_fundamentals({ topic: "farm" })), await tools.get_fundamentals({ topic: "farm" }))
+  } finally {
+    console.error = quiet
+  }
+})
+
+test("garbage from the model never throws and never finds a champion", async () => {
   const junk = [undefined, null, "", "   ", 0, 7, NaN, true, [], {}, ["Vi"], { name: "Vi" }, "?!", "🐒", "constructor", "__proto__", "toString", "x".repeat(100_000), "Vi ".repeat(50_000)]
+  const [guided] = Object.keys(library.guides)
   for (const value of junk) {
-    const params = { name: value, tier: value, limit: value, a: value, b: value }
+    const params = { name: value, tier: value, class: value, sort_by: value, limit: value, a: value, b: value, chapter: value, topic: value }
     for (const [tool, handler] of Object.entries(handlers)) {
-      for (const input of [params, value]) {
-        const answer = handler(input)
+      for (const input of [params, value, { ...params, name: guided }, { class: value }, { sort_by: value }]) {
+        const answer = await handler(input)
         assert.equal(typeof answer, "string", tool)
         assert.ok(answer.length < 5000, `${tool} echoed a runaway value`)
         JSON.parse(answer)
       }
     }
-    assert.equal(tools.get_champion(params).found, false, String(value).slice(0, 20))
+    for (const tool of ["get_champion", "get_build", "get_guide"]) {
+      assert.equal((await tools[tool](params)).found, false, `${tool} ${String(value).slice(0, 20)}`)
+    }
   }
 })
 
-test("client tools answer the same as the tools, as JSON", () => {
-  assert.deepEqual(Object.keys(handlers), ["get_tier_list", "get_champion", "compare_champions"])
+test("client tools answer the same as the tools, as JSON", async () => {
+  assert.deepEqual(Object.keys(handlers), ["get_tier_list", "get_champion", "compare_champions", "get_build", "get_guide", "get_fundamentals"])
+  assert.deepEqual(Object.keys(handlers), JSON.parse(sourceOf("voice/tools.json")).map((t) => t.name))
   const [a, b] = raw.map((c) => c.name)
-  assert.deepEqual(JSON.parse(handlers.get_tier_list({ tier: "S" })), tools.get_tier_list({ tier: "S" }))
-  assert.deepEqual(JSON.parse(handlers.get_champion({ name: a })), tools.get_champion({ name: a }))
-  assert.deepEqual(JSON.parse(handlers.compare_champions({ a, b })), tools.compare_champions({ a, b }))
+  const [guided] = Object.keys(library.guides)
+  const calls = {
+    get_tier_list: { tier: "S", sort_by: "win_rate" }, get_champion: { name: a }, compare_champions: { a, b }, get_build: { name: a },
+    get_guide: { name: guided, chapter: "builds" }, get_fundamentals: { topic: "smite" },
+  }
+  for (const [tool, params] of Object.entries(calls)) {
+    assert.deepEqual(JSON.parse(await handlers[tool](params)), asSent(await tools[tool](params)), tool)
+  }
+})
+
+test("everything voice/tools.json lets the agent ask for is understood", async () => {
+  const asks = (tool, field) => JSON.parse(sourceOf("voice/tools.json")).find((t) => t.name === tool).parameters.properties[field].enum
+  for (const label of asks("get_tier_list", "class")) assert.equal(tools.get_tier_list({ class: label }).class, label)
+  for (const sort of asks("get_tier_list", "sort_by")) assert.equal(tools.get_tier_list({ sort_by: sort }).sorted_by, sort)
+  assert.deepEqual(asks("get_fundamentals", "topic"), library.fundamentals.map((p) => p.id))
+  assert.deepEqual(asks("get_guide", "chapter"), guides[0].chapters.map((c) => c.id))
 })

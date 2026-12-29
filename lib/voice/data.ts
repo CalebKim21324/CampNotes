@@ -1,6 +1,13 @@
 import champions from "@/data/champions.json"
+import { archetypeOf } from "@/lib/archetypes"
 import { soloq, type Soloq } from "@/lib/soloq"
-import type { VoiceData } from "@/lib/voice/types"
+import type { ChampionClass, VoiceData } from "@/lib/voice/types"
+
+/** "tank", or "AD bruiser" for the classes that are split by damage. */
+function classOf(id: string) {
+  const { kind, damage } = archetypeOf(id)
+  return (damage ? `${damage.toUpperCase()} ${kind}` : kind) as ChampionClass
+}
 
 function trim({ patch, region, rank, games, champions: listed }: Soloq): VoiceData {
   const ids = new Set(listed.map((c) => c.id))
@@ -9,8 +16,8 @@ function trim({ patch, region, rank, games, champions: listed }: Soloq): VoiceDa
     region,
     rank,
     games,
-    champions: listed.map(({ name, tier, rank, winRate, pickRate, banRate, games }) => ({
-      name, tier, rank, winRate, pickRate, banRate, games,
+    champions: listed.map(({ id, name, slug, tier, rank, winRate, pickRate, banRate, games }) => ({
+      name, slug, class: classOf(id), tier, rank, winRate, pickRate, banRate, games,
     })),
     others: Object.values(champions.champions).filter((c) => !ids.has(c.id)).map((c) => c.name),
   }

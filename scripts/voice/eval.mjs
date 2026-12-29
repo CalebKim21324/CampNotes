@@ -1,10 +1,12 @@
-// Asks the live agent every question in voice/eval/questions.json as text, marks the answers and saves the lot.
+// Asks the live agent every question of a set as text, marks the answers and saves the lot.
 // Run with: node --experimental-strip-types --no-warnings --env-file=.env.local scripts/voice/eval.mjs --label first
 //
+// --set ask (the default) is Ask Camp Notes, with the questions in voice/eval/ask.json and ELEVENLABS_ASK_AGENT_ID.
+// --set voice is the voice agent, with voice/eval/questions.json and ELEVENLABS_AGENT_ID.
 // --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run. --extra also asks
-// the "extra" questions, which are scored apart from the twenty.
+// the voice set's "extra" questions, which are scored apart from the twenty.
 // Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
-// answered by the site's real one. Needs ELEVENLABS_API_KEY and ELEVENLABS_AGENT_ID; neither is printed or saved, and nor
+// answered by the site's real one. Also needs ELEVENLABS_API_KEY. Neither it nor an agent's id is printed or saved, and nor
 // are signed URLs, which let anyone holding one talk to the agent.
 import "./alias.mjs"
 import { execFileSync } from "node:child_process"
@@ -16,6 +18,10 @@ import { scorer } from "./score.mjs"
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url))
 const API = "https://api.elevenlabs.io/v1"
+const SETS = {
+  ask: { file: "voice/eval/ask.json", agent: "ELEVENLABS_ASK_AGENT_ID", prefix: "ask-" },
+  voice: { file: "voice/eval/questions.json", agent: "ELEVENLABS_AGENT_ID", prefix: "" },
+}
 const AT_ONCE = 5
 /** `answer`: the longest a conversation may take. `quiet`: how long a silence ends a turn if the agent never says it's done. */
 const WAITS = { answer: 45_000, greeting: 3_000, quiet: 8_000 }
@@ -116,29 +122,46 @@ export function converse(socket, question, tools, waits = {}) {
   })
 }
 
+/** What the scorer looks answers up in for Ask Camp Notes, besides the tier list: straight from the site's own sources. */
+export async function askSources(patch) {
+  const { archetypeOf } = await import("@/lib/archetypes")
+  const { getDdragon } = await import("@/lib/ddragon")
+  const dd = await getDdragon()
+  if (!dd) throw new Error("Data Dragon can't be reached, and without its item and rune names an answer can't be checked")
+  const names = (list) => Object.fromEntries(Object.entries(list).map(([id, { name }]) => [id, name]))
+  const classOf = (id) => { const { kind, damage } = archetypeOf(id); return damage ? `${damage.toUpperCase()} ${kind}` : kind }
+  return {
+    builds: json("data/soloq-builds.json").patches[patch].champions, items: names(dd.items), runes: names(dd.perks),
+    classOf: Object.fromEntries(Object.keys(json("data/champions.json").champions).map((id) => [id, classOf(id)])),
+  }
+}
+
 async function main() {
-  const { values: args } = parseArgs({ options: { label: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
-  const { ELEVENLABS_API_KEY: key, ELEVENLABS_AGENT_ID: agent } = process.env
+  const { values: args } = parseArgs({ options: { set: { type: "string", default: "ask" }, label: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
   const stop = (why) => { console.error(why); process.exit(1) }
-  if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && "ELEVENLABS_AGENT_ID"].filter(Boolean).join(" and ")} in .env.local`)
+  if (!Object.hasOwn(SETS, args.set)) stop(`--set takes ${Object.keys(SETS).join(" or ")}`)
+  const set = SETS[args.set]
+  const { ELEVENLABS_API_KEY: key, [set.agent]: agent } = process.env
+  if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && set.agent].filter(Boolean).join(" and ")} in .env.local`)
   if (!/^[\w-]+$/.test(args.label ?? "")) stop("Name this run with --label, for example --label first")
-  const file = path.join(ROOT, "voice/eval/results", `${args.label}.json`)
+  const file = path.join(ROOT, "voice/eval/results", `${set.prefix}${args.label}.json`)
   // Checked before anything is asked, so the first run can't be lost and no credits are spent finding out.
   if (existsSync(file) && !args.force) stop(`${path.relative(ROOT, file)} is already there. Use another --label, or --force to replace it.`)
   const repeat = Number(args.repeat)
   if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
   const only = args.only?.split(",")
-  const bank = json("voice/eval/questions.json")
-  const all = [...bank.questions, ...(args.extra ? bank.extra : [])]
+  const { questions: bank, extra: more = [] } = json(set.file)
+  const all = [...bank, ...(args.extra ? more : [])]
   const unknown = only?.filter((id) => !all.some((q) => q.id === id)) ?? []
-  if (unknown.length) stop(`No such question${args.extra ? "" : " (the extra ones need --extra)"}: ${unknown.join(", ")}`)
+  if (unknown.length) stop(`No such question${more.length && !args.extra ? " (the extra ones need --extra)" : ""}: ${unknown.join(", ")}`)
   const questions = all.filter((q) => !only || only.includes(q.id))
 
   const { voiceData } = await import("@/lib/voice/data")
   const { voiceClientTools } = await import("@/lib/voice/tools")
-  const tools = voiceClientTools(voiceData)
+  const { getLibrary } = await import("@/lib/voice/library")
+  const tools = voiceClientTools(voiceData, getLibrary)
   const soloq = json("data/soloq.json")
-  const { expected, score } = scorer(soloq, json("data/champions.json"))
+  const { expected, score } = scorer(soloq, json("data/champions.json"), args.set === "ask" ? await askSources(soloq.patch) : undefined)
 
   const api = async (where) => {
     const res = await fetch(`${API}${where}`, { headers: { "xi-api-key": key } })
@@ -178,13 +201,13 @@ async function main() {
   await Promise.all(Array.from({ length: AT_ONCE }, async () => { while (next < queue.length) { const i = next++; results[i] = await askOne(queue[i]) } }))
   const after = await credits()
 
-  const isExtra = (r) => bank.extra.some((q) => q.id === r.id)
+  const isExtra = (r) => more.some((q) => q.id === r.id)
   const main = results.filter((r) => !isExtra(r))
   const extra = results.filter(isExtra)
   const tally = (list) => ({ passed: list.filter((r) => r.pass).length, of: list.length, errors: list.filter((r) => r.error).length })
   const line = ({ passed, of, errors }) => `${passed} of ${of} passed${errors ? ` (${errors} got no answer)` : ""}`
   const summary = {
-    label: args.label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
+    set: args.set, label: args.label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
     commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
     ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main),
     // The count can lag behind by a few minutes, so take a small number with care.

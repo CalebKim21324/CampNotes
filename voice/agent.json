@@ -1,10 +1,10 @@
 {
-  "name": "Camp Notes voice",
+  "name": "Ask Camp Notes",
   "tags": ["camp-notes"],
   "conversation_config": {
     "agent": {
       "language": "en",
-      "first_message": "Camp Notes here. Which jungler do you want to know about?",
+      "first_message": "Camp Notes here. What do you want to know?",
       "max_conversation_duration_message": "That's our two minutes. Start again if you want to keep going.",
       "prompt": {
         "llm": "claude-haiku-5-5",

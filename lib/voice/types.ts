@@ -1,12 +1,32 @@
 import type { Tier } from "@/lib/tiers"
 
 /*
- * What the voice agent's page is given, and what its three tools answer. The page and the test run
- * (scripts/voice/eval.mjs) both call the same tools (lib/voice/tools.ts), so what is tested is what is spoken.
+ * What Ask Camp Notes is given, and what its six tools answer. The page and the test run (scripts/voice/eval.mjs)
+ * both call the same tools (lib/voice/tools.ts), so what is tested is what is answered.
  */
+
+/** A jungler's class, as lib/archetypes.ts sorts them by hand. */
+export const CLASSES = ["tank", "AD bruiser", "AP bruiser", "AD assassin", "AP assassin", "mage", "marksman"] as const
+export type ChampionClass = (typeof CLASSES)[number]
+/** What a tier list can be cut down to: a class, or both kinds of bruiser or assassin at once. */
+export type ClassFilter = ChampionClass | "bruiser" | "assassin"
+
+/** What a tier list can be put in order of. Everything but rank goes from high to low. */
+export const SORTS = ["rank", "win_rate", "pick_rate", "ban_rate", "games"] as const
+export type Sort = (typeof SORTS)[number]
+
+/** A page on this site that an answer came from. Shown under the answer, and never sent to the agent. */
+export interface Source {
+  label: string
+  /** Starts with "/", and can point at a section: "/guides/wukong#first-clear". */
+  href: string
+}
 
 export interface VoiceChampion {
   name: string
+  /** For its page: /champions/<slug>. */
+  slug: string
+  class: ChampionClass
   tier: Tier
   rank: number
   /** Percentages as they stand in data/soloq.json, to two decimals. */
@@ -29,9 +49,52 @@ export interface VoiceData {
   others: string[]
 }
 
+/** One thing players run, with how often and how well. Rates are percentages to one decimal. */
+export interface BuildChoice {
+  /** Names in order: a keystone and its runes, or items as they're finished. */
+  names: string[]
+  pick_rate: number
+  win_rate: number
+  games: number
+}
+
+/** What players run on a champion, most picked first. A kind with too few games is left out, as on champion pages. */
+export interface Build {
+  runes?: BuildChoice[]
+  first_item?: BuildChoice[]
+  /** The first three items finished. */
+  core_items?: BuildChoice[]
+  boots?: BuildChoice[]
+  starting_items?: BuildChoice[]
+  /** Which ability is maxed first, second and third, like ["Q", "E", "W"]. */
+  skill_order?: BuildChoice[]
+}
+
+/** A piece of the site's own writing as plain text: no ** marks, no links, and icons turned into names. */
+export interface Passage {
+  /** The section's anchor on its page. */
+  id: string
+  title: string
+  /** What it comes down to, in a line or two. */
+  summary: string
+  /** Everything else in it. */
+  text: string
+  href: string
+}
+
+/** Everything too big to send with the page. Fetched from /ask/library the first time a tool needs it. */
+export interface Library {
+  /** By champion name, as in VoiceChampion. */
+  builds: Record<string, Build>
+  /** The written guides by champion name. Drafts are never in here. */
+  guides: Record<string, Passage[]>
+  fundamentals: Passage[]
+}
+
 /** A champion's row as the agent reads it. Percentages are rounded to one decimal, like the site's tier list. */
 export interface ChampionRow {
   name: string
+  class: ChampionClass
   tier: Tier
   rank: number
   win_rate: number
@@ -45,17 +108,19 @@ export interface ChampionRow {
 export interface TierListResult {
   patch: string
   source: string
-  /** The tier asked for, or "all". */
+  /** The tier and class asked for, or "all". */
   tier: Tier | "all"
-  /** How many champions are in it, which can be more than are returned. */
+  class: ClassFilter | "all"
+  sorted_by: Sort
+  /** How many champions fit, which can be more than are returned. */
   total: number
   champions: ChampionRow[]
 }
 
 export interface TierListError {
-  error: "unknown_tier"
+  error: "unknown_tier" | "unknown_class" | "unknown_sort"
   asked: string
-  valid_tiers: Tier[]
+  valid: string[]
 }
 
 export interface ChampionFound {
@@ -95,4 +160,55 @@ export interface CompareResult {
     win_rate_gap: number
     more_games: string | null
   }
+}
+
+/** The library couldn't be fetched. The agent says so instead of answering from memory. */
+export interface LibraryError {
+  error: "unavailable"
+  message: string
+}
+
+export interface BuildFound {
+  found: true
+  patch: string
+  source: string
+  champion: string
+  build: Build
+  /** Whether the site's author has written a guide on them, which can recommend something else than most players run. */
+  has_guide: boolean
+}
+
+/** The champion is listed, but the site has nothing of this kind on them. */
+export interface NothingOn {
+  found: false
+  reason: "no_build" | "no_guide"
+  champion: string
+  message: string
+  /** For no_guide: who there are guides on. */
+  guides_on?: string[]
+}
+
+export type BuildResult = BuildFound | NothingOn | ChampionNotFound | LibraryError
+
+export interface GuideFound {
+  found: true
+  champion: string
+  /** The chapter asked for, or the one line summaries of all of them when none was. */
+  chapters: { id: string; title: string; summary: string; text?: string }[]
+}
+
+/** There's a guide, but no such chapter in it. */
+export interface UnknownChapter {
+  error: "unknown_chapter"
+  asked: string
+  valid: string[]
+}
+
+export type GuideResult = GuideFound | UnknownChapter | NothingOn | ChampionNotFound | LibraryError
+
+export interface FundamentalsResult {
+  /** The topic asked for in full, or the one line summaries of all of them when none was, or none matched. */
+  topics: { id: string; title: string; summary: string; text?: string }[]
+  /** Only there when a topic was asked for that isn't one. */
+  unknown_topic?: string
 }
