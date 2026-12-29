@@ -1,11 +1,27 @@
+/* A ward's light: pale gold, and deeper on a light page so it can be seen. */
+.title {
+  color: #c8890f;
+}
+:global(.dark) .title {
+  color: #ffe39a;
+}
 .letters {
-  fill: #f1f3ee;
+  fill: rgb(var(--gray-900));
+}
+.lit {
+  animation: seen 0.8s ease-out 1.1s backwards;
 }
 /* The ward lands at 0.85s; its light reaches the closest letters first, and they feel the landing. */
 .letter {
   animation:
     seen 0.9s ease-out calc(1s + var(--far) * 1.6ms) backwards,
     hop 0.5s cubic-bezier(0.3, 0.7, 0.3, 1) calc(0.84s + var(--far) * 0.7ms);
+}
+.ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  opacity: 0;
 }
 @keyframes seen {
   from {
@@ -18,7 +34,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .letter {
+  .letter,
+  .lit {
     animation: none;
   }
 }

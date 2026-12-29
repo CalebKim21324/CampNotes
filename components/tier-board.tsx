@@ -192,7 +192,7 @@ function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[];
               top ? "border-brush/40 bg-brush/10" : "bg-paper/60",
             )}
           >
-            <h2 className={cn("text-4xl leading-none sm:text-[3.5rem]", top && "text-brushink")}>
+            <h2 className={cn("text-3xl leading-none sm:text-[2.75rem]", top && "text-brushink")}>
               {tier}
               <span className="sr-only"> tier</span>
             </h2>

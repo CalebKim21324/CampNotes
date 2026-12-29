@@ -23,7 +23,7 @@ const suggestions: Suggestion[] = [
   { question: "Who are the best junglers right now?", champion: soloq?.champions[0]?.id },
   { question: "How do I first clear on Wukong?", champion: "MonkeyKing" },
   { question: "What do I build on Lee Sin?", champion: "LeeSin" },
-  { question: "When should I invade?", art: { src: "/monsters/raptors.webp", position: "55% 45%" } },
+  { question: "When should I invade?", art: { src: "/monsters/raptors.webp", position: "54% 45%" } },
 ]
 
 export default function AskPage() {
@@ -34,7 +34,7 @@ export default function AskPage() {
         <Ask data={voiceData} suggestions={suggestions} />
       ) : (
         <div className="mx-auto max-w-[44rem]">
-          <h1 className="text-[2rem] sm:text-[2.5rem]">Ask Camp Notes</h1>
+          <h1 className="text-[1.625rem] sm:text-[2rem]">Ask Camp Notes</h1>
           <p className="mt-3 leading-relaxed text-gray-600">
             Answers start from the solo queue tier list, and there&apos;s no data for it yet.
           </p>

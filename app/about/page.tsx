@@ -45,7 +45,7 @@ function Section({ title, intro, children, wide }: { title: string; intro?: stri
   return (
     <section className="border-t pt-10 sm:pt-12">
       <div className="grid gap-x-12 gap-y-4 md:grid-cols-[220px_minmax(0,1fr)]">
-        <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{title}</h2>
+        <h2 className="text-xl leading-tight sm:text-2xl">{title}</h2>
         <div className="min-w-0">
           {intro && <p className="max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>}
           {children}
@@ -282,7 +282,7 @@ export default function AboutPage() {
       <article>
         <header className="grid gap-10 pb-16 sm:pb-20 md:grid-cols-[minmax(0,1fr)_250px] md:gap-16 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="md:self-center">
-            <h1 className="settle text-[2rem] sm:text-[2.5rem]">About me</h1>
+            <h1 className="settle text-[1.625rem] sm:text-[2rem]">About me</h1>
             <p className="settle mt-6 max-w-xl text-base leading-relaxed text-gray-600 [--d:90ms]">
               I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me:
               guides to the champions I play, the fundamentals that matter on any champion, and tier lists built on real

@@ -185,7 +185,7 @@ function FramedCard({ guide }: { guide: Guide }) {
         <Image src="/frames/master.png" alt="" fill sizes="290px" className="pointer-events-none select-none" />
         <span className="absolute inset-x-[10%] bottom-[6.5%] flex flex-col sm:bottom-[7.5%]">
           <ClassTag archetype={archetypeOf(c.id)} height={18} className="dark mb-2 self-start max-lg:hidden" />
-          <span className="font-display text-xl font-semibold leading-tight tracking-tight lg:text-[1.75rem]">{c.name}</span>
+          <span className="font-display text-xl font-semibold leading-tight tracking-tight lg:text-2xl">{c.name}</span>
           {mastery && <span className="mt-0.5 text-sm tabular-nums text-white/75">{mastery} mastery</span>}
           <span className="mt-3 hidden text-sm leading-relaxed text-white/90 lg:block">{hook ? hookOf(hook) : "Being written."}</span>
           <span className="dark mt-3 flex gap-1 lg:mt-4">

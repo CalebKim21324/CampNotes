@@ -138,7 +138,7 @@ export default function ScoreCard({ score: s, champion, foe }: { score: Score } 
                 Your score
               </h2>
               <p className="mt-1 flex items-baseline gap-2">
-                <span className="font-display text-[4rem] font-semibold leading-[0.9] tracking-tighter text-gray-900">{s.total}</span>
+                <span className="font-display text-[3.25rem] font-semibold leading-[0.9] tracking-tighter text-gray-900">{s.total}</span>
                 <span className="text-sm text-gray-500">out of 100</span>
               </p>
             </div>

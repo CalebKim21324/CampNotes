@@ -10,7 +10,7 @@ import type { Player } from "@/lib/lookup/types"
 function Section({ title, intro, children }: { title: string; intro: string; children?: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-2xl sm:text-[1.75rem]">{title}</h2>
+      <h2 className="text-xl sm:text-2xl">{title}</h2>
       <p className="mt-2.5 max-w-xl text-gray-500">{intro}</p>
       {children && <div className="mt-8">{children}</div>}
     </section>

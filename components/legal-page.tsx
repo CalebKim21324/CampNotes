@@ -5,7 +5,7 @@ export function LegalPage({ title, updated, lead, children }: { title: string; u
   return (
     <PageTransition>
       <article className="max-w-2xl">
-        <h1 className="text-[2rem] sm:text-[2.5rem]">{title}</h1>
+        <h1 className="text-[1.625rem] sm:text-[2rem]">{title}</h1>
         <p className="mt-3 text-sm text-gray-500">Last updated {updated}</p>
         <p className="mt-8 text-base leading-relaxed text-gray-700">{lead}</p>
         <div className="mt-12 space-y-10">{children}</div>

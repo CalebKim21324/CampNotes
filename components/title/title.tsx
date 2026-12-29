@@ -1,9 +1,10 @@
 "use client"
 
-import { useId, useImperativeHandle, useRef } from "react"
+import { useEffect, useId, useRef } from "react"
 
 import data from "@/components/title/letters.json"
 import css from "@/components/title/title.module.css"
+import { useLight } from "@/components/title/use-light"
 import Ward, { GEM } from "@/components/title/ward"
 import { cn } from "@/lib/utils"
 
@@ -20,75 +21,87 @@ const NAME = name.map((g) => g.d).join("")
 /** Where the drawing starts above the letters' feet, so that they stand where the browser would put real text. */
 const TOP = -89.4
 
-export interface TitleHandle {
-  /** The gem's middle on the screen, and how many pixels one unit is. */
-  gem: () => { x: number; y: number; scale: number }
-  /** Moves the light over the letters: the cursor's, a ring's, and the ward's own flare. Places are in the title's units, from the gem. */
-  light: (to: { x: number; y: number; near: number; ring: number; ringPower: number; flare: number }) => void
-}
+/** The first ring goes out as the ward lands, then one every 2.6 seconds. */
+const LANDS = 1050
+const EVERY = 2600
 
-/** Sized by the font size around it, like real text. Screen readers get the name from the heading instead. */
-export default function Title({ ref, className }: { ref?: React.Ref<TitleHandle>; className?: string }) {
+/**
+ * The site's name, with a ward for the "t". It lands, and sends out a thin ring of light every few seconds, or on a click
+ * anywhere in the section around it. The light on the letters follows the cursor. Sized by the font size around it, like
+ * real text; screen readers get the name from the heading instead.
+ */
+export default function Title({ className }: { className?: string }) {
   const id = useId().replace(/\W/g, "")
-  const svg = useRef<SVGSVGElement>(null)
   const spot = useRef<SVGRadialGradientElement>(null)
-  const pool = useRef<SVGCircleElement>(null)
-  const wave = useRef<SVGRadialGradientElement>(null)
-  const waved = useRef<SVGPathElement>(null)
+  const lit = useRef<SVGPathElement>(null)
+  const rings = useRef<SVGGElement>(null)
   const ward = useRef<SVGGElement>(null)
 
-  useImperativeHandle(ref, () => ({
-    gem() {
-      const box = svg.current!.getBoundingClientRect()
-      const scale = box.width / width
-      return { x: box.left + WARD * scale, y: box.top + (GEM - TOP) * scale, scale }
-    },
-    light({ x, y, near, ring, ringPower, flare }) {
-      const place = `translate(${(WARD + x).toFixed(1)} ${(GEM + y).toFixed(1)})`
-      spot.current!.setAttribute("gradientTransform", `${place} scale(${(70 + 70 * near).toFixed(1)})`)
-      pool.current!.setAttribute("transform", place)
-      pool.current!.style.opacity = near.toFixed(3)
-      wave.current!.setAttribute("gradientTransform", `translate(${WARD.toFixed(1)} ${GEM}) scale(${Math.max(1, ring).toFixed(1)})`)
-      waved.current!.style.opacity = ringPower.toFixed(3)
-      ward.current!.style.setProperty("--pulse", flare.toFixed(3))
-      // The ward leans a little towards the light.
-      ward.current!.style.transform = `rotate(${(5 * near * Math.max(-1, Math.min(1, x / 240))).toFixed(2)}deg)`
-    },
-  }))
+  const svg = useLight([WARD, GEM], (at) => {
+    // From further away it falls on the letters closest to the cursor.
+    const [x, y] = [Math.max(0, Math.min(width, at.x)), Math.max(GEM, Math.min(10, at.y))]
+    spot.current!.setAttribute("gradientTransform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(105)`)
+    lit.current!.style.opacity = (0.55 + 0.45 * at.near).toFixed(2)
+    ward.current!.style.transform = `rotate(${(5 * at.near * Math.max(-1, Math.min(1, (at.x - WARD) / 240))).toFixed(2)}deg)`
+  })
+
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const circles = rings.current!.children
+    const area = svg.current!.closest("section")
+    let sent = 0
+    let timer = 0
+    const send = () => {
+      // Taking turns, so a ring that's still on its way isn't cut off by a click.
+      circles[sent++ % circles.length].animate(
+        [
+          { transform: "scale(0.05)", opacity: 0.9 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: 1500, easing: "cubic-bezier(0.2, 0.5, 0.3, 1)" },
+      )
+      ward.current!.animate([{ "--pulse": 0 }, { "--pulse": 1, offset: 0.1 }, { "--pulse": 0 }], { duration: 1100, easing: "ease-out" })
+      clearTimeout(timer)
+      timer = window.setTimeout(send, EVERY)
+    }
+    const click = (e: MouseEvent) => {
+      if (!(e.target as Element).closest("a, button")) send()
+    }
+    timer = window.setTimeout(send, LANDS)
+    area?.addEventListener("click", click)
+    return () => {
+      clearTimeout(timer)
+      area?.removeEventListener("click", click)
+    }
+  }, [svg])
 
   return (
     <svg
       ref={svg}
       viewBox={`0 ${TOP} ${width} 105`}
       aria-hidden
-      className={cn("pointer-events-none block overflow-visible", className)}
+      className={cn(css.title, "pointer-events-none block overflow-visible", className)}
       style={{ width: `${width / 100}em`, height: "1.05em" }}
     >
       <defs>
         <radialGradient id={`${id}-spot`} ref={spot} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1}>
-          <stop offset="0" stopColor="#FFE9A3" />
-          <stop offset="0.45" stopColor="#FFEFBF" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#FFF7DE" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${id}-pool`}>
-          <stop offset="0" stopColor="#FFF2C2" stopOpacity="0.34" />
-          <stop offset="0.45" stopColor="#FFF2C2" stopOpacity="0.12" />
-          <stop offset="1" stopColor="#FFF2C2" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={`${id}-wave`} ref={wave} gradientUnits="userSpaceOnUse" cx={0} cy={0} r={1}>
-          <stop offset="0.5" stopColor="#FFE9A3" stopOpacity="0" />
-          <stop offset="0.86" stopColor="#FFE9A3" />
-          <stop offset="1" stopColor="#FFF7DE" stopOpacity="0" />
+          <stop offset="0.25" stopColor="currentColor" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
       </defs>
-      <circle ref={pool} r={130} fill={`url(#${id}-pool)`} opacity={0} />
       <g className={css.letters}>
         {name.map((g, i) => (
           <path key={i} d={g.d} className={css.letter} style={{ "--far": Math.round(Math.abs(middle(g) - WARD)) } as React.CSSProperties} />
         ))}
       </g>
-      <path d={NAME} fill={`url(#${id}-spot)`} />
-      <path ref={waved} d={NAME} fill={`url(#${id}-wave)`} opacity={0} />
+      <path ref={lit} d={NAME} fill={`url(#${id}-spot)`} className={css.lit} />
+      <g transform={`translate(${WARD} ${GEM})`}>
+        <g ref={rings}>
+          {[0, 1, 2].map((i) => (
+            <circle key={i} r={300} className={css.ring} />
+          ))}
+        </g>
+      </g>
       <g transform={`translate(${WARD} 0)`}>
         <g ref={ward} style={{ "--at": "0.35s" } as React.CSSProperties}>
           <Ward />

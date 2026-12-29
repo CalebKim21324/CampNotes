@@ -1,18 +1,17 @@
 import type { Metadata } from "next"
-import Image from "next/image"
 import Link from "next/link"
 
 import { HomeGuides } from "@/components/guide-cards"
-import Brush from "@/components/home/brush"
 import HomeFundamentals from "@/components/home/fundamentals"
-import Hero from "@/components/home/hero"
 import STier from "@/components/home/s-tier"
+import JungleMap from "@/components/jungle-map"
 import LookupField from "@/components/lookup/field"
 import { PageTransition } from "@/components/motion"
 import PlayersToWatch from "@/components/players-to-watch"
 import RankEmblem, { rankName } from "@/components/rank-emblem"
 import RisingStar from "@/components/rising-star"
 import TierGap, { GapKey, type Gap } from "@/components/tier-gap"
+import Title from "@/components/title/title"
 import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
 import { SHOW_UNRELEASED } from "@/lib/drafts"
@@ -24,7 +23,6 @@ import { getRising } from "@/lib/rising"
 import { getSoloq, SOLOQ_REFRESH, soloq } from "@/lib/soloq"
 import { TIERS } from "@/lib/tiers"
 import { cn } from "@/lib/utils"
-import night from "@/public/rift-night.webp"
 
 /** Champions whose solo queue and pro tiers are furthest apart. */
 function biggestGaps(): Gap[] {
@@ -62,7 +60,7 @@ function Head({ title, text, children }: { title: string; text: string; children
     </div>
   )
 }
-const heading = "text-[1.75rem] leading-tight sm:text-4xl"
+const heading = "text-2xl leading-tight sm:text-[1.75rem]"
 
 export default function Home() {
   const pro = getSlice("worlds")
@@ -75,47 +73,51 @@ export default function Home() {
 
   return (
     <PageTransition>
-      {/* The scene and the S tier are one night, whichever theme is on. In light the page itself starts at the grass below them. */}
-      <div className="bleed relative -mt-28 sm:-mt-32">
-        <div className="dark bg-paper pb-24 text-ink dark:pb-4 sm:pb-36 dark:sm:pb-8">
-          <Hero>
-            <p className="settle mt-7 max-w-md text-base leading-relaxed text-white/85 [--d:90ms] sm:text-lg">
+      <div className="bleed space-y-20 sm:space-y-28">
+        <section className="wide grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10">
+          <div>
+            <h1 className="text-[2.25rem] leading-[1.05] tracking-tighter sm:text-[2.75rem] lg:text-[3.125rem]">
+              <span className="sr-only">Camp Notes</span>
+              <Title />
+            </h1>
+            <p className="settle mt-6 max-w-sm text-base leading-relaxed text-gray-600 [--d:90ms]">
               Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master.
             </p>
-            <div className="settle mt-8 flex flex-wrap justify-center gap-3 [--d:170ms]">
+            <div className="settle mt-8 flex flex-wrap gap-3 [--d:170ms]">
               <Link
                 href="/tierlist"
-                className="press flex h-12 items-center rounded-lg bg-white px-7 text-sm font-medium text-[#0b100d] transition-opacity hover:opacity-85"
+                className="press flex h-12 items-center rounded-lg bg-gray-900 px-7 text-sm font-medium text-paper transition-opacity hover:opacity-85"
               >
                 See the tier list
               </Link>
               <Link
                 href="/guides"
-                className="press flex h-12 items-center rounded-lg border border-white/25 bg-black/35 px-7 text-sm font-medium text-white backdrop-blur-md transition-colors hover:bg-black/55"
+                className="press flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
               >
                 Browse guides
               </Link>
             </div>
-          </Hero>
-          <section className="pt-10 sm:pt-12">
-            <STier champions={top}>
-              <h2 className={heading}>{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
-              <p className="mt-3 text-gray-600">
-                {soloq
-                  ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
-                  : `The junglers pros fought over most, across ${pro.games} games.`}
-              </p>
-              {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3" />}
-              <Link href="/tierlist" className={cn(more, "mt-6")}>
-                See the full tier list
-              </Link>
-            </STier>
-          </section>
-        </div>
-        <Brush className="dark:hidden" />
-      </div>
+          </div>
+          <div className="settle mx-auto w-full max-w-[540px] [--d:130ms] md:mr-0">
+            <JungleMap />
+          </div>
+        </section>
 
-      <div className="bleed space-y-24 pt-16 sm:space-y-32 sm:pt-24">
+        <section>
+          <STier champions={top}>
+            <h2 className={heading}>{soloq ? "S tier right now" : "S tier at Worlds 2026"}</h2>
+            <p className="mt-3 text-gray-600">
+              {soloq
+                ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
+                : `The junglers pros fought over most, across ${pro.games} games.`}
+            </p>
+            {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3" />}
+            <Link href="/tierlist" className={cn(more, "mt-6")}>
+              See the full tier list
+            </Link>
+          </STier>
+        </section>
+
         {rising && (
           <section className="wide">
             <Head title="Rising star" text={rising.intro} />
@@ -163,14 +165,12 @@ export default function Home() {
 
         {SHOW_UNRELEASED && (
           <section className="wide">
-            <div className="dark relative isolate overflow-hidden rounded-2xl bg-[#070c0d] px-6 py-9 text-ink sm:px-10 md:py-12">
-              <Image src={night} alt="" sizes="1152px" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_72%] opacity-60" />
-              <span className="absolute inset-0 -z-10 bg-gradient-to-r from-[#070c0d]/80 via-[#070c0d]/35 to-[#070c0d]/80" />
+            <div className="rounded-2xl border bg-paper/70 px-6 py-9 sm:px-10">
               <div className="grid grid-cols-1 items-center gap-x-10 gap-y-7 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,1.05fr)]">
                 <RankEmblem tier="CHALLENGER" alt="" className="-my-8 w-44 max-lg:hidden" />
                 <div>
-                  <h2 className="text-2xl sm:text-[1.75rem]">Go back over your own games</h2>
-                  <p className="mt-3 max-w-md text-gray-700">
+                  <h2 className="text-xl sm:text-2xl">Go back over your own games</h2>
+                  <p className="mt-3 max-w-md text-gray-600">
                     Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time.
                   </p>
                 </div>

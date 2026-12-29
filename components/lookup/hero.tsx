@@ -25,7 +25,7 @@ export default function PlayerHero({ player: { id, icon, rank, peak, champions }
           {icon !== undefined && (
             <Image src={profileIconUrl(icon)} alt="" width={80} height={80} priority className={`${column} rounded-xl border border-white/20`} />
           )}
-          <h1 className="min-w-0 break-words text-[2.25rem] leading-[1.05] tracking-tighter sm:text-[3.25rem]">
+          <h1 className="min-w-0 break-words text-[1.875rem] leading-[1.05] tracking-tighter sm:text-[2.5rem]">
             {id.name}
             <span className="font-medium text-white/65">#{id.tag}</span>
           </h1>

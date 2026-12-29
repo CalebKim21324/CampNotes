@@ -78,7 +78,7 @@ export default async function TierListPage({ params }: Props) {
   return (
     <PageTransition id={queue}>
       <>
-        <h1 className="text-[2rem] sm:text-[2.5rem]">Jungle tier list</h1>
+        <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle tier list</h1>
         {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
         {queue === "pro" && <Updated at={updated} className="mt-4" />}
 

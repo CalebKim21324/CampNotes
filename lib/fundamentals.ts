@@ -123,19 +123,19 @@ export const crabOptions: Option[] = [
   {
     title: "Take the crab",
     when: "You **hit level 6 first**, and can fight with an **ultimate** the enemy jungler doesn't have.",
-    art: [{ src: "/monsters/scuttle.webp", alt: "Rift Scuttler", position: "50% 45%" }],
+    art: [{ src: "/monsters/scuttle.webp", alt: "Rift Scuttler", position: "50% 50%" }],
   },
   {
     title: "Take Drake",
     when: "Your **bot lane has priority**, or the **enemy jungler is on the other side** of the map taking the crab.",
-    art: [{ src: "/monsters/dragon.webp", alt: "Dragon", position: "100% 45%" }],
+    art: [{ src: "/monsters/drake.webp", alt: "Infernal Drake", position: "42% 50%" }],
   },
   {
     title: "Steal a buff",
     when: "Most junglers **start topside**, especially when they're **red side**. If they're blue side, check first. Buffs come back **5:00 after they die**, so the buff they **started on is up first**.",
     art: [
-      { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-      { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+      { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
+      { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
     ],
   },
 ]
@@ -317,8 +317,8 @@ export const firstCamp: {
       name: "Buff start",
       camp: "Red Brambleback or Blue Sentinel",
       art: [
-        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
+        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
       ],
       routes: [{ steps: ["Red", "Krugs", "Raptors", "Wolves", "Gromp", "Blue"] }],
       good: [
@@ -332,7 +332,7 @@ export const firstCamp: {
     {
       name: "Raptor start",
       camp: "Crimson Raptor and five Raptors",
-      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor and Raptors", position: "55% 45%" }],
+      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor", position: "54% 50%" }],
       // Both routes are Caleb's own rule (2026-12-29).
       routes: [
         {

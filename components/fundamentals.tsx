@@ -2,6 +2,7 @@ import Image from "next/image"
 import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
+import { Monster } from "@/components/monster/monster"
 import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
@@ -218,7 +219,7 @@ function RuleHeader({ rule, n, className }: { rule: MapRule; n: number; classNam
   return (
     <div className={className}>
       <SectionNumber n={n} draft={rule.draft} />
-      <h3 className="text-xl sm:text-2xl">{rule.title}</h3>
+      <h3 className="text-lg sm:text-xl">{rule.title}</h3>
       <p className="mt-3 max-w-2xl text-base leading-relaxed text-gray-700">
         <Rich text={rule.summary} />
       </p>
@@ -375,10 +376,10 @@ function ArtPanel({ art, label, text, ours }: { art: { src: string; alt: string;
 }
 
 /** The monster a tip is about, across the top of its card. */
-function Picture({ src, alt, position, className }: { src: string; alt: string; position: string; className: string }) {
+function Picture({ alt, className, children }: { alt: string; className: string; children: React.ReactNode }) {
   return (
     <div role="img" aria-label={alt} className={cn("relative overflow-hidden bg-[#0b100d]", className)}>
-      <SplashArt src={src} position={position} sizes="(min-width: 1024px) 832px, 100vw" />
+      {children}
     </div>
   )
 }
@@ -447,8 +448,12 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           </ol>
           <div className={cn(card, "mt-4 overflow-hidden sm:flex sm:items-stretch")}>
             <div className="flex h-36 gap-px sm:h-auto sm:w-72 sm:shrink-0">
-              <Picture src="/monsters/red-buff.webp" alt="Red Brambleback" position="38% 40%" className="flex-1" />
-              <Picture src="/monsters/blue-buff.webp" alt="Blue Sentinel" position="58% 35%" className="flex-1" />
+              <Picture alt="Red Brambleback" className="flex-1">
+                <SplashArt src="/monsters/red-buff.webp" position="50% 50%" sizes="420px" />
+              </Picture>
+              <Picture alt="Blue Sentinel" className="flex-1">
+                <SplashArt src="/monsters/blue-buff.webp" position="50% 50%" sizes="420px" />
+              </Picture>
             </div>
             <div className={cn(pad, "sm:py-8")}>
               <span className="font-display text-4xl font-semibold tabular-nums tracking-tight text-brushink">{rule.timer.time}</span>
@@ -466,7 +471,9 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <RuleHeader rule={rule} n={n} className="mb-8" />
           <div className={cn(card, "overflow-hidden")}>
             {rule.id === "baron" && (
-              <Picture src="/monsters/baron.webp" alt="Baron Nashor" position="50% 15%" className="h-60 sm:h-80 lg:h-[380px]" />
+              <Picture alt="Baron Nashor" className="h-60 sm:h-80 lg:h-[380px]">
+                <Monster name="baron" className="object-[96%_45%]" sizes="(min-width: 1024px) 832px, (min-width: 480px) 100vw, 480px" />
+              </Picture>
             )}
             <div className="grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
               <div className={pad}>
@@ -496,14 +503,14 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
         <section id={rule.id}>
           <RuleHeader rule={rule} n={n} className="mb-8" />
           <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-5">
-            <ArtPanel art={[{ src: "/monsters/dragon.webp", alt: "Dragon", position: "100% 45%" }]} label="They take" text={rule.theirs} />
+            <ArtPanel art={[{ src: "/monsters/drake.webp", alt: "Infernal Drake", position: "42% 50%" }]} label="They take" text={rule.theirs} />
             <span className="flex h-9 w-9 items-center justify-center justify-self-center rounded-md border bg-paper text-gray-700 sm:h-11 sm:w-11">
               <ArrowLeftRight aria-hidden className="h-4 w-4 rotate-90 sm:h-5 sm:w-5 sm:rotate-0" />
             </span>
             <ArtPanel
               art={[
-                { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-                { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+                { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
+                { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
               ]}
               label="You take"
               text={rule.yours}
@@ -520,7 +527,9 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <RuleHeader rule={rule} n={n} className="mb-8" />
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div className={cn(card, "overflow-hidden")}>
-              <Picture src="/monsters/dragon.webp" alt="Dragon" position="92% 42%" className="h-44" />
+              <Picture alt="Elder Dragon" className="h-52 sm:h-60">
+                <Monster name="elder" className="object-[50%_50%]" sizes="(min-width: 1024px) 480px, 100vw" />
+              </Picture>
               <div className={pad}>
                 <p className="font-display text-xl font-semibold tracking-tight text-gray-900">Press it last</p>
                 <div className="relative mb-3 mt-12" aria-hidden>
@@ -893,7 +902,7 @@ export function FirstCampSection({ n }: { n: number }) {
   return (
     <section id={firstCamp.id}>
       <SectionNumber n={n} draft={firstCamp.draft} />
-      <h3 className="text-xl sm:text-2xl">{firstCamp.title}</h3>
+      <h3 className="text-lg sm:text-xl">{firstCamp.title}</h3>
       <p className="mb-8 mt-3 max-w-2xl text-base leading-relaxed text-gray-700">
         <Rich text={firstCamp.summary} />
       </p>

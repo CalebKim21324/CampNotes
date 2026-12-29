@@ -65,7 +65,7 @@ export default async function GuidePage({ params }: Props) {
           <div className="max-w-2xl divide-y max-md:mt-9">
             {guide.chapters.map((ch) => (
               <section key={ch.id} id={ch.id} className="scroll-mt-14 py-9 first:pt-0 md:scroll-mt-0">
-                <h2 className="text-2xl sm:text-[1.75rem]">{ch.title}</h2>
+                <h2 className="text-xl sm:text-2xl">{ch.title}</h2>
                 {ch.summary ? (
                   <>
                     <p className="mt-3 text-base leading-snug text-gray-900 sm:text-lg">

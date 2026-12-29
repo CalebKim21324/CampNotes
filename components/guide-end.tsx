@@ -27,7 +27,7 @@ export default function GuideEnd({ guide }: { guide: Guide }) {
   const me = getChampion(guide.championId)
   return (
     <nav aria-label="Read next" className="mt-14 border-t pt-10 sm:mt-20">
-      <h2 className="text-2xl sm:text-[1.75rem]">Read next</h2>
+      <h2 className="text-xl sm:text-2xl">Read next</h2>
       <ul className="mt-6 grid gap-3 md:grid-cols-3">
         <Next
           href="/fundamentals"

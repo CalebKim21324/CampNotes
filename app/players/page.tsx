@@ -20,7 +20,7 @@ export default async function PlayersPage() {
     <PageTransition>
       <div className={cn("grid grid-cols-1 items-center gap-x-14 gap-y-14 lg:min-h-[calc(100svh-16rem)]", caleb && "md:grid-cols-2")}>
         <div className="max-w-xl">
-          <h1 className="text-[2rem] sm:text-[2.5rem]">Player lookup</h1>
+          <h1 className="text-[1.625rem] sm:text-[2rem]">Player lookup</h1>
           <p className="mt-3 max-w-md leading-relaxed text-gray-600">
             Go back over a jungler&apos;s ranked games: what went well, what didn&apos;t, and what to do next time.
           </p>

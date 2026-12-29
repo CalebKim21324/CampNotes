@@ -27,7 +27,7 @@ function Section({ title, intro, children }: { title: string; intro?: string; ch
   return (
     <section className="grid gap-x-12 gap-y-4 border-t pt-10 sm:pt-12 md:grid-cols-[220px_minmax(0,1fr)]">
       <div>
-        <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{title}</h2>
+        <h2 className="text-xl leading-tight sm:text-2xl">{title}</h2>
         {intro && <p className="mt-3 max-w-xl text-sm leading-relaxed text-gray-500">{intro}</p>}
       </div>
       <div className="min-w-0">{children}</div>
@@ -82,7 +82,7 @@ export default function GameReview({ review, back }: { review: Review; back: { h
                   <div className="flex sm:row-span-2">
                     <Matchup champion={champion.id} foe={foe.id} size={72} />
                   </div>
-                  <h1 className="text-[1.75rem] leading-tight sm:self-end sm:text-[2.25rem]">
+                  <h1 className="text-2xl leading-tight sm:self-end sm:text-[1.875rem]">
                     {champion.name} against {foe.name}
                   </h1>
                   <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm max-sm:col-span-2 sm:self-start">

@@ -105,7 +105,7 @@ function Chat({ data, suggestions }: Props) {
           </>
         ) : (
           <header>
-            <h1 className="text-[2rem] sm:text-[2.5rem]">Ask Camp Notes</h1>
+            <h1 className="text-[1.625rem] sm:text-[2rem]">Ask Camp Notes</h1>
             <p className="mt-3 max-w-xl leading-relaxed text-gray-600">
               Champions, builds, clears and macro, answered from the tier list, guides and fundamentals on this site.
             </p>

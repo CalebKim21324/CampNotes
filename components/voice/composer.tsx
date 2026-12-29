@@ -123,7 +123,7 @@ export default function Composer({
             maxLength={300}
             autoComplete="off"
             enterKeyHint="send"
-            className="max-h-40 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-base leading-6 text-gray-900 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-gray-500"
+            className="max-h-40 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[1rem] leading-6 sm:text-base sm:leading-6 text-gray-900 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-gray-500"
           />
           {!talking && (
             <button
