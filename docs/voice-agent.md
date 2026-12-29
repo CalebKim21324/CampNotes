@@ -42,7 +42,7 @@ I tried it out loud on localhost after the second run. This was a hands-on try, 
 
 - It heard Wukong, Qiyana, Rek'Sai, Kha'Zix and Xin Zhao correctly, including Rek'Sai and Kha'Zix in one question.
 - It stopped when I talked over it, and picked up again when I asked it to.
-- Asked for someone who plays like Xin Zhao but is stronger, it said it only has tier, rank and win rate data and nothing on playstyle, and offered the A tier list.
+- Asked for someone who plays like Xin Zhao but is stronger, it said it only has tier, rank and win rate data and nothing on playstyle, and offered the A tier list. That was true of its tools but not of the site, which sorts junglers by class.
 
 ### What failed and what fixed it
 
@@ -65,6 +65,7 @@ I tried it out loud on localhost after the second run. This was a hands-on try, 
 
 - Asked about "Kiana", it gives Qiyana's name and numbers but then mentions the misheard spelling. Two rewrites of the prompt improved this and didn't cure it.
 - That last prompt change came after the second run. It was tried on that one question, not on all 20 again.
+- It says Camp Notes only tracks tier, rank, rates and games. The site also has classes, runes, items, guides and fundamentals, which this agent can't see.
 - Speech recognition, the voice and talking over an answer were only tried by hand, by one person on one computer. The scored runs are text only.
 - The microphone fix depends on how this version of `@elevenlabs/react` works, and was only tested in desktop Chrome. Check it again after an update.
 - The session route has no rate limit. A script could call it until the agent's 60 conversations a day or the account's credits run out.
@@ -82,5 +83,5 @@ I tried it out loud on localhost after the second run. This was a hands-on try, 
 1. **Test it by voice.** Play recorded questions, champion names above all, and score what it heard as well as what it said.
 2. **Ask each question several times,** to see how much the answers vary.
 3. **Let the tier list sort by win, pick and ban rate,** so "most banned" gets an answer and not an apology.
-4. **Add playstyle data,** so "like Xin Zhao, but stronger" gets an answer.
+4. **Give it the rest of the site:** classes, runes and items, guides and fundamentals, so "like Xin Zhao, but stronger" and "what do I build?" get answers.
 5. **Before it's public:** a real rate limit, and a line about ElevenLabs on the privacy page.
