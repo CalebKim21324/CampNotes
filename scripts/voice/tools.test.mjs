@@ -527,8 +527,13 @@ test("with Data Dragon every choice has its real name", async (t) => {
   assert.doesNotMatch(JSON.stringify(live.builds), /undefined|<|"names":\[[^\]]*"\d+"/)
 })
 
+/** The waits written like a clock in lib/fundamentals.ts, as the library has to write them. */
+const WAITS = [["5:00 after", "5 minutes after"], ["2:30 after", "2 minutes 30 seconds after"]]
+/** When each raptor route is right, as the author put it. Not on the page. */
+const RAPTOR_ROUTES =
+  "That route is for an early play: a level 3 gank in the lane you head to after krugs, a quick level 3 recall, or a quick kill. For a full clear, go raptors, krugs, then red, or the pathing becomes bad."
 const wordsOf = (text) =>
-  text.replace(/\]\([^)]*\)/g, " ").toLowerCase().match(/[\p{L}\p{N}%+']+/gu) ?? []
+  WAITS.reduce((t, [clock, wait]) => t.replaceAll(clock, wait), text.replaceAll("**", "")).replace(/\]\([^)]*\)/g, " ").toLowerCase().match(/[\p{L}\p{N}%+']+/gu) ?? []
 /**
  * Checks that a passage says everything it should, word for word, and nothing else: every phrase has to be in it, each
  * in a place of its own, and what's left over can only be the few words that join them up.
@@ -611,14 +616,16 @@ test("fundamentals: every section, in the author's words and no others", () => {
   const without = ({ title, ...rest }) => textsIn(rest)
   const [farm, crab, smite] = rules
   saysExactly(passages.get("pets"), [intro, ...textsIn(pets)], "good for", "pets")
-  saysExactly(passages.get("first-camp"), without(firstCamp), `
+  saysExactly(passages.get("first-camp"), [...without(firstCamp), RAPTOR_ROUTES], `
     the default Route Good Bad Danger and on Who starts raptors A real game What do you do
     Go back to raptors Gank bot best case Worst case`, "first-camp")
   saysExactly(passages.get("farm"), without(farm), "", "farm")
   saysExactly(passages.get("second-crab"), [...without(crab), ...textsIn(opening), ...textsIn(crabOptions)], "the opening your three plays", "second-crab")
   saysExactly(passages.get("smite"), [...without(smite), ...textsIn(smiteStages)], "damage treats from the start", "smite")
   for (const r of mapRules) {
-    saysExactly(passages.get(r.id), without(r), "gank skip do avoid they you take press hold spend it last", r.id)
+    // The page puts the invade timer's "5:00" above its text, where it reads like a time on the clock.
+    const { timer, ...rest } = r
+    saysExactly(passages.get(r.id), without({ ...rest, ...(timer && { text: timer.text }) }), "gank skip do avoid they you take press hold spend it last", r.id)
   }
 })
 
@@ -660,7 +667,7 @@ test("fundamentals: every label is on the text it belongs to", () => {
     pets: pets.flatMap((p) => [[p.name, p.perk, p.effect, "good for", p.goodFor]]),
     "first-camp": [
       ...firstCamp.starts.flatMap((s) => [
-        [s.name, s.standard ? "the default" : "", s.camp, "route", ...s.route, "good", ...s.good, "bad", ...s.bad, ...(s.danger ? ["danger", ...s.danger] : [])],
+        [s.name, s.standard ? "the default" : "", s.camp, "route", ...s.route, s.route[0] === "Raptors" ? RAPTOR_ROUTES : "", "good", ...s.good, "bad", ...s.bad, ...(s.danger ? ["danger", ...s.danger] : [])],
       ]),
       ...[...firstCamp.who, ...risk.groups].map((g) => [g.label, g.text, andList.format(g.ids.map(nameOf))]),
       ...scenario.clock.map((e) => [e.time, e.title, e.text]),
@@ -687,6 +694,7 @@ test("no markup, ids or gaps in anything the agent reads", () => {
   ]
   const bareId = new RegExp(`\\b(${ids.join("|")})\\b`)
   const passages = [...Object.values(library.guides).flat(), ...library.fundamentals]
+  for (const p of passages) assert.doesNotMatch(`${p.summary} ${p.text}`, /\d:\d\d after/, `${p.id} has a wait that reads like a clock`)
   assert.ok(passages.length > 11)
   for (const { id, title, summary, text, href } of passages) {
     for (const words of [title, summary, text]) {

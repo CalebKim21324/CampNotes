@@ -24,8 +24,12 @@ import type { Build, BuildChoice, Library, Passage } from "@/lib/voice/types"
  * Server only: it reads the data files. Drafts never get in, not even in previews, since an answer can't mark them.
  */
 
+const count = (n: string, unit: string) => (Number(n) ? [`${Number(n)} ${unit}${Number(n) === 1 ? "" : "s"}`] : [])
+/** "5:00 after they die" is a wait, and gets read as 5:00 on the clock, so waits are written out. */
+const waits = (text: string) =>
+  text.replace(/\b(\d+):(\d\d) after\b/g, (_, m: string, s: string) => `${[...count(m, "minute"), ...count(s, "second")].join(" ")} after`)
 /** Without ** marks and link addresses. */
-const plain = (text: string) => text.replaceAll("**", "").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1")
+const plain = (text: string) => waits(text.replaceAll("**", "").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1"))
 /** Plain, and ending like a sentence, so the next one can follow. */
 const sentence = (text: string) => plain(text).trim().replace(/(?<![.!?])$/, ".")
 const sentences = (list: string[]) => list.map(sentence).join(" ")
@@ -134,10 +138,15 @@ const group = ({ label, text, ids, buys = [] }: ChampionGroup) =>
     ...buys.map((b) => `${b.name} on ${championNames(b.champions)}.`),
   ].join(" ")
 
+/** The author's own rule for when each raptor route is right. The page shows the short one, and Shyvana's guide the full clear. */
+const RAPTOR_ROUTES =
+  "That route is for an early play: a level 3 gank in the lane you head to after krugs, a quick level 3 recall, or a quick kill. For a full clear, go raptors, krugs, then red, or the pathing becomes bad."
+
 const startText = (s: Start) =>
   [
     `${s.name}${s.standard ? " (the default)" : ""}: ${s.camp}.`,
     `Route: ${s.route.join(", ")}.`,
+    ...(s.route[0] === "Raptors" ? [RAPTOR_ROUTES] : []),
     `Good: ${sentences(s.good)}`,
     `Bad: ${sentences(s.bad)}`,
     ...(s.danger ? [`Danger: ${sentences(s.danger)}`] : []),
@@ -168,7 +177,7 @@ function mapRuleText(rule: MapRule): string {
     case "waves":
       return `Gank: ${sentence(rule.gank)} Skip: ${sentence(rule.skip)} ${sentences(rule.tips)}`
     case "checks":
-      return `${sentences(rule.checks.map((c) => `${c.title}: ${c.text}`))} ${rule.timer.time}: ${sentence(rule.timer.text)}`
+      return `${sentences(rule.checks.map((c) => `${c.title}: ${c.text}`))} ${sentence(rule.timer.text)}`
     case "plan":
       return `Do: ${sentences(rule.steps)} Avoid: ${sentences(rule.avoid)}`
     case "trade":

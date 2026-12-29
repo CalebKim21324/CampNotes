@@ -313,9 +313,10 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
           patch,
           source,
           champion: name,
-          ...(games < FEW_GAMES && { few_games_warning: fewGamesWarning(games) }),
           build,
           guide: advice ? { title: advice.title, summary: advice.summary, ...(advice.text && { text: advice.text }) } : null,
+          // Last, where it's hardest to miss.
+          ...(games < FEW_GAMES && { few_games_warning: fewGamesWarning(games) }),
         },
         pageOf(m.champion, `${name} build`),
         ...(advice ? [{ label: `${name} guide: ${advice.title}`, href: advice.href }] : []),
