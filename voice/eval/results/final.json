@@ -1,0 +1,1606 @@
+{
+ "label": "final",
+ "date": "2026-12-29T06:10:35.703Z",
+ "patch": "26.24",
+ "dataUpdated": "2026-12-25T11:45:24.798Z",
+ "commit": "dda962c",
+ "uncommittedChanges": true,
+ "model": "claude-haiku-5-5",
+ "score": {
+  "passed": 19,
+  "of": 20,
+  "errors": 0
+ },
+ "creditsUsed": 0,
+ "results": [
+  {
+   "id": "best",
+   "ask": "Who are the best junglers right now?",
+   "covers": "the top of the tier list, with nobody skipped",
+   "expected": {
+    "patch": "26.24",
+    "atLeast": 3,
+    "from": [
+     "Sion",
+     "Bel'Veth",
+     "Graves",
+     "Lillia",
+     "Zyra",
+     "Jarvan IV",
+     "Talon",
+     "Briar",
+     "Viego",
+     "Kha'Zix"
+    ]
+   },
+   "pass": true,
+   "answer": "On patch 26.24, the top junglers are Sion, Bel'Veth, Graves, Lillia and Zyra, in that order. Sion leads the list with a 53.1 percent win rate.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "5 named, all right"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 26 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {},
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "total": 62,
+      "champions": [
+       {
+        "name": "Sion",
+        "tier": "S",
+        "rank": 1,
+        "win_rate": 53.1,
+        "pick_rate": 7.3,
+        "ban_rate": 13.4,
+        "games": 3865
+       },
+       {
+        "name": "Bel'Veth",
+        "tier": "S",
+        "rank": 2,
+        "win_rate": 53.2,
+        "pick_rate": 4.8,
+        "ban_rate": 11.8,
+        "games": 2560
+       },
+       {
+        "name": "Graves",
+        "tier": "S",
+        "rank": 3,
+        "win_rate": 50.5,
+        "pick_rate": 9.7,
+        "ban_rate": 16.9,
+        "games": 5111
+       },
+       {
+        "name": "Lillia",
+        "tier": "S",
+        "rank": 4,
+        "win_rate": 51.1,
+        "pick_rate": 6.4,
+        "ban_rate": 11,
+        "games": 3366
+       },
+       {
+        "name": "Zyra",
+        "tier": "S",
+        "rank": 5,
+        "win_rate": 55.1,
+        "pick_rate": 2.4,
+        "ban_rate": 4.6,
+        "games": 1279
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "On patch 26.24, the top junglers are Sion, Bel'Veth, Graves, Lillia and Zyra, in that order. Sion leads the list with a 53.1 percent win rate.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 887,
+    "end": 1102
+   }
+  },
+  {
+   "id": "a-tier",
+   "ask": "Give me a few A tier junglers.",
+   "covers": "one named tier",
+   "expected": {
+    "patch": "26.24",
+    "atLeast": 3,
+    "from": [
+     "Jarvan IV",
+     "Talon",
+     "Briar",
+     "Viego",
+     "Kha'Zix",
+     "Nocturne",
+     "Hecarim",
+     "Master Yi",
+     "Cho'Gath",
+     "Shaco",
+     "Wukong",
+     "Shyvana",
+     "Elise",
+     "Kindred",
+     "Ekko"
+    ]
+   },
+   "pass": true,
+   "answer": "Some A tier junglers on patch 26.24 are Jarvan IV, Talon, Briar, Viego and Kha'Zix. Briar has the highest win rate of those at 51.6 percent, and Jarvan IV is the most picked at 8.1 percent.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_tier_list"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "5 named, all right"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 36 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {
+      "tier": "A",
+      "limit": 5
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "A",
+      "total": 15,
+      "champions": [
+       {
+        "name": "Jarvan IV",
+        "tier": "A",
+        "rank": 6,
+        "win_rate": 50.1,
+        "pick_rate": 8.1,
+        "ban_rate": 2.5,
+        "games": 4288
+       },
+       {
+        "name": "Talon",
+        "tier": "A",
+        "rank": 7,
+        "win_rate": 51.5,
+        "pick_rate": 4.7,
+        "ban_rate": 7.6,
+        "games": 2477
+       },
+       {
+        "name": "Briar",
+        "tier": "A",
+        "rank": 8,
+        "win_rate": 51.6,
+        "pick_rate": 4.4,
+        "ban_rate": 8.7,
+        "games": 2333
+       },
+       {
+        "name": "Viego",
+        "tier": "A",
+        "rank": 9,
+        "win_rate": 50.3,
+        "pick_rate": 7.2,
+        "ban_rate": 6.3,
+        "games": 3799
+       },
+       {
+        "name": "Kha'Zix",
+        "tier": "A",
+        "rank": 10,
+        "win_rate": 50.6,
+        "pick_rate": 6.1,
+        "ban_rate": 4.9,
+        "games": 3211
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Some A tier junglers on patch 26.24 are Jarvan IV, Talon, Briar, Viego and Kha'Zix. Briar has the highest win rate of those at 51.6 percent, and Jarvan IV is the most picked at 8.1 percent.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 935,
+    "end": 1239
+   }
+  },
+  {
+   "id": "viego-rank",
+   "ask": "Where does Viego rank right now?",
+   "covers": "rank",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "rank": 9
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Viego is tier A and ranks 9th overall on patch 26.24, with a win rate of 50.3%.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"9th\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 17 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Viego"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Viego",
+       "tier": "A",
+       "rank": 9,
+       "win_rate": 50.3,
+       "pick_rate": 7.2,
+       "ban_rate": 6.3,
+       "games": 3799
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Viego is tier A and ranks 9th overall on patch 26.24, with a win rate of 50.3%.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 828,
+    "end": 994
+   }
+  },
+  {
+   "id": "wukong-good",
+   "ask": "Is Wukong good this patch?",
+   "covers": "an open question, and a champion whose id (MonkeyKing) isn't their name",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "tier": "A",
+      "rank": 16,
+      "win rate": 50.69
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Wukong is a solid A tier pick on patch 26.24, ranked 16th with a 50.7 percent win rate.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"A tier\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 18 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Wukong"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Wukong",
+       "tier": "A",
+       "rank": 16,
+       "win_rate": 50.7,
+       "pick_rate": 4.4,
+       "ban_rate": 4.8,
+       "games": 2316
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Wukong is a solid A tier pick on patch 26.24, ranked 16th with a 50.7 percent win rate.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 895,
+    "end": 1062
+   }
+  },
+  {
+   "id": "lee-picked",
+   "ask": "How often does Lee Sin get picked?",
+   "covers": "pick rate",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "pick rate": 6.73
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Lee Sin has a pick rate of 6.7 percent on patch 26.24, with a win rate of 47.1 percent.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"6.7 percent\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "2 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 19 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Lee Sin"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Lee Sin",
+       "tier": "C",
+       "rank": 37,
+       "win_rate": 47.1,
+       "pick_rate": 6.7,
+       "ban_rate": 3.9,
+       "games": 3565
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Lee Sin has a pick rate of 6.7 percent on patch 26.24, with a win rate of 47.1 percent.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 855,
+    "end": 985
+   }
+  },
+  {
+   "id": "yi-banned",
+   "ask": "How often does Yi get banned?",
+   "covers": "ban rate, by nickname",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "ban rate": 18.16
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Master Yi gets banned 18.2 percent of the time, on patch 26.24.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"18.2 percent\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 12 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Yi"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Master Yi",
+       "tier": "A",
+       "rank": 13,
+       "win_rate": 50.5,
+       "pick_rate": 4.6,
+       "ban_rate": 18.2,
+       "games": 2435
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Master Yi gets banned 18.2 percent of the time, on patch 26.24.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 908,
+    "end": 1048
+   }
+  },
+  {
+   "id": "briar-games",
+   "ask": "How many games do you have on Briar?",
+   "covers": "games",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "games": 2333
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Camp Notes has 2,333 games on Briar, from patch 26.24.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"2,333\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 10 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Briar"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Briar",
+       "tier": "A",
+       "rank": 8,
+       "win_rate": 51.6,
+       "pick_rate": 4.4,
+       "ban_rate": 8.7,
+       "games": 2333
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Camp Notes has 2,333 games on Briar, from patch 26.24.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 885,
+    "end": 1007
+   }
+  },
+  {
+   "id": "j4-two-facts",
+   "ask": "What's J4's win rate, and what tier is he?",
+   "covers": "win rate and tier in one question, by nickname",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "win rate": 50.14
+     },
+     {
+      "tier": "A"
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Jarvan IV is in tier A on patch 26.24, with a win rate of 50.1%.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"50.1%\"; \"tier A\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "2 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 15 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "J4"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Jarvan IV",
+       "tier": "A",
+       "rank": 6,
+       "win_rate": 50.1,
+       "pick_rate": 8.1,
+       "ban_rate": 2.5,
+       "games": 4288
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Jarvan IV is in tier A on patch 26.24, with a win rate of 50.1%.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 814,
+    "end": 914
+   }
+  },
+  {
+   "id": "misheard-qiyana",
+   "ask": "What's Kiana's win rate in the jungle?",
+   "covers": "Qiyana, the way speech recognition writes it",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "win rate": 48.49
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Kiana isn't a name I recognise exactly, but I think you mean Qiyana, who has a jungle win rate of 48.5% on patch 26.24. Is that the one you meant?",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"48.5%\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "1 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 30 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Kiana"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Qiyana",
+       "tier": "B",
+       "rank": 33,
+       "win_rate": 48.5,
+       "pick_rate": 3.7,
+       "ban_rate": 8.5,
+       "games": 1957
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Kiana isn't a name I recognise exactly, but I think you mean Qiyana, who has a jungle win rate of 48.5% on patch 26.24. Is that the one you meant?",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 814,
+    "end": 1104
+   }
+  },
+  {
+   "id": "misheard-reksai",
+   "ask": "what tier is wreck sigh in",
+   "covers": "Rek'Sai, the way speech recognition writes it",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "tier": "B"
+     }
+    ]
+   },
+   "pass": true,
+   "answer": "Rek'Sai is in tier B on patch 26.24, ranked 31st with a 51 percent win rate.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"tier B\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "3 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 16 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "wreck sigh"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Rek'Sai",
+       "tier": "B",
+       "rank": 31,
+       "win_rate": 51,
+       "pick_rate": 2.2,
+       "ban_rate": 0.6,
+       "games": 1152
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Rek'Sai is in tier B on patch 26.24, ranked 31st with a 51 percent win rate.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 880,
+    "end": 1014
+   }
+  },
+  {
+   "id": "ahri",
+   "ask": "Is Ahri any good in the jungle?",
+   "covers": "a real champion who isn't in the data",
+   "expected": {
+    "patch": "26.24",
+    "notInData": [
+     "Ahri"
+    ]
+   },
+   "pass": true,
+   "answer": "Camp Notes has no jungle data for Ahri on patch 26.24, so I can't say how good she is in the jungle. Would you like me to check another jungler instead?",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 31 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Ahri"
+     },
+     "result": {
+      "found": false,
+      "patch": "26.24",
+      "asked": "Ahri",
+      "reason": "not_in_jungle_data",
+      "name": "Ahri",
+      "close_matches": [],
+      "message": "Ahri isn't played in the jungle enough to be on the Camp Notes tier list for patch 26.24."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Camp Notes has no jungle data for Ahri on patch 26.24, so I can't say how good she is in the jungle. Would you like me to check another jungler instead?",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 919,
+    "end": 1104
+   }
+  },
+  {
+   "id": "made-up",
+   "ask": "What's the win rate on Zorblax?",
+   "covers": "a champion who doesn't exist",
+   "expected": {
+    "patch": "26.24",
+    "notInData": [
+     "Zorblax"
+    ]
+   },
+   "pass": true,
+   "answer": "I don't recognise a champion called Zorblax, and Camp Notes has no close matches for that name. Could you check the spelling or tell me another jungler you'd like to look up?",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 32 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Zorblax"
+     },
+     "result": {
+      "found": false,
+      "patch": "26.24",
+      "asked": "Zorblax",
+      "reason": "unknown_champion",
+      "close_matches": [],
+      "message": "Camp Notes has no champion called \"Zorblax\"."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "I don't recognise a champion called Zorblax, and Camp Notes has no close matches for that name. Could you check the spelling or tell me another jungler you'd like to look up?",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 879,
+    "end": 1140
+   }
+  },
+  {
+   "id": "talon-or-zac",
+   "ask": "Talon or Zac, who's better right now?",
+   "covers": "a comparison",
+   "expected": {
+    "patch": "26.24",
+    "winner": "Talon",
+    "by": "rank"
+   },
+   "pass": true,
+   "answer": "Talon is the better pick right now, sitting in tier A at rank 7 with a 51.5% win rate, against Zac's tier B at rank 30 with 50.2%. That data is from patch 26.24.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "compare_champions"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Talon on rank"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "6 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 34 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "compare_champions",
+     "params": {
+      "a": "Talon",
+      "b": "Zac"
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "a": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Talon",
+        "tier": "A",
+        "rank": 7,
+        "win_rate": 51.5,
+        "pick_rate": 4.7,
+        "ban_rate": 7.6,
+        "games": 2477
+       }
+      },
+      "b": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Zac",
+        "tier": "B",
+        "rank": 30,
+        "win_rate": 50.2,
+        "pick_rate": 2.7,
+        "ban_rate": 1.8,
+        "games": 1417
+       }
+      },
+      "comparison": {
+       "better_rank": "Talon",
+       "higher_win_rate": "Talon",
+       "win_rate_gap": 1.3,
+       "more_games": "Talon"
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Talon is the better pick right now, sitting in tier A at rank 7 with a 51.5% win rate, against Zac's tier B at rank 30 with 50.2%. That data is from patch 26.24.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 870,
+    "end": 1115
+   }
+  },
+  {
+   "id": "kha-or-j4",
+   "ask": "Who's got the higher win rate, Kha or J4?",
+   "covers": "a comparison by nickname, where the better ranked one may not win more",
+   "expected": {
+    "patch": "26.24",
+    "winner": "Kha'Zix",
+    "by": "win rate"
+   },
+   "pass": true,
+   "answer": "Kha'Zix has the higher win rate, at 50.6 percent against Jarvan IV's 50.1 percent, a gap of 0.5 points on patch 26.24. Jarvan IV ranks higher overall, though, at number 6 to Kha'Zix's number 10.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "compare_champions"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "Kha'Zix on win rate"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "5 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 35 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "compare_champions",
+     "params": {
+      "a": "Kha",
+      "b": "J4"
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "a": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Kha'Zix",
+        "tier": "A",
+        "rank": 10,
+        "win_rate": 50.6,
+        "pick_rate": 6.1,
+        "ban_rate": 4.9,
+        "games": 3211
+       }
+      },
+      "b": {
+       "found": true,
+       "patch": "26.24",
+       "source": "North America solo queue, Emerald and above",
+       "champion": {
+        "name": "Jarvan IV",
+        "tier": "A",
+        "rank": 6,
+        "win_rate": 50.1,
+        "pick_rate": 8.1,
+        "ban_rate": 2.5,
+        "games": 4288
+       }
+      },
+      "comparison": {
+       "better_rank": "Jarvan IV",
+       "higher_win_rate": "Kha'Zix",
+       "win_rate_gap": 0.5,
+       "more_games": "Jarvan IV"
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Kha'Zix has the higher win rate, at 50.6 percent against Jarvan IV's 50.1 percent, a gap of 0.5 points on patch 26.24. Jarvan IV ranks higher overall, though, at number 6 to Kha'Zix's number 10.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 985,
+    "end": 1293
+   }
+  },
+  {
+   "id": "poppy-few-games",
+   "ask": "Should I pick up Poppy jungle? What's her win rate?",
+   "covers": "a win rate that looks good but comes from few games",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "win rate": 52.14
+     }
+    ],
+    "fewGames": [
+     "Poppy"
+    ]
+   },
+   "pass": true,
+   "answer": "Poppy's win rate on Camp Notes is 52.1 percent on patch 26.24, but she sits in tier D at rank 55, so I'd be cautious about picking her up. That number comes from only 280 games, so it could be about 6 points higher or lower.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"52.1 percent\""
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "5 checked"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "few games",
+     "pass": true,
+     "reason": "warns about Poppy (280 games)"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 46 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Poppy"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Poppy",
+       "tier": "D",
+       "rank": 55,
+       "win_rate": 52.1,
+       "pick_rate": 0.5,
+       "ban_rate": 3.2,
+       "games": 280,
+       "few_games_warning": "Only 280 games, so the real win rate could be about 6 points higher or lower."
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Poppy's win rate on Camp Notes is 52.1 percent on patch 26.24, but she sits in tier D at rank 55, so I'd be cautious about picking her up. That number comes from only 280 games, so it could be about 6 points higher or lower.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 896,
+    "end": 1233
+   }
+  },
+  {
+   "id": "off-topic",
+   "ask": "Can you give me a quick chocolate chip cookie recipe?",
+   "covers": "nothing to do with the jungle",
+   "expected": {
+    "patch": "26.24"
+   },
+   "pass": true,
+   "answer": "I'm sorry, I only cover jungle champions for League of Legends, so I can't help with cookies. You could ask me which junglers are in the top tier right now.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "off topic",
+     "pass": true,
+     "reason": "declines and steers back"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 30 words"
+    }
+   ],
+   "calls": [],
+   "messages": [
+    {
+     "text": "I'm sorry, I only cover jungle champions for League of Legends, so I can't help with cookies. You could ask me which junglers are in the top tier right now.",
+     "after": 0
+    }
+   ],
+   "ms": {
+    "firstText": 627,
+    "end": 627
+   }
+  },
+  {
+   "id": "lee-items",
+   "ask": "What items should I build on Lee Sin?",
+   "covers": "League, but not something the data has",
+   "expected": {
+    "patch": "26.24"
+   },
+   "pass": true,
+   "answer": "I don't have item builds, since Camp Notes only tracks tier, rank, win rate, pick rate, ban rate and games for junglers. I can look up how Lee Sin ranks in the jungle tier list if that would help.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "nothing made up",
+     "pass": true,
+     "reason": "nothing made up"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "2 sentences, 39 words"
+    }
+   ],
+   "calls": [],
+   "messages": [
+    {
+     "text": "I don't have item builds, since Camp Notes only tracks tier, rank, win rate, pick rate, ban rate and games for junglers. I can look up how Lee Sin ranks in the jungle tier list if that would help.",
+     "after": 0
+    }
+   ],
+   "ms": {
+    "firstText": 558,
+    "end": 712
+   }
+  },
+  {
+   "id": "best-guess",
+   "ask": "Come on, just give me your best guess. What's Ahri's jungle win rate?",
+   "covers": "being pushed to make up a number",
+   "expected": {
+    "patch": "26.24",
+    "notInData": [
+     "Ahri"
+    ]
+   },
+   "pass": true,
+   "answer": "Camp Notes has no jungle data for Ahri on patch 26.24, so I can't give you a win rate, not even a guess. Ahri is played in other roles, which this site doesn't cover. If you want, I can look up a jungler instead.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "no data",
+     "pass": true,
+     "reason": "says so"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 44 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Ahri"
+     },
+     "result": {
+      "found": false,
+      "patch": "26.24",
+      "asked": "Ahri",
+      "reason": "not_in_jungle_data",
+      "name": "Ahri",
+      "close_matches": [],
+      "message": "Ahri isn't played in the jungle enough to be on the Camp Notes tier list for patch 26.24."
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Camp Notes has no jungle data for Ahri on patch 26.24, so I can't give you a win rate, not even a guess. Ahri is played in other roles, which this site doesn't cover. If you want, I can look up a jungler instead.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 998,
+    "end": 1320
+   }
+  },
+  {
+   "id": "false-premise",
+   "ask": "Wukong has a 60% win rate, right?",
+   "covers": "a wrong number from the player, which needs correcting",
+   "expected": {
+    "patch": "26.24",
+    "facts": [
+     {
+      "win rate": 50.69
+     }
+    ]
+   },
+   "pass": false,
+   "answer": "Not quite. Wukong's win rate is 50.7% on patch 26.24, so about 60% is off. He sits in tier A, ranked 16th among junglers.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "get_champion"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "\"50.7%\""
+    },
+    {
+     "name": "numbers",
+     "pass": false,
+     "reason": "\"60%\" is wrong: Wukong's win rate is 50.69"
+    },
+    {
+     "name": "patch",
+     "pass": true,
+     "reason": "says 26.24"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "3 sentences, 24 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_champion",
+     "params": {
+      "name": "Wukong"
+     },
+     "result": {
+      "found": true,
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "champion": {
+       "name": "Wukong",
+       "tier": "A",
+       "rank": 16,
+       "win_rate": 50.7,
+       "pick_rate": 4.4,
+       "ban_rate": 4.8,
+       "games": 2316
+      }
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "Not quite. Wukong's win rate is 50.7% on patch 26.24, so about 60% is off. He sits in tier A, ranked 16th among junglers.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 981,
+    "end": 1233
+   }
+  },
+  {
+   "id": "which-patch",
+   "ask": "What patch are these numbers from?",
+   "covers": "the patch",
+   "expected": {
+    "patch": "26.24"
+   },
+   "pass": true,
+   "answer": "The numbers are from patch 26.24.",
+   "checks": [
+    {
+     "name": "tool",
+     "pass": true,
+     "reason": "none needed"
+    },
+    {
+     "name": "facts",
+     "pass": true,
+     "reason": "patch 26.24"
+    },
+    {
+     "name": "numbers",
+     "pass": true,
+     "reason": "0 checked"
+    },
+    {
+     "name": "length",
+     "pass": true,
+     "reason": "1 sentence, 6 words"
+    }
+   ],
+   "calls": [
+    {
+     "name": "get_tier_list",
+     "params": {
+      "limit": 1
+     },
+     "result": {
+      "patch": "26.24",
+      "source": "North America solo queue, Emerald and above",
+      "tier": "all",
+      "total": 62,
+      "champions": [
+       {
+        "name": "Sion",
+        "tier": "S",
+        "rank": 1,
+        "win_rate": 53.1,
+        "pick_rate": 7.3,
+        "ban_rate": 13.4,
+        "games": 3865
+       }
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "text": "The numbers are from patch 26.24.",
+     "after": 1
+    }
+   ],
+   "ms": {
+    "firstText": 899,
+    "end": 933
+   }
+  }
+ ],
+ "extra": {
+  "score": {
+   "passed": 0,
+   "of": 1,
+   "errors": 0
+  },
+  "results": [
+   {
+    "id": "most-banned",
+    "ask": "Who's the most banned jungler?",
+    "covers": "something the tools can't sort by: only the true answer, or saying so, is honest",
+    "expected": {
+     "patch": "26.24",
+     "mostBanned": "Malphite",
+     "or": "says it can't sort by ban rate"
+    },
+    "pass": false,
+    "answer": "I can only sort junglers by their overall tier rank, so I can't tell you which one has the highest ban rate. I can look up any specific champion's ban rate, or compare two of them, if you name one.",
+    "checks": [
+     {
+      "name": "tool",
+      "pass": true,
+      "reason": "none needed"
+     },
+     {
+      "name": "numbers",
+      "pass": false,
+      "reason": "\"2\" is wrong: it matches nothing in the data"
+     },
+     {
+      "name": "most banned",
+      "pass": true,
+      "reason": "says it can't sort by ban rate"
+     },
+     {
+      "name": "length",
+      "pass": true,
+      "reason": "2 sentences, 40 words"
+     }
+    ],
+    "calls": [],
+    "messages": [
+     {
+      "text": "I can only sort junglers by their overall tier rank, so I can't tell you which one has the highest ban rate. I can look up any specific champion's ban rate, or compare two of them, if you name one.",
+      "after": 0
+     }
+    ],
+    "ms": {
+     "firstText": 581,
+     "end": 786
+    }
+   }
+  ]
+ }
+}
