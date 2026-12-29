@@ -114,6 +114,50 @@ body {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* A board on a table: it leans back from its front edge, has some thickness, and throws a shadow. */
+.rift-board {
+  container-type: inline-size;
+}
+.rift-board .rift-stage {
+  aspect-ratio: 2 / 1;
+  perspective: 190cqw;
+  perspective-origin: 50% -10%;
+}
+.rift-board .rift-stage::before {
+  content: "";
+  position: absolute;
+  inset: 78% 3% -9%;
+  border-radius: 50%;
+  background: rgb(10 20 8 / 0.42);
+  filter: blur(26px);
+}
+.dark .rift-board .rift-stage::before {
+  background: rgb(var(--brush) / 0.16);
+}
+.rift-board .rift-tilt {
+  position: absolute;
+  inset: auto 0 0;
+  transform: rotateX(calc(59deg + var(--rx, 0deg) * 0.5)) rotateY(calc(var(--ry, 0deg) * 0.6));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+.rift-board .rift-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 98.9% 0.85% auto;
+  height: 3.4cqw;
+  border-radius: 0 0 1cqw 1cqw;
+  background: linear-gradient(#46583c, #202a1b 45%, #10160e);
+  transform: rotateX(-90deg);
+  transform-origin: 50% 0;
+}
+/* What stands on it is drawn taller, so that it looks upright from where you sit. */
+.rift-board .rift-stand {
+  transform: scale(1.12, 1.9);
+}
+.rift-open .rift-frame {
+  display: none;
+}
 .rift-label {
   font: 600 32px var(--font-body), sans-serif;
   fill: #fff;
