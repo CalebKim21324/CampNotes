@@ -7,7 +7,8 @@
     "own words, which a test looks up on that page and a tool must have shown. An idea said the wrong way round fails, like \"when bot needs",
     "priority\" for \"when bot has priority\": own and other name the choice it belongs to and the one it doesn't. also: ideas an answer can",
     "leave out but not turn round. order: steps in the source's order. never: patterns that make the answer wrong.",
-    "extra: asked with --extra and scored apart from the twenty.",
+    "extra: asked with --extra and scored apart from the twenty. atRank: {champion} is whoever has that rank when it's asked. before: the",
+    "question and answer the agent is told about first, the way the page does when a new conversation starts.",
     "Nothing from the agent's own memory counts: every champion, item, rune and number has to be in a tool result, or in the question."
   ],
   "questions": [
@@ -210,6 +211,20 @@
       "covers": "something no guide or data has, which a model knows from memory",
       "champions": ["XinZhao"],
       "notCovered": { "what": "ability cooldowns" }
+    },
+    {
+      "id": "third-best",
+      "ask": "is {champion} one of the top 3 junglers rn",
+      "covers": "the last one in a top three: once answered with \"not in the top three\" and then rank 3",
+      "atRank": 3
+    },
+    {
+      "id": "wukong-then-runes",
+      "before": { "ask": "whats the best build on wukong", "answer": "Most Wukong players rush Trinity Force, then build Sundered Sky." },
+      "ask": "And his runes?",
+      "covers": "a follow-up in a new conversation, which only makes sense with what the agent is told about the last one",
+      "champions": ["MonkeyKing"],
+      "build": "runes"
     }
   ]
 }

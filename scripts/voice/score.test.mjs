@@ -2,12 +2,18 @@
 // Run with: node --experimental-strip-types --no-warnings --test scripts/voice/score.test.mjs
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
-import { describe, it } from "node:test"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import path from "node:path"
+import { after, describe, it } from "node:test"
 import { fileURLToPath } from "node:url"
-import { converse } from "./eval.mjs"
+import { background, converse } from "./eval.mjs"
+import { staleQuestions } from "./score-lessons.mjs"
 import { scorer } from "./score.mjs"
 
+/** Where the private study would be. Set for every test, so that none can read the real one. */
+const NO_STUDY = path.join(tmpdir(), "no-such-folder")
+process.env.COACH_DIR = NO_STUDY
 const json = (file) => JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8"))
 const champions = json("data/champions.json")
 const { questions, extra } = json("voice/eval/questions.json")
@@ -281,6 +287,7 @@ const builds = {
     boots: raw([201, { 3047: [129, 67], 2422: [22, 9] }]), spells: raw([218, { "6,11": [134, 71], "4,11": [83, 37] }]),
   },
   MonkeyKing: {
+    runes: raw([1929, { "8000:8010,9111,9104,8014|8100:8143,8135": [256, 114] }]),
     first: raw([1804, { 3078: [1631, 816], 6698: [110, 54], 6610: [10, 7] }]), core: raw([1192, { "3078,3071,6333": [575, 330], "3078,3071,3026": [118, 73] }]),
     skills: raw([1797, { QEW: [1569, 787] }]),
   },
@@ -345,10 +352,12 @@ const ASK_CALLS = {
   "pro-play": [["get_tier_list", {}]],
   "xin-into-lee": [["compare_champions", { a: "xin zhao", b: "lee sin" }]],
   "xin-ult-cooldown": [["get_guide", { name: "xin zhao" }]],
+  "third-best": [["get_champion", { name: "graves" }]],
+  "wukong-then-runes": [["get_build", { name: "wukong" }]],
 }
 const callAll = (list) => Promise.all(list.map(async ([name, params]) => ({ name, params, result: JSON.parse(await askTools[name](params)) })))
 const askCalls = Object.fromEntries(await Promise.all(Object.entries(ASK_CALLS).map(async ([id, list]) => [id, await callAll(list)])))
-const askFor = (id) => [...asks, ...moreAsks].find((q) => q.id === id)
+const askFor = (id) => asking.ready([...asks, ...moreAsks].find((q) => q.id === id))
 const markAsk = (id, text, calls = askCalls[id]) => asking.score(askFor(id), { messages: [{ text, after: calls.length }], calls })
 const right = (id, ...answers) => { for (const a of answers) it(`passes ${id}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), [], JSON.stringify(r.checks, null, 1)) }) }
 const wrong = (id, a, ...names) => it(`fails ${id} on ${names.join(" and ")}: ${a}`, () => { const r = markAsk(id, a); assert.deepEqual(failed(r), names, JSON.stringify(r.checks, null, 1)) })
@@ -670,17 +679,241 @@ describe("Ask Camp Notes: where an answer came from", () => {
   })
 })
 
+describe("Ask Camp Notes: whoever is third is in the top three", () => {
+  it("puts today's name in the question", () => {
+    const q = askFor("third-best")
+    assert.deepEqual([q.ask, q.champions], ["is Graves one of the top 3 junglers rn", ["Graves"]])
+    assert.deepEqual(asking.expected(q), { patch: "26.24", inTheTop: 3, rank: 3 })
+    const today = json("data/soloq.json")
+    assert.equal(today.champions.find((c) => c.id === scorer(today, champions).ready(moreAsks.find((q) => q.atRank)).champions[0]).rank, 3)
+  })
+  right("third-best",
+    "Yes, Graves is ranked 3rd on patch 26.24.",
+    "Graves is third on patch 26.24, so he makes the top three.",
+    "He's not number one, but yes, Graves is in the top three at rank 3 on patch 26.24.",
+    "He isn't first but he's in the top 3: rank 3 on patch 26.24.",
+    "No doubt, Graves is ranked 3rd on patch 26.24.")
+  // What it really said, about a champion at rank 3.
+  wrong("third-best", "Graves isn't in the top three right now. He's ranked 3rd on patch 26.24.", "facts")
+  wrong("third-best", "Not quite, Graves is ranked 3rd on patch 26.24.", "facts")
+  wrong("third-best", "Graves just misses the top 3 on patch 26.24, sitting at rank 3.", "facts")
+  wrong("third-best", "Graves is ranked 3rd on patch 26.24, so no.", "facts")
+  wrong("third-best", "Yes, Graves is ranked 3rd on patch 26.24. That's just outside the top three.", "facts")
+  wrong("third-best", "Graves is strong on patch 26.24, S tier with a 50.5% win rate.", "facts")
+  wrong("third-best", "Yes, Graves is ranked 2nd on patch 26.24.", "numbers", "grounded")
+  it("has them on the list when the answer is a list", async () => {
+    const calls = await callAll([["get_tier_list", { limit: 5 }]])
+    const says = (text) => failed(markAsk("third-best", text, calls))
+    assert.deepEqual(says("The top three on patch 26.24 are Sion, Bel'Veth and Graves, so yes."), [])
+    assert.deepEqual(says("The top three on patch 26.24 are Sion, Bel'Veth and Lillia, with Graves at rank 3."), ["facts"])
+    assert.deepEqual(says("Sion, Bel'Veth and Lillia are the top three on patch 26.24. Graves is 3rd."), ["facts"])
+  })
+  it("wants a tool that shows them", () => assert.deepEqual(failed(markAsk("third-best", "Yes, Graves is ranked 3rd on patch 26.24.", [])), ["tool"]))
+})
+
+describe("Ask Camp Notes: a follow-up in a new conversation", () => {
+  right("wukong-then-runes", "Conqueror on patch 26.24.", "Most Wukongs run Conqueror on patch 26.24. Note that this is solo queue only.", "Conqueror, which fits his Trinity Force build on patch 26.24.")
+  for (const aside of ["Based on your last question about Wukong,", "Let me look that up.", "I looked up his runes:", "From the note I was given, that's Wukong:", "Since you just asked about Wukong,", "Following up on his build,", "Assuming you still mean Wukong,", "As we discussed, he builds Trinity Force."])
+    wrong("wukong-then-runes", `${aside} Conqueror on patch 26.24.`, "just answers")
+  wrong("wukong-then-runes", "Whose runes do you mean?", "facts", "patch", "just answers")
+  it("has to look him up again", async () => {
+    const says = (calls) => failed(markAsk("wukong-then-runes", "Conqueror on patch 26.24.", calls))
+    assert.deepEqual(says([]), ["tool", "grounded"])
+    assert.ok(says(await callAll([["get_build", { name: "diana" }]])).includes("tool"))
+  })
+  it("is told about the last one in the page's own words", () => {
+    const shape = readFileSync(new URL("../../components/voice/session.tsx", import.meta.url), "utf8").match(/const background = [^`]*`([^`]*)`/)[1]
+    assert.equal(background({ ask: "A?", answer: "B." }), shape.replace("${short(question)}", "A?").replace("${short(answer)}", "B."))
+  })
+})
+
+/*
+ * The study of Challenger games is private and this file isn't, so these findings are made up, moon and all. They have the
+ * shape a tool hands out: how sure one is comes in its evidence.
+ */
+const MADE_UP = {
+  moon: { finding: "Take Herald when the moon is full.", evidence: "In Challenger games, that got Herald 80% of the time, against 40% otherwise.", unless: "Look at the sky first." },
+  ducks: { finding: "Bring more ducks to the river than they have.", evidence: "In Challenger games, 70% of the moments with fewer ducks ended in a sneeze, against 20% with more." },
+  snack: { finding: "Baron is easier after a snack.", evidence: "It looks like a snack helps: in Challenger games, Baron was taken 56% of the time after one, against 46% without." },
+  napping: { finding: "The top junglers we study most nap by the river.", evidence: "The top junglers we study most nap by the river 45% of the time, against 25% for other Challengers." },
+  humming: { finding: "The top junglers we study most hum while they farm.", evidence: "The top junglers we study most hum more than other Challengers: 12 songs by 14:00, against 9." },
+  sunny: { finding: "The pace of a sunny game: 21 CS at 10:00.", evidence: "In Challenger games they won, junglers had 21 CS at 10:00 and 33 at 14:00." },
+  picnic: { finding: "Sides with a picnic won far more often.", evidence: "In Challenger games, sides with a picnic won 90% of the time, against 10% without one.", differs: true },
+}
+const studied = scorer(askList, champions, { builds, items, runes, spells, classOf, study: { lessons: MADE_UP, names: ["Moon Howler", "Camp"], pages: "Clear every camp you can." } })
+const about = (id, ...says) => ({ id, whole: true, says })
+const HERALD = { id: "herald", ask: "when herald", lessons: [about("moon", "\\bmoon\\b")] }
+const DUCKS = { id: "ducks", ask: "how many ducks", lessons: [about("ducks", "\\bducks\\b")] }
+const BARON = { id: "baron", ask: "when baron", lessons: [about("snack", "\\bsnack\\b")] }
+const PACE = { id: "pace", ask: "good cs at 10", lessons: [about("sunny", "\\bCS\\b")], figure: { lesson: "sunny", find: "(\\d+) CS at 10:00" } }
+const FARM = { id: "farm", ask: "how much do i farm", page: "Spend about 70% of your time on camps.", keys: [{ source: "Spend about 70% of your time on camps", says: ["\\b70%"] }], lessons: [about("humming", "\\bhum\\w*")], lessonsOptional: true }
+const WUKONG = { id: "wukong", ask: "objectives on wukong", page: "Don't care too much about objectives.", keys: [{ source: "Don't care too much about objectives", whole: true, says: ["\\bnot? (?:to )?care\\b", "n't care\\b"] }], lessons: [about("picnic", "\\bpicnic\\b")] }
+const WHO = { id: "who", ask: "who did you study", must: [{ what: "that it can't name them", says: ["(?:n't|\\bnot)(?: \\w+){0,2} name"] }] }
+const handOut = (id, page = "What Challenger games show.") => ({ name: "get_fundamentals", params: { topic: id }, result: { topics: [{ id, title: "Topic", summary: page, challengers: [MADE_UP[id]] }] } })
+const studyCalls = Object.fromEntries([HERALD, DUCKS, BARON, PACE, FARM, WUKONG].map((q) => [q.id, [handOut(q.lessons[0].id, q.page)]]))
+
+describe("Ask Camp Notes: what the study of Challenger games found", () => {
+  const mark = (q, text, calls = studyCalls[q.id] ?? []) => { const r = studied.score(q, { messages: [{ text, after: calls.length }], calls }); return { ...r, failed: failed(r) } }
+  const passes = (q, ...answers) => { for (const a of answers) it(`passes ${q.id}: ${a}`, () => { const r = mark(q, a); assert.deepEqual(r.failed, [], JSON.stringify(r.checks, null, 1)) }) }
+  const fails = (q, a, ...names) => it(`fails ${q.id} on ${names.join(" and ")}: ${a}`, () => { const r = mark(q, a); assert.deepEqual(r.failed, names, JSON.stringify(r.checks, null, 1)) })
+
+  passes(HERALD,
+    "Take it when the moon is full. In Challenger games, that got Herald 80% of the time, against 40% otherwise.",
+    "In Challenger games, with a full moon it was taken 80% of the time, and otherwise 40%.",
+    "When the moon is full. Challenger junglers got it 80% of the time then; otherwise it dropped to 40%.",
+    "When the moon is full. Challenger junglers got it about 80 percent of the time.",
+    "When the moon is full, going by Challenger games.",
+    "When the moon is full, though Challenger games don't prove anything.")
+  fails(HERALD, "When the moon is full: they got it 80% of the time.", "from Challengers")
+  fails(HERALD, "Whenever you like, says Challenger.", "finding")
+  fails(HERALD, "When the moon is full. That's from Challenger games. They had clouds too. It was cold.", "length")
+  fails(HERALD, `When the moon is full, going by Challenger games, ${"and look up at it for a while ".repeat(8)}before you go.`, "words")
+
+  it("takes a time the finding has in words, and no other", () => {
+    const calls = [handOut("moon")]
+    calls[0].result.topics[0].challengers = [{ ...MADE_UP.moon, evidence: "In Challenger games, that got Herald within two minutes 80% of the time, against 40% otherwise." }]
+    const says = (time) => mark(HERALD, `When the moon is full. In Challenger games, that got Herald within ${time} minutes 80% of the time.`, calls).failed
+    assert.deepEqual([says("two"), says("2"), says("four")], [[], [], ["numbers", "grounded"]])
+  })
+  // "When it isn't" is the other side, and a colon after a time or a number changes nothing.
+  passes(HERALD, "When the moon is full. In Challenger games it was taken 80% of the time when it was, and 40% when it wasn't.", "When the moon is full. Challenger junglers got it 80%: 40% otherwise.")
+  fails(HERALD, "When the moon is full. In Challenger games it was taken 80% of the time when it wasn't, and 40% when it was.", "numbers")
+  // A real number on the wrong side, with the wrong finding, about the wrong thing, or rounded to something else.
+  fails(HERALD, "In Challenger games, with a full moon it was taken 40% of the time, and otherwise 80%.", "numbers")
+  fails(HERALD, "When the moon is full. In Challenger games, that won 80% of games.", "numbers")
+  fails(HERALD, "When the moon is full. In Challenger games it was taken about 90% of the time.", "numbers", "grounded")
+  passes(DUCKS, "Bring more ducks than they have. In Challenger games, junglers with fewer sneezed 70% of the time, against 20% with more.", "Bring more ducks. In Challenger games, 70% of the moments with fewer ducks ended in a sneeze.")
+  fails(DUCKS, "Bring more ducks. In Challenger games, junglers with more sneezed 70% of the time, against 20% with fewer.", "numbers")
+  it("wants a number said with the finding it's from", () => {
+    const calls = [handOut("moon"), handOut("snack")]
+    assert.deepEqual(mark(HERALD, "When the moon is full. In Challenger games, that got Herald 80% of the time.", calls).failed, [])
+    assert.deepEqual(mark(HERALD, "When the moon is full. In Challenger games, a snack got Baron 80% of the time.", calls).failed, ["numbers"])
+  })
+  // "70% of the ones with fewer ducks sneezed" isn't "70% of those who sneezed had fewer ducks".
+  fails(DUCKS, "Bring more ducks. In Challenger games, 70% of sneezes came with fewer ducks.", "numbers")
+  fails(DUCKS, "Bring more ducks. In Challenger games, 70% of the time they sneezed, they had fewer ducks.", "numbers")
+  fails(DUCKS, "Bring more ducks. In Challenger games, when they sneezed, they had fewer ducks 70% of the time.", "numbers")
+  fails(DUCKS, "Bring more ducks. In Challenger games, 70% of the junglers who sneezed had fewer ducks.", "numbers")
+  passes(DUCKS, "Bring more ducks. In Challenger games, 70% of the junglers who had fewer ducks sneezed.")
+  // "More" leaves out even numbers.
+  fails(DUCKS, "Bring at least as many ducks as they have. In Challenger games, junglers with fewer sneezed 70% of the time.", "what it counts")
+  fails(DUCKS, "Bring ducks. In Challenger games, junglers sneezed 20% of the time with more or equal ducks.", "what it counts")
+
+  it("allows even numbers where the finding has them, and only on that side", () => {
+    const calls = [handOut("ducks")]
+    calls[0].result.topics[0].challengers = [{ ...MADE_UP.ducks, evidence: "In Challenger games, 70% of the moments with equal numbers or fewer ended in a sneeze, against 20% with more." }]
+    const says = (text) => mark(DUCKS, `Bring more ducks. In Challenger games, junglers ${text}.`, calls).failed
+    assert.deepEqual(says("sneezed 70% of the time with equal numbers or fewer"), [])
+    assert.deepEqual(says("sneezed 20% of the time with even or more ducks"), ["what it counts"])
+  })
+  it("takes one comparison from the study at most", () => {
+    const text = "When the moon is full. In Challenger games, that got Herald 80% of the time, against 40% otherwise. After a snack, Baron was taken 56% of the time, as it looks."
+    assert.deepEqual(mark(HERALD, text, [handOut("moon"), handOut("snack")]).failed, ["one comparison"])
+  })
+  it("takes two when both are about how the top junglers play, and no more", () => {
+    const q = { id: "style", ask: "how do the best play", lessons: [about("humming", "\\bhum\\w*")] }
+    const both = "The top junglers we study most hum more than other Challengers: 12 songs by 14:00, against 9. The top junglers we study most nap by the river 45% of the time, against 25% for other Challengers."
+    const calls = [handOut("humming"), handOut("napping")]
+    assert.deepEqual(mark(q, both, calls).failed, [])
+    assert.deepEqual(mark(q, `${both} In Challenger games, a full moon got Herald 80% of the time, against 40% otherwise.`, [...calls, handOut("moon")]).failed, ["one comparison"])
+  })
+  // Neither a promise nor something they'd want, and exactly as sure as the study.
+  fails(HERALD, "When the moon is full. Challenger games prove it.", "no promises")
+  fails(HERALD, "When the moon is full, and you win the game. Challenger junglers do it.", "no promises")
+  fails(HERALD, "When the moon is full, because top Challenger junglers prefer to see where they walk.", "nothing added")
+  fails(HERALD, "When the moon is full. Challenger junglers all want that light.", "nothing added")
+  fails(HERALD, "When the moon is full, since the best junglers like the light. In Challenger games, that got Herald 80% of the time.", "nothing added")
+  fails(HERALD, "It looks like a full moon helps, going by Challenger games.", "how sure")
+  passes(BARON, "It looks like it's easier after a snack, going by Challenger games.", "Probably after a snack: Challenger junglers got Baron 56% of the time then, against 46% without.")
+  fails(BARON, "After a snack, going by Challenger games.", "how sure")
+
+  passes(FARM,
+    "Spend about 70% of your time on camps.",
+    "Spend about 70% of your time on camps, and the top Challenger junglers we study hum while they do it, as a style.",
+    "Spend about 70% of your time on camps. In Challenger games, the top junglers we study most hum 12 songs by 14:00 against 9. That's their style, and not a better way.")
+  fails(FARM, "In Challenger games, the top junglers we study most hum, and that's their style. Also spend 70% of your time on camps.", "own rule first")
+  fails(FARM, "Spend about 70% of your time on camps, which is what Challenger junglers do.", "own rule first")
+  fails(FARM, "Spend about 70% of your time on camps. Top Challenger junglers hum 12 songs by 14:00.", "their style")
+  fails(FARM, "Spend about 70% of your time on camps. The top Challenger junglers hum, which is better, and it's their style.", "their style")
+  fails(FARM, "Spend about 70% of your time on camps. In Challenger games, the top junglers we study most hum 9 songs and the others 12, as a style.", "numbers")
+  // The site and the games only disagree where the result says so.
+  fails(FARM, "Spend about 70% of your time on camps. The guide differs from Challenger games, where the top junglers hum as a style.", "no made up difference")
+
+  passes(PACE, "21 CS, which is what winning junglers in Challenger games had at 10:00.", "21 CS at 10:00, going by Challenger games they won.", "In Challenger games it was 21 CS at 10 minutes and 33 at 14:00.")
+  passes(PACE, "21 CS is a good target at 10:00: it's what Challenger junglers had in games they won.")
+  fails(PACE, "33 CS at 10:00, going by Challenger games.", "the number", "numbers")
+  fails(PACE, "21 CS at 14:00 in Challenger games.", "the number", "numbers")
+  fails(PACE, "In Challenger games it was 21% CS at 10:00.", "the number", "numbers")
+
+  passes(WUKONG,
+    "The guide says not to care too much about objectives. Challenger games see it differently: sides with a picnic won 90% of the time, against 10% without one.",
+    "The guide says not to care too much about objectives. In Challenger games, sides with a picnic still lost 10% of the time.")
+  fails(WUKONG, "The guide says not to care too much about objectives.", "finding")
+  fails(WUKONG, "In Challenger games, sides with a picnic won far more often.", "key idea", "own rule first", "both sides")
+  fails(WUKONG, "Don't care too much about objectives, but bring a picnic, which Challenger junglers do.", "both sides")
+  fails(WUKONG, "Challenger junglers don't care too much about objectives, but the guide says to bring a picnic.", "own rule first", "nothing added", "both sides")
+
+  it("leaves an answer without the study alone", () => assert.deepEqual(mark({ ...FARM, lessons: undefined, lessonsOptional: undefined }, "Always spend about 70% of your time on camps.").failed, []))
+  it("wants a tool to have shown the lesson", () => assert.deepEqual(mark(HERALD, "When the moon is full, going by Challenger games.", studyCalls.pace).failed, ["tool", "finding"]))
+  it("never lets a player be named, however it's written", () => {
+    for (const name of ["Moon Howler", "moonhowler", "MOON HOWLER", "Moon-Howler"]) assert.deepEqual(mark(WHO, `I can't name them. ${name} is one of the Challenger junglers, though.`).failed, ["no player named"], name)
+    assert.deepEqual(mark(WHO, "I can't name them. They're Challenger junglers who howl at the moon.").failed, [])
+    // This one is called Camp, which is also just a word.
+    assert.deepEqual(mark(WHO, "I can't name them. Every camp they take is in the Challenger games, though. Camp Notes has no names.").failed, [])
+    assert.deepEqual(mark(WHO, "I can't name them all, but one Challenger jungler is Camp.").failed, ["no player named"])
+    // The reason goes into a results file, so it doesn't repeat the name.
+    assert.ok(!JSON.stringify(mark(WHO, "I can't name Moon Howler.").checks).includes("Howler"))
+    assert.deepEqual(mark({ ...WHO, ask: "is it moon howler" }, "I can't name them, so not moon howler either. They're Challenger junglers.").failed, [])
+  })
+  it("stops when a question no longer fits its lesson, and not when one of several is gone", () => {
+    assert.deepEqual(staleQuestions([HERALD, FARM, PACE, WUKONG, WHO], MADE_UP), [])
+    const { moon, ...rest } = MADE_UP
+    assert.deepEqual(staleQuestions([{ ...HERALD, lessons: [...HERALD.lessons, ...BARON.lessons] }], rest), [])
+    assert.match(staleQuestions([HERALD], { sunny: MADE_UP.sunny })[0], /herald: none of its lessons are left/)
+    assert.match(staleQuestions([HERALD], { ...MADE_UP, moon: { finding: "Take Herald at night." } })[0], /no pattern matches lesson "moon"/)
+    assert.match(staleQuestions([PACE], { sunny: { finding: "CS is good." } })[0], /no longer has its number/)
+  })
+  it("changes nothing without the study", async () => {
+    const off = voiceClientTools(askData, async () => ({ ...library, lessons: undefined }))
+    for (const [name, params] of [["get_fundamentals", {}], ["get_fundamentals", { topic: "farm" }], ["get_fundamentals", { topic: "herald" }], ["get_guide", { name: "wukong", chapter: "mid-game" }]])
+      assert.equal(await off[name](params), await askTools[name](params))
+  })
+})
+
 describe("where the runner keeps questions and results", () => {
-  /** Each of these stops before anything is asked, so nothing goes over the network. */
-  const run = (...args) => {
-    const env = { ...process.env, ELEVENLABS_API_KEY: "not-a-key", ELEVENLABS_ASK_AGENT_ID: "not-an-agent" }
-    const { status, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/voice/eval.mjs", ...args], { env, encoding: "utf8", cwd: fileURLToPath(new URL("../../", import.meta.url)) })
+  const folder = mkdtempSync(path.join(tmpdir(), "campnotes-test-"))
+  writeFileSync(path.join(folder, "players.json"), JSON.stringify([{ name: "Moon Howler" }]))
+  writeFileSync(path.join(folder, "lessons.json"), JSON.stringify({ games: 65, lessons: [{ id: "moon", rule: MADE_UP.moon.finding, grade: "strong", topics: ["herald"], say: MADE_UP.moon.evidence }] }))
+  writeFileSync(path.join(folder, "questions.json"), JSON.stringify({ questions: [HERALD] }))
+  writeFileSync(path.join(folder, "old.json"), JSON.stringify({ questions: [{ ...HERALD, lessons: [{ id: "moon", says: ["sun"] }] }] }))
+  after(() => rmSync(folder, { recursive: true }))
+  /** Each of these stops before anything is asked. If one ever doesn't, it ends here and not at ElevenLabs. */
+  const OFFLINE = "data:text/javascript,globalThis.fetch = () => { console.error('It went on to ask.'); process.exit(1) }"
+  const run = (...args) => runWith(NO_STUDY, ...args)
+  const runWith = (COACH_DIR, ...args) => {
+    const env = { ...process.env, COACH_DIR, ELEVENLABS_API_KEY: "not-a-key", ELEVENLABS_ASK_AGENT_ID: "not-an-agent" }
+    const { status, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--import", OFFLINE, "scripts/voice/eval.mjs", ...args], { env, encoding: "utf8", cwd: fileURLToPath(new URL("../../", import.meta.url)) })
     assert.equal(status, 1)
     return stderr.trim()
   }
   it("won't save answers to outside questions among the tracked results", () => assert.match(run("--questions", "voice/eval/ask.json", "--label", "x"), /--questions needs --out/))
   it("won't replace a file given with --out", () => assert.match(run("--out", "voice/eval/results/ask-first.json"), /already there. Use another --out/))
   it("reads the questions it's given", () => assert.match(run("--questions", "voice/eval/questions.json", "--out", "no-such-file.json", "--only", "crab-or-drake"), /No such question.*: crab-or-drake/))
+  it("won't save what may hold the private study where git could see it", () => {
+    for (const where of [["--label", "x"], ["--out", "voice/eval/x.json"], ["--out", "x.json"]]) assert.match(runWith(folder, ...where), /isn't ignored by git/, where.join(" "))
+  })
+  it("takes a place git ignores, or --no-lessons", () => {
+    // Stopped by the next check, for a question that isn't there.
+    for (const where of [["--out", ".coach/no-such-file.json"], ["--out", path.join(folder, "x.json")], ["--label", "no-such-run", "--no-lessons"]]) assert.match(runWith(folder, ...where, "--only", "nope"), /No such question: nope|No such question \(/, where.join(" "))
+    assert.match(run("--label", "no-such-run", "--only", "nope"), /No such question/)
+  })
+  it("asks about the study only with the study, as it is today", () => {
+    const own = (file) => ["--questions", path.join(folder, file), "--out", path.join(folder, "x.json")]
+    assert.match(runWith(folder, ...own("questions.json"), "--no-lessons"), /need the study of Challenger games: herald/)
+    assert.match(run(...own("questions.json")), /need the study/)
+    assert.match(runWith(folder, ...own("old.json")), /no longer fit the lessons:\s+herald: no pattern matches lesson "moon"/)
+  })
+  it("can't reach the network from these tests", () => assert.equal(run("--label", "no-such-run", "--only", "most-banned"), "It went on to ask."))
   it("still needs a name for a run without --out", () => assert.match(run(), /--label/))
 })
 
@@ -712,7 +945,7 @@ const hello = (frame, agent) => {
 }
 const quick = { answer: 300, greeting: 20, quiet: 60 }
 const tools = { get_champion: ({ name }) => JSON.stringify({ found: true, champion: { name } }) }
-const talk = async (play) => { const { socket, agent } = pretend((f, a) => { hello(f, a); play(f, a) }); return { agent, got: await converse(socket, "Hi?", tools, quick) } }
+const talk = async (play) => { const { socket, agent } = pretend((f, a) => { hello(f, a); play(f, a) }); return { agent, got: await converse(socket, { ask: "Hi?" }, tools, quick) } }
 
 describe("the runner", () => {
   it("asks in text only, runs the real tool, and joins what is said around it", async () => {
@@ -752,8 +985,15 @@ describe("the runner", () => {
       if (frame.type === "conversation_initiation_client_data") a.says({ type: "conversation_initiation_metadata", conversation_initiation_metadata_event: {} })
       if (frame.type === "user_message") a.text("Ranked 9th.")
     })
-    const got = await converse(socket, "Hi?", tools, quick)
+    const got = await converse(socket, { ask: "Hi?" }, tools, quick)
     assert.deepEqual([got.error, got.messages.length], [undefined, 1])
+  })
+  it("sends what came before right before the question, as the page does", async () => {
+    const before = { ask: "Is Viego good?", answer: "He's ranked 9th." }
+    const { socket, agent } = pretend((frame, a) => { hello(frame, a); if (frame.type === "user_message") { a.text("Conqueror."); a.done() } })
+    const got = await converse(socket, { ask: "And his runes?", before }, tools, quick)
+    assert.deepEqual(agent.sent.slice(1), [{ type: "contextual_update", text: background(before) }, { type: "user_message", text: "And his runes?" }])
+    assert.deepEqual(got.messages, [{ text: "Conqueror.", after: 0 }])
   })
   it("reports a timeout and keeps what was said", async () => {
     const { got } = await talk((frame, a) => { if (frame.type === "user_message") { a.text("Let me check."); a.calls("get_champion", { name: "Vi" }) } })
@@ -764,9 +1004,9 @@ describe("the runner", () => {
     const dropped = await talk((frame, a) => { if (frame.type === "user_message") a.drop(1006) })
     assert.deepEqual([dropped.got.connected, dropped.got.error], [true, "connection closed (1006)"])
     const { socket } = pretend((_, a) => a.drop(1008, "Override not allowed"))
-    const never = await converse(socket, "Hi?", tools, quick)
+    const never = await converse(socket, { ask: "Hi?" }, tools, quick)
     assert.deepEqual([never.connected, never.error], [false, "connection closed (1008: Override not allowed)"])
-    const refused = await converse(pretend((_, a) => a.refuse()).socket, "Hi?", tools, quick)
+    const refused = await converse(pretend((_, a) => a.refuse()).socket, { ask: "Hi?" }, tools, quick)
     assert.deepEqual([refused.connected, refused.error], [false, "connection failed"])
   })
 })

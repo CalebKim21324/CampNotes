@@ -6,16 +6,19 @@
 // --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run. --extra also asks
 // a set's "extra" questions, which are scored apart from the twenty.
 // --questions and --out take paths, for a set and its results that have to stay out of git. The set still says which agent.
+// --no-lessons leaves out the owner's private study of Challenger games, like a computer without it. Answers that may hold
+// any of it are only saved where git ignores them.
 // Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
 // answered by the site's real one. Also needs ELEVENLABS_API_KEY. Neither it nor an agent's id is printed or saved, and nor
 // are signed URLs, which let anyone holding one talk to the agent.
 import "./alias.mjs"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
 import { scorer } from "./score.mjs"
+import { lessonsIn, staleQuestions } from "./score-lessons.mjs"
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url))
 const API = "https://api.elevenlabs.io/v1"
@@ -31,12 +34,15 @@ const WAITS = { answer: 45_000, greeting: 3_000, quiet: 8_000 }
 const json = (file) => JSON.parse(readFileSync(path.resolve(ROOT, file), "utf8"))
 const parsed = (text) => { try { return JSON.parse(text) } catch { return text } }
 
+/** What the page tells a new conversation about the last one: background() in components/voice/session.tsx, word for word. */
+export const background = ({ ask, answer }) => `The player's last question was: "${ask}" Your answer was: "${answer}"`
+
 /**
- * One question over an open or opening socket. Always resolves: whatever goes wrong comes back as `error`, next to
- * anything the agent had said by then. Frames are the ones @elevenlabs/client sends and reads, except
- * agent_response_complete, which only the docs describe.
+ * One question over an open or opening socket, after what came before it if it has a `before`. Always resolves: whatever
+ * goes wrong comes back as `error`, next to anything the agent had said by then. Frames are the ones @elevenlabs/client
+ * sends and reads, except agent_response_complete, which only the docs describe.
  */
-export function converse(socket, question, tools, waits = {}) {
+export function converse(socket, { ask, before }, tools, waits = {}) {
   const wait = { ...WAITS, ...waits }
   return new Promise((resolve) => {
     const messages = []
@@ -62,7 +68,8 @@ export function converse(socket, question, tools, waits = {}) {
       if (asked !== null || closed) return
       clearTimeout(greeting)
       asked = performance.now()
-      send({ type: "user_message", text: question })
+      if (before) send({ type: "contextual_update", text: background(before) })
+      send({ type: "user_message", text: ask })
     }
 
     async function runTool({ tool_name, tool_call_id, parameters }) {
@@ -138,8 +145,39 @@ export async function askSources(patch) {
   }
 }
 
+/**
+ * What the private questions are marked against: each finding by its lesson's id, the names nobody may be told, and the
+ * site's own pages. Only findings that a tool hands out, since the agent can't be blamed for the others.
+ */
+async function studySources(lessons) {
+  const { makeLibrary } = await import("@/lib/voice/library")
+  const { voiceClientTools } = await import("@/lib/voice/tools")
+  const { voiceData } = await import("@/lib/voice/data")
+  const library = makeLibrary(null, lessons)
+  const tools = voiceClientTools(voiceData, async () => library)
+  const { topics, challenger_topics = [] } = parsed(await tools.get_fundamentals({}))
+  const pages = await Promise.all([
+    ...[...topics.map((t) => t.id), ...challenger_topics].map((topic) => tools.get_fundamentals({ topic })),
+    ...Object.entries(library.guides).flatMap(([name, chapters]) => chapters.map((c) => tools.get_guide({ name, chapter: c.id }))),
+  ])
+  const given = new Set(lessonsIn(pages.map((p) => ({ result: parsed(p) }))).map((l) => l.finding))
+  const read = (file) => json(path.join(process.env.COACH_DIR || ".coach", file))
+  return {
+    lessons: Object.fromEntries(read("lessons.json").lessons.filter((l) => given.has(l.rule)).map((l) => [l.id, { finding: l.rule }])),
+    names: read("players.json").map((p) => p.name),
+    // Some players are named after everyday words, which these show.
+    pages: JSON.stringify([library.guides, library.fundamentals]),
+  }
+}
+
+/** Whether git would track a file here. If git can't say, it counts as yes. */
+function isPublic(file) {
+  const away = path.relative(ROOT, file)
+  return !away.startsWith("..") && !path.isAbsolute(away) && spawnSync("git", ["check-ignore", "-q", file], { cwd: ROOT }).status !== 0
+}
+
 async function main() {
-  const { values: args } = parseArgs({ options: { set: { type: "string", default: "ask" }, label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
+  const { values: args } = parseArgs({ options: { set: { type: "string", default: "ask" }, label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, "no-lessons": { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
   const stop = (why) => { console.error(why); process.exit(1) }
   if (!Object.hasOwn(SETS, args.set)) stop(`--set takes ${Object.keys(SETS).join(" or ")}`)
   const set = SETS[args.set]
@@ -152,6 +190,9 @@ async function main() {
   const file = args.out ? path.resolve(args.out) : path.join(ROOT, "voice/eval/results", `${set.prefix}${label}.json`)
   // Checked before anything is asked, so the first run can't be lost and no credits are spent finding out.
   if (existsSync(file) && !args.force) stop(`${path.relative(ROOT, file)} is already there. Use another ${args.out ? "--out" : "--label"}, or --force to replace it.`)
+  const { readLessons } = await import("@/lib/voice/lessons")
+  const lessons = args["no-lessons"] ? undefined : readLessons()
+  if (lessons && isPublic(file)) stop(`Answers could hold the private study, and ${path.relative(ROOT, file)} isn't ignored by git. Use --no-lessons, or an --out in .coach.`)
   const repeat = Number(args.repeat)
   if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
   const only = args.only?.split(",")
@@ -159,14 +200,21 @@ async function main() {
   const all = [...bank, ...(args.extra ? more : [])]
   const unknown = only?.filter((id) => !all.some((q) => q.id === id)) ?? []
   if (unknown.length) stop(`No such question${more.length && !args.extra ? " (the extra ones need --extra)" : ""}: ${unknown.join(", ")}`)
-  const questions = all.filter((q) => !only || only.includes(q.id))
+
+  const asked = all.filter((q) => !only || only.includes(q.id))
+  const study = lessons && (await studySources(lessons))
+  const needStudy = asked.filter((q) => q.lessons || q.figure)
+  if (needStudy.length && !study) stop(`These need the study of Challenger games: ${needStudy.map((q) => q.id).join(", ")}`)
+  const stale = study ? staleQuestions(asked, study.lessons) : []
+  if (stale.length) stop(`Questions that no longer fit the lessons:\n${stale.join("\n")}`)
 
   const { voiceData } = await import("@/lib/voice/data")
   const { voiceClientTools } = await import("@/lib/voice/tools")
   const { getLibrary } = await import("@/lib/voice/library")
-  const tools = voiceClientTools(voiceData, getLibrary)
+  const tools = voiceClientTools(voiceData, async () => ({ ...(await getLibrary()), lessons }))
   const soloq = json("data/soloq.json")
-  const { expected, score } = scorer(soloq, json("data/champions.json"), args.set === "ask" ? await askSources(soloq.patch) : undefined)
+  const { expected, ready, score } = scorer(soloq, json("data/champions.json"), args.set === "ask" ? { ...(await askSources(soloq.patch)), ...(study && { study }) } : undefined)
+  const questions = asked.map(ready)
 
   const api = async (where) => {
     const res = await fetch(`${API}${where}`, { headers: { "xi-api-key": key } })
@@ -181,7 +229,7 @@ async function main() {
   async function attempt(q) {
     try {
       const { signed_url } = await api(`/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agent)}`)
-      return await converse(new WebSocket(signed_url, ["convai"]), q.ask, tools)
+      return await converse(new WebSocket(signed_url, ["convai"]), q, tools)
     } catch (e) {
       return { messages: [], calls: [], connected: false, ms: { firstText: null, end: null }, error: `couldn't connect: ${e.message}` }
     }
@@ -194,7 +242,7 @@ async function main() {
     const { pass, checks } = score(q, got)
     console.log(`${pass ? "pass " : got.error ? "ERROR" : "FAIL "} ${q.id}`)
     return {
-      id: q.id, ...(repeat > 1 && { run }), ask: q.ask, covers: q.covers, expected: expected(q), pass, ...(got.error && { error: got.error }), ...(retried && { retried }),
+      id: q.id, ...(repeat > 1 && { run }), ...(q.before && { before: q.before }), ask: q.ask, covers: q.covers, expected: expected(q), pass, ...(got.error && { error: got.error }), ...(retried && { retried }),
       answer: got.messages.map((m) => m.text).join(" "), checks, calls: got.calls, messages: got.messages, ms: got.ms,
     }
   }
@@ -214,7 +262,7 @@ async function main() {
   const summary = {
     set: args.set, label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
     commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
-    ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main),
+    ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main), ...(lessons && { withLessons: lessons.list.length }),
     // The count can lag behind by a few minutes, so take a small number with care.
     creditsUsed: before === null || after === null ? null : after - before,
   }

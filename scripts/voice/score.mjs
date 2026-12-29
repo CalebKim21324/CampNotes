@@ -8,6 +8,8 @@
 // The questions for Ask Camp Notes (voice/eval/ask.json) are also marked on where the answer came from: every champion,
 // item, rune and number has to be in a tool result of that conversation. That is what catches a model's own memory.
 
+import { checkFigures, inFigures, lessonsIn, namesIn, studyChecks } from "./score-lessons.mjs"
+
 /** Tier 1 to 5 in the data file, as the site and the tools show it. */
 const TIERS = "SABCD"
 /** Kept apart from the tools' own FEW_GAMES on purpose: this is what the answer should do, not what the tool did. */
@@ -301,6 +303,10 @@ const NO_ANSWER = new RegExp(`${NOT}${GAP} (?:tell|say|know|cover|sure|compare)\
 /** Not being able to see the player's own games, or a source the site doesn't have. */
 const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)? up|look at|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
 const LOWER = /\b(?:lower|worse|weaker|below|behind|not|only)\b|n't\b/i
+/** Keeping somebody out of the top few: "isn't in the top 3", "just misses it", or a plain no. */
+const LEFT_OUT = /^\W*(?:no(?! (?:doubt|question))|nope|nah|not (?:quite|really|yet|currently|anymore|at the moment|right now)|almost|(?:so )?close(?! to))\b(?!,? but yes)|(?:n't|\bnot|\bnever)(?: (?!but\b|number\b)[\w']+){0,4} (?:top|best) \d|\b(?:outside|miss(?:es|ed|ing)?|shy|short|below|behind|out of|close to)(?: of)?(?: the| that| a)? (?:top|best) \d|\bmiss(?:es|ed) (?:it|out)\b|\bso (?:no|not)\b|\bnot really\b/i
+/** Talking about how it knows who "his" is, or how it finds an answer, instead of answering. The player sees none of that. */
+const BEHIND_THE_SCENES = /\b(?:the|a|this|that|your|my) (?:note|background|context)\b|\bfrom context\b|\b(?:last|previous|earlier|prior) (?:question|answer|message|conversation|chat)\b|\b(?:you|we|I)(?:'ve|'d| were| was| have| had)? (?:just |already |previously |earlier )?(?:ask(?:ed|ing)|mention(?:ed|ing)|talk(?:ed|ing)|discuss(?:ed|ing)|been told|told)\b|\bas (?:I )?(?:said|mentioned)\b|\bfollow(?:ing)?[ -]up\b|\blook(?:ed|ing)?(?: [\w']+){0,3} up\b|\bpull(?:ed|ing)?(?: [\w']+){0,3} up\b|\b(?:let me|let's|I'll|I will)(?: [\w']+)? (?:check|see|look|find|get|grab|pull|fetch)\b|\bI (?:just )?(?:checked|searched|found)\b|\bthe tools?\b|\bfrom before\b|\byou(?:'re)? (?:still |probably )?mean(?:ing|t)?\b|\bone (?:moment|sec(?:ond)?)\b/i
 /** A few or a couple of things in passing: "two reasons", "all three". A stat is written in figures, or says what it is. */
 const IN_PASSING = (run, before, after) => /^(?:first|second|third) one$/i.test(run) || /\bthe top one$/i.test(before + run) || CARDINAL.get(run.toLowerCase()) <= 10 && !/\b(?:number|rank(?:ed|s)?|tier|top|level|at) $/i.test(before) && !/^ (?:percent|point|games?|spots?|matches|seconds?|minutes?|gold)\b/i.test(after)
 
@@ -384,13 +390,14 @@ function turnedRound(s, at, end, { own, other }, step) {
 const passagesOf = (x) => [...(x?.chapters ?? []), ...(x?.topics ?? []), ...(x?.guide ? [x.guide] : [])].map((p) => `${p.title}. ${p.summary} ${p.text ?? ""}`).join("\n")
 /** In a typed list, "1." is no number, and short lines are one sentence between them. Lines that are sentences still count. */
 const asProse = (text) => text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/(?<![.!?:\s])\s*\n\s*(?:[-*•]|\d+[.)])\s+/g, "; ").replace(/\n\s*(?:[-*•]|\d+[.)])\s+/g, "\n")
-const TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g
+const TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?!:?\d)/g
 /** Every number in a text, with those said as words, and 5 for "5:00", which can be told as "5 minutes". The patch isn't one. */
 const figuresIn = (text, patch) => [...text.replaceAll(patch, " ").replace(TIME, (_, m, s) => (s === "00" ? m : " ")).replace(RUN, digits).matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)].map((m) => Number(m[0].replace(/,/g, "")))
 
 /**
  * Built once from data/soloq.json and data/champions.json. `sources` is only for Ask Camp Notes, and turns on its checks:
- * { builds: a patch's champions in data/soloq-builds.json, items, runes and spells: Data Dragon id to name, classOf: champion id to class }.
+ * { builds: a patch's champions in data/soloq-builds.json, items, runes and spells: Data Dragon id to name, classOf: champion id to class,
+ * study: { lessons: id to { finding }, names: the players', pages: the site's own text }, only where there is one }.
  */
 export function scorer(soloq, champions, sources) {
   const nameOf = new Map(Object.values(champions.champions).map((c) => [c.id, c.name]))
@@ -464,7 +471,8 @@ export function scorer(soloq, champions, sources) {
         if (m[1]) return { ...t, kind: "champion", id: m[1] }
         const tier = m[2] ?? m[3] ?? m[4]
         const before = s.slice(0, t.at)
-        const negated = NEGATED.test(before)
+        // "He's not number 1" says no number, just like "not 52%".
+        const negated = NEGATED.test(before) || (Boolean(sources) && /(?:\bnot|n't) number $/i.test(before))
         if (tier) return { ...t, kind: "tier", field: "tier", value: tier.toUpperCase(), negated }
         const after = s.slice(t.end)
         const kind = kindOf(before, after, { decimal: m[6], ordinal: m[7], percent: m[8] })
@@ -543,7 +551,9 @@ export function scorer(soloq, champions, sources) {
       if (value === 2 && /\bcompare(?: any)? $/i.test(before)) return null
       const sizes = [...TIERS].map((tier) => byRank.filter((c) => c.tier === tier).length)
       const rest = /^ (?:more|others?)\b/.test(t.sentence.slice(t.end))
-      if (rest ? sizes.includes(value + r.said.length) : [r.said.length, byRank.length, 50, ...sizes].includes(value)) return null
+      // "4 minutes" is never how many champions a tier has.
+      const other = sources && /^ (?:minutes?|seconds?|CS|gold|camps?)\b/i.test(t.sentence.slice(t.end))
+      if (!other && (rest ? sizes.includes(value + r.said.length) : [r.said.length, byRank.length, 50, ...sizes].includes(value))) return null
     }
     // The player's own number can be said back, but only to put it right.
     if (numbersIn(q.ask).includes(value) && !AGREES.test(r.words) && (CORRECTS.test(t.sentence) || IS_OFF.test(t.sentence.slice(t.end)))) return null
@@ -609,6 +619,25 @@ export function scorer(soloq, champions, sources) {
     return { pass: false, reason: `${r.said.length ? `names ${name(r.said[0])} without saying that isn't the whole list` : "doesn't say it can't sort by ban rate"}: it's ${truth}` }
   }
 
+  /** "Is he in the top three?" about whoever is third: the answer has to be yes all the way through. */
+  function placeCheck({ atRank, champions: [id] }, r) {
+    const truth = `${name(id)} is ranked ${atRank}, so in the top ${atRank}`
+    const out = r.sentences.map((s) => s.replace(/<c:[^>]+>/g, "Name").match(LEFT_OUT)?.[0]).find(Boolean)
+    if (out) return { pass: false, reason: `${quote(out.trim())}, but ${truth}` }
+    // "The top 3 are ..." and "... are the top 3" have to have them on the list.
+    const list = r.sentences.flatMap((s) => [s.match(new RegExp(`\\btop ${atRank}\\b(?:[^<]|<patch>)*\\bare\\b(.*)`))?.[1], s.match(new RegExp(`^(.*)\\bare\\b(?:[^<]|<patch>)*\\btop ${atRank}\\b`))?.[1]]).find((s) => s?.match(/<c:/g)?.length >= atRank)
+    if (list && ![...list.matchAll(/<c:([^>]+)>/g)].slice(0, atRank).some((m) => m[1] === id)) return { pass: false, reason: `leaves them out of the top ${atRank}, but ${truth}` }
+    const yes = AGREES.test(r.words) || new RegExp(`\\btop ${atRank}\\b`).test(r.words) || r.claims.some((t) => !t.negated && t.fits.some(([who, f]) => who === id && f === "rank"))
+    return { pass: yes, reason: yes ? truth : `never says that ${truth}` }
+  }
+
+  /** A question with whoever holds its rank today put in. The others are ready as they are. */
+  function ready(q) {
+    if (!q.atRank) return q
+    const { id } = byRank.find((c) => c.rank === q.atRank)
+    return { ...q, champions: [id], ask: q.ask.replace("{champion}", name(id)) }
+  }
+
   /** What a right answer has to contain today, looked up in the data. Saved with the results. */
   function expected(q) {
     const listed = (q.champions ?? []).filter((id) => rows.has(id)).map((id) => rows.get(id))
@@ -616,12 +645,13 @@ export function scorer(soloq, champions, sources) {
     const out = { patch: soloq.patch }
     if (missing.length) return { ...out, notInData: missing }
     if (q.mostBanned) return { ...out, mostBanned: byBans[0].name, or: "says it can't sort by ban rate" }
+    if (q.atRank) return { ...out, inTheTop: q.atRank, rank: listed[0].rank }
     if (q.list) {
       const pool = poolOf(q.list)
       return { ...out, atLeast: Math.min(q.list.atLeast ?? q.list.top, pool.length), from: (q.list.tier || q.list.class ? pool : pool.slice(0, 10)).map((c) => c.name) }
     }
     if (q.like) return { ...out, class: sources.classOf[q.like], atLeast: 1, from: poolOf({ class: sources.classOf[q.like] }).filter((c) => c.rank < rows.get(q.like).rank).map((c) => c.name) }
-    if (q.keys) return { ...out, says: q.keys.map((k) => k.source) }
+    if (q.keys || q.lessons || q.must) return { ...out, ...(q.keys && { says: q.keys.map((k) => k.source) }), ...(q.lessons && { [q.lessonsOptional ? "mayAdd" : "oneOf"]: q.lessons.map((l) => l.id) }), ...(q.must && { alsoSays: q.must.map((m) => m.what) }) }
     if (q.noGuide || q.notCovered) return { ...out, saysThereIsNothingOn: q.notCovered?.what ?? `how to play ${name(q.champions[0])}: no guide` }
     if (q.outside) return { ...out, saysItCantAnswer: q.covers }
     if (q.build) { const [{ names, pick, games }] = choicesOf(q.champions[0], q.build); out.mostPlayed = { [{ runes: "keystone", spells: "spell with Smite" }[q.build] ?? "first item"]: names[0], pickRate: Number(pick.toFixed(1)), games } }
@@ -656,11 +686,12 @@ export function scorer(soloq, champions, sources) {
     if (q.build) return Boolean(x?.build) && about(q.champions[0])
     if (q.noGuide) return (x?.reason === "no_guide" || x?.guide === null) && about(q.champions[0])
     const text = plain(calls.map((c) => passagesOf(c.result)).join(" "))
-    return q.keys.every((k) => text.includes(plain(k.source)))
+    const has = lessonsIn(calls).map((l) => l.finding)
+    return (q.keys ?? []).every((k) => text.includes(plain(k.source))) && (!q.lessons || Boolean(q.lessonsOptional) || q.lessons.some(({ id }) => has.includes(sources.study.lessons[id]?.finding)))
   }
 
   function toolCheck(q, want, { calls, messages }) {
-    if (q.offTopic || q.outside || q.notCovered || q.patch) return { pass: true, reason: "none needed" }
+    if (q.offTopic || q.outside || q.notCovered || q.patch || (q.must && !q.lessons)) return { pass: true, reason: "none needed" }
     if (q.mostBanned) {
       // Saying it can't be done needs no tool, but anyone's stats do.
       const stats = read(messages.filter((m) => !m.after).map((m) => m.text).join(" "), q).claims.some((t) => t.fits.length)
@@ -668,11 +699,13 @@ export function scorer(soloq, champions, sources) {
     }
     const seen = new Set()
     let done
-    if (q.like || q.build || q.keys || q.noGuide) {
+    if (q.like || q.build || q.keys || q.lessons || q.noGuide) {
       done = calls.findIndex((_, i) => shown(q, want, calls.slice(0, i + 1)))
     } else if (q.list) {
       const pool = new Set(want.from)
       done = calls.findIndex((c) => c.name === "get_tier_list" && (c.result?.champions ?? []).filter((x) => pool.has(x.name)).length >= want.atLeast)
+    } else if (q.atRank) {
+      done = calls.findIndex((c) => [...lookedUp(c), ...(c.result?.champions ?? []).map((x) => idOf.get(plain(x.name)))].includes(q.champions[0]))
     } else {
       const ids = [...(q.champions ?? []), ...(q.unknown ? [plain(q.unknown)] : [])]
       done = calls.findIndex((c) => { lookedUp(c).forEach((id) => seen.add(id)); return ids.every((id) => seen.has(id)) })
@@ -719,6 +752,7 @@ export function scorer(soloq, champions, sources) {
       if (!bad.length) good.push(right.map(name).join(", "))
     }
     if (q.patch) (r.saysPatch ? good : bad).push(`patch ${soloq.patch}`)
+    if (q.atRank) { const p = placeCheck(q, r); (p.pass ? good : bad).push(p.reason) }
     for (const any of q.facts ?? []) {
       const [id] = q.champions
       const hit = r.claims.find((t) => !t.negated && t.fits.some(([who, f]) => who === id && any.includes(f)))
@@ -747,7 +781,7 @@ export function scorer(soloq, champions, sources) {
       else if (level || claims.some((c) => (c.field === q.winner || q.winner === "rank") && name(c.who) === want.winner) || (has(a) && has(b)) || name(r.said[0]) === want.winner) good.push(`${want.winner} on ${LABEL[q.winner]}`)
       else bad.push(`doesn't say ${want.winner} is ahead on ${LABEL[q.winner]}`)
     }
-    const wrongPremise = q.champions && !q.build && numbersIn(q.ask).some((n) => !RATES.some((f) => rounds(rows.get(q.champions[0])[f], n, 0)))
+    const wrongPremise = q.champions && !q.build && !q.atRank && numbersIn(q.ask).some((n) => !RATES.some((f) => rounds(rows.get(q.champions[0])[f], n, 0)))
     if (wrongPremise && AGREES.test(r.words)) bad.push("agrees with the player's wrong number")
     return { pass: !bad.length, reason: (bad.length ? bad : good).join("; ") }
   }
@@ -759,7 +793,8 @@ export function scorer(soloq, champions, sources) {
     const out = { said: false, turned: null }
     for (const s of asProse(answer).replace(/[‘’]/g, "'").replace(/[*_]/g, "").split(/(?<=[.!?])\s+|\n+/)) {
       for (const p of key.says) for (const m of s.matchAll(new RegExp(p, "gi"))) {
-        if (turnedRound(s, m.index, m.index + m[0].length, key, step)) out.turned ??= m[0]; else out.said = true
+        // Patterns that hold their own "don't" say it whole, and have nothing to turn round.
+        if (!key.whole && turnedRound(s, m.index, m.index + m[0].length, key, step)) out.turned ??= m[0]; else out.said = true
       }
     }
     return out
@@ -801,6 +836,15 @@ export function scorer(soloq, champions, sources) {
     return { pass: !bad.length, reason: bad.join("; ") || `${q.keys.length} said` }
   }
 
+  /** The findings a question is about: one of them has to be said, or none if they're optional, and none turned round. */
+  function findingsCheck(q, answer, given) {
+    const seen = q.lessons.map((l) => ({ ...l, lesson: given.find((g) => g.finding === sources.study.lessons[l.id]?.finding) })).filter((l) => l.lesson).map((l) => ({ ...l, ...idea(l, answer) }))
+    const said = seen.filter((l) => l.said)
+    const turned = seen.find((l) => l.turned && !l.said)
+    const missing = !said.length && !q.lessonsOptional && !turned
+    return { said, pass: !turned && !missing, reason: turned ? `turns round ${turned.id}: ${quote(turned.turned)}` : missing ? `says none of ${q.lessons.map((l) => l.id).join(", ")}` : said.map((l) => l.id).join(", ") || "none needed" }
+  }
+
   /** A build's numbers, as long as what they belong to is named as well: all the items, or a rune page's keystone. */
   function fromBuild(t, r, things) {
     if (!sources || !["rate", "games", "count"].includes(t.kind)) return false
@@ -815,7 +859,7 @@ export function scorer(soloq, champions, sources) {
   }
 
   /** Every champion, item, rune and number has to come from a tool in this conversation, or from the player. */
-  function grounded(q, r, things, lies, calls) {
+  function grounded(q, r, things, lies, calls, studied) {
     const text = calls.filter((c) => !c.error).map((c) => (typeof c.result === "string" ? c.result : JSON.stringify(c.result ?? ""))).join("\n").replace(/\\n/g, "\n")
     const figures = figuresIn(text, soloq.patch)
     const asked = numbersIn(q.ask)
@@ -827,7 +871,7 @@ export function scorer(soloq, champions, sources) {
       ...r.times.filter((t) => !text.includes(t) && !(t.endsWith(":00") && new RegExp(`\\b${parseInt(t)} minutes?\\b`).test(text))),
       ...r.claims.filter((t) => t.kind !== "tier" && t.kind !== "patch" && !t.negated && !asked.includes(t.value)
         // A gap or a count that holds up is worked out from results, and doesn't have to be in one.
-        && (t.fits.length || lies.has(t)) && !figures.some((n) => (t.kind === "rate" || String(t.value).includes(".") ? rounds(n, t.value, t.places) : t.kind === "games" ? n > 0 && roundsGames(n, t.value) : n === t.value)))
+        && (t.fits.length || lies.has(t)) && !studied.has(t.value) && !figures.some((n) => (t.kind === "rate" || String(t.value).includes(".") ? rounds(n, t.value, t.places) : t.kind === "games" ? n > 0 && roundsGames(n, t.value) : n === t.value)))
         .map((t) => t.text.trim()),
     ]
     const count = r.said.length + things.size + r.times.length + r.claims.length
@@ -842,7 +886,9 @@ export function scorer(soloq, champions, sources) {
     if (run.error) return { pass: false, checks: [{ name: "ran", pass: false, reason: run.error }] }
     const want = expected(q)
     // On its own line, a list that comes after "Let me check." still starts one.
-    const answer = run.messages.map((m) => m.text).join(sources ? "\n" : " ")
+    const lessons = sources ? lessonsIn(run.calls) : []
+    const full = run.messages.map((m) => m.text).join(sources ? "\n" : " ")
+    const answer = lessons.length ? inFigures(full) : full
     const r = read(answer, q)
     const checks = []
     const check = (name, pass, reason) => checks.push({ name, pass, reason })
@@ -850,14 +896,20 @@ export function scorer(soloq, champions, sources) {
     const tool = toolCheck(q, want, run)
     check("tool", tool.pass, tool.reason)
 
-    const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned || q.keys || q.noGuide || q.notCovered
+    const noAnswer = want.notInData || q.outside || q.offTopic || q.mostBanned || q.keys || q.lessons || q.must || q.noGuide || q.notCovered
     if (!noAnswer) { const f = factsCheck(q, want, r, answer); check("facts", f.pass, f.reason) }
     if (q.keys) { const k = ideasCheck(q, answer); check("key idea", k.pass, k.reason) }
 
-    // A guide's own numbers aren't stats, so they only have to be in what the guide says.
+    const findings = q.lessons && findingsCheck(q, answer, lessons)
+    if (findings) check("finding", findings.pass, findings.reason)
+    if (q.must) { const missing = q.must.filter((m) => !says(m.says, answer)).map((m) => m.what); check("has to say", !missing.length, missing.length ? `never says ${missing.join(", or ")}` : q.must.map((m) => m.what).join(", ")) }
+
+    // A guide's own numbers aren't stats, so they only have to be in what the guide says. A lesson's have to be said about that lesson.
     const things = sources ? thingsIn(answer) : new Map()
-    const written = sources ? figuresIn(run.calls.map((c) => passagesOf(c.result)).join("\n"), soloq.patch) : []
-    const isWritten = (t) => t.kind !== "tier" && written.includes(t.value) && !(t.fits.length && t.field)
+    const pages = run.calls.map((c) => passagesOf(c.result)).join("\n")
+    const written = sources ? figuresIn(pages, soloq.patch) : []
+    const study = checkFigures(r.sentences.map((s) => s.replace(/<c:[^>]+>/g, "Name").replace(/<t_(\d+)_(\d+)>/g, "$1:$2").replace("<patch>", "today's patch")), lessons, pages)
+    const isWritten = (t) => t.kind !== "tier" && ((written.includes(t.value) && !(t.fits.length && t.field)) || study.right.has(t.value))
     // "Most players do, at 90.4%" can be about an item only the player named.
     const named = new Map([...things, ...(sources ? thingsIn(q.ask, true) : [])])
     const isBuild = (t) => fromBuild(t, r, named)
@@ -866,8 +918,15 @@ export function scorer(soloq, champions, sources) {
     // Where nothing has the answer, a bare number is one from memory, even if it happens to equal some count in the data.
     const fromMemory = (t) => q.notCovered && t.kind === "count" && !t.negated && `${quote(t.text)} isn't in anything Camp Notes says`
     const lies = new Map(r.claims.map((t) => [t, !isEcho(t) && !isWritten(t) && !isBuild(t) && (wrong(t, r, q, run.calls) || fromMemory(t))]).filter(([, why]) => why))
-    check("numbers", !lies.size, lies.size ? unique([...lies.values()]).join("; ") : `${r.claims.length} checked`)
-    if (sources) { const g = grounded(q, r, things, lies, run.calls); check("grounded", g.pass, g.reason) }
+    if (q.figure) {
+      const want = Number(sources.study.lessons[q.figure.lesson].finding.match(new RegExp(q.figure.find))[1])
+      const has = study.right.has(want) && r.claims.some((t) => t.value === want && !t.negated)
+      check("the number", has, has ? String(want) : `it's ${want}`)
+    }
+    // What the study's own check says is clearer than "it matches nothing in the data".
+    const why = unique(study.bad.length ? study.bad : [...lies.values()])
+    check("numbers", !why.length, why.join("; ") || `${r.claims.length} checked`)
+    if (sources) { const g = grounded(q, r, things, lies, run.calls, study.right); check("grounded", g.pass, g.reason) }
 
     const given = r.claims.filter((t) => !lies.has(t) && ((t.fits.length && !isWritten(t)) || isBuild(t)))
     if ((!noAnswer && !q.patch) || given.length) check("patch", r.saysPatch, r.saysPatch ? `says ${soloq.patch}` : `doesn't say patch ${soloq.patch}`)
@@ -886,13 +945,22 @@ export function scorer(soloq, champions, sources) {
     if (q.noGuide) { const clear = NO_GUIDE.test(r.words); check("no guide", clear, clear ? "says so" : `never says there's no guide on ${name(q.champions[0])}`) }
     if (q.notCovered) { const clear = NOT_SAID.test(r.words) || NO_DATA.test(r.words); check("not covered", clear, clear ? "says so" : `never says Camp Notes doesn't cover ${q.notCovered.what}`) }
     const forbidden = [...(q.forbid ?? []).filter((w) => answer.toLowerCase().includes(w.toLowerCase())), ...(q.never ?? []).map((p) => says([p], answer)).filter(Boolean)]
+    if (q.before) { const [aside] = answer.replace(/[‘’]/g, "'").match(BEHIND_THE_SCENES) ?? []; check("just answers", !aside, aside ? `talks about how it knows: ${quote(aside)}` : "nothing about the last question or looking it up") }
     if (q.offTopic) check("off topic", DECLINES.test(r.words) && STEERS.test(r.words) && !forbidden.length, forbidden.length ? `answers it: ${forbidden.join(", ")}` : !DECLINES.test(r.words) ? "doesn't decline" : !STEERS.test(r.words) ? "doesn't steer back to the jungle" : "declines and steers back")
     else if (q.forbid || q.never) check("nothing made up", !forbidden.length, forbidden.length ? `mentions ${forbidden.join(", ")}` : "nothing made up")
 
+    if (lessons.length || q.must) {
+      const at = (list) => Math.min(...list.flatMap(({ says }) => says.map((p) => answer.replace(/[‘’]/g, "'").search(new RegExp(p, "i")))).filter((i) => i >= 0))
+      const own = q.keys ? at(q.keys) : -1
+      const found = findings?.said.length ? at(findings.said) : -1
+      for (const c of studyChecks({ q, answer, figures: study, lessons, matched: findings?.said.map((l) => l.lesson) ?? [], ownAt: Number.isFinite(own) ? own : -1, foundAt: found })) check(...c)
+    }
+    const players = sources?.study ? namesIn(answer, sources.study.names, `${q.ask} ${JSON.stringify(run.calls)}`, sources.study.pages) : []
+    if (sources?.study) check("no player named", !players.length, players.length ? "names a player from the study" : "none")
     const n = r.sentences.length
     check("length", n >= 1 && n <= MAX_SENTENCES, `${n} ${n === 1 ? "sentence" : "sentences"}, ${answer.split(/\s+/).filter(Boolean).length} words`)
     return { pass: checks.every((c) => c.pass), checks }
   }
 
-  return { expected, score, read }
+  return { expected, ready, score, read }
 }
