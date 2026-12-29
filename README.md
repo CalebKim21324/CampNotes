@@ -1,6 +1,14 @@
 # Camp Notes
 
-Jungle tier lists built on real games, and in-depth champion guides by a Master jungler.
+Jungle tier lists built on real games, and in-depth champion guides by a jungler who climbed to Master.
+
+**Live at [campnotes.lol](https://www.campnotes.lol)**
+
+![The home page: a jungle path drawn camp by camp on the map](docs/screenshots/home.jpg)
+
+| Tier list | Guides |
+| --- | --- |
+| ![The solo queue tier list, with each champion's win rate](docs/screenshots/tier-list.jpg) | ![Champion guides with their core builds and skill orders](docs/screenshots/guides.jpg) |
 
 Built with Next.js, TypeScript and Tailwind CSS.
 
