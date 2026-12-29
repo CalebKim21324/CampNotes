@@ -472,7 +472,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <div className={cn(card, "overflow-hidden")}>
             {rule.id === "baron" && (
               <Picture alt="Baron Nashor" className="h-60 sm:h-80 lg:h-[380px]">
-                <Monster name="baron" className="object-[96%_45%]" sizes="(min-width: 1024px) 832px, (min-width: 480px) 100vw, 480px" />
+                <Monster name="baron" className="object-[96%_18%]" sizes="(min-width: 1024px) 832px, (min-width: 480px) 100vw, 480px" />
               </Picture>
             )}
             <div className="grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0">

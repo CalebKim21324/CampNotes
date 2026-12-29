@@ -45,8 +45,8 @@ export function SplashArt({
   /** What lies right over the art, like a monster that moves */
   children?: React.ReactNode
 }) {
-  // The monsters come in two sizes.
-  const sharp = src?.startsWith("/monsters/") && `${src} 1280w, ${src.replace(".webp", "-2x.webp")} 2560w`
+  // The monsters and the scenes for the tips come in two sizes.
+  const sharp = /^\/(monsters|tips)\//.test(src ?? "") && `${src} 1280w, ${src!.replace(".webp", "-2x.webp")} 2560w`
   return (
     <span className="absolute inset-0 overflow-hidden rounded-[inherit]">
       <span className={still ? "absolute inset-0" : "drift absolute inset-x-0 -inset-y-[6%]"}>

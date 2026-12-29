@@ -3,8 +3,8 @@ import { SplashArt } from "@/components/motion"
 import LiveMonster from "./live-monster"
 import type { MonsterName } from "./scene"
 
-/** The monsters whose models are in public/monsters/3d */
-type Live = Extract<MonsterName, "baron" | "elder">
+/** The pictures whose models are in public/monsters/3d */
+type Live = Extract<MonsterName, "baron" | "elder" | "elder-near">
 
 /** A monster that moves, filling its frame. The frame needs `relative` and rounded corners, like SplashArt's. */
 export function Monster({ name, sizes, className }: { name: Live; sizes: string; className: string }) {

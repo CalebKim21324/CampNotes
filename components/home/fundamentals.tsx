@@ -60,33 +60,18 @@ const EARLY: Record<string, { picture: React.ReactNode; text: string }> = {
   },
 }
 
-/** A crop of the Rift, darker at the edges. The map is 1024 by 1024, seen from blue side. */
-function MapCrop({ box, children }: { box: string; children?: React.ReactNode }) {
+/** What the lesson needs from the game, in the picture's corner: a Control Ward, Smite, or their Flash already used. */
+function Corner({ src, used }: { src: string; used?: boolean }) {
   return (
-    <svg viewBox={box} preserveAspectRatio="xMidYMid slice" aria-hidden className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none">
-      <image href="/rift.webp" width="1024" height="1024" />
-      {children}
-    </svg>
-  )
-}
-
-/** Three minions of one side, walking. */
-function Wave({ at: [x, y], className }: { at: [number, number]; className: string }) {
-  return [0, 1, 2].map((i) => <rect key={i} x={x + i * 17} y={y - i * 17} width="13" height="13" rx="3" className={className} stroke="#040c06" strokeWidth="2.5" />)
-}
-
-/** What the lesson needs from the game, in the picture's corner: a Control Ward, or Smite. */
-function Corner({ src }: { src: string }) {
-  return (
-    <span className="absolute right-3 top-3 h-10 w-10 overflow-hidden rounded-md ring-2 ring-white/80 sm:right-4 sm:top-4 sm:h-11 sm:w-11">
+    <span className={cn("absolute right-2.5 top-2.5 h-8 w-8 overflow-hidden rounded-md ring-2 sm:right-4 sm:top-4 sm:h-11 sm:w-11", used ? "brightness-[0.55] grayscale ring-white/60" : "ring-white/80")}>
       <Image src={src} alt="" width={44} height={44} className="h-full w-full scale-[1.14]" />
     </span>
   )
 }
 
 /** Moves a picture up, so its monster's face stays clear of the words over the bottom. */
-function Raised({ less, children }: { less?: boolean; children: React.ReactNode }) {
-  return <span className={cn("absolute inset-x-0 bottom-0", less ? "-top-[6%]" : "-top-[18%]")}>{children}</span>
+function Raised({ children }: { children: React.ReactNode }) {
+  return <span className="absolute inset-x-0 -top-[18%] bottom-0">{children}</span>
 }
 
 /** What each lesson on reading the map looks like. */
@@ -103,29 +88,27 @@ const PICTURES: Record<MapRule["id"], React.ReactNode> = {
       </span>
     </span>
   ),
-  // Mid lane, with their wave pushed to our side of it.
+  // Lee Sin catching a laner who came too far up with their wave, and has no Flash
   ganking: (
-    <MapCrop box="345 478 300 220">
-      <Wave at={[452, 566]} className="fill-[#6cb4f0]" />
-      <Wave at={[508, 510]} className="fill-[#ee7a70]" />
-    </MapCrop>
+    <span className="relative block h-full">
+      <SplashArt src="/tips/gank.webp" position="50% 50%" still sizes="480px" />
+      <Corner src={spellUrl("SummonerFlash.png")} used />
+    </span>
   ),
   invading: (
-    <Raised less>
+    <Raised>
       <SplashArt src="/monsters/red-buff.webp" position="46% 50%" sizes="520px" />
     </Raised>
   ),
   recalling: (
     <span className="relative block h-full">
-      <MapCrop box="0 760 420 262" />
+      <SplashArt src="/tips/recall.webp" position="50% 50%" still sizes="480px" />
       <Corner src={itemUrl("2055")} />
     </span>
   ),
   "holding-smite": (
     <span className="relative block h-full">
-      <Raised>
-        <Monster name="elder" className="object-[46%_50%]" sizes="520px" />
-      </Raised>
+      <Monster name="elder-near" className="object-[42%_50%]" sizes="480px" />
       <Corner src={spellUrl("SummonerSmite.png")} />
     </span>
   ),

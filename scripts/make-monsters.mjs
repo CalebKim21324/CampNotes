@@ -1,15 +1,18 @@
 /*
  * Packs the game's own monsters for components/monster, which draws them in 3D.
  *
- *   node scripts/make-monsters.mjs public/monsters/3d baron elder
+ *   node scripts/make-monsters.mjs public/monsters/3d baron elder [--paint <folder>]
  *
  * Reads Riot's mesh (.skn), skeleton (.skl) and one animation (.anm) from CommunityDragon, works out the shadows in the
- * folds once, and writes <name>.mesh and <name>-skin.webp to the folder. Of the animation it keeps the moment that shows
- * the monster best, swinging a little to both sides of it. Baron and the Elder Dragon move on the site, so
+ * folds once, and writes <name>.mesh and <name>-skin.webp to the folder. Baron and the Elder Dragon move on the site, so
  * only those two are in public. The stills in public/monsters are pictures of the same scene at its first moment, taken
- * at 3840 by 2160 and scaled down to 2560 (-2x) and 1280.
+ * at 3840 by 2160 and scaled down to 2560 (-2x) and 1280. The scenes in public/tips are put together from the last few
+ * models of the list, in the same light.
+ *
+ * Riot paints a whole monster on 1024 by 1024 pixels, which is soft up close. `--paint` is a folder with <name>.png, the
+ * same paint made four times as large with Real-ESRGAN (x4plus_anime_6B). It is packed at 2048.
  */
-import { mkdirSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { gzipSync } from "node:zlib"
 
@@ -17,32 +20,36 @@ import { gzipSync } from "node:zlib"
 const sharp = createRequire(createRequire(import.meta.url).resolve("next/package.json"))("sharp")
 
 const FROM = "https://raw.communitydragon.org/latest/game/assets/characters"
-const TO = process.argv[2]
-const FLIGHT = "sru_dragon/skins/base/animations/sru_dragon_flying_run.anm"
-/** `at` is the moment in the clip, and `swing` how far it goes to both sides of it, in seconds */
+const [TO, ...NAMES] = process.argv.slice(2)
+const PAINT = NAMES.includes("--paint") ? NAMES.splice(NAMES.indexOf("--paint"), 2)[1] : undefined
+
+const DRAGON = "sru_dragon/skins/base/animations/sru_dragon"
+/** An idle moves through its whole clip. With `at`, it's that moment in the clip, in seconds, for a still. */
 const MONSTERS = {
   baron: {
     mesh: "sru_baron/skins/base/sru_baron_base",
     skin: "sru_baron/skins/base/baron_base_tx_cm.png",
-    // The roar of his that opens every jaw
-    clip: "sru_baron/skins/base/animations/sru_baron_spell7.anm",
-    at: 0.75,
-    swing: 0.3,
+    clip: "sru_baron/skins/base/animations/sru_baron_idle1_aggro.anm",
   },
   // The Infernal Drake has its own paint, on the body the drakes share.
-  drake: { mesh: "sru_dragon_water/skins/base/sru_dragon_water", skin: "sru_dragon_fire/skins/base/sru_dragon_fire_tx_cm.png", clip: FLIGHT, at: 2.04, swing: 0.2 },
-  elder: { mesh: "sru_dragon_elder/skins/base/sru_dragon_elder", skin: "sru_dragon_elder/skins/base/sru_dragon_elder_tx_cm.png", clip: FLIGHT, at: 1.38, swing: 0.22 },
-  "red-buff": camp("sru_red", "sru_red.png", "idle1_aggro", 0.1),
-  "blue-buff": camp("sru_blue", "sru_blue_golem_v2.png", "idle_aggro2", 0.75),
-  scuttle: camp("sru_crab", "sru_crab_tx_cm.png", "idle1", 0.6),
-  raptors: camp("sru_razorbeak", "sru_razorbeak_tx_cm.png", "ranged_attack2", 0.35),
+  drake: { mesh: "sru_dragon_water/skins/base/sru_dragon_water", skin: "sru_dragon_fire/skins/base/sru_dragon_fire_tx_cm.png", clip: `${DRAGON}_idle_aggro5.anm` },
+  elder: { mesh: "sru_dragon_elder/skins/base/sru_dragon_elder", skin: "sru_dragon_elder/skins/base/sru_dragon_elder_tx_cm.png", clip: `${DRAGON}_idle_aggro1.anm` },
+  "red-buff": unit("sru_red", "sru_red", "sru_red.png", "sru_red_idle1_aggro"),
+  "blue-buff": unit("sru_blue", "sru_blue", "sru_blue_golem_v2.png", "sru_blue_idle_aggro3"),
+  scuttle: unit("sru_crab", "sru_crab", "sru_crab_tx_cm.png", "sru_crab_idle1"),
+  raptors: unit("sru_razorbeak", "sru_razorbeak", "sru_razorbeak_tx_cm.png", "sru_razorbeak_idle_aggro2"),
+  // For the tips: Lee Sin arriving with a kick and on the way home, a laner on the run, and their minions
+  "lee-kick": unit("leesin", "leesin_base", "leesin_base_tx_cm.png", "spell2_fly", 0.2),
+  "lee-recall": unit("leesin", "leesin_base", "leesin_base_tx_cm.png", "recall", 2),
+  caitlyn: { ...unit("caitlyn", "caitlyn_base", "caitlyn_base_tx_cm.png", "run_fast", 0.25), hide: ["Flag", "Teacup"] },
+  "minion-red": unit("sru_chaosminionmelee", "chaos_minion_melee", "chaosminion_melee_tx_cm.png", "minion_melee_attack", 0.3),
 }
-function camp(name, skin, clip, at) {
+function unit(name, mesh, skin, clip, at) {
   const base = `${name}/skins/base`
-  return { mesh: `${base}/${name}`, skin: `${base}/${skin}`, clip: `${base}/animations/${name}_${clip}.anm`, at, swing: 0.1 }
+  return { mesh: `${base}/${mesh}`, skin: `${base}/${skin}`, clip: `${base}/animations/${clip}.anm`, at }
 }
-/** Poses a second, and in one swing there and back. The scene glides between them. */
-const [RATE, POSES] = [15, 30]
+/** Poses a second. The scene glides between them. */
+const RATE = 15
 
 async function get(path) {
   const response = await fetch(`${FROM}/${path}`)
@@ -101,8 +108,27 @@ function unpackTurn(a, b, c) {
   return three
 }
 
+/** A clip that wasn't compressed: every pose, pointing into one list of places and one of turns */
+function readPoses(b) {
+  const [count, poses, step] = [b.readUInt32LE(28), b.readUInt32LE(32), b.readFloatLE(36)]
+  const [names, , , places, turns, list] = Array.from({ length: 6 }, (_, i) => b.readInt32LE(40 + i * 4) + 12)
+  const tracks = new Map()
+  for (let j = 0; j < count; j++) {
+    const track = { turn: [], move: [] }
+    for (let f = 0; f < poses; f++) {
+      const o = list + (f * count + j) * 6
+      const [place, turn] = [places + b.readUInt16LE(o) * 12, turns + b.readUInt16LE(o + 4) * 6]
+      track.move.push([f * step, [0, 1, 2].map((k) => b.readFloatLE(place + k * 4))])
+      track.turn.push([f * step, unpackTurn(...[0, 2, 4].map((k) => b.readUInt16LE(turn + k)))])
+    }
+    tracks.set(b.readUInt32LE(names + j * 4), track)
+  }
+  return { seconds: (poses - 1) * step, tracks }
+}
+
 function readClip(b) {
-  if (b.toString("latin1", 0, 8) !== "r3d2canm") throw new Error("Not a compressed .anm")
+  if (b.toString("latin1", 0, 8) === "r3d2anmd" && b.readUInt32LE(8) === 5) return readPoses(b)
+  if (b.toString("latin1", 0, 8) !== "r3d2canm") throw new Error("Not an .anm this can read")
   const int = (o) => b.readInt32LE(o)
   const range = (o) => [0, 1, 2].map((k) => b.readFloatLE(o + k * 4))
   const seconds = b.readFloatLE(36)
@@ -197,26 +223,39 @@ function openness(points, normals, index) {
 /* ---------- Packing ---------- */
 
 mkdirSync(TO, { recursive: true })
-for (const name of process.argv.slice(3)) {
+for (const name of NAMES) {
   const from = MONSTERS[name]
   const [skn, skl, anm, png] = await Promise.all([get(`${from.mesh}.skn`), get(`${from.mesh}.skl`), get(from.clip), get(from.skin)])
   const { parts, index: all, corners } = readMesh(skn)
   const { joints, used } = readSkeleton(skl)
   const { seconds, tracks } = readClip(anm)
-  const index = parts.flatMap((p) => all.slice(p.start, p.start + p.count))
+  const index = parts.filter((p) => !from.hide?.includes(p.name)).flatMap((p) => all.slice(p.start, p.start + p.count))
 
-  // The last pose is the first one again, so the swing closes
-  const frames = POSES + 1
+  const frames = from.at === undefined ? Math.round(seconds * RATE) + 1 : 2
   const turns = new Int16Array(frames * joints.length * 4)
   const moves = new Float32Array(frames * joints.length * 3)
   for (let f = 0; f < frames; f++) {
     joints.forEach((joint, j) => {
       const track = tracks.get(joint.hash)
-      const time = Math.max(0, Math.min(seconds, from.at + from.swing * Math.sin((2 * Math.PI * (f % POSES)) / POSES)))
+      const time = Math.min(seconds, from.at ?? f / RATE)
       const turn = between(track?.turn, time, true) ?? joint.turn
       turns.set(turn.map((v) => Math.round(v * 32767)), (f * joints.length + j) * 4)
       moves.set(between(track?.move, time) ?? joint.move, (f * joints.length + j) * 3)
     })
+  }
+
+  // Some idles don't end where they began: lead the last half second back to the first pose, so nothing jumps
+  for (let f = Math.max(1, frames - 9); f < frames && from.at === undefined; f++) {
+    const back = 1 - (frames - 1 - f) / 9
+    const share = back * back * (3 - 2 * back)
+    for (let j = 0; j < joints.length; j++) {
+      const [now, start] = [(f * joints.length + j) * 4, j * 4]
+      const [a, b] = [turns.subarray(now, now + 4), turns.subarray(start, start + 4)]
+      const side = a.reduce((sum, v, k) => sum + v * b[k], 0) < 0 ? -1 : 1
+      const mixed = [...a].map((v, k) => v * (1 - share) + b[k] * side * share)
+      a.set(mixed.map((v) => Math.round((v / Math.hypot(...mixed)) * 32767)))
+      for (let k = 0; k < 3; k++) moves[(f * joints.length + j) * 3 + k] = moves[(f * joints.length + j) * 3 + k] * (1 - share) + moves[j * 3 + k] * share
+    }
   }
 
   // How it stands in the first pose, for the shadows
@@ -249,6 +288,8 @@ for (const name of process.argv.slice(3)) {
   const file = Buffer.concat([Uint32Array.of(words.length), words, inverse, moves, points, turns, Uint16Array.from(index)].map((a) => Buffer.from(a.buffer, a.byteOffset, a.byteLength)))
   const packed = gzipSync(file, { level: 9 })
   writeFileSync(`${TO}/${name}.mesh`, packed)
-  const skin = await sharp(png).removeAlpha().webp({ quality: 88, effort: 6 }).toFile(`${TO}/${name}-skin.webp`)
+  const large = `${PAINT}/${name}.png`
+  const paint = PAINT && existsSync(large) ? sharp(large).resize(2048) : sharp(png)
+  const skin = await paint.removeAlpha().webp({ quality: 88, effort: 6, smartSubsample: true }).toFile(`${TO}/${name}-skin.webp`)
   console.log(name, `${index.length / 3} triangles, ${joints.length} joints, ${frames} poses,`, `${Math.round(packed.length / 1024)} KB +`, `${Math.round(skin.size / 1024)} KB`)
 }

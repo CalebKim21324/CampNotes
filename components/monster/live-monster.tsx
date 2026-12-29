@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react"
 
 import type { MonsterName, Scene } from "./scene"
 
-/** The most dots worth drawing: a sharp big tile, without warming a laptop up */
-const MOST_DOTS = 1_500_000
+/** The most dots worth drawing: a sharp hero on a laptop's screen, without warming it up */
+const MOST_DOTS = 2_600_000
 
 /**
  * A monster breathing in 3D over its still picture, turning its head to the cursor. It lies right over the still in
@@ -27,10 +27,10 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
     let frame = 0
     let last = 0
     let time = 0
-    let detail = 1
-    /** Milliseconds of the last frames, to notice a computer that can't keep up */
+    /** Milliseconds of the last frames, to notice a computer that can't keep up, and how often in a row it didn't */
     let slow = 0
     let counted = 0
+    let late = 0
     // Where the cursor is, a head start behind it, and the head behind that: it sets off and arrives softly
     const [aim, chase, turn] = [[0, 0], [0, 0], [0, 0]]
 
@@ -55,10 +55,9 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
       if (passed && passed < 250) {
         slow += passed
         if (++counted === 45) {
-          if (slow / counted > 28) {
-            if (detail < 0.6) return stay()
-            detail *= 0.7
-          }
+          // Never fewer dots, which would blur it: the still is sharp, so that takes over.
+          late = slow / counted > 28 ? late + 1 : 0
+          if (late === 3) return stay()
           slow = counted = 0
         }
       }
@@ -70,7 +69,8 @@ export default function LiveMonster({ name }: { name: MonsterName }) {
         turn[k] += (chase[k] - turn[k]) * follow
       }
       const { clientWidth: w, clientHeight: h } = canvas
-      const scale = Math.min(devicePixelRatio, 2, Math.sqrt(MOST_DOTS / (w * h || 1))) * detail
+      // At least half as many dots again as the screen has, so edges stay fine on any screen
+      const scale = Math.min(Math.max(devicePixelRatio, 1.5), 2, Math.sqrt(MOST_DOTS / (w * h || 1)))
       const [width, height] = [Math.round(w * scale), Math.round(h * scale)]
       if (canvas.width !== width || canvas.height !== height) {
         Object.assign(canvas, { width, height })

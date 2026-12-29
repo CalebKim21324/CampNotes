@@ -23,7 +23,7 @@ const suggestions: Suggestion[] = [
   { question: "Who are the best junglers right now?", champion: soloq?.champions[0]?.id },
   { question: "How do I first clear on Wukong?", champion: "MonkeyKing" },
   { question: "What do I build on Lee Sin?", champion: "LeeSin" },
-  { question: "When should I invade?", art: { src: "/monsters/raptors.webp", position: "92% 40%" } },
+  { question: "When should I invade?", art: { src: "/monsters/raptors.webp", position: "38% 50%" } },
 ]
 
 export default function AskPage() {
