@@ -617,7 +617,7 @@ test("fundamentals: every section, in the author's words and no others", () => {
   const page = sourceOf("app/fundamentals/page.tsx")
   const intro = page.match(/<Rich text="(All three [^"]+)"/)[1]
   const passages = new Map(library.fundamentals.map((p) => [p.id, p]))
-  assert.deepEqual([...passages.values()].map((p) => [p.id, p.title]), contents().flatMap((part) => part.entries.map((e) => [e.id, e.title])))
+  assert.deepEqual([...passages.values()].map((p) => [p.id, p.title]), contents().flatMap((part) => part.entries.filter((e) => !e.draft).map((e) => [e.id, e.title])))
 
   const without = ({ title, ...rest }) => textsIn(rest)
   const [farm, crab, smite] = rules
@@ -628,7 +628,8 @@ test("fundamentals: every section, in the author's words and no others", () => {
   saysExactly(passages.get("farm"), without(farm), "", "farm")
   saysExactly(passages.get("second-crab"), [...without(crab), ...textsIn(opening), ...textsIn(crabOptions)], "the opening your three plays", "second-crab")
   saysExactly(passages.get("smite"), [...without(smite), ...textsIn(smiteStages)], "damage treats from the start", "smite")
-  for (const r of mapRules) {
+  // A draft shows in previews, but Ask Camp Notes never reads one: the check above fails if it does.
+  for (const r of mapRules.filter((r) => !r.draft)) {
     // The page puts the invade timer's "5:00" above its text, where it reads like a time on the clock.
     const { timer, ...rest } = r
     saysExactly(passages.get(r.id), without({ ...rest, ...(timer && { text: timer.text }) }), "gank skip do avoid they you take press hold spend it last", r.id)

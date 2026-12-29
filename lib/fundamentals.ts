@@ -132,7 +132,7 @@ export const crabOptions: Option[] = [
   },
   {
     title: "Steal a buff",
-    when: "Most junglers **start topside**. Buffs come back **5:00 after they die**, so their **topside buff is up first**.",
+    when: "Most junglers **start topside**, above all on **red side**. On blue side it's closer, so check first. Buffs come back **5:00 after they die**, so the buff they **started on is up first**.",
     art: [
       { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
       { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
@@ -148,7 +148,7 @@ export { published, SHOW_DRAFTS } from "@/lib/drafts"
  * a row don't all look alike, and its picture carries part of the rule instead of repeating the text beside it.
  */
 export type MapRule = {
-  id: "tracking" | "ganking" | "invading" | "recalling" | "trading" | "holding-smite"
+  id: "tracking" | "ganking" | "invading" | "recalling" | "trading" | "holding-smite" | "baron"
   title: string
   /** The rule in one line. */
   summary: string
@@ -177,6 +177,7 @@ export const mapRules: MapRule[] = [
     points: [
       "**Ward their raptors.** It happens almost every game now: you place it, or ask your **mid laner** to. It catches them mid-clear, and the way they walk tells you **where they started**.",
       "**A full clear ends on the other side**, around the first crabs. Expect them there, ready to **gank that side** or fight for crab.",
+      "**Then they go back.** Around **4:00** they're usually on the side they started on, and around **5:00** away from it again.",
       "**Missing camps** show where they've been. Check their camps as you pass.",
       "**Ping your laners** before the gank lands, not after.",
     ],
@@ -238,6 +239,18 @@ export const mapRules: MapRule[] = [
     hold: "An **objective spawns soon**, or their jungler is close.",
     spend: "**Nothing is up.** Use it on a camp: Smite you never use is clear speed thrown away.",
     last: "Wait until the monster's health drops **below your Smite damage**: 600, 1,000 or 1,400, depending on how far your pet has grown.",
+  },
+  {
+    id: "baron",
+    title: "Start Baron when they're down a player",
+    summary: "With **someone on their team dead**, Baron is far easier to take. **Their jungler** matters most.",
+    draft: true,
+    kind: "plan",
+    steps: ["**Win a fight** or catch someone, their jungler if you can", "**Gather** three or more at the pit", "**Start** while they're still dead"],
+    avoid: [
+      "Starting while **all five of them** are alive.",
+      "**Dying while Baron is up.** Nobody on your team is missed more there than the jungler.",
+    ],
   },
 ]
 
