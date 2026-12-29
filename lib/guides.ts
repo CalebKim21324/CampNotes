@@ -82,7 +82,7 @@ const written: Record<string, Written> = {
 /** Generic write-ups waiting for the author's own take. Publishing one means moving it up into `written`. */
 const drafts: Record<string, Written> = {}
 
-const caleb = { name: owner.riotId, rank: "Master jungler" }
+const caleb = { name: owner.riotId, rank: "peak Master jungler" }
 const by = (author: Guide["author"], ids: string[]): Guide[] =>
   ids.map((championId) => {
     const draft = SHOW_DRAFTS && championId in drafts
@@ -94,6 +94,17 @@ const by = (author: Guide["author"], ids: string[]): Guide[] =>
 export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri", "Gwen"])
 export const moreGuides = by(caleb, ["Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
 export const guides = [...mainGuides, ...moreGuides]
+
+/** The skin each guide is shown in, by its number in Data Dragon. Caleb picked the four mains'. */
+const SKINS: Record<string, number> = {
+  MonkeyKing: 26, // Mecha Kingdoms
+  XinZhao: 53, // T1
+  Naafiri: 29, // Warhound
+  Gwen: 48, // Faerie Court
+}
+export const guideSkin = (championId: string) => SKINS[championId] ?? 0
+/** Where the champion stands across the mains' full splashes, for the tall cards: about where the loading screen crops them. */
+export const STANDS: Record<string, string> = { MonkeyKing: "85%", XinZhao: "7%", Naafiri: "58%", Gwen: "75%" }
 
 export const getGuide = (championId: string) => guides.find((g) => g.championId === championId)
 export const chaptersWritten = (g: Guide) => g.chapters.filter((c) => c.summary).length

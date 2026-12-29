@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { Pause, Play } from "lucide-react"
 
-import Segmented from "@/components/segmented"
+import Segmented, { tall } from "@/components/segmented"
 import routes from "@/data/rift-routes.json"
-import { portraitUrl } from "@/lib/champions"
+import { championSlug, portraitUrl } from "@/lib/champions"
 import { framePath } from "@/lib/frame"
 import { cn } from "@/lib/utils"
 
@@ -135,8 +136,11 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2)
 const trail = (start: Start) =>
   "M" + ROUTES[start].legs.flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
 
-/** With `champion` and `route`, the map shows that one clear and hides the pickers (guides use this). */
-export default function JungleMap({ champion, route }: { champion?: { id: string; name: string }; route?: Start } = {}) {
+/**
+ * With `champion` and `route`, the map shows that one clear and hides the pickers (guides use this). As a "board" it lies
+ * flat, like a game board seen from a chair.
+ */
+export default function JungleMap({ champion, route, look }: { champion?: { id: string; name: string }; route?: Start; look?: "board" } = {}) {
   // Top side to bottom unless a guide says otherwise: most junglers end their clear at the bot river.
   const [start, setStart] = useState<Start>(route ?? "blue")
   const [jungler, setJungler] = useState(champion ?? JUNGLERS[0])
@@ -231,9 +235,9 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
   const first = at[order[0]]
 
   return (
-    <figure className="flex flex-col items-center gap-6">
-      <div className="relative w-full [perspective:1100px]" onPointerMove={tilt} onPointerLeave={level}>
-        <div className="absolute inset-[6%] translate-y-[7%] rounded-xl bg-brush/40 blur-3xl dark:bg-brush/25" aria-hidden="true" />
+    <figure className={cn("flex flex-col items-center gap-6", look && `rift-${look}`)}>
+      <div className="rift-stage relative w-full [perspective:1100px]" onPointerMove={tilt} onPointerLeave={level}>
+        {!look && <div className="absolute inset-[6%] translate-y-[7%] rounded-xl bg-brush/40 blur-3xl dark:bg-brush/25" aria-hidden="true" />}
         <div ref={root} className="rift-tilt relative">
           <svg
             viewBox="-14 -14 1052 1052"
@@ -297,7 +301,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
               <rect width="1024" height="1024" fill="url(#rift-edge)" />
             </g>
 
-            <path d={FRAME} fill="none" strokeWidth="7" className="stroke-gray-200" />
+            <path d={FRAME} fill="none" strokeWidth="7" className="rift-frame stroke-gray-200" />
             <path
               data-rim
               d={FRAME}
@@ -306,7 +310,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
               pathLength={1}
               strokeDasharray="1"
               strokeDashoffset="1"
-              className="stroke-brush"
+              className="rift-frame stroke-brush"
             />
 
             <path d={trail(start)} fill="none" stroke="#040c06" strokeOpacity="0.35" strokeWidth="13" strokeLinejoin="round" strokeLinecap="round" />
@@ -323,7 +327,7 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
               className="stroke-rift-path"
             />
 
-            <g data-scuttle data-state="next" className="rift-stop">
+            <g data-scuttle data-state="next" className="rift-stop rift-stand" style={{ transformOrigin: `${end[0]}px ${end[1]}px` }}>
               <rect x={end[0] - 14} y={end[1] - 14} width="28" height="28" rx="5" />
               <text x={end[0]} y={end[1] - 46} textAnchor="middle" className="rift-label">
                 Scuttle
@@ -332,13 +336,15 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
             {order.map((camp, i) => {
               const [x, y] = at[camp]
               const label = { ...LABELS[camp], ...ROUTES[start].labels?.[camp] }
+              // Standing up on the board stretches the gap to a label under its camp.
+              const dy = look === "board" && label.dy > 20 ? label.dy * 0.82 : label.dy
               return (
-                <g key={camp} data-camp data-state="next" className="rift-stop">
+                <g key={camp} data-camp data-state="next" className="rift-stop rift-stand" style={{ transformOrigin: `${x}px ${y}px` }}>
                   <rect x={x - 20} y={y - 20} width="40" height="40" rx="7" />
                   <text x={x} y={y + 8} textAnchor="middle" className="rift-number">
                     {i + 1}
                   </text>
-                  <text x={x + label.dx} y={y + label.dy} textAnchor={label.anchor} className="rift-label">
+                  <text x={x + label.dx} y={y + dy} textAnchor={label.anchor} className="rift-label">
                     {label.name}
                   </text>
                 </g>
@@ -346,17 +352,19 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
             })}
 
             <g data-token transform={`translate(${first.join(" ")})`}>
-              <rect x="-44" y="-44" width="88" height="88" rx="14" className="rift-pulse fill-rift-path" />
-              <rect x="-34" y="-34" width="68" height="68" rx="11" className="fill-rift-path" />
-              <image
-                href={portraitUrl(jungler.id)}
-                x="-33"
-                y="-33"
-                width="66"
-                height="66"
-                clipPath="url(#rift-token)"
-                preserveAspectRatio="xMidYMid slice"
-              />
+              <g className="rift-stand" style={{ transformOrigin: "0px 34px" }}>
+                <rect x="-44" y="-44" width="88" height="88" rx="14" className="rift-pulse fill-rift-path" />
+                <rect x="-34" y="-34" width="68" height="68" rx="11" className="fill-rift-path" />
+                <image
+                  href={portraitUrl(jungler.id)}
+                  x="-33"
+                  y="-33"
+                  width="66"
+                  height="66"
+                  clipPath="url(#rift-token)"
+                  preserveAspectRatio="xMidYMid slice"
+                />
+              </g>
             </g>
           </svg>
         </div>
@@ -373,6 +381,17 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
       {!(champion && route) && (
         <figcaption className="flex flex-wrap items-center justify-center gap-3">
           {!champion && (
+            <p className="w-full text-center text-sm text-gray-500">
+              A full first clear.{" "}
+              <Link
+                href={`/guides/${championSlug(jungler.id)}`}
+                className="text-gray-900 underline decoration-gray-300 underline-offset-4 transition-colors hover:text-brushink hover:decoration-brush"
+              >
+                Read the {jungler.name} guide
+              </Link>
+            </p>
+          )}
+          {!champion && (
             <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
               {JUNGLERS.map((j) => (
                 <button
@@ -382,11 +401,14 @@ export default function JungleMap({ champion, route }: { champion?: { id: string
                   aria-pressed={j.id === jungler.id}
                   onClick={() => setJungler(j)}
                   className={cn(
-                    "h-8 w-8 overflow-hidden rounded transition",
+                    tall,
+                    "h-8 w-8 rounded transition",
                     j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
                   )}
                 >
-                  <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+                  <span className="block overflow-hidden rounded">
+                    <Image src={portraitUrl(j.id)} alt="" width={32} height={32} className="scale-[1.14]" />
+                  </span>
                 </button>
               ))}
             </div>

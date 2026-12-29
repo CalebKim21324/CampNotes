@@ -21,7 +21,10 @@ export const championBySlug = (slug: string) => Object.values(champions).find((c
 export const portraitUrl = (id: string) => `${CDN}/${data.version}/img/champion/${id}.png`
 // Data Dragon's centered splash for Fiddlesticks keeps an old spelling of the id.
 const SPLASH_IDS: Record<string, string> = { Fiddlesticks: "FiddleSticks" }
-export const splashUrl = (id: string) => `${CDN}/img/champion/centered/${SPLASH_IDS[id] ?? id}_0.jpg`
+/** A skin's splash art, 1280 x 720 with the champion in the middle. 0 is the default skin. */
+export const splashUrl = (id: string, skin = 0) => `${CDN}/img/champion/centered/${SPLASH_IDS[id] ?? id}_${skin}.jpg`
+/** The whole splash as painted, 1215 x 717, with the champion wherever the artist put them. */
+export const fullSplashUrl = (id: string, skin = 0) => `${CDN}/img/champion/splash/${id}_${skin}.jpg`
 /** A skin's loading screen art, 308 x 560: the picture on a player's card while the game loads. */
 export const loadingUrl = (id: string, skin = 0) => `${CDN}/img/champion/loading/${id}_${skin}.jpg`
 export const profileIconUrl = (id: number) => `${CDN}/${data.version}/img/profileicon/${id}.png`

@@ -1,6 +1,6 @@
 /**
  * Invites one-tricks to write guides for champions not covered yet. The dashed frame marks an empty slot.
- * The button points to kimcaleb.com until the Camp Notes Discord exists; then use a never-expiring invite.
+ * The link goes to kimcaleb.com until the Camp Notes Discord exists; then use a never-expiring invite.
  */
 export default function OneTrickCall() {
   return (
@@ -13,9 +13,9 @@ export default function OneTrickCall() {
       </div>
       <a
         href="https://kimcaleb.com"
-        className="press inline-flex h-11 shrink-0 items-center self-start rounded-lg bg-gray-900 px-6 text-sm font-medium text-paper transition-opacity hover:opacity-85 sm:self-auto"
+        className="press inline-flex h-12 shrink-0 items-center self-start rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100 sm:self-auto"
       >
-        Offer to write one
+        Reach me at kimcaleb.com
       </a>
     </div>
   )

@@ -10,8 +10,8 @@ const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["hour", 3_600_000],
   ["minute", 60_000],
 ]
-/** Scheduled data that hasn't refreshed for this long (twice the solo queue's longest normal gap) stops looking live. */
-const STALE_MS = 4 * 3_600_000
+/** Scheduled data older than this (the solo queue's longest normal gap is about 4 hours) stops looking live. */
+const STALE_MS = 5 * 3_600_000
 
 /** "3 hours ago" from milliseconds elapsed. */
 function ago(ms: number) {
@@ -25,7 +25,8 @@ const exactTime = (d: Date) =>
 
 /**
  * When a data set was last refreshed. `at` is a full ISO time, or a bare date for data stamped by day.
- * The page is built ahead of time, so the "3 hours ago" part is worked out in the browser.
+ * The page is built ahead of time, so the "3 hours ago" part is worked out in the browser. It's always one line:
+ * how often the data refreshes shows where there's room for it, and not once the data is late.
  */
 export default function Updated({
   at,
@@ -35,7 +36,7 @@ export default function Updated({
 }: {
   at: string
   label?: string
-  /** How often the data refreshes, like "1–2 hours", for data updated on a schedule. */
+  /** How often the data refreshes, like "few hours", for data updated on a schedule. */
   every?: string
   className?: string
 }) {
@@ -54,7 +55,7 @@ export default function Updated({
   const live = Boolean(every) && exact && (now === null || now - time.getTime() < STALE_MS)
 
   return (
-    <p className={cn("flex flex-wrap items-center gap-x-2 gap-y-1 text-sm", className)}>
+    <p className={cn("flex h-5 flex-wrap items-center gap-x-2 overflow-y-clip text-sm", className)}>
       <span className="relative flex size-2 shrink-0" aria-hidden>
         {live && <span className="absolute inset-0 rounded-full bg-brush opacity-60 motion-safe:animate-ping" />}
         <span className={cn("relative size-2 rounded-full", live ? "bg-brush" : "bg-gray-400")} />
@@ -65,7 +66,7 @@ export default function Updated({
           {exact ? (now === null ? exactTime(time) : ago(now - time.getTime())) : day}
         </time>
       </span>
-      {every && <span className="text-gray-500">Refreshed every {every}</span>}
+      {live && <span className="text-gray-500">Refreshed every {every}</span>}
     </p>
   )
 }

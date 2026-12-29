@@ -4,10 +4,11 @@ import Link from "next/link"
 import ClassTag from "@/components/class-tag"
 import { DraftTag } from "@/components/fundamentals"
 import { SplashArt } from "@/components/motion"
+import Portrait from "@/components/portrait"
 import { archetypeOf } from "@/lib/archetypes"
-import { championSlug, getChampion, itemUrl, spellUrl } from "@/lib/champions"
+import { championSlug, fullSplashUrl, getChampion, itemUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, SPELLS } from "@/lib/guide-data"
-import { glance, mainGuides, moreGuides, type Guide } from "@/lib/guides"
+import { glance, guideSkin, mainGuides, moreGuides, STANDS, type Guide } from "@/lib/guides"
 import { masteryOf } from "@/lib/owner"
 import { getSoloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
@@ -15,14 +16,17 @@ import { cn } from "@/lib/utils"
 /*
  * Guide cards read like a champion's loadout screen: the art, the class, its solo queue tier, the plan in one line,
  * and the build as a row of slots along the bottom, the way the item bar sits at the bottom of the game. Only the core
- * legendary items: no keystone, no boots, no win rate (Caleb keeps the cards simple). Flat panels only: no gradients,
- * no shadows.
+ * legendary items: no keystone, no boots, no win rate (Caleb keeps the cards simple). On /guides they're flat panels; the
+ * homepage shows the mains as big loading-screen cards instead.
  */
 
 /** The win condition's first sentence, without its highlight marks. */
 const hookOf = (text: string) => text.replace(/\*\*/g, "").split(/(?<=[.!?])\s/)[0]
 /** Data Dragon writes some titles in lowercase ("the Monkey King"): start them all with a capital. */
 const titleOf = (title: string) => title.charAt(0).toUpperCase() + title.slice(1)
+
+/** A main in their skin, head to toe, in a card that's taller than it is wide. */
+const TallArt = ({ id }: { id: string }) => <SplashArt src={fullSplashUrl(id, guideSkin(id))} position={`${STANDS[id] ?? "50%"} 0`} still sizes="1215px" />
 
 /** One square slot: an item or an ability. */
 function Slot({ src, name, size, label }: { src: string; name: string; size: number; label?: string }) {
@@ -40,7 +44,7 @@ function Slot({ src, name, size, label }: { src: string; name: string; size: num
 }
 
 /** The champion's solo queue tier: its letter on a tile, then the word. */
-function Tier({ id, small }: { id: string; small?: boolean }) {
+export function Tier({ id, small }: { id: string; small?: boolean }) {
   const tier = getSoloq(id)?.tier
   if (!tier) return null
   return (
@@ -49,7 +53,7 @@ function Tier({ id, small }: { id: string; small?: boolean }) {
         className={cn(
           "flex items-center justify-center rounded-[5px] font-display font-semibold leading-none",
           small ? "h-6 w-6 text-sm" : "h-7 w-7 text-base",
-          tier === "S" ? "bg-brush text-white" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
+          tier === "S" ? "bg-brushink text-paper" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
         )}
       >
         {tier}
@@ -105,7 +109,7 @@ function MainCard({ guide }: { guide: Guide }) {
       >
         <div className="flex flex-1">
           <div className="relative w-[36%] shrink-0 bg-gray-100">
-            <SplashArt id={c.id} sizes="(min-width: 768px) 170px, 36vw" className="object-[50%_18%]" />
+            <TallArt id={c.id} />
             {mastery && (
               <span
                 title={`My mastery points on ${c.name}`}
@@ -122,7 +126,7 @@ function MainCard({ guide }: { guide: Guide }) {
             </div>
             <h3 className="mt-5 text-2xl leading-none">{c.name}</h3>
             <p className="mt-1.5 text-sm text-gray-500">{titleOf(c.title)}</p>
-            <p className="mt-4 line-clamp-4 leading-relaxed text-gray-700">
+            <p className="mt-4 line-clamp-5 leading-relaxed text-gray-700">
               {hook ? hookOf(hook) : "Being written."}
             </p>
             {guide.draft && <DraftTag />}
@@ -147,7 +151,7 @@ function PoolCard({ guide }: { guide: Guide }) {
         className="group flex h-full flex-col overflow-hidden rounded-xl border bg-paper/70 backdrop-blur-[2px] transition-colors duration-300 hover:border-brush/70"
       >
         <div className="relative aspect-[3/2] bg-gray-100">
-          <SplashArt id={c.id} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
+          <SplashArt id={c.id} skin={guideSkin(c.id)} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
         </div>
         <div className="flex flex-1 flex-col p-4">
           <h3 className="truncate text-xl leading-tight">{c.name}</h3>
@@ -164,6 +168,83 @@ function PoolCard({ guide }: { guide: Guide }) {
         </div>
       </Link>
     </li>
+  )
+}
+
+/**
+ * A main as a loading-screen card, in the Master border Caleb earned on them (game files, via CommunityDragon). The art sits
+ * inside the border's opening, measured on its 440 x 748 frame: 20px in at the sides, 14px at the top, 8px at the bottom, so
+ * its edges hide under the border while the crest overlaps it, as in game. Smaller screens leave the plan out.
+ */
+function FramedCard({ guide }: { guide: Guide }) {
+  const c = getChampion(guide.championId)
+  const { hook, core } = glance(guide)
+  const mastery = masteryOf(c.id)
+  return (
+    <li>
+      <Link href={`/guides/${championSlug(c.id)}`} className="group relative block aspect-[440/748] text-white transition-[translate] duration-500 ease-out hover:-translate-y-1.5 motion-reduce:transition-none">
+        <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-[#0b100d]">
+          <TallArt id={c.id} />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 via-40% to-transparent to-75%" />
+        </span>
+        <Image src="/frames/master.png" alt="" fill sizes="290px" className="pointer-events-none select-none" />
+        <span className="absolute inset-x-[10%] bottom-[6.5%] flex flex-col sm:bottom-[7.5%]">
+          <ClassTag archetype={archetypeOf(c.id)} height={18} className="dark mb-2 self-start max-lg:hidden" />
+          <span className="font-display text-xl font-semibold leading-tight tracking-tight lg:text-2xl">{c.name}</span>
+          {mastery && <span className="mt-0.5 text-sm tabular-nums text-white/75">{mastery} mastery</span>}
+          <span className="mt-3 hidden text-sm leading-relaxed text-white/90 lg:block">{hook ? hookOf(hook) : "Being written."}</span>
+          <span className="dark mt-3 flex gap-1 lg:mt-4">
+            {core.slice(0, 3).map((id, i) => (
+              <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={32} />
+            ))}
+          </span>
+        </span>
+      </Link>
+    </li>
+  )
+}
+
+/** The guides on the homepage: the mains in their frames, then the rest of the pool and the way to all of them. */
+export function HomeGuides() {
+  const all = [...mainGuides, ...moreGuides].map((g) => g.championId)
+  const tile = "group relative flex h-24 items-end overflow-hidden rounded-lg p-3 text-sm font-semibold sm:h-28 sm:text-base"
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-5">
+        {mainGuides.map((g) => (
+          <FramedCard key={g.championId} guide={g} />
+        ))}
+      </ul>
+      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-5 lg:grid-cols-6">
+        {moreGuides.map((g) => (
+          <li key={g.championId}>
+            <Link href={`/guides/${championSlug(g.championId)}`} className={cn(tile, "bg-[#0b100d] text-white")}>
+              <SplashArt id={g.championId} skin={guideSkin(g.championId)} sizes="720px" className="object-[50%_20%]" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent" />
+              <span className="relative">{getChampion(g.championId).name}</span>
+            </Link>
+          </li>
+        ))}
+        <li>
+          <Link href="/guides" className={cn(tile, "bg-[#0b100d] text-white")}>
+            {/* Every champion with a guide, as a leaning wall of portraits */}
+            <span aria-hidden className="absolute -left-4 -top-7 flex w-[130%] -rotate-[9deg] flex-col gap-1.5 transition-transform duration-700 ease-out group-hover:-translate-x-3 motion-reduce:transition-none">
+              {[0, 1, 2].map((row) => (
+                <span key={row} className="flex gap-1.5" style={{ marginLeft: row * -22 }}>
+                  {[...all, ...all].slice(row * 4, row * 4 + 7).map((id, i) => (
+                    <span key={i} className="shrink-0 overflow-hidden rounded-md">
+                      <Portrait id={id} size={46} />
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </span>
+            <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
+            <span className="relative">See all {all.length} guides</span>
+          </Link>
+        </li>
+      </ul>
+    </>
   )
 }
 

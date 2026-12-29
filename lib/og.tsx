@@ -4,7 +4,7 @@ import path from "node:path"
 import { classColors, classLabel, weaponShapes } from "@/components/class-tag"
 import { rankName } from "@/components/rank-emblem"
 import type { Archetype } from "@/lib/archetypes"
-import { owner } from "@/lib/owner"
+import { owner, peak } from "@/lib/owner"
 
 /*
  * Shared parts of the share cards (opengraph-image.tsx files): fonts, colors, the logo and the class badge.
@@ -43,17 +43,16 @@ function asset(file: string) {
 /** The Summoner's Rift map from the homepage, 640 square (public/rift.webp as a JPEG: next/og can't read WebP). */
 export const riftMap = asset("rift.jpg").src
 
-/** Caleb's rank emblem, his Riot ID and rank, as on the site's author line. Nothing while he is unranked. */
+/** Caleb's Riot ID with the highest rank he's reached, as on the site's author line. */
 export function Author({ size = 1 }: { size?: number }) {
-  if (!owner.rank) return <div style={{ display: "flex" }} />
-  const emblem = asset(`ranks/${owner.rank.tier.toLowerCase()}.png`)
+  const emblem = asset(`ranks/${peak.tier.toLowerCase()}.png`)
   const tall = 58 * size
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 16 * size }}>
       <img src={emblem.src} height={tall} width={(tall * emblem.width) / emblem.height} />
       <div style={{ display: "flex", flexDirection: "column", fontFamily: "Manrope" }}>
         <div style={{ fontSize: 26 * size, fontWeight: 600, color: DARK.ink, lineHeight: 1.15 }}>{owner.riotId}</div>
-        <div style={{ fontSize: 21 * size, color: DARK.gray, marginTop: 4 * size }}>{`${rankName(owner.rank.tier)} jungler, ${owner.region}`}</div>
+        <div style={{ fontSize: 21 * size, color: DARK.gray, marginTop: 4 * size }}>{`Peak ${rankName(peak.tier)} ${peak.lp} LP, ${owner.region}`}</div>
       </div>
     </div>
   )
@@ -121,7 +120,7 @@ export function PageCard({ title, line, aside }: { title: string; line: string; 
       <Dots />
       <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex" }}>{aside}</div>
       <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 72px", width: 700 }}>
-        <Brand color={DARK.ink} mark={DARK.brush} />
+        <Brand color={DARK.ink} />
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 92, lineHeight: 1.02, letterSpacing: "-0.035em" }}>{title}</div>
           <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24, maxWidth: 560 }}>{line}</div>
@@ -135,22 +134,22 @@ export function PageCard({ title, line, aside }: { title: string; line: string; 
 /** The first sentence of `text`, keeping its ** marks: a guide's hook, short enough for a share card. */
 export const firstSentence = (text: string) => text.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? text
 
-/** The Camp Notes mark (components/logo.tsx) in `color`. */
+/** The Camp Notes mark (components/logo.tsx), its brush in `color`. */
 export function LogoMark({ size, color }: { size: number; color: string }) {
   return (
-    <svg viewBox="0 0 100 100" width={size} height={size} fill={color}>
-      <path d="M26 8C44 26 58 50 58 72c0 8-1 14-4 20L26 67c0-16-6-30-17-38 13 3 22 11 29 24 1-16-4-32-12-45Z" />
-      <path d="M78 8C70 24 66 34 66 44c0 6-2 11-4 16-2-7-4-12-7-17 6-13 13-25 23-35Z" />
-      <path d="M93 32C82 40 78 52 78 67L66 78c0-21 10-38 27-46Z" />
+    <svg viewBox="0 0 100 100" width={size} height={size}>
+      <path d="M44.5 53h11c0 16-2 30-5.5 44-3.5-14-5.5-28-5.5-44ZM41 94C39 68 29 47 5 35c4 26 13 46 36 59ZM59 94c2-26 12-47 36-59-4 26-13 46-36 59Z" fill={color} />
+      <path d="M50 2 67 24 50 46 33 24Z" fill="#4fb34c" />
+      <path d="M50 2v44L33 24Z" fill="#8be886" />
     </svg>
   )
 }
 
 /** Logo and wordmark, as in the navbar. */
-export function Brand({ color, mark, scale = 1 }: { color: string; mark: string; scale?: number }) {
+export function Brand({ color, scale = 1 }: { color: string; scale?: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 * scale }}>
-      <LogoMark size={44 * scale} color={mark} />
+      <LogoMark size={44 * scale} color={color} />
       <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 32 * scale, color, letterSpacing: "-0.02em" }}>Camp Notes</div>
     </div>
   )

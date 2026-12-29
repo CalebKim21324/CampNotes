@@ -7,6 +7,15 @@ export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // A step under Tailwind's own sizes from `base` up. The two smallest stay as they are, to stay readable.
+      fontSize: {
+        base: ["0.9375rem", "1.5rem"],
+        lg: ["1.0625rem", "1.625rem"],
+        xl: ["1.1875rem", "1.75rem"],
+        "2xl": ["1.375rem", "1.875rem"],
+        "3xl": ["1.625rem", "2.125rem"],
+        "4xl": ["2rem", "2.375rem"],
+      },
       colors: {
         // Neutrals invert in dark mode (see globals.css), same approach as kimcaleb.com.
         paper: "rgb(var(--paper) / <alpha-value>)",

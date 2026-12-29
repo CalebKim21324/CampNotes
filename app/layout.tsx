@@ -5,11 +5,12 @@ import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
 import Logo from "@/components/logo"
-import Navbar from "@/components/navbar"
-import Search, { type SearchEntry } from "@/components/search"
+import Navbar, { type NavLink } from "@/components/navbar"
+import Search, { type SearchGroup } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
-import { portraitUrl } from "@/lib/champions"
-import { getGuide } from "@/lib/guides"
+import { championSlug, getChampion, portraitUrl } from "@/lib/champions"
+import { contents } from "@/lib/fundamentals"
+import { writtenGuides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
@@ -19,7 +20,7 @@ const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
-const description = "Jungle tier lists built on real games, and guides to the champions I play at Master."
+const description = "Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master."
 
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.
@@ -40,9 +41,17 @@ export const viewport: Viewport = {
   ],
 }
 
+/** The top bar, in the order of the homepage. Phones only have room for three of these, and find every page in the menu. */
+const nav: NavLink[] = [
+  { href: "/tierlist", label: "Tier list", phone: true },
+  { href: "/guides", label: "Guides", phone: true },
+  { href: "/fundamentals", label: "Fundamentals" },
+  { href: "/about", label: "About" },
+]
+
 const footerLink = "underline underline-offset-2 hover:text-gray-900"
 
-/** Every page in one place. Phones have no room for About in the top bar, so this is where they find it. */
+/** Every page in one place. */
 const footerNav = [
   {
     title: "Tier lists",
@@ -66,13 +75,21 @@ const footerNav = [
 ]
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const entries: SearchEntry[] = roster.map((c) => ({
-    name: c.name,
-    href: `/champions/${c.slug}`,
-    portrait: portraitUrl(c.id),
-    archetype: archetypeOf(c.id),
-    hint: getGuide(c.id) ? "Guide" : undefined,
-  }))
+  const search: SearchGroup[] = [
+    {
+      title: "Champion stats",
+      entries: roster.map((c) => ({ name: c.name, href: `/champions/${c.slug}`, portrait: portraitUrl(c.id), archetype: archetypeOf(c.id) })),
+    },
+    {
+      title: "Guides",
+      entries: writtenGuides().map((g) => ({
+        name: `${getChampion(g.championId).name} guide`,
+        href: `/guides/${championSlug(g.championId)}`,
+        portrait: portraitUrl(g.championId),
+      })),
+    },
+    { title: "Fundamentals", entries: contents().flatMap((part) => part.entries.map((e) => ({ name: e.title, href: `/fundamentals#${e.id}` }))) },
+  ]
 
   return (
     <html
@@ -83,14 +100,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
-          <Navbar />
+          <Navbar links={nav} />
           <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
           <footer className="border-t bg-paper/60">
             <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-14">
               <div className="flex flex-col gap-10 md:flex-row md:justify-between">
                 <div className="max-w-xs">
                   <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
-                    <Logo className="h-5 w-5 text-brush" />
+                    <Logo className="h-5 w-5" />
                     <span className="font-display text-base font-semibold tracking-tight">Camp Notes</span>
                   </Link>
                   <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
@@ -146,7 +163,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
           </footer>
-          <Search entries={entries} />
+          <Search groups={search} />
         </ThemeProvider>
       </body>
     </html>

@@ -1,0 +1,79 @@
+.drop {
+  animation: fall 0.5s cubic-bezier(0.55, 0, 0.85, 0.4) var(--at, 0.2s) backwards;
+}
+.squash {
+  animation: land 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--at, 0.2s) + 0.5s);
+}
+.left,
+.right {
+  transform-origin: 0 -70px;
+}
+.left {
+  --shut: 58deg;
+  rotate: calc(var(--pulse, 0) * 5deg);
+  animation: open 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--at, 0.2s) + 0.52s) backwards;
+}
+.right {
+  --shut: -58deg;
+  rotate: calc(var(--pulse, 0) * -5deg);
+  animation: open 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) calc(var(--at, 0.2s) + 0.52s) backwards;
+}
+.gem {
+  animation: light 0.7s ease-out calc(var(--at, 0.2s) + 0.6s) backwards;
+}
+.core {
+  opacity: calc(0.55 + var(--pulse, 0) * 0.45);
+}
+.glow {
+  opacity: calc(0.45 + var(--pulse, 0) * 0.55);
+  scale: calc(0.85 + var(--pulse, 0) * 0.3);
+  transform-origin: 0 -104px;
+  animation: glow 0.9s ease-out calc(var(--at, 0.2s) + 0.6s) backwards;
+}
+@keyframes fall {
+  from {
+    transform: translateY(-150px);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes land {
+  28% {
+    transform: scale(1.07, 0.92);
+  }
+  62% {
+    transform: scale(0.98, 1.02);
+  }
+}
+@keyframes open {
+  from {
+    transform: rotate(var(--shut)) scale(0.7);
+  }
+}
+@keyframes light {
+  from {
+    opacity: 0.35;
+  }
+}
+@keyframes glow {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop,
+  .squash,
+  .left,
+  .right,
+  .gem,
+  .glow {
+    animation: none;
+  }
+}

@@ -1,0 +1,135 @@
+/* The champion behind the player: it dissolves towards the names and the titles, and into the page at the bottom. */
+.art {
+  mask: linear-gradient(to top, transparent, #000 45%);
+}
+@media (min-width: 768px) {
+  .art {
+    mask:
+      linear-gradient(to right, transparent, #000 28%, #000 46%, rgb(0 0 0 / 0.14) 66%, transparent),
+      linear-gradient(to top, transparent 2%, rgb(0 0 0 / 0.7) 36%, #000 60%, #000 84%, transparent);
+    mask-composite: intersect;
+  }
+}
+.splash {
+  opacity: 0;
+  scale: 1.06;
+  transition:
+    opacity 0.55s ease-out,
+    scale 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shown {
+  opacity: 1;
+  scale: 1;
+}
+
+/* Whoever is on walks in from the names; the one before is gone at once, so two people are never on top of each other. */
+.player,
+.framed {
+  opacity: 0;
+  translate: calc(-50% - 34px) 0;
+  transition: opacity 0.12s;
+}
+.player {
+  mask-image: linear-gradient(#000 68%, transparent 98%);
+}
+.here {
+  opacity: 1;
+  translate: -50% 0;
+  transition:
+    opacity 0.35s ease-out 0.06s,
+    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+/* Each name is a button that looks like one: a box with their face, lit up while they're on. */
+.pick {
+  color: rgb(var(--gray-600));
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s,
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.face {
+  opacity: 0.6;
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.arrow {
+  opacity: 0.45;
+  transition:
+    opacity 0.2s,
+    translate 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lit {
+  color: rgb(var(--gray-900));
+}
+.lit .face {
+  opacity: 1;
+}
+@media (max-width: 767px) {
+  .lit .face {
+    box-shadow:
+      0 0 0 2px #0b0e0c,
+      0 0 0 4px rgb(var(--gray-900));
+  }
+}
+@media (min-width: 768px) {
+  .pick {
+    background-color: rgb(16 20 18 / 0.72);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  }
+  .face {
+    opacity: 0.85;
+  }
+  .lit {
+    translate: 8px 0;
+    background-color: rgb(48 54 51 / 0.85);
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85);
+  }
+  .lit .arrow {
+    opacity: 1;
+    translate: 3px 0;
+  }
+}
+
+.panel {
+  visibility: hidden;
+}
+.open {
+  visibility: visible;
+  animation: arrive 0.45s ease-out;
+}
+.open .row {
+  animation: stack 0.55s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 60ms + 60ms) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes stack {
+  from {
+    opacity: 0;
+    translate: 18px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash,
+  .player,
+  .framed,
+  .here,
+  .pick,
+  .face,
+  .arrow {
+    transition: none;
+  }
+  .splash {
+    scale: 1;
+  }
+  .open,
+  .open .row {
+    animation: none;
+  }
+}

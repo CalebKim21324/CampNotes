@@ -5,19 +5,20 @@ import { cn } from "@/lib/utils"
 /*
  * Class badges in flat color, one per League stat: health green for tanks, AD orange and AP blue for bruisers,
  * lethality red and AP purple for assassins, mana teal for mages, attack speed gold for marksmen. No gradients and
- * no shadows. Each class carries its weapon: a shield, a battle axe, a dagger, a staff, a bow.
+ * no shadows. Each class carries its weapon: a shield, a battle axe, a dagger, a staff, a bow. The words are small,
+ * so each color is dark enough for them to read (4.5:1).
  *
  * ClassTag is the design Caleb chose: a solid label with the weapon breaking out of its corner.
  * ClassTagOverprint was his other favorite, kept to come back to: a big weapon with the word printed over it.
  */
 
 const COLORS: Record<string, { color: string; ink: string }> = {
-  tank: { color: "#3E9F33", ink: "#fff" },
-  "bruiser ad": { color: "#DE7124", ink: "#fff" },
-  "bruiser ap": { color: "#3F73DB", ink: "#fff" },
+  tank: { color: "#2F7F27", ink: "#fff" },
+  "bruiser ad": { color: "#B85A14", ink: "#fff" },
+  "bruiser ap": { color: "#3C70D9", ink: "#fff" },
   "assassin ad": { color: "#D2363E", ink: "#fff" },
   "assassin ap": { color: "#8B55DA", ink: "#fff" },
-  mage: { color: "#159AAB", ink: "#fff" },
+  mage: { color: "#0F7C8A", ink: "#fff" },
   marksman: { color: "#E9B02C", ink: "#2E1F00" },
 }
 

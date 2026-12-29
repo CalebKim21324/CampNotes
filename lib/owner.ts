@@ -41,6 +41,12 @@ function load(): Owner {
 export const owner = load()
 
 /**
+ * The highest he's been, which is what his guides stand on. Pages show this and not his current rank, since that one drops
+ * by itself when he takes a break. `peakLp` only counts Master and above.
+ */
+export const peak = { tier: "MASTER", lp: owner.peakLp }
+
+/**
  * Caleb's mastery points on a champion, kept to two figures and rounded down so it never says more than he has:
  * 1.6M, 440K. Null for champions outside his most-played.
  */

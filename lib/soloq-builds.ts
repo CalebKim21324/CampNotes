@@ -45,6 +45,23 @@ function load(): Record<string, Partial<Record<Kind, RawKind>>> | null {
 
 const champions = load()
 
+/** The same for a rune page both ways round: the two runes from the second tree can be picked in either order. */
+export function pageKey(key: string) {
+  const { primary, secondary } = parseRunes(key)
+  return [...primary.perks, ...[...(secondary?.perks ?? [])].sort()].join()
+}
+
+/** Rune pages with both orders added up, under the more played one. The data counts each order on its own. */
+function wholePages(by: RawKind["by"]): RawKind["by"] {
+  const pages = new Map<string, [key: string, counts: [number, number]]>()
+  for (const [key, [games, wins]] of Object.entries(by).sort(([, a], [, b]) => b[0] - a[0])) {
+    const page = pages.get(pageKey(key))
+    if (page) page[1] = [page[1][0] + games, page[1][1] + wins]
+    else pages.set(pageKey(key), [key, [games, wins]])
+  }
+  return Object.fromEntries(pages.values())
+}
+
 const round1 = (n: number) => Math.round(n * 10) / 10
 
 /** A champion's solo queue choices on the shown patch, small samples left out, or null if there are none to show. */
@@ -54,7 +71,7 @@ export function getSoloqBuild(id: string): Partial<Record<Kind, BuildKind>> | nu
   const out: Partial<Record<Kind, BuildKind>> = {}
   for (const [kind, k] of Object.entries(kinds) as [Kind, RawKind][]) {
     if (!k?.by || k.games < MIN_KIND_GAMES) continue
-    const options = Object.entries(k.by)
+    const options = Object.entries(kind === "runes" ? wholePages(k.by) : k.by)
       .map(([key, [games, wins]]) => ({ key, games, pick: round1((games / k.games) * 100), winRate: round1((wins / games) * 100) }))
       .filter((o) => o.games >= MIN_OPTION_GAMES && o.pick >= MIN_OPTION_PICK)
       .sort((a, b) => b.games - a.games)

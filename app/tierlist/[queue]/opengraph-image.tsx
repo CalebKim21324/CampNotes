@@ -40,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ queue: strin
         <Dots />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", padding: "56px 64px", width: "100%" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Brand color={DARK.ink} mark={DARK.brush} />
+            <Brand color={DARK.ink} />
             <div style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: "Manrope", fontSize: 24, color: DARK.gray }}>
               <div style={{ width: 12, height: 12, borderRadius: 6, background: live ? DARK.brush : "#6B6B6B" }} />
               {`Updated ${day(at)}`}

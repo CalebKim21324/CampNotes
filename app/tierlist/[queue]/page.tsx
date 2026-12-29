@@ -3,6 +3,7 @@ import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
+import TierQueue, { queues } from "@/components/tier-queue"
 import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
 import { day } from "@/lib/format"
@@ -10,14 +11,8 @@ import { getGuide } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
 import { getSlice, updated, type SliceKey } from "@/lib/pro"
 import { SOLOQ_REFRESH, soloq } from "@/lib/soloq"
-import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ queue: string }> }
-
-const queues = [
-  { slug: "soloq", label: "Solo queue" },
-  { slug: "pro", label: "Pro play" },
-]
 
 export const dynamicParams = false
 export const generateStaticParams = () => queues.map((q) => ({ queue: q.slug }))
@@ -41,7 +36,7 @@ function proSlice(key: SliceKey): BoardSlice {
   return {
     key,
     label: s.label,
-    caption: `${s.games} pro games from ${day(s.from)} to ${day(s.to)}, on ${patches}.`,
+    caption: `${s.games} pro games, ${day(s.from)} to ${day(s.to)}, ${patches}.`,
     champions: s.champions.flatMap((c) =>
       c.tier
         ? {
@@ -67,7 +62,7 @@ const soloqSlice = (): BoardSlice | null =>
     key: "soloq",
     label: "Solo queue",
     lastPatch: soloq.lastPatch,
-    caption: `${soloq.games.toLocaleString("en-US")} ranked games${soloq.from && soloq.to ? ` from ${day(soloq.from)} to ${day(soloq.to)}` : ""} in ${soloq.region}, ${soloq.rank}, on patch ${soloq.patch}.`,
+    caption: `${soloq.games.toLocaleString("en-US")} games in ${soloq.region}, ${soloq.rank}, patch ${soloq.patch}.`,
     champions: soloq.champions.map(({ id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence }) => ({
       id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence,
       ...shared(id),
@@ -83,34 +78,18 @@ export default async function TierListPage({ params }: Props) {
   return (
     <PageTransition id={queue}>
       <>
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-          <div>
-            <h1 className="text-[2rem] sm:text-[2.5rem]">Jungle tier list</h1>
-            {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
-            {queue === "pro" && <Updated at={updated} className="mt-4" />}
-          </div>
-          <nav aria-label="Queue" className="inline-flex rounded-lg border bg-paper/70 p-1 backdrop-blur">
-            {queues.map((q) => (
-              <Link
-                key={q.slug}
-                href={`/tierlist/${q.slug}`}
-                aria-current={q.slug === queue ? "page" : undefined}
-                className={cn(
-                  "flex h-10 items-center rounded px-5 text-sm transition-colors",
-                  q.slug === queue ? "bg-brushink font-medium text-paper" : "text-gray-600 hover:text-gray-900",
-                )}
-              >
-                {q.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+        <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle tier list</h1>
+        {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
+        {queue === "pro" && <Updated at={updated} className="mt-4" />}
 
-        {queue === "pro" && <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} />}
-        {queue === "soloq" && solo && <TierBoard key="soloq" slices={[solo]} decimals={1} />}
+        {queue === "pro" && (
+          <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} queue={<TierQueue queue={queue} />} />
+        )}
+        {queue === "soloq" && solo && <TierBoard key="soloq" slices={[solo]} decimals={1} queue={<TierQueue queue={queue} />} />}
         {queue === "soloq" && !solo && (
-          <div className="mt-20 max-w-md">
-            <h2 className="text-2xl">Solo queue isn&apos;t live yet</h2>
+          <div className="mt-8 max-w-md">
+            <TierQueue queue={queue} />
+            <h2 className="mt-16 text-2xl">Solo queue isn&apos;t live yet</h2>
             <p className="mt-3 leading-relaxed text-gray-600">Until it is, the pro play list is the one to use.</p>
             <Link
               href="/tierlist/pro"
@@ -133,6 +112,7 @@ export default async function TierListPage({ params }: Props) {
                   </a>{" "}
                   around the clock, with new games every {SOLOQ_REFRESH}. A game counts when at least half its players are Emerald or above, and a champion
                   is listed once 0.5% of games have it in the jungle.
+                  {soloq.from && soloq.to && ` The games on this page were played from ${day(soloq.from)} to ${day(soloq.to)}.`}
                 </p>
                 <p className="mt-3">
                   The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
@@ -153,6 +133,9 @@ export default async function TierListPage({ params }: Props) {
                 </p>
               </>
             )}
+            <p className="mt-3">
+              The green border around a champion shows how often it&apos;s picked or banned. It closes all the way around at 100% of games.
+            </p>
           </details>
         )}
       </>

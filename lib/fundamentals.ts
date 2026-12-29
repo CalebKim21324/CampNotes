@@ -123,19 +123,19 @@ export const crabOptions: Option[] = [
   {
     title: "Take the crab",
     when: "You **hit level 6 first**, and can fight with an **ultimate** the enemy jungler doesn't have.",
-    art: [{ src: "/monsters/scuttle.webp", alt: "Rift Scuttler", position: "50% 45%" }],
+    art: [{ src: "/monsters/scuttle.webp", alt: "Rift Scuttler", position: "50% 50%" }],
   },
   {
     title: "Take Drake",
     when: "Your **bot lane has priority**, or the **enemy jungler is on the other side** of the map taking the crab.",
-    art: [{ src: "/monsters/dragon.webp", alt: "Dragon", position: "100% 45%" }],
+    art: [{ src: "/monsters/drake.webp", alt: "Infernal Drake", position: "42% 50%" }],
   },
   {
     title: "Steal a buff",
     when: "Most junglers **start topside**. Buffs come back **5:00 after they die**, so their **topside buff is up first**.",
     art: [
-      { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-      { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+      { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
+      { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
     ],
   },
 ]
@@ -246,8 +246,8 @@ export interface Start {
   name: string
   camp: string
   art: Option["art"]
-  /** The first camps in order; the last step is where it leads. */
-  route: string[]
+  /** The camps in order, where the last step is where it leads, and when to take that route if there's more than one. */
+  routes: { when?: string; steps: string[] }[]
   good: string[]
   bad: string[]
   /** Downsides bad enough to flag in red. */
@@ -305,10 +305,10 @@ export const firstCamp: {
       name: "Buff start",
       camp: "Red Brambleback or Blue Sentinel",
       art: [
-        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "38% 40%" },
-        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "72% 35%" },
+        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
+        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
       ],
-      route: ["Red", "Krugs", "Raptors", "Wolves", "Gromp", "Blue"],
+      routes: [{ steps: ["Red", "Krugs", "Raptors", "Wolves", "Gromp", "Blue"] }],
       good: [
         "**Reliable and safe.** It gives the enemy nothing to punish.",
         "**Simple pathing**: one direction, no confusing route.",
@@ -320,8 +320,18 @@ export const firstCamp: {
     {
       name: "Raptor start",
       camp: "Crimson Raptor and five Raptors",
-      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor and Raptors", position: "55% 45%" }],
-      route: ["Raptors", "Red", "Krugs", "Gank or recall"],
+      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor", position: "38% 40%" }],
+      // Both routes are Caleb's own rule (2026-12-29).
+      routes: [
+        {
+          when: "**Full clear**: krugs second, or the pathing gets bad.",
+          steps: ["Raptors", "Krugs", "Red", "Wolves", "Gromp", "Blue"],
+        },
+        {
+          when: "**Early play**: red second, only for a **level 3 gank** in the lane you head to after krugs, a **quick recall** at level 3, or a **quick kill**.",
+          steps: ["Raptors", "Red", "Krugs", "Gank or recall"],
+        },
+      ],
       good: [
         "**Faster tempo.** By the time you finish your clear and scuttle, your raptors are **almost back**.",
         "**A level 3 gank**, top or bot. Laners expect a **level 4** full clear, so it catches them off guard.",

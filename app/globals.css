@@ -55,9 +55,12 @@
   }
   html {
     @apply bg-paper;
+    overflow-x: clip;
   }
   body {
     @apply text-ink;
+    /* The `base` size, without its line height: big headings inherit that */
+    font-size: theme("fontSize.base[0]");
     overflow-x: clip;
   }
   h1,
@@ -89,10 +92,68 @@ body {
   background-size: 28px 28px;
 }
 
+/* How strongly the ward in the homepage's title is glowing, registered so it can fade. */
+@property --pulse {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ---- A part of a page as wide as the window ---- */
+.bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+/* Inside it, the homepage's own width: wider than the reading pages, since it's pictures more than text. */
+.wide {
+  @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8;
+}
+
 /* ---- Jungle map ---- */
 .rift-tilt {
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* A board on a table: it leans back from its front edge, has some thickness, and throws a shadow. */
+.rift-board {
+  container-type: inline-size;
+}
+.rift-board .rift-stage {
+  aspect-ratio: 2 / 1;
+  perspective: 190cqw;
+  perspective-origin: 50% -10%;
+}
+.rift-board .rift-stage::before {
+  content: "";
+  position: absolute;
+  inset: 78% 3% -9%;
+  border-radius: 50%;
+  background: rgb(10 20 8 / 0.42);
+  filter: blur(26px);
+}
+.dark .rift-board .rift-stage::before {
+  background: rgb(var(--brush) / 0.16);
+}
+.rift-board .rift-tilt {
+  position: absolute;
+  inset: auto 0 0;
+  transform: rotateX(calc(59deg + var(--rx, 0deg) * 0.5)) rotateY(calc(var(--ry, 0deg) * 0.6));
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+}
+.rift-board .rift-tilt::after {
+  content: "";
+  position: absolute;
+  inset: 98.9% 0.85% auto;
+  height: 3.4cqw;
+  border-radius: 0 0 1cqw 1cqw;
+  background: linear-gradient(#46583c, #202a1b 45%, #10160e);
+  transform: rotateX(-90deg);
+  transform-origin: 50% 0;
+}
+/* What stands on it is drawn taller, so that it looks upright from where you sit. */
+.rift-board .rift-stand {
+  transform: scale(1.12, 1.9);
 }
 .rift-label {
   font: 600 32px var(--font-body), sans-serif;
@@ -156,36 +217,12 @@ body {
   }
 }
 
-/* ---- S tier panels: one is open at a time, the first by default ---- */
-.capsule {
-  flex: 1 1 0;
-  transition: flex-grow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.capsule-more {
-  opacity: 0;
-  transition: opacity 0.25s;
-}
-@media (min-width: 768px) {
-  .capsules:not(:hover, :focus-within) > .capsule:first-child,
-  .capsule:hover,
-  .capsules:not(:hover) > .capsule:focus-within {
-    flex-grow: 2.9;
-  }
-  .capsules:not(:hover, :focus-within) > .capsule:first-child .capsule-more,
-  .capsule:hover .capsule-more,
-  .capsules:not(:hover) > .capsule:focus-within .capsule-more {
-    opacity: 1;
-    transition-delay: 0.22s;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .rift-pulse,
   .ring-sweep {
     animation: none;
   }
-  .rift-tilt,
-  .capsule {
+  .rift-tilt {
     transition: none;
   }
 }
@@ -230,6 +267,30 @@ mark.hl {
 }
 .press:active {
   scale: 0.97;
+}
+
+/* A line in a conversation, as it's said. */
+.turn-in {
+  animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The phone menu opens from the bar above it. Browsers without @starting-style just show it. */
+.site-menu {
+  transition:
+    opacity 0.16s ease-out,
+    translate 0.16s ease-out,
+    display 0.16s allow-discrete,
+    overlay 0.16s allow-discrete;
+}
+.site-menu:not(:popover-open) {
+  opacity: 0;
+  translate: 0 -6px;
+}
+@starting-style {
+  .site-menu:popover-open {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }
 
 /* The homepage hero settles in once, on load. */
@@ -350,8 +411,12 @@ mark.hl {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .settle {
+  .settle,
+  .turn-in {
     animation: none;
+  }
+  .site-menu {
+    transition: none;
   }
   ::view-transition-old(*),
   ::view-transition-new(*),
