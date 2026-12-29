@@ -1,3 +1,5 @@
+import { SHOW_UNRELEASED } from "@/lib/drafts"
+
 const API = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url"
 
 const json = (body: object, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } })
@@ -22,6 +24,8 @@ function fromThisSite({ headers }: Request) {
  * here. ElevenLabs puts the agent's ID in the URL, but without a signature the ID alone opens nothing.
  */
 export async function POST(request: Request) {
+  // Hidden along with the Ask page that uses it
+  if (!SHOW_UNRELEASED) return json({ error: "not_found" }, 404)
   if (!fromThisSite(request)) return json({ error: "forbidden" }, 403)
 
   const key = process.env.ELEVENLABS_API_KEY
