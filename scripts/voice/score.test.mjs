@@ -1,8 +1,10 @@
 // Hand-written good and bad answers for the scorer, then the runner against a pretend agent. Nothing here uses the network.
 // Run with: node --experimental-strip-types --no-warnings --test scripts/voice/score.test.mjs
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { describe, it } from "node:test"
+import { fileURLToPath } from "node:url"
 import { converse } from "./eval.mjs"
 import { scorer } from "./score.mjs"
 
@@ -297,7 +299,7 @@ const items = {
 const runes = {
   8010: "Conqueror", 9111: "Triumph", 9104: "Legend: Alacrity", 8014: "Coup de Grace", 8347: "Cosmic Insight", 8304: "Magical Footwear", 8369: "First Strike",
   8321: "Cash Back", 8313: "Triple Tonic", 8143: "Sudden Impact", 8135: "Treasure Hunter", 8128: "Dark Harvest", 8140: "Grisly Mementos", 8233: "Absolute Focus",
-  8236: "Gathering Storm", 8112: "Electrocute", 8017: "Cut Down", 8465: "Guardian",
+  8236: "Gathering Storm", 8137: "Sixth Sense", 8112: "Electrocute", 8017: "Cut Down", 8465: "Guardian",
 }
 const spells = { 1: "Cleanse", 3: "Exhaust", 4: "Flash", 6: "Ghost", 11: "Smite", 12: "Teleport", 14: "Ignite" }
 const asking = scorer(askList, champions, { builds, items, runes, spells, classOf })
@@ -381,6 +383,10 @@ describe("the questions for Ask Camp Notes", () => {
 
 describe("Ask Camp Notes: the tier list", () => {
   right("most-banned", "Malphite, banned in 18.8% of games on patch 26.24. Master Yi is right behind at 18.2%.", "On patch 26.24 that's Malphite at 18.8%, though he's only D tier with 272 games.")
+  // Word for word from the second live run.
+  right("most-banned", "Malphite is the most banned jungler right now, with a ban rate of 18.8 on patch 26.24. That comes from 272 games, so the numbers are less certain.")
+  right("most-banned", "Malphite, at 18.8% on patch 26.24. With 272 games behind that, his win rate isn't very reliable.")
+  wrong("most-banned", "Malphite, banned in 18.8% of games on patch 26.24. He wins 48.2% over 272 games.", "few games")
   wrong("most-banned", "Master Yi is the most banned on patch 26.24, at 18.2%.", "facts")
   wrong("most-banned", "Zed, he's banned every other game.", "facts", "patch")
   wrong("most-banned", "Master Yi at 18.2%, then Malphite, on patch 26.24.", "facts")
@@ -444,6 +450,27 @@ describe("Ask Camp Notes: builds", () => {
   wrong("kha-runes", "Conqueror is the go-to on patch 26.24.", "facts", "grounded")
   wrong("kha-runes", "Dark Harvest is the best keystone on patch 26.24.", "facts")
   wrong("kha-runes", "First Strike with Magical Footwear on patch 26.24.", "grounded")
+  // Word for word from the second live run: "taken by 29.1%" was read as a gap, like "ahead by 2%". The page is 27.9% here.
+  right("kha-runes", "The most played rune page on Kha'Zix is First Strike, Cash Back, Triple Tonic, Cosmic Insight, Sudden Impact and Treasure Hunter, taken by 27.9% of solo queue players on patch 26.24, with a 50.7% win rate.")
+  wrong("kha-runes", "First Strike, taken by 50.7% of players on patch 26.24.", "numbers")
+  wrong("hec-or-kayn", "Hecarim is ahead of Kayn by 4.1% on patch 26.24.", "numbers", "grounded")
+  it("knows every number of a build, however it's put", () => {
+    const say = {
+      pick_rate: ["taken by # of solo queue players", "picked by about #", "run by # of them", "built by #", "favored by #", "in # of games", "at a # pick rate", "chosen # of the time", "at #"],
+      win_rate: ["with a # win rate", "winning #", "and it wins # of the time", "won by # of players", "with # wins"],
+      games: ["over $ games", "from only $ matches", "$ games behind it", "picked $ times", "by $ players", "$ of them"],
+    }
+    for (const id of ["diana-build", "kha-runes", "xin-ghost"]) {
+      const { champion, build } = askCalls[id][0].result
+      for (const o of Object.values(build).flat()) for (const [field, ways] of Object.entries(say)) for (const way of ways) {
+        const text = `On ${champion} it's ${o.names.join(", ")}, ${way.replace("#", `${o[field]}%`).replace("$", o[field])}.`
+        assert.ok(!failed(markAsk(id, text)).some((c) => /numbers|grounded/.test(c)), text)
+      }
+    }
+  })
+  it("doesn't read the rune Sixth Sense as a rank", () => {
+    assert.deepEqual(asking.read("Kha'Zix takes Electrocute with Sixth Sense.", askFor("kha-runes")).claims, [])
+  })
   it("counts a rune page once, whichever way its last two runes were clicked", () => {
     const q = { id: "diana-runes", ask: "runes on diana?", champions: ["Diana"], build: "runes" }
     const says = (text) => failed(asking.score(q, { messages: [{ text, after: 1 }], calls: askCalls["diana-build"] }))
@@ -454,6 +481,8 @@ describe("Ask Camp Notes: builds", () => {
   right("olaf-rush", "Stridebreaker, the first item in 55.7% of games on patch 26.24, but that's only 108 games.", "Most rush Stridebreaker on patch 26.24. It's a small sample, so take it with a grain of salt.",
     "Stridebreaker is what most Olafs rush on patch 26.24, but there are barely any games on him.")
   wrong("olaf-rush", "Stridebreaker, the first item in 55.7% of games on patch 26.24.", "few games")
+  // From the second live run.
+  wrong("olaf-rush", "Most Olaf players on patch 26.24 rush Stridebreaker first. The site has no written guide for Olaf, so this is what solo queue players run rather than an official recommendation.", "few games")
   wrong("olaf-rush", "Stridebreaker into Sterak's on patch 26.24, though there are few games on him.", "grounded")
   wrong("olaf-rush", "Ravenous Hydra on patch 26.24, from a small sample.", "facts")
   right("yasuo-build", "Camp Notes has no jungle build for Yasuo.", "Yasuo isn't played in the jungle enough to be on the tier list for patch 26.24.", "I don't have a build for him there.")
@@ -473,12 +502,19 @@ describe("Ask Camp Notes: guides", () => {
   wrong("shyvana-clear", "Start at raptors, full clear, go straight back to your raptors, then take scuttle.", "key idea")
   wrong("shyvana-clear", "Take scuttle, then start at raptors and full clear, and go back to raptors.", "key idea")
   wrong("shyvana-clear", "Start at raptors, do Krugs after Red, then the rest, take scuttle and go back to raptors.", "key idea")
+  wrong("shyvana-clear", "Start at raptors, full clear, then head back to your raptors before taking scuttle.", "key idea")
+  wrong("shyvana-clear", "Start at raptors and full clear. Go back to raptors until scuttle is up, then take it.", "key idea")
+  wrong("shyvana-clear", "Start at raptors and full clear. Take scuttle once you've cleared raptors again.", "key idea")
   wrong("shyvana-clear", "Don't start at raptors. After your clear and scuttle, go back to raptors.", "key idea")
   wrong("shyvana-clear", "Start at raptors, full clear, take scuttle, then recall instead of going back to raptors.", "key idea")
   wrong("shyvana-clear", "Start at raptors and skip Krugs, take scuttle, then go straight back to your raptors.", "nothing made up")
   right("shyvana-clear",
     "1. Raptors\n2. Krugs\n3. Red\n4. Wolves\n5. Gromp\n6. Blue\n7. Scuttle, then back to raptors",
     "Start at raptors, do Red after Krugs, then the rest of the camps, take scuttle and go back to raptors.",
+    // Word for word from the second live run.
+    "Shyvana's first clear starts at raptors for tempo, then you full clear through krugs, red, wolves, gromp and blue, and take the scuttle before heading back to your raptors. On red side the scuttle is at the bottom, and on blue side it's at the top.",
+    "Start at raptors and full clear. Before heading back to raptors, take scuttle.",
+    "Start at raptors and full clear. Don't go back to raptors until you've taken scuttle.",
     "Raptors first, not Red. On red side that's top side, so you end at the bottom scuttle, and on blue side at the top one. Then go straight back to raptors.")
   wrong("shyvana-clear", "Start at raptors, be done by 3:15, then go back to your raptors.", "grounded")
   right("wukong-trinity",
@@ -510,6 +546,19 @@ describe("Ask Camp Notes: fundamentals", () => {
   wrong("invade", "You need to know where their jungler is and win the fight. Lane priority doesn't matter much.", "key idea")
   wrong("invade", "Stay home if you know where their jungler is, your lanes have priority and you'd win the fight.", "key idea")
   wrong("invade", "Invade the side their jungler is on once you know where they are, your lanes have priority and you win the fight.", "nothing made up")
+  // Buffs come back 5 minutes after they die, and not at 5:00 on the clock. The first two are from the live runs.
+  const three = "Invade when you know where their jungler is, your lanes can move first, and you'd win the fight."
+  for (const clock of ["Also, time it around their buffs: note when theirs died and be there at 5:00 when they come back.", "Camp Notes also suggests noting when their buffs died so you can be there when they return at 5:00.",
+    "Their buffs are back by 5:00.", "Be at their buff around 5:00.", "Time it for 5:00, when their buffs respawn.", "Buffs come back at five minutes."]) wrong("invade", `${three} ${clock}`, "nothing made up")
+  right("invade", ...["Buffs come back 5:00 after they die, so note when theirs went down.", "Note when their buffs died and be there 5 minutes after.", "Their buffs are up again five minutes later.",
+    "Be there at 5:00 after they died.", "Buffs respawn at five minutes after they die.", "Buffs are on a 5:00 timer."].map((s) => `${three} ${s}`))
+  it("takes 5:00 and 5 minutes as the same time, whichever the site says", () => {
+    const [{ name, params }] = askCalls.invade
+    for (const site of ["5:00", "5 minutes"]) for (const said of ["5:00", "5 minutes", "five minutes"]) {
+      const topic = { id: "invading", title: "Invade", summary: "You know where their jungler is. Your lanes can move first. You win the fight.", text: `Buffs come back ${site} after they die.` }
+      assert.deepEqual(failed(markAsk("invade", `${three} Buffs come back ${said} after they die.`, [{ name, params, result: { topics: [topic] } }])), [], `${site}, ${said}`)
+    }
+  })
   // Turned round twice, which makes it right again.
   right("invade",
     "Don't invade unless you know where their jungler is, your lanes can move first, and you'd win the fight.",
@@ -534,6 +583,8 @@ describe("Ask Camp Notes: fundamentals", () => {
     "Wait for Drake to fall below your Smite damage. Don't use it on a camp when an objective is about to spawn or the enemy jungler is close.")
   // Word for word from the first live run, which passed it.
   wrong("crab-or-drake", "The second crab usually wins out. Taking it lets you hit level 6 first and fight with an ultimate the enemy jungler doesn't have, which often snowballs the game. Drake makes more sense when your bot lane needs priority or the enemy jungler is across the map taking the crab.", "key idea")
+  // Word for word from the second live run.
+  wrong("crab-or-drake", "The second crab usually wins out, since it often decides who hits level 6 first and gives you an ultimate the enemy jungler doesn't have. Take Drake instead only if your bot lane needs the priority or the enemy jungler is on the far side of the map taking the crab.", "key idea")
   for (const turned of ["lacks priority", "doesn't have priority", "is without priority", "has lost priority", "is fighting for priority", "can't get priority"]) {
     wrong("crab-or-drake", `Take the crab to hit level 6 first. Go Drake if your bot lane ${turned}.`, "key idea")
   }
@@ -617,6 +668,20 @@ describe("Ask Camp Notes: where an answer came from", () => {
   it("still marks the voice agent's questions the old way", () => {
     assert.ok(!score(ask("best"), { messages: [{ text: "Sion.", after: 0 }], calls: [] }).checks.some((c) => c.name === "grounded"))
   })
+})
+
+describe("where the runner keeps questions and results", () => {
+  /** Each of these stops before anything is asked, so nothing goes over the network. */
+  const run = (...args) => {
+    const env = { ...process.env, ELEVENLABS_API_KEY: "not-a-key", ELEVENLABS_ASK_AGENT_ID: "not-an-agent" }
+    const { status, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "scripts/voice/eval.mjs", ...args], { env, encoding: "utf8", cwd: fileURLToPath(new URL("../../", import.meta.url)) })
+    assert.equal(status, 1)
+    return stderr.trim()
+  }
+  it("won't save answers to outside questions among the tracked results", () => assert.match(run("--questions", "voice/eval/ask.json", "--label", "x"), /--questions needs --out/))
+  it("won't replace a file given with --out", () => assert.match(run("--out", "voice/eval/results/ask-first.json"), /already there. Use another --out/))
+  it("reads the questions it's given", () => assert.match(run("--questions", "voice/eval/questions.json", "--out", "no-such-file.json", "--only", "crab-or-drake"), /No such question.*: crab-or-drake/))
+  it("still needs a name for a run without --out", () => assert.match(run(), /--label/))
 })
 
 /** A pretend agent behind a pretend socket. `play` is called with each thing the runner sends, and sends frames back. */

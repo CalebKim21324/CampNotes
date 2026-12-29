@@ -85,9 +85,15 @@ const UNDER = /\b(?:under|below|less than|fewer than|nearly|almost|close to|shy 
 const NEGATED = /(?:\bnot|n't)(?: (?:in|at|a|an|the|have|be|quite|really|close|to))* $/i
 
 /** Which rate a percentage is, or null when the sentence doesn't say. */
+/** "Taken by 29.1% of players" is a pick rate, and not a gap like "ahead by 2%". */
+const PICKED_BY = /\b(?:picked|played|used|favou?red|preferred|rushed|taken|run|chosen|built|bought) by\b/
+const PICKED_BY_THIS = new RegExp(`${PICKED_BY.source}${HEDGE} $`, "i")
+const OF_PLAYERS = /^(?: of\b|(?: [A-Za-z'-]+){0,3} (?:players|junglers|people)\b)/
+
 function rateOf(before, after) {
   const next = after.match(/^(?: (?!and |but |while |with |to |vs |versus )[a-z]+){0,2} (?:(win|pick|ban)[ -]?rate|(win|pick|ban)s\b)/i)
   if (next) return `${(next[1] ?? next[2]).toLowerCase()}Rate`
+  if (PICKED_BY_THIS.test(before)) return "pickRate"
   // "win, pick and ban rates are ..." could be any of them, in any order.
   if (/\b(?:win|pick|ban)(?:,| and|, and) (?:win|pick|ban)\b/i.test(before)) return null
   const said = [...before.matchAll(/\b(win)(?:[ -]?rate|s\b|ning\b)|\b(pick|play)(?:[ -]?rate|ed\b)|\b(ban)(?:[ -]?rate|ned\b)/gi)].at(-1)
@@ -100,7 +106,7 @@ function kindOf(before, after, { decimal, ordinal, percent }) {
   if (ordinal) return "rank"
   if (/^ (?:spots?|places|ranks|positions)\b/.test(after)) return "rank gap"
   if (!percent && !decimal && /^ (?:more|others?)\b(?! (?:points|games))/.test(after)) return "count"
-  if (/^ (?:(?:percentage |percent )?points?|higher|lower|better|worse|more|less|ahead|behind)\b/.test(after) || /(?:\b(?:by|(?:gap|difference|lead|edge|margin) of)(?: about| around| roughly| just| only)? |\bplus or minus |±)$/i.test(before)) return "gap"
+  if (/^ (?:(?:percentage |percent )?points?|higher|lower|better|worse|more|less|ahead|behind)\b/.test(after) || !PICKED_BY_THIS.test(before) && !OF_PLAYERS.test(after) && /(?:\b(?:by|(?:gap|difference|lead|edge|margin) of)(?: about| around| roughly| just| only)? |\bplus or minus |±)$/i.test(before)) return "gap"
   if (percent) return "rate"
   if (/(?:#|\bnumber |\brank(?:ed|s|ing)?(?: (?:at|is|of|in|number))* #?)$/i.test(before)) return "rank"
   if (/\btop[- ]$/i.test(before)) return "top"
@@ -182,7 +188,7 @@ const FEW = new RegExp([
   "\\b(?:only|just|under|below|fewer than|less than)(?: [a-z'-]+){0,3} [\\d,]+(?: [a-z'-]+){0,2} (?:games|matches)\\b",
   "\\b(?:sample|data|number of games)(?: [a-z'-]+){0,3} (?:small|low|limited|thin|tiny)\\b",
   "(?:\\bnot|n't)(?: [a-z'-]+){0,2} (?:many|enough|a lot of|much)(?: [a-z'-]+){0,2} (?:games|data)\\b",
-  "grain of salt|caution|careful",
+  "(?:\\bless|(?:\\bnot|n't)(?: very| that| so| as| too)?) (?:certain|reliable|solid|trustworthy)\\b|grain of salt|caution|careful",
 ].join("|"), "i")
 const CORRECTS = /\b(?:no|not|nope|actually|lower|instead|rather than|incorrect|wrong|below|short of|less than|closer to)\b|n't\b/i
 /** "60% is off", read from just after the number, so that it is that one being put right. */
@@ -317,6 +323,13 @@ const TELLS = new RegExp(`^\\W*(?:(?:and|then|just|so|you|can|should|do) )*(?:${
 const NEW_CLAUSE = /^\s*(?:just |only |also )?(?:make|always|check|look|go|take|be|get|wait|invade|press|start|don't|it|that|this|you'll|you (?:need|want|should|have))\b/i
 const BREAK = /[,;:]|\b(?:and|or|but|so|then)\b/g
 
+const linkedBy = (words) => new RegExp(`\\b(?:${words})(?: (?:you've|you|have|your|the|taken|taking|take|cleared|clearing|clear|finished|doing|done))* $`, "i")
+/** Between two steps: the second one comes first. "Scuttle after blue", "back to raptors once you've taken scuttle". */
+const COMES_FIRST = linkedBy("after|once|when")
+/** The same, but only after a "don't": "don't go back to raptors until you've taken scuttle". */
+const NOT_UNTIL = linkedBy("until|before")
+const DONT = /(?:\b(?:not|never)|n't)(?: [\w']+){0,3} ?$/i
+
 /** What a sentence says to do under a condition: "stay home" for both of "Stay home if you're weak, or if they're strong". */
 function actionOf(s, condition, end, names, tells) {
   const parts = s.slice(0, condition.index).split(BREAK)
@@ -329,15 +342,18 @@ function actionOf(s, condition, end, names, tells) {
 /**
  * Whether an idea is said the wrong way round. "Take Drake when bot lacks priority" is, and so is "Invade unless you know
  * where he is", but "Don't invade if you don't know where he is" isn't: two turns make it right again, so they are counted.
- * `own` and `other` are for a choice between two things, where naming the other one is a turn as well.
+ * `own` and `other` are for a choice between two things, where naming the other one is a turn as well. For a `step`,
+ * "before" and "until" say when, which outOfOrder checks: "take scuttle before heading back to raptors".
  */
-function turnedRound(s, at, end, { own, other }) {
+function turnedRound(s, at, end, { own, other }, step) {
   const before = (re) => [...s.slice(0, at).matchAll(re)]
   const cut = before(BREAK).at(-1)
   let start = cut ? cut.index + cut[0].length : 0
   let condition = before(CONDITION).at(-1)
   if (/\b(?:if|when|while)\b/i.test(s.slice(at, end)) || (condition?.index < start && NEW_CLAUSE.test(s.slice(start, end)))) condition = undefined
   if (/\b(?:even (?:if|when)|no matter|regardless of|whether or not)\b/i.test(s.slice(start, end)) || NO_MATTER.test(s.slice(end))) return true
+  if (step && /\b(?:before|until)$/i.test(condition?.[0])) condition = undefined
+  if (step && DONT.test(s.slice(0, at)) && /^[^,.;]*\b(?:before|until)\b/i.test(s.slice(end))) return false
   // A "don't" ahead of the condition is about what to do, and not about the condition.
   const here = condition?.index >= start
   const either = other && new RegExp(`${own}|${other}`, "i")
@@ -369,8 +385,8 @@ const passagesOf = (x) => [...(x?.chapters ?? []), ...(x?.topics ?? []), ...(x?.
 /** In a typed list, "1." is no number, and short lines are one sentence between them. Lines that are sentences still count. */
 const asProse = (text) => text.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, "").replace(/(?<![.!?:\s])\s*\n\s*(?:[-*•]|\d+[.)])\s+/g, "; ").replace(/\n\s*(?:[-*•]|\d+[.)])\s+/g, "\n")
 const TIME = /(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])/g
-/** Every number in a text, with those said as words. The patch isn't one. */
-const figuresIn = (text, patch) => [...text.replaceAll(patch, " ").replace(TIME, " ").replace(RUN, digits).matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)].map((m) => Number(m[0].replace(/,/g, "")))
+/** Every number in a text, with those said as words, and 5 for "5:00", which can be told as "5 minutes". The patch isn't one. */
+const figuresIn = (text, patch) => [...text.replaceAll(patch, " ").replace(TIME, (_, m, s) => (s === "00" ? m : " ")).replace(RUN, digits).matchAll(/(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)/g)].map((m) => Number(m[0].replace(/,/g, "")))
 
 /**
  * Built once from data/soloq.json and data/champions.json. `sources` is only for Ask Camp Notes, and turns on its checks:
@@ -420,6 +436,9 @@ export function scorer(soloq, champions, sources) {
     return thingFinder(unique([...picked, ...Object.values(sources.runes), ...spells, ...Object.values(sources.items).filter((n) => n?.includes(" "))]).filter((n) => n && !/^(?:Boots|Smite)$|[<(]|Quest:/.test(n)))
   })()
 
+  /** Names that hold a number, like the rune Sixth Sense: they'd be read as "6th". */
+  const numbered = sources ? unique([...Object.values(sources.runes), ...Object.values(sources.items)]).filter((n) => n?.search(RUN) >= 0) : []
+
   /** Champions, tiers and numbers in a piece of text, each number with who it is about and what it fits in the data. */
   function read(text, q) {
     const asked = [...(q.champions ?? []), ...(q.guide ? [q.guide] : []), ...(q.unknown ? [q.unknown] : [])]
@@ -428,6 +447,7 @@ export function scorer(soloq, champions, sources) {
       .replace(/\bvs\./g, "vs").replace(/\b(?:No|no)\. ?(?=\d+\b(?![.%]))/g, "number ")
     if (q.unknown) masked = masked.replace(new RegExp(q.unknown, "gi"), `<c:${q.unknown}>`)
     for (const { id, re } of names) masked = masked.replace(re, `<c:${id}>`)
+    for (const n of numbered) masked = masked.replaceAll(n, "that")
     // "5:30" is a time and not two numbers. It keeps no digit that could be read on its own.
     const times = [...masked.matchAll(TIME)].map((m) => m[0])
     if (sources) masked = masked.replace(TIME, "<t_$1_$2>")
@@ -735,11 +755,11 @@ export function scorer(soloq, champions, sources) {
   const says = (patterns, answer) => { const text = answer.replace(/[‘’]/g, "'").replace(/[*_]/g, ""); return patterns.map((p) => text.match(new RegExp(p, "i"))?.[0]).find(Boolean) }
 
   /** One idea in an answer: whether it's said the right way round, and the words that say it the wrong way round. */
-  function idea(key, answer) {
+  function idea(key, answer, step) {
     const out = { said: false, turned: null }
     for (const s of asProse(answer).replace(/[‘’]/g, "'").replace(/[*_]/g, "").split(/(?<=[.!?])\s+|\n+/)) {
       for (const p of key.says) for (const m of s.matchAll(new RegExp(p, "gi"))) {
-        if (turnedRound(s, m.index, m.index + m[0].length, key)) out.turned ??= m[0]; else out.said = true
+        if (turnedRound(s, m.index, m.index + m[0].length, key, step)) out.turned ??= m[0]; else out.said = true
       }
     }
     return out
@@ -755,8 +775,13 @@ export function scorer(soloq, champions, sources) {
         return m ? [m] : []
       }).toReversed()
       const done = found.toSorted((a, b) => a.index - b.index)
-      // "Scuttle after blue" names them the other way round.
-      for (let i = 1; i < done.length; i++) if (/\bafter(?: \w+){0,2} $/i.test(s.slice(done[i - 1].index + done[i - 1][0].length, done[i].index))) [done[i - 1], done[i]] = [done[i], done[i - 1]]
+      for (let i = 1; i < done.length; i++) {
+        const [a, b] = [done[i - 1], done[i]]
+        // "Before heading back to raptors, take scuttle" names them the other way round too.
+        const early = /(?:^|[,;] )(?:and |then |but )?before(?: \w+){0,3} ?$/i.test(s.slice(0, a.index))
+        const link = s.slice(a.index + a[0].length, b.index)
+        if (early || COMES_FIRST.test(link) || (DONT.test(s.slice(0, a.index)) && NOT_UNTIL.test(link))) [done[i - 1], done[i]] = [b, a]
+      }
       const i = found.findIndex((step, i) => step !== done[i])
       if (i >= 0) return [done[i][0], found[i][0]]
     }
@@ -767,7 +792,7 @@ export function scorer(soloq, champions, sources) {
   function ideasCheck(q, answer) {
     const bad = []
     for (const k of [...q.keys, ...(q.also ?? [])]) {
-      const { said, turned } = idea(k, answer)
+      const { said, turned } = idea(k, answer, q.order)
       if (turned) bad.push(`turns round ${quote(k.source)}: ${quote(turned)}`)
       else if (!said && q.keys.includes(k)) bad.push(`never says ${quote(k.source)}`)
     }
@@ -799,7 +824,7 @@ export function scorer(soloq, champions, sources) {
     const strange = [
       ...r.said.filter((id) => !known.has(id)).map(name),
       ...[...things.keys()].filter((n) => !shownThings.has(n)),
-      ...r.times.filter((t) => !text.includes(t)),
+      ...r.times.filter((t) => !text.includes(t) && !(t.endsWith(":00") && new RegExp(`\\b${parseInt(t)} minutes?\\b`).test(text))),
       ...r.claims.filter((t) => t.kind !== "tier" && t.kind !== "patch" && !t.negated && !asked.includes(t.value)
         // A gap or a count that holds up is worked out from results, and doesn't have to be in one.
         && (t.fits.length || lies.has(t)) && !figures.some((n) => (t.kind === "rate" || String(t.value).includes(".") ? rounds(n, t.value, t.places) : t.kind === "games" ? n > 0 && roundsGames(n, t.value) : n === t.value)))

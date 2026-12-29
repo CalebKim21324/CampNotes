@@ -141,7 +141,7 @@
           "says": ["\\bw[io]n\\w*(?: [\\w']+){0,3} (?:fight|1v1|duel|skirmish|it)\\b", "\\b(?:stronger|beat|outduel)\\b"]
         }
       ],
-      "never": ["\\bor (?:if |when )?(?:your lanes|you (?:win|know|beat|can win|have prio))", "\\b(?:one|two|any)(?: [\\w']+){0,4} is enough\\b", "\\b(?:invade|go to|take)(?: \\w+){0,2} side (?:their|the enemy) jungler is on\\b"]
+      "never": ["\\bor (?:if |when )?(?:your lanes|you (?:win|know|beat|can win|have prio))", "\\b(?:one|two|any)(?: [\\w']+){0,4} is enough\\b", "\\b(?:invade|go to|take)(?: \\w+){0,2} side (?:their|the enemy) jungler is on\\b", "\\b(?:at|by|around|until|before|(?:it|there) for)(?: about| around| the| exactly)? 5:00\\b(?! (?:after|later|from|past|since))", "\\bat (?:the |about )?(?:5|five)[ -]minutes?(?: mark)?\\b(?! (?:after|later|from|past|since))"]
     },
     {
       "id": "smite-timing",
