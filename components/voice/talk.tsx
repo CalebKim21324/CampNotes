@@ -32,8 +32,8 @@ export default function Talk({
   onTalk: () => void
   onStop: () => void
 }) {
-  const on = (state.phase === "connecting" || state.phase === "live") && state.kind === "voice"
-  const live = on && state.phase === "live"
+  const live = state.phase === "live"
+  const on = live || (state.phase === "waiting" && state.kind === "voice")
   const failed = state.phase === "error" && state.kind === "voice"
   const Icon = on ? Square : Mic
   return (

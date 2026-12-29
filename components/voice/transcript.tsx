@@ -59,20 +59,38 @@ function turns(lines: Line[]) {
 
 const MAX_SOURCES = 4
 
-/** The pages an answer came from. They open in a new tab, since leaving this one would end the conversation. */
+/**
+ * What an answer came from, without repeats: a page for each champion or list, then more pages up to MAX_SOURCES. What has
+ * no page comes last, and isn't counted.
+ */
+function sourcesOf(turn: Line[]) {
+  const all = [...new Map(turn.flatMap((line) => line.sources ?? []).map((source) => [source.href ?? source.label, source])).values()]
+  const pages = all.filter((source) => source.href)
+  // "/champions/viego" and "/guides/viego#builds" are both about viego.
+  const about = ({ href }: Source) => href?.split("#")[0].split("/")[2]
+  const first = pages.filter((page, i) => pages.findIndex((other) => about(other) === about(page)) === i)
+  const more = pages.filter((page) => !first.includes(page)).slice(0, Math.max(0, MAX_SOURCES - first.length))
+  return [...pages.filter((page) => first.includes(page) || more.includes(page)), ...all.filter((source) => !source.href)]
+}
+
+/** Where an answer came from. Pages open in a new tab, since leaving this one would end the conversation. */
 function Sources({ turn }: { turn: Line[] }) {
-  const byPage = new Map(turn.flatMap((line) => line.sources ?? []).map((source) => [source.href, source]))
-  if (!byPage.size) return null
+  const sources = sourcesOf(turn)
+  if (!sources.length) return null
   return (
     <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-gray-500">
       From
-      {[...byPage.values()].slice(0, MAX_SOURCES).map(({ href, label }) => (
-        <Link key={href} href={href} target="_blank" prefetch={false} className="underline underline-offset-2 hover:text-gray-900">
-          {label}
-          <ArrowUpRight aria-hidden className="mb-0.5 ml-0.5 inline h-3.5 w-3.5" />
-          <span className="sr-only"> (opens in a new tab)</span>
-        </Link>
-      ))}
+      {sources.map(({ href, label }) =>
+        href ? (
+          <Link key={href} href={href} target="_blank" prefetch={false} className="underline underline-offset-2 hover:text-gray-900">
+            {label}
+            <ArrowUpRight aria-hidden className="mb-0.5 ml-0.5 inline h-3.5 w-3.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </Link>
+        ) : (
+          <span key={label}>{label}</span>
+        ),
+      )}
     </p>
   )
 }
@@ -80,10 +98,13 @@ function Sources({ turn }: { turn: Line[] }) {
 /** Where the top of something lands when the page scrolls it into view (scroll-padding-top in globals.css). */
 const TOP = 96
 
+/** On a short screen the card can be taller than the room there is, and then it's the end of it that counts. */
+const fits = (card: HTMLElement) => card.offsetHeight <= window.innerHeight - TOP
+
 /** Whether all of the card is on screen, give or take a line. */
 function inView(card: HTMLElement) {
   const { top, bottom } = card.getBoundingClientRect()
-  return top > TOP - 40 && bottom < window.innerHeight + 40
+  return bottom < window.innerHeight + 40 && (fits(card) ? top > TOP - 40 : bottom > TOP)
 }
 
 /** Both sides of the conversation, newest at the bottom. */
@@ -101,8 +122,7 @@ export default function Transcript({
   const box = useRef<HTMLDivElement>(null)
   /** Whether new lines scroll the transcript, and whether they also scroll the page. */
   const follows = useRef({ box: true, page: true })
-  /** Said once. After that a line on its own marks where a new conversation starts. */
-  const firstNote = lines.find((line) => line.who === "note")
+  let note = ""
 
   // Scrolling away from the newest line stops following it, and scrolling back starts again. The page and the transcript
   // are told apart, so a transcript that's off screen still keeps up.
@@ -125,7 +145,9 @@ export default function Transcript({
     if (!follows.current.box) return
     el.scrollTop = el.scrollHeight
     // Instant, so there's no motion to reduce, and an answer that comes mid-scroll can't be taken for scrolling away.
-    if (follows.current.page) el.parentElement?.scrollIntoView({ block: "nearest", behavior: "instant" })
+    const card = el.parentElement
+    if (!card || !follows.current.page) return
+    card.scrollIntoView({ block: fits(card) ? "nearest" : "end", behavior: "instant" })
   }, [lines, waiting])
 
   return (
@@ -140,14 +162,20 @@ export default function Transcript({
       }}
       className="space-y-5 overflow-y-auto overscroll-contain rounded-t-xl border-b px-5 py-6 [scrollbar-width:thin] sm:px-8"
     >
-      {turns(lines).map((turn, i) =>
-        turn[0] === firstNote ? (
-          <p key={i} className="border-t pt-5 text-sm text-gray-500">
-            {firstNote.text}
-          </p>
-        ) : turn[0].who === "note" ? (
-          <hr key={i} />
-        ) : (
+      {turns(lines).map((turn, i) => {
+        if (turn[0].who === "note") {
+          // Said once, unless it's different this time. A line on its own is enough to show where a conversation starts.
+          const same = turn[0].text === note
+          note = turn[0].text
+          return same ? (
+            <hr key={i} />
+          ) : (
+            <p key={i} className="border-t pt-5 text-sm text-gray-500">
+              {note}
+            </p>
+          )
+        }
+        return (
           <div key={i}>
             <p className={cn("text-sm font-medium", turn[0].who === "agent" ? "text-brushink" : "text-gray-500")}>
               {turn[0].who === "agent" ? "Camp Notes" : "You"}
@@ -159,8 +187,8 @@ export default function Transcript({
             ))}
             <Sources turn={turn} />
           </div>
-        ),
-      )}
+        )
+      })}
       {waiting && (
         <p aria-hidden className="text-sm text-gray-500 motion-safe:animate-pulse">
           Looking it up

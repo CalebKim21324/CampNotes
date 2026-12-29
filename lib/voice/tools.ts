@@ -2,6 +2,7 @@ import { TIERS, type Tier } from "@/lib/tiers"
 import { createNameMatcher } from "@/lib/voice/names"
 import {
   CLASSES,
+  LESSON_STRENGTHS,
   type BuildResult,
   type ChampionNotFound,
   type ChampionResult,
@@ -10,11 +11,14 @@ import {
   type CompareResult,
   type FundamentalsResult,
   type GuideResult,
+  type Lesson,
+  type Lessons,
   type Library,
   type LibraryError,
   type Passage,
   type Sort,
   type Source,
+  type StudyLesson,
   type TierListError,
   type TierListResult,
   type VoiceChampion,
@@ -117,11 +121,56 @@ const TOPIC_WORDS: Record<string, string[]> = {
   "holding-smite": ["smite", "hold", "save", "objective", "drake", "dragon", "baron"],
 }
 
+/* What Challenger games showed, where the library has it */
+
+/** Topics the fundamentals have no section on, only the lessons. `near` is where the fundamentals do touch on it. */
+export const LESSON_TOPICS: Record<string, { title: string; near?: string; words: string[] }> = {
+  drake: { title: "Drake", near: "second-crab and trading", words: ["drake", "dragon"] },
+  grubs: { title: "Grubs", words: ["grub"] },
+  herald: { title: "Herald", words: ["herald"] },
+  baron: { title: "Baron", words: ["baron", "nash"] },
+  behind: { title: "Playing from behind", words: ["behind", "losing", "comeback"] },
+  "after-a-kill": { title: "After a kill", words: ["kill", "after a", "won fight"] },
+  fights: { title: "Taking fights", near: "invading", words: ["fight", "skirmish", "outnumber"] },
+  pace: { title: "Pace", near: "farm and smite", words: ["pace", "benchmark"] },
+}
+const LESSON_WORDS = Object.fromEntries(Object.entries(LESSON_TOPICS).map(([id, { words }]) => [id, words]))
+/** What a guide's chapter can use a lesson on. The best one of each comes along. */
+const CHAPTER_TOPICS: Record<string, string[]> = {
+  "first-clear": ["smite", "first-camp"],
+  "early-game": ["ganking", "tracking"],
+  "mid-game": ["drake", "baron"],
+}
+const MAX_LESSONS = { topic: 3, chapter: 2 }
+
+/** Lessons on a topic, the surest and those most about it first. */
+function lessonsOn({ list }: Lessons, topic: string) {
+  const about = (l: StudyLesson) => l.topics.indexOf(topic)
+  const order = (l: StudyLesson) => LESSON_STRENGTHS.indexOf(l.strength) + about(l)
+  return list.filter((l) => about(l) >= 0).sort((a, b) => order(a) - order(b) || about(a) - about(b))
+}
+
+/** What goes with a section: every lesson against it, and then as many of the others as fit. Nothing when there are none. */
+function challengers({ list }: Lessons, section: string, others: StudyLesson[], most: number): { challengers?: Lesson[] } {
+  const against = list.filter((l) => l.against.includes(section))
+  const rest = [...new Set(others)].filter((l) => !against.includes(l)).slice(0, Math.max(0, most - against.length))
+  const found = [...against, ...rest].map(({ finding, unless, evidence, strength }, i): Lesson => ({
+    finding,
+    ...(unless && { unless }),
+    evidence,
+    strength,
+    ...(i < against.length && { differs: true }),
+  }))
+  return found.length ? { challengers: found } : {}
+}
+
+const studySource = ({ games }: Lessons): Source => ({ label: `Challenger study, ${games.toLocaleString("en-US")} games` })
+
 /**
  * The section a phrase means. "several" is when it fits more than one as well ("drake"), and it's never a guess
  * between them: the outline comes back instead.
  */
-function pickSection(sections: Passage[], asked: string, hints: Record<string, string[]>): Passage | "several" | undefined {
+function pickSection<T extends Pick<Passage, "id" | "title">>(sections: T[], asked: string, hints: Record<string, string[]>): T | "several" | undefined {
   const phrase = words(asked)
   const named = sections.find((s) => [s.id, s.title].some((name) => words(name) === phrase))
   if (named) return named
@@ -349,9 +398,13 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
         const [page] = guide[0].href.split("#")
         return answer({ found: true, champion: name, chapters: guide.map(inShort) }, { label: `${name} guide`, href: page })
       }
+      const { lessons } = library
+      const best = lessons && (CHAPTER_TOPICS[chapter.id] ?? []).flatMap((topic) => lessonsOn(lessons, topic)[0] ?? [])
+      const extra = best ? challengers(lessons, `${name} ${chapter.id}`, best, MAX_LESSONS.chapter) : {}
       return answer(
-        { found: true, champion: name, chapters: [inFull(chapter)] },
+        { found: true, champion: name, chapters: [{ ...inFull(chapter), ...extra }] },
         { label: `${name} guide: ${chapter.title}`, href: chapter.href },
+        ...(lessons && extra.challengers ? [studySource(lessons)] : []),
       )
     },
 
@@ -360,10 +413,29 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
       if (!library) return answer(unavailable)
       const asked = readText(Object(params).topic)
       const topic = asked ? pickSection(library.fundamentals, asked, TOPIC_WORDS) : "several"
-      const topics = library.fundamentals.map(inShort)
-      if (!topic) return answer({ topics, unknown_topic: asked })
-      if (topic === "several") return answer({ topics }, { label: "Jungle fundamentals", href: "/fundamentals" })
-      return answer({ topics: [inFull(topic)] }, { label: `Fundamentals: ${topic.title}`, href: topic.href })
+      const { lessons } = library
+      const about = (id: string) => (lessons ? challengers(lessons, id, lessonsOn(lessons, id), MAX_LESSONS.topic) : {})
+      const study = lessons ? [studySource(lessons)] : []
+      if (topic && topic !== "several") {
+        const extra = about(topic.id)
+        return answer(
+          { topics: [{ ...inFull(topic), ...extra }] },
+          { label: `Fundamentals: ${topic.title}`, href: topic.href },
+          ...(extra.challengers ? study : []),
+        )
+      }
+
+      // The author's own sections come first. Only what fits none of them, or several ("drake"), can be one of these.
+      const more = Object.entries(LESSON_TOPICS).flatMap(([id, { title, near }]) => (about(id).challengers ? [{ id, title, near }] : []))
+      const found = asked ? pickSection(more, asked, LESSON_WORDS) : undefined
+      if (found && found !== "several") {
+        const { id, title, near } = found
+        const summary = `The fundamentals have no section on this yet${near ? `, only parts of ${near}` : ""}. This is what Challenger games show.`
+        return answer({ topics: [{ id, title, summary, ...about(id) }] }, ...study)
+      }
+      const outline = { topics: library.fundamentals.map(inShort), ...(more.length && { challenger_topics: more.map((m) => m.id) }) }
+      if (!topic) return answer({ ...outline, unknown_topic: asked })
+      return answer(outline, { label: "Jungle fundamentals", href: "/fundamentals" })
     },
   }
 }

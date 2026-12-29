@@ -7,30 +7,40 @@ import type { Library, Source, VoiceData } from "@/lib/voice/types"
 
 /** The agent ends every session after this long (max_duration_seconds in voice/agent.json). */
 const LIMIT_MS = 120_000
-/** Room for the agent's goodbye. The page ends a spoken session this long after, and a typed one this long before. */
+/** Room for the agent's goodbye. A spoken session lasts this much longer, and a typed one ends before it. */
 const GOODBYE_MS = 5_000
 /** How long to wait for a connection, and for the greeting before a typed question is sent. */
 const CONNECT_MS = 20_000
 const GREETING_MS = 3_000
+/** How long a typed question waits for its answer. It starts again when the agent looks something up. */
+const ANSWER_MS = 20_000
+/** How long after its last words an answer counts as finished, if the agent never says that it is. */
+const FINISHED_MS = 3_000
+/** The most of a question or an answer that's passed on to the next conversation. */
+const MAX_PASSED_ON = 600
 /** Less than the agent waits for a tool (response_timeout_secs in voice/tools.json), so it hears that this failed. */
 const LIBRARY_MS = 8_000
 
 export type Kind = "voice" | "text"
 export type Problem = "mic-blocked" | "mic-missing" | "mic-busy" | "not-configured" | "unavailable" | "dropped"
 
+/** A typed session is idle between its answers: whoever is reading doesn't need to know that it's still open. */
 export type SessionState =
   | { phase: "idle"; ended?: "stopped" | "time" | "agent" }
-  | { phase: "connecting"; kind: Kind }
-  | { phase: "live"; kind: Kind; speaking: boolean; endsAt: number }
+  /** Connecting, or for a typed question until it's answered. Nothing else can be sent. */
+  | { phase: "waiting"; kind: Kind }
+  | { phase: "live"; kind: "voice"; speaking: boolean; endsAt: number }
   | { phase: "error"; kind: Kind; problem: Problem }
 
 /** One try at a session. Anything that arrives for a try that's no longer the current one is ignored. */
 interface Attempt {
   kind: Kind
-  /** What it adds to the transcript while it connects, to take out again if it never gets going. */
-  opening: Line[]
-  /** The last typed question, until something is said back. If nothing is, it goes back in the text field. */
+  /** Its line in the transcript about what's remembered, to take out again if nothing comes under it. */
+  note?: Line
+  /** The typed question that's waiting for its answer. If none comes, it goes back in the text field. */
   asked?: Line
+  /** What's been said to a typed question since the last lookup. It's the answer once the agent has finished. */
+  answer?: string
   /** The pages its tools have read for the next answer. */
   sources: Source[]
   abort: AbortController
@@ -40,8 +50,8 @@ interface Attempt {
   timer?: ReturnType<typeof setTimeout>
   /** When its 2 minutes are up. Missing until it connects. */
   endsAt?: number
-  /** Whether questions are getting through. */
-  live?: boolean
+  /** Whether the greeting is out of the way and the first typed question has been sent. */
+  greeted?: boolean
   outOfCredits?: boolean
 }
 
@@ -66,12 +76,23 @@ function fetchLibrary(): Promise<Library> {
       if (!res.ok) throw new Error(`The library answered ${res.status}`)
       return res.json()
     })
+    .then((found) => {
+      // Something between the page and the site can answer with JSON of its own.
+      if (!found?.builds || !found.guides || !found.fundamentals?.[0]?.id) throw new Error("That isn't the library")
+      return found
+    })
     .catch((error) => {
       library = undefined
       throw error
     })
   return library
 }
+
+const short = (text: string) => (text.length > MAX_PASSED_ON ? `${text.slice(0, MAX_PASSED_ON)}…` : text)
+
+/** What a new typed session is told about the last one, so "And his runes?" still makes sense. */
+const background = (question: string, answer: string) =>
+  `Background, not a message to reply to. In the conversation before this one the player asked: "${short(question)}" You answered: "${short(answer)}" Use it only to understand what their next message refers to. Look facts up again before you state them.`
 
 /** Browsers name what went wrong with the microphone. Any other error means the service couldn't be reached. */
 function problemOf(error: unknown): Problem {
@@ -94,12 +115,15 @@ function problemOf(error: unknown): Problem {
 const aboutCredits = (text?: string) => /quota|credit/i.test(text ?? "")
 
 /** Why a session that was running ended. */
-function endOf({ kind, endsAt = 0, outOfCredits }: Attempt, details: DisconnectionDetails): SessionState {
-  // The agent's clock starts a moment before the page's.
-  const timeUp = Date.now() > endsAt - 3_000 || (details.reason === "error" && details.context.type === "max_duration_exceeded")
-  if (timeUp) return { phase: "idle", ended: "time" }
-  if (details.reason !== "error") return { phase: "idle", ended: "agent" }
-  return { phase: "error", kind, problem: outOfCredits || aboutCredits(details.closeReason) ? "unavailable" : "dropped" }
+function endOf({ kind, asked, answer, endsAt = 0, outOfCredits }: Attempt, details: DisconnectionDetails): SessionState {
+  const failed = details.reason === "error"
+  if (kind === "voice") {
+    // The agent's clock starts a moment before the page's.
+    const timeUp = Date.now() > endsAt - 3_000 || (failed && details.context.type === "max_duration_exceeded")
+    if (timeUp) return { phase: "idle", ended: "time" }
+    if (!failed) return { phase: "idle", ended: "agent" }
+  } else if (!asked || answer) return { phase: "idle" }
+  return { phase: "error", kind, problem: !failed || outOfCredits || aboutCredits(details.closeReason) ? "unavailable" : "dropped" }
 }
 
 /** Lets go of everything a try holds, except the connection, which is the SDK's. */
@@ -128,12 +152,14 @@ function lendMic(mic: MediaStream, start: () => void) {
 
 /** Runs one conversation at a time, spoken or typed, and keeps its state and transcript. */
 export function useVoiceSession(data: VoiceData) {
-  const { startSession, endSession, sendUserMessage } = useConversationControls()
+  const { startSession, endSession, sendUserMessage, sendContextualUpdate } = useConversationControls()
   const [state, setState] = useState<SessionState>({ phase: "idle" })
   const [lines, setLines] = useState<Line[]>([])
   // Lives here and not in the text field, so a question that never got through goes back in it.
   const [draft, setDraft] = useState("")
   const current = useRef<Attempt | null>(null)
+  /** What the next typed session is told about this one. */
+  const passedOn = useRef<string>(undefined)
 
   // On leaving the page the SDK hangs up. This drops what was still on its way there.
   useEffect(
@@ -144,17 +170,23 @@ export function useVoiceSession(data: VoiceData) {
     [],
   )
 
-  /** Ends the current try. A question still waiting for its answer goes back in the text field, unless it's asked `again`. */
-  function close(again?: Line) {
+  /** Ends the current try. A question that got no answer goes back in the text field. */
+  function close() {
     const attempt = current.current
     if (!attempt) return
     current.current = null
     release(attempt)
     endSession()
-    const { live, opening, asked } = attempt
-    setLines((l) => l.filter((line) => line !== asked && (live || !opening.includes(line))))
+    const { note, asked, answer } = attempt
+    // Cut off in the middle of its answer. That stays on the page, but it's not something to build on.
+    if (answer) return void (passedOn.current = undefined)
+    setLines((l) => {
+      const at = asked ? l.indexOf(asked) : l.length
+      // With the question goes anything the agent said before looking it up, like "Let me check".
+      return l.filter((line, i) => line !== note && (i < at || (line !== asked && line.who !== "agent")))
+    })
     // In front of anything typed since, so neither is lost.
-    if (asked && asked !== again) setDraft((d) => (d ? `${asked.text} ${d}` : asked.text))
+    if (asked) setDraft((d) => (d ? `${asked.text} ${d}` : asked.text))
   }
 
   function finish(next: SessionState) {
@@ -162,21 +194,57 @@ export function useVoiceSession(data: VoiceData) {
     setState(next)
   }
 
+  function send(attempt: Attempt, asked: Line, context?: string) {
+    attempt.asked = asked
+    attempt.sources = []
+    if (attempt.kind === "text") {
+      setState({ phase: "waiting", kind: "text" })
+      wait(attempt, ANSWER_MS)
+    }
+    try {
+      // Doesn't get a reply of its own, and nothing about it comes back to the page.
+      if (context) sendContextualUpdate(context)
+      sendUserMessage(asked.text)
+    } catch {
+      // The session is just closing. When it has, the question goes back in the field.
+    }
+  }
+
+  /** Gives the agent this long to answer a typed question, or to say more. */
+  function wait(attempt: Attempt, ms: number) {
+    clearTimeout(attempt.timer)
+    attempt.timer = setTimeout(() => {
+      if (attempt.answer) answered(attempt)
+      else finish({ phase: "error", kind: "text", problem: "unavailable" })
+    }, ms)
+  }
+
+  /** A typed question has its whole answer, so the next one can be sent. */
+  function answered(attempt: Attempt) {
+    const { asked, answer, endsAt = 0 } = attempt
+    if (!asked || !answer) return
+    passedOn.current = background(asked.text, answer)
+    attempt.asked = attempt.answer = attempt.note = undefined
+    setState({ phase: "idle" })
+    clearTimeout(attempt.timer)
+    // Early enough that no question is still waiting when the agent's time is up. The next one starts another session.
+    attempt.timer = setTimeout(() => finish({ phase: "idle" }), endsAt - GOODBYE_MS - ANSWER_MS - Date.now())
+  }
+
   async function open(kind: Kind, asked?: Line) {
-    close(asked)
-    const note: Line = { who: "note", text: "New conversation. Camp Notes doesn't remember anything above this line." }
-    const attempt: Attempt = { kind, asked, opening: asked ? [note, asked] : [note], sources: [], abort: new AbortController() }
+    close()
+    const context = kind === "text" ? passedOn.current : undefined
+    const memory = context ? "only remembers the last answer" : "doesn't remember anything"
+    const note: Line = { who: "note", text: `New conversation. Camp Notes ${memory} above this line.` }
+    const attempt: Attempt = { kind, note, asked, sources: [], abort: new AbortController() }
     current.current = attempt
     const isCurrent = () => current.current === attempt
     const fail = (error: unknown) => {
       if (isCurrent()) finish({ phase: "error", kind, problem: problemOf(error) })
     }
 
-    setState({ phase: "connecting", kind })
-    setLines((l) => {
-      const last = l.at(-1)
-      return [...l, ...(last && last.who !== "note" ? [note] : []), ...(asked ? [asked] : [])]
-    })
+    setState({ phase: "waiting", kind })
+    setLines((l) => [...l, ...(l.length ? [note] : []), ...(asked ? [asked] : [])])
 
     let signedUrl: string
     try {
@@ -193,19 +261,10 @@ export function useVoiceSession(data: VoiceData) {
     // Stopped while the browser was asking: the microphone opened after the cleanup, so it's closed here.
     if (!isCurrent()) return release(attempt)
 
-    const goLive = () => {
-      if (!isCurrent() || attempt.live || !attempt.endsAt) return
-      attempt.live = true
-      setState({ phase: "live", kind, speaking: false, endsAt: attempt.endsAt })
-      if (asked) sendUserMessage(asked.text)
-    }
-
-    // Whoever is reading doesn't need to know that a typed session ended: their next question starts another. One that
-    // was cut off is asked again there, but only once, so not if it's the one this session started with.
-    const endTyped = (problem: Problem) => {
-      if (!isCurrent()) return
-      if (attempt.asked && attempt.asked !== asked) return void open("text", attempt.asked)
-      finish(attempt.asked ? { phase: "error", kind, problem } : { phase: "idle" })
+    const greeted = () => {
+      if (!isCurrent() || attempt.greeted || !asked) return
+      attempt.greeted = true
+      send(attempt, asked, context)
     }
 
     const options: HookOptions = {
@@ -220,12 +279,9 @@ export function useVoiceSession(data: VoiceData) {
         // The SDK has a stream of its own by now. This one was held until then so no browser asks twice.
         release(attempt)
         attempt.endsAt = Date.now() + LIMIT_MS
-        if (kind === "text") {
-          attempt.timer = setTimeout(() => endTyped("unavailable"), LIMIT_MS - GOODBYE_MS)
-          return void setTimeout(goLive, GREETING_MS)
-        }
+        if (kind === "text") return void (attempt.timer = setTimeout(greeted, GREETING_MS))
         attempt.timer = setTimeout(() => finish({ phase: "idle", ended: "time" }), LIMIT_MS + GOODBYE_MS)
-        goLive()
+        setState({ phase: "live", kind, speaking: false, endsAt: attempt.endsAt })
         navigator.wakeLock?.request("screen").then(
           (lock) => {
             if (isCurrent()) attempt.screen = lock
@@ -239,18 +295,30 @@ export function useVoiceSession(data: VoiceData) {
       },
       onMessage: ({ role, message, event_id, response_id }) => {
         if (!isCurrent()) return
-        if (role === "user") {
-          // Something else was said before the answer came. Typed questions are taken care of in ask().
-          if (kind === "voice") attempt.sources = []
-          setLines((l) => addHeardLine(l, message))
-        } else if (kind === "text" && !attempt.live) {
-          // The greeting asks what they'd like to know. They've already said, so it's left out.
-          goLive()
-        } else if (hasWords(message)) {
-          const { sources } = attempt
-          attempt.sources = []
+        // The greeting asks what they'd like to know. They've already said, so it's left out.
+        if (kind === "text" && !attempt.greeted) return greeted()
+        // Nothing is heard in a typed session, and what was typed is in the transcript already.
+        if (!hasWords(message) || (kind === "text" && role === "user")) return
+        if (kind === "voice") attempt.note = passedOn.current = undefined
+        const { sources } = attempt
+        attempt.sources = []
+        // Something else was said before the answer came, so the pages read for it go too.
+        if (role === "user") return setLines((l) => addHeardLine(l, message))
+        setLines((l) => addAgentLine(l, { text: message, event: event_id, response: response_id, sources }))
+        if (kind === "voice") {
           attempt.asked = undefined
-          setLines((l) => addAgentLine(l, { text: message, event: event_id, response: response_id, sources }))
+        } else if (attempt.asked) {
+          attempt.answer = message
+          wait(attempt, FINISHED_MS)
+        }
+      },
+      onIncomingEvent: ({ type }) => {
+        if (!isCurrent() || kind === "voice" || !attempt.asked) return
+        if (type === "agent_response_complete") answered(attempt)
+        if (type === "client_tool_call") {
+          // Whatever it said before this wasn't the answer yet.
+          attempt.answer = undefined
+          wait(attempt, ANSWER_MS)
         }
       },
       onAgentResponseCorrection: (c) => {
@@ -263,10 +331,7 @@ export function useVoiceSession(data: VoiceData) {
         else fail(error)
       },
       onDisconnect: (details) => {
-        if (!isCurrent()) return
-        const end = endOf(attempt, details)
-        if (kind === "voice") finish(end)
-        else endTyped(end.phase === "error" ? end.problem : "unavailable")
+        if (isCurrent()) finish(endOf(attempt, details))
       },
     }
     attempt.timer = setTimeout(() => fail(new Failure("unavailable")), CONNECT_MS)
@@ -284,20 +349,11 @@ export function useVoiceSession(data: VoiceData) {
     /** Sends typed text into the running session, or starts a typed session with it. */
     ask(text: string) {
       const asked: Line = { who: "you", text: text.trim(), typed: true }
-      const attempt = current.current
-      const connecting = attempt && !attempt.live
-      if (!asked.text || connecting) return
       // An example leaves a half-typed question alone.
       if (text === draft) setDraft("")
-      if (!attempt) return void open("text", asked)
-      attempt.asked = asked
-      attempt.sources = []
+      if (!current.current) return void open("text", asked)
       setLines((l) => addLine(l, asked))
-      try {
-        sendUserMessage(asked.text)
-      } catch {
-        // The session is just closing. When it has, the question goes back in the field.
-      }
+      send(current.current, asked)
     },
   }
 }

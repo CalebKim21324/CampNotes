@@ -16,7 +16,8 @@ import { ITEMS, RUNE_TREES, RUNES, SHARDS, SPELLS, type Key } from "@/lib/guide-
 import { writtenGuides, type Part } from "@/lib/guides"
 import { soloq } from "@/lib/soloq"
 import { getSoloqBuild, parseRunes, type Choice } from "@/lib/soloq-builds"
-import type { Build, BuildChoice, Library, Passage } from "@/lib/voice/types"
+import { readLessons } from "@/lib/voice/lessons"
+import type { Build, BuildChoice, Lessons, Library, Passage } from "@/lib/voice/types"
 
 /*
  * Builds, guides and fundamentals as Ask Camp Notes reads them. The site shows these with icons, maps and highlights,
@@ -222,7 +223,7 @@ function fundamentals(): Passage[] {
 }
 
 /** The library with names from Data Dragon, or without builds when it couldn't be reached. */
-export function makeLibrary(dd: Ddragon | null): Library {
+export function makeLibrary(dd: Ddragon | null, lessons?: Lessons): Library {
   const listed = soloq?.champions ?? []
   return {
     builds: Object.fromEntries(
@@ -248,7 +249,8 @@ export function makeLibrary(dd: Ddragon | null): Library {
       ]),
     ),
     fundamentals: fundamentals(),
+    ...(lessons && { lessons }),
   }
 }
 
-export const getLibrary = async (): Promise<Library> => makeLibrary(await getDdragon())
+export const getLibrary = async (): Promise<Library> => makeLibrary(await getDdragon(), readLessons())

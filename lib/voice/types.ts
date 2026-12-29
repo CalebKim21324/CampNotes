@@ -15,11 +15,11 @@ export type ClassFilter = ChampionClass | "bruiser" | "assassin"
 export const SORTS = ["rank", "win_rate", "pick_rate", "ban_rate", "games"] as const
 export type Sort = (typeof SORTS)[number]
 
-/** A page on this site that an answer came from. Shown under the answer, and never sent to the agent. */
+/** Where an answer came from. Shown under the answer, and never sent to the agent. */
 export interface Source {
   label: string
-  /** Starts with "/", and can point at a section: "/guides/wukong#first-clear". */
-  href: string
+  /** The page on this site, and it can point at a section: "/guides/wukong#first-clear". The Challenger study has no page. */
+  href?: string
 }
 
 export interface VoiceChampion {
@@ -83,6 +83,34 @@ export interface Passage {
   href: string
 }
 
+/** How sure a lesson is, surest first. "their style" is what only the players studied most do. */
+export const LESSON_STRENGTHS = ["strong", "likely", "their style"] as const
+export type LessonStrength = (typeof LESSON_STRENGTHS)[number]
+
+/** Something Challenger games showed, as the agent gets it. It never names a player. */
+export interface Lesson {
+  finding: string
+  unless?: string
+  /** The one comparison behind it, with the rate and the count on both sides. */
+  evidence: string
+  strength: LessonStrength
+  /** Only there when it goes against the author's own advice beside it. */
+  differs?: true
+}
+
+export interface StudyLesson extends Lesson {
+  /** Topics of the fundamentals, and those in LESSON_TOPICS (lib/voice/tools.ts), the one it's most about first. */
+  topics: string[]
+  /** The author's advice it goes against: a topic like "farm", or a guide's chapter like "Wukong mid-game". */
+  against: string[]
+}
+
+export interface Lessons {
+  /** Challenger games they were found in. */
+  games: number
+  list: StudyLesson[]
+}
+
 /** Everything too big to send with the page. Fetched from /ask/library the first time a tool needs it. */
 export interface Library {
   /** By champion name, as in VoiceChampion. */
@@ -90,6 +118,8 @@ export interface Library {
   /** The written guides by champion name. Drafts are never in here. */
   guides: Record<string, Passage[]>
   fundamentals: Passage[]
+  /** Only on the owner's own computer (lib/voice/lessons.ts). The public site never has them. */
+  lessons?: Lessons
 }
 
 /** A champion's row as the agent reads it. Percentages are rounded to one decimal, like the site's tier list. */
@@ -199,7 +229,7 @@ export interface GuideFound {
   found: true
   champion: string
   /** The chapter asked for, or the one line summaries of all of them when none was. */
-  chapters: { id: string; title: string; summary: string; text?: string }[]
+  chapters: { id: string; title: string; summary: string; text?: string; challengers?: Lesson[] }[]
 }
 
 /** There's a guide, but no such chapter in it. */
@@ -213,7 +243,9 @@ export type GuideResult = GuideFound | UnknownChapter | NothingOn | ChampionNotF
 
 export interface FundamentalsResult {
   /** The topic asked for in full, or the one line summaries of all of them when none was, or none matched. */
-  topics: { id: string; title: string; summary: string; text?: string }[]
+  topics: { id: string; title: string; summary: string; text?: string; challengers?: Lesson[] }[]
+  /** With the outline: more topics to ask for, which the fundamentals don't have but Challenger games say something on. */
+  challenger_topics?: string[]
   /** Only there when a topic was asked for that isn't one. */
   unknown_topic?: string
 }

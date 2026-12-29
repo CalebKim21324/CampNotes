@@ -21,8 +21,9 @@ export default function Ask({ data }: { data: VoiceData }) {
 
 function Panel({ data }: { data: VoiceData }) {
   const { state, lines, draft, setDraft, talk, stop, ask } = useVoiceSession(data)
-  const open = state.phase === "connecting" || state.phase === "live"
   const typed = state.phase !== "idle" && state.kind === "text"
+  const busy = state.phase === "waiting"
+  const talking = state.phase === "live" || (busy && !typed)
   const words = describe(state)
   return (
     <section
@@ -30,7 +31,8 @@ function Panel({ data }: { data: VoiceData }) {
       className={cn(
         "mt-8 flex scroll-mb-4 flex-col rounded-xl border bg-paper",
         // As tall as what the navbar leaves of the screen at most, so an answer and the field under it are seen together.
-        lines.length > 0 && "max-h-[calc(100svh-7rem)]",
+        // A short screen, or one that's zoomed in, has no room for that. There the card grows and the page scrolls.
+        lines.length > 0 && "[@media(min-height:30rem)]:max-h-[calc(100svh-7rem)]",
       )}
     >
       {/* Told to screen readers as it changes, except whose turn it is, which would be read out over the agent's answers. */}
@@ -38,16 +40,16 @@ function Panel({ data }: { data: VoiceData }) {
         {describe(state.phase === "live" ? { ...state, speaking: false } : state)?.join(". ")}
       </p>
       {lines.length > 0 && (
-        <Transcript lines={lines} waiting={open && lines.at(-1)?.who === "you"} announce={!open || typed} />
+        <Transcript lines={lines} waiting={(busy || talking) && lines.at(-1)?.who === "you"} announce={!talking} />
       )}
       {/* Stays at the bottom of the screen while the end of a conversation is still below it. */}
-      <div className="sticky bottom-0 shrink-0 rounded-xl bg-paper">
+      <div className="bottom-0 shrink-0 rounded-xl bg-paper [@media(min-height:30rem)]:sticky">
         <Composer
           value={draft}
           onChange={setDraft}
           onAsk={ask}
-          busy={state.phase === "connecting"}
-          talking={open && !typed}
+          busy={busy}
+          talking={talking}
           examples={lines.length === 0}
           problem={typed && state.phase === "error" ? words : undefined}
         />

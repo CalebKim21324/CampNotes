@@ -1,6 +1,7 @@
 import { useId, useRef } from "react"
 
 import type { Words } from "@/components/voice/status"
+import { hasWords } from "@/components/voice/transcript"
 import { cn } from "@/lib/utils"
 
 /** One of each kind of question it can answer. */
@@ -25,7 +26,7 @@ export default function Composer({
   value: string
   onChange: (value: string) => void
   onAsk: (question: string) => void
-  /** Connecting: the field still takes text, but nothing can be sent. */
+  /** Connecting, or waiting for an answer: the field still takes text, but nothing can be sent. */
   busy: boolean
   /** The button that stops it is then the one to see. */
   talking: boolean
@@ -51,7 +52,7 @@ export default function Composer({
         className="flex gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          if (value.trim()) ask(value)
+          if (hasWords(value)) ask(value)
           else field.current?.focus()
         }}
       >

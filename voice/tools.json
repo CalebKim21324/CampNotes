@@ -156,7 +156,7 @@
   {
     "type": "client",
     "name": "get_fundamentals",
-    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives. Use it for jungle questions that aren't about one champion. Without a topic it returns a one line summary of each.",
+    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion, together with what a study of Challenger games found on the same topic. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, grubs, Herald, Baron, playing from behind, what to do after a kill, when to fight, and what a good pace is. Without a topic it returns a one line summary of each.",
     "expects_response": true,
     "response_timeout_secs": 10,
     "pre_tool_speech": "off",
@@ -166,7 +166,7 @@
       "properties": {
         "topic": {
           "type": "string",
-          "description": "The topic that answers the question. Leave it out if none clearly does.",
+          "description": "The topic that answers the question. pace is for good CS, level and timing numbers, and for how the best junglers farm. Leave it out if none clearly does.",
           "enum": [
             "pets",
             "first-camp",
@@ -178,7 +178,15 @@
             "invading",
             "recalling",
             "trading",
-            "holding-smite"
+            "holding-smite",
+            "drake",
+            "grubs",
+            "herald",
+            "baron",
+            "behind",
+            "after-a-kill",
+            "fights",
+            "pace"
           ]
         }
       }

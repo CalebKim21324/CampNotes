@@ -12,13 +12,13 @@ const PROBLEMS: Record<Problem, Words> = {
   dropped: ["Connection lost", "Check your internet connection, then try again."],
 }
 
-/** The state in words, or nothing when it doesn't need any. A typed session only does when it goes wrong. */
+/** The state in words, or nothing when it doesn't need any. */
 export function describe(state: SessionState): Words | undefined {
   switch (state.phase) {
-    case "connecting":
-      return state.kind === "voice" ? ["Connecting", "Your browser may ask to use the microphone."] : ["Sent", "Looking it up."]
+    case "waiting":
+      if (state.kind === "voice") return ["Connecting", "Your browser may ask to use the microphone."]
+      return ["Looking it up", "You can send your next question once this one is answered."]
     case "live":
-      if (state.kind === "text") return
       return state.speaking ? ["Speaking", "Talk to cut in."] : ["Listening", "Ask away."]
     case "error": {
       const [label, detail] = PROBLEMS[state.problem]
