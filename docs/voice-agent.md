@@ -1,5 +1,7 @@
 # Voice agent
 
+This describes the prototype on the `voice-agent` branch, as it was tested. The page has since become [Ask Camp Notes](ask.md), which knows the rest of the site and has its own agent.
+
 A prototype at `/voice`. You press one button, ask about a jungler, and it answers out loud in one to three sentences, using only the Camp Notes solo queue data. Typing works too. It isn't linked from the site, is set to noindex, and hasn't been deployed.
 
 ## How it works
