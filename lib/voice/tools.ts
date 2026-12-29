@@ -28,7 +28,7 @@ import {
 /*
  * The six read-only tools Ask Camp Notes answers from. They run in the page: the tier list came with it, and the
  * library of builds, guides and fundamentals is fetched the first time a question needs it. What the tools are given
- * was written by a language model from something typed in a hurry or misheard, so nothing about it is trusted:
+ * was written by a language model from something typed in a hurry or spelled by ear, so nothing about it is trusted:
  * anything missing or of the wrong type is read as empty, and no input makes them throw.
  */
 

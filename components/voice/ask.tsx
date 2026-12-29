@@ -5,7 +5,7 @@ import { ConversationProvider } from "@elevenlabs/react"
 import { SquarePen } from "lucide-react"
 
 import Composer from "@/components/voice/composer"
-import { useVoiceSession } from "@/components/voice/session"
+import { useAskSession } from "@/components/voice/session"
 import { describe } from "@/components/voice/status"
 import Suggestions, { type Suggestion } from "@/components/voice/suggestions"
 import Transcript, { type Line } from "@/components/voice/transcript"
@@ -17,7 +17,7 @@ interface Props {
   suggestions: Suggestion[]
 }
 
-/** Ask Camp Notes: a text field first, and talking for those who'd rather. */
+/** Ask Camp Notes: a question in a text field, and the answer above it. */
 export default function Ask(props: Props) {
   return (
     <ConversationProvider>
@@ -59,19 +59,18 @@ function useFollow(chat: RefObject<HTMLElement | null>, lines: Line[], waiting: 
     }
     started.current = !!last
     if (!last) return
-    if (last.typed || last.who === "note") follows.current = true
+    if (last.who !== "agent") follows.current = true
     // Smooth, or not for visitors who'd rather have less motion: scroll-behavior in globals.css decides.
     if (follows.current) chat.current?.scrollIntoView({ block: "end" })
   }, [chat, lines, waiting])
 }
 
 function Chat({ data, suggestions }: Props) {
-  const { state, lines, draft, setDraft, talk, stop, ask, clear } = useVoiceSession(data)
+  const { state, lines, draft, setDraft, ask, clear } = useAskSession(data)
   const chat = useRef<HTMLElement>(null)
   const started = lines.length > 0
   const busy = state.phase === "waiting"
-  const talking = state.phase === "live" || (busy && state.kind === "voice")
-  const waiting = (busy || talking) && lines.at(-1)?.who === "you"
+  const waiting = busy && lines.at(-1)?.who === "you"
   useFollow(chat, lines, waiting)
 
   return (
@@ -82,9 +81,9 @@ function Chat({ data, suggestions }: Props) {
       aria-label="Ask Camp Notes"
       className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-[44rem] flex-col sm:min-h-[calc(100svh-8rem)]"
     >
-      {/* Told to screen readers as it changes, except whose turn it is, which would be read out over the agent's answers. */}
+      {/* Told to screen readers as it changes. */}
       <p role="status" className="sr-only">
-        {describe(state.phase === "live" ? { ...state, speaking: false } : state)?.join(". ")}
+        {describe(state)?.join(". ")}
       </p>
 
       <div className={cn("flex grow-[2] basis-0 flex-col", !started && "justify-end")}>
@@ -101,7 +100,7 @@ function Chat({ data, suggestions }: Props) {
                 New chat
               </button>
             </header>
-            <Transcript lines={lines} waiting={waiting} announce={!talking} />
+            <Transcript lines={lines} waiting={waiting} />
           </>
         ) : (
           <header>
@@ -120,7 +119,7 @@ function Chat({ data, suggestions }: Props) {
           started && "bottom-0 bg-gradient-to-t from-paper from-75% [@media(min-height:30rem)]:sticky",
         )}
       >
-        <Composer state={state} value={draft} onChange={setDraft} onAsk={ask} onTalk={talk} onStop={stop} />
+        <Composer state={state} value={draft} onChange={setDraft} onAsk={ask} />
       </div>
 
       <div className={cn("basis-0 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", started ? "grow-0" : "grow-[3]")}>

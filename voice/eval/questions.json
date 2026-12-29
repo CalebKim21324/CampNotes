@@ -1,6 +1,6 @@
 {
   "about": [
-    "Twenty questions for the voice agent. Expected answers are named, never copied: a champion id and a field, or a rule.",
+    "Twenty questions about the tier list, from the first prototype. scripts/voice/score.test.mjs checks the scorer with them. Expected answers are named, never copied: a champion id and a field, or a rule.",
     "scripts/voice/score.mjs looks the values up in data/soloq.json when it runs, so new data can't make this file wrong.",
     "facts: each one is needed, and where one lists several fields any of them will do.",
     "A champion that isn't in the data should get a clear 'no data', and one with few games a warning. The data decides which.",

@@ -175,7 +175,7 @@ const MISHEARD = {
   "malf fight": "Malphite", "jacks": "Jax", "ari": "Ahri", "a cali": "Akali", "cait lin": "Caitlyn", "vain": "Vayne",
   "kale": "Kayle", "victor": "Viktor", "tom kench": "Tahm Kench",
 }
-test("names as speech recognition writes them", () => {
+test("names spelled by ear", () => {
   for (const [heard, name] of Object.entries(MISHEARD)) assert.equal(heardAs(heard), name, heard)
 })
 

@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from "react"
 import { useConversationControls, type DisconnectionDetails, type HookOptions } from "@elevenlabs/react"
 
-import { addAgentLine, addHeardLine, addLine, correctLine, hasWords, type Line } from "@/components/voice/transcript"
+import { addAgentLine, addLine, hasWords, type Line } from "@/components/voice/transcript"
 import { voiceClientTools } from "@/lib/voice/tools"
 import type { Library, Source, VoiceData } from "@/lib/voice/types"
 
 /** The agent ends every session after this long (max_duration_seconds in voice/agent.json). */
 const LIMIT_MS = 120_000
-/** Room for the agent's goodbye. A spoken session lasts this much longer, and a typed one ends before it. */
+/** Room for the agent's goodbye. The page ends the session before it. */
 const GOODBYE_MS = 5_000
-/** How long to wait for a connection, and for the greeting before a typed question is sent. */
+/** How long to wait for a connection, and for the greeting before the question is sent. */
 const CONNECT_MS = 20_000
 const GREETING_MS = 3_000
-/** How long a typed question waits for its answer. It starts again when the agent looks something up. */
+/** How long a question waits for its answer. It starts again when the agent looks something up. */
 const ANSWER_MS = 20_000
 /** How long after its last words an answer counts as finished, if the agent never says that it is. */
 const FINISHED_MS = 3_000
@@ -21,36 +21,30 @@ const MAX_PASSED_ON = 600
 /** Less than the agent waits for a tool (response_timeout_secs in voice/tools.json), so it hears that this failed. */
 const LIBRARY_MS = 8_000
 
-export type Kind = "voice" | "text"
-export type Problem = "mic-blocked" | "mic-missing" | "mic-busy" | "not-configured" | "unavailable" | "dropped"
+export type Problem = "not-configured" | "unavailable" | "dropped"
 
-/** A typed session is idle between its answers: whoever is reading doesn't need to know that it's still open. */
+/** A session is idle between its answers: whoever is reading doesn't need to know that it's still open. */
 export type SessionState =
-  | { phase: "idle"; ended?: "stopped" | "time" | "agent" }
-  /** Connecting, or for a typed question until it's answered. Nothing else can be sent. */
-  | { phase: "waiting"; kind: Kind }
-  | { phase: "live"; kind: "voice"; speaking: boolean; endsAt: number }
-  | { phase: "error"; kind: Kind; problem: Problem }
+  | { phase: "idle" }
+  /** From sending a question until it's answered. Nothing else can be sent. */
+  | { phase: "waiting" }
+  | { phase: "error"; problem: Problem }
 
 /** One try at a session. Anything that arrives for a try that's no longer the current one is ignored. */
 interface Attempt {
-  kind: Kind
   /** Its line in the transcript about what's remembered, to take out again if nothing comes under it. */
   note?: Line
-  /** The typed question that's waiting for its answer. If none comes, it goes back in the text field. */
+  /** The question that's waiting for its answer. If none comes, it goes back in the text field. */
   asked?: Line
-  /** What's been said to a typed question since the last lookup. It's the answer once the agent has finished. */
+  /** What's been said to it since the last lookup. It's the answer once the agent has finished. */
   answer?: string
   /** The pages its tools have read for the next answer. */
   sources: Source[]
   abort: AbortController
-  mic?: MediaStream
-  /** Keeps the screen on, since a phone that locks cuts the conversation off. */
-  screen?: WakeLockSentinel
   timer?: ReturnType<typeof setTimeout>
   /** When its 2 minutes are up. Missing until it connects. */
   endsAt?: number
-  /** Whether the greeting is out of the way and the first typed question has been sent. */
+  /** Whether the greeting is out of the way and the first question has been sent. */
   greeted?: boolean
   outOfCredits?: boolean
 }
@@ -90,75 +84,37 @@ function fetchLibrary(): Promise<Library> {
 
 const short = (text: string) => (text.length > MAX_PASSED_ON ? `${text.slice(0, MAX_PASSED_ON)}…` : text)
 
-/** What a new typed session is told about the last one, so "And his runes?" still makes sense. */
+/** What a new session is told about the last one, so "And his runes?" still makes sense. */
 const background = (question: string, answer: string) =>
   `The player's last question was: "${short(question)}" Your answer was: "${short(answer)}"`
 
-/** Browsers name what went wrong with the microphone. Any other error means the service couldn't be reached. */
-function problemOf(error: unknown): Problem {
-  if (error instanceof Failure) return error.problem
-  switch (error instanceof Error && error.name) {
-    case "NotAllowedError":
-    case "SecurityError":
-      return "mic-blocked"
-    case "NotFoundError":
-    case "OverconstrainedError":
-      return "mic-missing"
-    case "NotReadableError":
-    case "AbortError":
-      return "mic-busy"
-    default:
-      return "unavailable"
-  }
-}
+/** Anything that isn't one of ours means the service couldn't be reached. */
+const problemOf = (error: unknown): Problem => (error instanceof Failure ? error.problem : "unavailable")
 
 const aboutCredits = (text?: string) => /quota|credit/i.test(text ?? "")
 
-/** Why a session that was running ended. */
-function endOf({ kind, asked, answer, endsAt = 0, outOfCredits }: Attempt, details: DisconnectionDetails): SessionState {
+/** What to show when a session that was running has ended. */
+function endOf({ asked, answer, outOfCredits }: Attempt, details: DisconnectionDetails): SessionState {
+  if (!asked || answer) return { phase: "idle" }
   const failed = details.reason === "error"
-  if (kind === "voice") {
-    // The agent's clock starts a moment before the page's.
-    const timeUp = Date.now() > endsAt - 3_000 || (failed && details.context.type === "max_duration_exceeded")
-    if (timeUp) return { phase: "idle", ended: "time" }
-    if (!failed) return { phase: "idle", ended: "agent" }
-  } else if (!asked || answer) return { phase: "idle" }
-  return { phase: "error", kind, problem: !failed || outOfCredits || aboutCredits(details.closeReason) ? "unavailable" : "dropped" }
+  return { phase: "error", problem: !failed || outOfCredits || aboutCredits(details.closeReason) ? "unavailable" : "dropped" }
 }
 
 /** Lets go of everything a try holds, except the connection, which is the SDK's. */
-function release({ abort, timer, mic, screen }: Attempt) {
+function release({ abort, timer }: Attempt) {
   abort.abort()
   clearTimeout(timer)
-  mic?.getTracks().forEach((track) => track.stop())
-  void screen?.release()
 }
 
-/**
- * Has the SDK use the microphone the page already opened while it connects. It would open one of its own, with no way to
- * hand it another or to give up, and if the network hangs that one stays on for minutes after a cancel. It asks before
- * `start` returns, as long as its wake lock is off, so getUserMedia is only replaced for that one call.
- */
-function lendMic(mic: MediaStream, start: () => void) {
-  const devices = navigator.mediaDevices
-  const original = devices.getUserMedia
-  devices.getUserMedia = async () => mic
-  try {
-    start()
-  } finally {
-    devices.getUserMedia = original
-  }
-}
-
-/** Runs one conversation at a time, spoken or typed, and keeps its state and transcript. */
-export function useVoiceSession(data: VoiceData) {
+/** Runs one conversation at a time, and keeps its state and transcript. */
+export function useAskSession(data: VoiceData) {
   const { startSession, endSession, sendUserMessage, sendContextualUpdate } = useConversationControls()
   const [state, setState] = useState<SessionState>({ phase: "idle" })
   const [lines, setLines] = useState<Line[]>([])
   // Lives here and not in the text field, so a question that never got through goes back in it.
   const [draft, setDraft] = useState("")
   const current = useRef<Attempt | null>(null)
-  /** What the next typed session is told about this one. */
+  /** What the next session is told about this one. */
   const passedOn = useRef<string>(undefined)
 
   // On leaving the page the SDK hangs up. This drops what was still on its way there.
@@ -197,10 +153,8 @@ export function useVoiceSession(data: VoiceData) {
   function send(attempt: Attempt, asked: Line, context?: string) {
     attempt.asked = asked
     attempt.sources = []
-    if (attempt.kind === "text") {
-      setState({ phase: "waiting", kind: "text" })
-      wait(attempt, ANSWER_MS)
-    }
+    setState({ phase: "waiting" })
+    wait(attempt, ANSWER_MS)
     try {
       // Doesn't get a reply of its own, and nothing about it comes back to the page.
       if (context) sendContextualUpdate(context)
@@ -210,16 +164,16 @@ export function useVoiceSession(data: VoiceData) {
     }
   }
 
-  /** Gives the agent this long to answer a typed question, or to say more. */
+  /** Gives the agent this long to answer, or to say more. */
   function wait(attempt: Attempt, ms: number) {
     clearTimeout(attempt.timer)
     attempt.timer = setTimeout(() => {
       if (attempt.answer) answered(attempt)
-      else finish({ phase: "error", kind: "text", problem: "unavailable" })
+      else finish({ phase: "error", problem: "unavailable" })
     }, ms)
   }
 
-  /** A typed question has its whole answer, so the next one can be sent. */
+  /** The question has its whole answer, so the next one can be sent. */
   function answered(attempt: Attempt) {
     const { asked, answer, endsAt = 0 } = attempt
     if (!asked || !answer) return
@@ -231,38 +185,32 @@ export function useVoiceSession(data: VoiceData) {
     attempt.timer = setTimeout(() => finish({ phase: "idle" }), endsAt - GOODBYE_MS - ANSWER_MS - Date.now())
   }
 
-  async function open(kind: Kind, asked?: Line) {
+  async function open(asked: Line) {
     close()
-    const context = kind === "text" ? passedOn.current : undefined
+    const context = passedOn.current
     const memory = context ? "only remembers the last answer" : "doesn't remember anything"
     const note: Line = { who: "note", text: `New conversation. Camp Notes ${memory} above this line.` }
-    const attempt: Attempt = { kind, note, asked, sources: [], abort: new AbortController() }
+    const attempt: Attempt = { note, asked, sources: [], abort: new AbortController() }
     current.current = attempt
     const isCurrent = () => current.current === attempt
     const fail = (error: unknown) => {
-      if (isCurrent()) finish({ phase: "error", kind, problem: problemOf(error) })
+      if (isCurrent()) finish({ phase: "error", problem: problemOf(error) })
     }
 
-    setState({ phase: "waiting", kind })
-    setLines((l) => [...l, ...(l.length ? [note] : []), ...(asked ? [asked] : [])])
+    setState({ phase: "waiting" })
+    setLines((l) => [...l, ...(l.length ? [note] : []), asked])
 
     let signedUrl: string
     try {
       signedUrl = await getSignedUrl(attempt.abort.signal)
-      if (kind === "voice" && isCurrent()) {
-        // Asked for here and not left to the SDK, so stopping while the browser's prompt is open never starts a session.
-        // Browsers don't offer the microphone at all on pages that aren't secure.
-        if (!navigator.mediaDevices) throw new Failure("mic-blocked")
-        attempt.mic = await navigator.mediaDevices.getUserMedia({ audio: true })
-      }
     } catch (error) {
       return fail(error)
     }
-    // Stopped while the browser was asking: the microphone opened after the cleanup, so it's closed here.
-    if (!isCurrent()) return release(attempt)
+    // Cleared, or left the page, while it was on its way.
+    if (!isCurrent()) return
 
     const greeted = () => {
-      if (!isCurrent() || attempt.greeted || !asked) return
+      if (!isCurrent() || attempt.greeted) return
       attempt.greeted = true
       send(attempt, asked, context)
     }
@@ -270,59 +218,37 @@ export function useVoiceSession(data: VoiceData) {
     const options: HookOptions = {
       signedUrl,
       clientTools: voiceClientTools(data, fetchLibrary, (sources) => attempt.sources.push(...sources)),
-      // For lendMic. The page takes its own once it's connected.
+      // Without it the SDK would ask for the microphone and keep the screen on.
+      textOnly: true,
       useWakeLock: false,
-      // The one override the agent allows. Without it a typed session would ask for the microphone too.
-      ...(kind === "text" && { textOnly: true, overrides: { conversation: { textOnly: true } } }),
       onConnect: () => {
         if (!isCurrent()) return
-        // The SDK has a stream of its own by now. This one was held until then so no browser asks twice.
-        release(attempt)
+        clearTimeout(attempt.timer)
         attempt.endsAt = Date.now() + LIMIT_MS
-        if (kind === "text") return void (attempt.timer = setTimeout(greeted, GREETING_MS))
-        attempt.timer = setTimeout(() => finish({ phase: "idle", ended: "time" }), LIMIT_MS + GOODBYE_MS)
-        setState({ phase: "live", kind, speaking: false, endsAt: attempt.endsAt })
-        navigator.wakeLock?.request("screen").then(
-          (lock) => {
-            if (isCurrent()) attempt.screen = lock
-            else void lock.release()
-          },
-          () => {}, // Not allowed, and then the screen just dims as usual.
-        )
-      },
-      onModeChange: ({ mode }) => {
-        if (isCurrent()) setState((s) => (s.phase === "live" ? { ...s, speaking: mode === "speaking" } : s))
+        attempt.timer = setTimeout(greeted, GREETING_MS)
       },
       onMessage: ({ role, message, event_id, response_id }) => {
         if (!isCurrent()) return
         // The greeting asks what they'd like to know. They've already said, so it's left out.
-        if (kind === "text" && !attempt.greeted) return greeted()
-        // Nothing is heard in a typed session, and what was typed is in the transcript already.
-        if (!hasWords(message) || (kind === "text" && role === "user")) return
-        if (kind === "voice") attempt.note = passedOn.current = undefined
+        if (!attempt.greeted) return greeted()
+        // What was typed is in the transcript already.
+        if (!hasWords(message) || role === "user") return
         const { sources } = attempt
         attempt.sources = []
-        // Something else was said before the answer came, so the pages read for it go too.
-        if (role === "user") return setLines((l) => addHeardLine(l, message))
         setLines((l) => addAgentLine(l, { text: message, event: event_id, response: response_id, sources }))
-        if (kind === "voice") {
-          attempt.asked = undefined
-        } else if (attempt.asked) {
+        if (attempt.asked) {
           attempt.answer = message
           wait(attempt, FINISHED_MS)
         }
       },
       onIncomingEvent: ({ type }) => {
-        if (!isCurrent() || kind === "voice" || !attempt.asked) return
+        if (!isCurrent() || !attempt.asked) return
         if (type === "agent_response_complete") answered(attempt)
         if (type === "client_tool_call") {
           // Whatever it said before this wasn't the answer yet.
           attempt.answer = undefined
           wait(attempt, ANSWER_MS)
         }
-      },
-      onAgentResponseCorrection: (c) => {
-        if (isCurrent()) setLines((l) => correctLine(l, c.original_agent_response, c.corrected_agent_response, c.event_id))
       },
       onError: (message, error) => {
         if (!isCurrent()) return
@@ -335,8 +261,7 @@ export function useVoiceSession(data: VoiceData) {
       },
     }
     attempt.timer = setTimeout(() => fail(new Failure("unavailable")), CONNECT_MS)
-    if (attempt.mic) lendMic(attempt.mic, () => startSession(options))
-    else startSession(options)
+    startSession(options)
   }
 
   return {
@@ -344,14 +269,12 @@ export function useVoiceSession(data: VoiceData) {
     lines,
     draft,
     setDraft,
-    talk: () => void open("voice"),
-    stop: () => finish({ phase: "idle", ended: "stopped" }),
-    /** Sends typed text into the running session, or starts a typed session with it. */
+    /** Sends the question into the running session, or starts one with it. */
     ask(text: string) {
-      const asked: Line = { who: "you", text: text.trim(), typed: true }
+      const asked: Line = { who: "you", text: text.trim() }
       // An example leaves a half-typed question alone.
       if (text === draft) setDraft("")
-      if (!current.current) return void open("text", asked)
+      if (!current.current) return void open(asked)
       setLines((l) => addLine(l, asked))
       send(current.current, asked)
     },

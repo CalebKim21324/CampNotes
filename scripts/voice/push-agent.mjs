@@ -9,7 +9,7 @@
 // These files are the source of truth: a push replaces changes made in the ElevenLabs dashboard.
 import { appendFileSync, readFileSync } from "node:fs"
 
-/** Its own agent: ELEVENLABS_AGENT_ID is the first voice prototype, which lives on the voice-agent branch. */
+/** Its own agent. ELEVENLABS_AGENT_ID is the voice prototype's, which lives on the voice-agent branch. */
 const AGENT = "ELEVENLABS_ASK_AGENT_ID"
 const root = new URL("../../", import.meta.url)
 const read = (file) => readFileSync(new URL(file, root), "utf8").replaceAll("\r\n", "\n")
@@ -70,7 +70,7 @@ const checks = {
   "needs a signed URL": live.platform_settings.auth.enable_auth === true,
   "ends after 2 minutes": config.conversation.max_duration_seconds === 120,
   "waits for every tool": liveTools.length === tools.length && liveTools.every((t) => t.tool_config.expects_response === true),
-  "voice isn't recorded": live.platform_settings.privacy.record_voice === false,
+  "is typed only": config.conversation.text_only === true,
   "runs the prompt in this repo": config.agent.prompt.prompt === agent.conversation_config.agent.prompt.prompt,
   [`uses ${agent.conversation_config.agent.prompt.llm}`]: config.agent.prompt.llm === agent.conversation_config.agent.prompt.llm,
 }

@@ -1,10 +1,9 @@
 import type { VoiceChampion, VoiceData } from "@/lib/voice/types"
 
 /*
- * Works out which champion a name means. Names reach the tools through speech recognition, so they come split
- * ("woo kong"), misspelled ("belle vest") or as a nickname ("J4"). An exact name or nickname always wins. Anything
- * else is only accepted when one champion is clearly the closest: hearing the wrong champion's numbers is worse than
- * being asked to repeat the name.
+ * Works out which champion a name means. Players type fast, so names come split ("woo kong"), spelled by ear
+ * ("belle vest") or as a nickname ("J4"). An exact name or nickname always wins. Anything else is only accepted when
+ * one champion is clearly the closest: reading the wrong champion's numbers is worse than being asked for the name again.
  */
 
 export type NameMatch =
@@ -13,7 +12,7 @@ export type NameMatch =
   | { kind: "unknown"; close: string[] }
 
 /**
- * What players call them, and what speech recognition writes when it's too far off to be worked out ("the ego").
+ * What players call them, and spellings by ear that are too far off to be worked out ("the ego").
  * Some one-word spellings that could be worked out ("zack") are here so they're also spotted inside a longer phrase.
  * Unlisted champions are in here too, so their nicknames are never taken for a jungler's.
  */
@@ -175,9 +174,9 @@ export function createNameMatcher(data: VoiceData) {
     champion ? { kind: "listed", champion } : { kind: "other", name }
 
   return (asked: string): NameMatch => {
-    // As heard first: "the ego" is Viego, but without its filler it's only an ego.
-    const heard = [squash(asked), withoutFiller(asked)].filter(Boolean)
-    for (const key of heard) {
+    // As written first: "the ego" is Viego, but without its filler it's only an ego.
+    const written = [squash(asked), withoutFiller(asked)].filter(Boolean)
+    for (const key of written) {
       const c = exact.get(key)
       if (c) return found(c)
     }
@@ -185,7 +184,7 @@ export function createNameMatcher(data: VoiceData) {
 
     // Nicknames only count when they're exact: too many words are one letter away from "kha" or "lee".
     const ranked = known
-      .map((c) => ({ c, d: Math.min(...heard.map((key) => apart(key, c.key))) }))
+      .map((c) => ({ c, d: Math.min(...written.map((key) => apart(key, c.key))) }))
       .sort((a, b) => a.d - b.d)
     // Champions named inside a longer phrase ("top Darius", "Vi or Zac") are offered first. When there are two, nobody is
     // picked, or "Jarvan IV or Vi" would be Jarvan. One can be chance: "nita lee" is Nidalee, not Lee Sin.

@@ -1,14 +1,12 @@
-// Asks the live agent every question of a set as text, marks the answers and saves the lot.
+// Asks the live agent every question in voice/eval/ask.json, marks the answers and saves the lot.
 // Run with: node --experimental-strip-types --no-warnings --env-file=.env.local scripts/voice/eval.mjs --label first
 //
-// --set ask (the default) is Ask Camp Notes, with the questions in voice/eval/ask.json and ELEVENLABS_ASK_AGENT_ID.
-// --set voice is the voice agent, with voice/eval/questions.json and ELEVENLABS_AGENT_ID.
 // --only id,id asks just those, --repeat n asks each one n times, --force allows replacing a saved run. --extra also asks
-// a set's "extra" questions, which are scored apart from the twenty.
-// --questions and --out take paths, for a set and its results that have to stay out of git. The set still says which agent.
+// a file's "extra" questions, which are scored apart from the twenty.
+// --questions and --out take paths, for questions and results that have to stay out of git.
 // --no-lessons leaves out the owner's private study of Challenger games, like a computer without it. Answers that may hold
 // any of it are only saved where git ignores them.
-// Text only, so it uses no voice minutes. Each question gets its own conversation, and when the agent calls a tool it is
+// Each question gets its own conversation, and when the agent calls a tool it is
 // answered by the site's real one. Also needs ELEVENLABS_API_KEY. Neither it nor an agent's id is printed or saved, and nor
 // are signed URLs, which let anyone holding one talk to the agent.
 import "./alias.mjs"
@@ -22,10 +20,6 @@ import { lessonsIn, staleQuestions } from "./score-lessons.mjs"
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url))
 const API = "https://api.elevenlabs.io/v1"
-const SETS = {
-  ask: { file: "voice/eval/ask.json", agent: "ELEVENLABS_ASK_AGENT_ID", prefix: "ask-" },
-  voice: { file: "voice/eval/questions.json", agent: "ELEVENLABS_AGENT_ID", prefix: "" },
-}
 const AT_ONCE = 5
 /** `answer`: the longest a conversation may take. `quiet`: how long a silence ends a turn if the agent never says it's done. */
 const WAITS = { answer: 45_000, greeting: 3_000, quiet: 8_000 }
@@ -177,17 +171,15 @@ function isPublic(file) {
 }
 
 async function main() {
-  const { values: args } = parseArgs({ options: { set: { type: "string", default: "ask" }, label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, "no-lessons": { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
+  const { values: args } = parseArgs({ options: { label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, "no-lessons": { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
   const stop = (why) => { console.error(why); process.exit(1) }
-  if (!Object.hasOwn(SETS, args.set)) stop(`--set takes ${Object.keys(SETS).join(" or ")}`)
-  const set = SETS[args.set]
-  const { ELEVENLABS_API_KEY: key, [set.agent]: agent } = process.env
-  if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && set.agent].filter(Boolean).join(" and ")} in .env.local`)
+  const { ELEVENLABS_API_KEY: key, ELEVENLABS_ASK_AGENT_ID: agent } = process.env
+  if (!key || !agent) stop(`Missing ${[!key && "ELEVENLABS_API_KEY", !agent && "ELEVENLABS_ASK_AGENT_ID"].filter(Boolean).join(" and ")} in .env.local`)
   // Or answers to questions kept out of git would be saved among the results that are in it.
   if (args.questions && !args.out) stop("--questions needs --out as well, to say where the results go")
   const label = args.label ?? (args.out && path.parse(args.out).name)
   if (!/^[\w-]+$/.test(label ?? "")) stop("Name this run with --label, for example --label first")
-  const file = args.out ? path.resolve(args.out) : path.join(ROOT, "voice/eval/results", `${set.prefix}${label}.json`)
+  const file = args.out ? path.resolve(args.out) : path.join(ROOT, "voice/eval/results", `ask-${label}.json`)
   // Checked before anything is asked, so the first run can't be lost and no credits are spent finding out.
   if (existsSync(file) && !args.force) stop(`${path.relative(ROOT, file)} is already there. Use another ${args.out ? "--out" : "--label"}, or --force to replace it.`)
   const { readLessons } = await import("@/lib/voice/lessons")
@@ -196,7 +188,7 @@ async function main() {
   const repeat = Number(args.repeat)
   if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
   const only = args.only?.split(",")
-  const { questions: bank, extra: more = [] } = json(args.questions ? path.resolve(args.questions) : set.file)
+  const { questions: bank, extra: more = [] } = json(args.questions ? path.resolve(args.questions) : "voice/eval/ask.json")
   const all = [...bank, ...(args.extra ? more : [])]
   const unknown = only?.filter((id) => !all.some((q) => q.id === id)) ?? []
   if (unknown.length) stop(`No such question${more.length && !args.extra ? " (the extra ones need --extra)" : ""}: ${unknown.join(", ")}`)
@@ -213,7 +205,7 @@ async function main() {
   const { getLibrary } = await import("@/lib/voice/library")
   const tools = voiceClientTools(voiceData, async () => ({ ...(await getLibrary()), lessons }))
   const soloq = json("data/soloq.json")
-  const { expected, ready, score } = scorer(soloq, json("data/champions.json"), args.set === "ask" ? { ...(await askSources(soloq.patch)), ...(study && { study }) } : undefined)
+  const { expected, ready, score } = scorer(soloq, json("data/champions.json"), { ...(await askSources(soloq.patch)), ...(study && { study }) })
   const questions = asked.map(ready)
 
   const api = async (where) => {
@@ -260,7 +252,7 @@ async function main() {
   const tally = (list) => ({ passed: list.filter((r) => r.pass).length, of: list.length, errors: list.filter((r) => r.error).length })
   const line = ({ passed, of, errors }) => `${passed} of ${of} passed${errors ? ` (${errors} got no answer)` : ""}`
   const summary = {
-    set: args.set, label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
+    set: "ask", label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
     commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
     ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main), ...(lessons && { withLessons: lessons.list.length }),
     // The count can lag behind by a few minutes, so take a small number with care.

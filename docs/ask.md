@@ -1,13 +1,13 @@
 # Ask Camp Notes
 
-A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. Talking works too, with the microphone in the same field. It isn't on the live site: there the page answers 404 and nothing links to it (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, it's in the top bar.
+A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. It isn't on the live site: there the page answers 404 and nothing links to it (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, it's in the top bar.
 
-It grew out of the voice prototype in [voice-agent.md](voice-agent.md), which only knew the tier list. The two have separate agents.
+It grew out of a voice prototype, which only knew the tier list. Talking has since been taken out, and that prototype is only on the `voice-agent` branch. The folders here are still called `voice`.
 
 ## How it works
 
 1. The page asks `POST /api/voice/session` for a signed URL. The ElevenLabs key stays on the server.
-2. The browser connects to the agent with that URL. A typed session never touches the microphone.
+2. The browser connects to the agent with that URL. The agent is set to text only, so nothing asks for the microphone.
 3. The agent has to call a tool before it states a fact. The tools run in the page, on data the site already has.
 4. The answer shows with links to the pages its tools read.
 
@@ -20,7 +20,7 @@ It grew out of the voice prototype in [voice-agent.md](voice-agent.md), which on
 | `get_fundamentals` | the jungle fundamentals, by topic |
 
 - **It's grounded, not trained.** The model is a standard one (`claude-haiku-5-5`). It isn't taught anything about the game: each answer is looked up when it's asked.
-- **Typed sessions end by themselves** after about 95 seconds. The next question starts another, which is told the last question and answer, so "And his runes?" still makes sense.
+- **Sessions end by themselves** after about 95 seconds. The next question starts another, which is told the last question and answer, so "And his runes?" still makes sense.
 - **If no answer comes in 20 seconds,** it says so and puts the question back in the field.
 - **New chat** clears the page and what the next question is told.
 

@@ -9,24 +9,17 @@ import type { Source } from "@/lib/voice/types"
 export interface Line {
   who: "you" | "agent" | "note"
   text: string
-  typed?: boolean
-  /** The agent's own IDs for what it said, to find the line again when it corrects it. */
+  /** The agent's own IDs for what it said, to find the line again when more of it comes. */
   event?: number
   response?: string
   /** The pages it came from. */
   sources?: Source[]
 }
 
-/** Speech recognition writes "..." when nobody spoke. */
+/** Whether there's anything in it to read, and not only spaces or dots. */
 export const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text)
 
 export const addLine = (lines: Line[], line: Line) => (hasWords(line.text) ? [...lines, line] : lines)
-
-/** Adds what was heard, unless it's a typed question, still waiting for its answer, that the server repeats back. */
-export function addHeardLine(lines: Line[], text: string): Line[] {
-  const unanswered = lines.slice(lines.findLastIndex((l) => l.who === "agent") + 1)
-  return unanswered.some((l) => l.typed && l.text === text.trim()) ? lines : addLine(lines, { who: "you", text })
-}
 
 /** Adds what the agent said. The same response can be sent again as it grows, and then it replaces what's there. */
 export function addAgentLine(lines: Line[], line: Omit<Line, "who">): Line[] {
@@ -36,15 +29,6 @@ export function addAgentLine(lines: Line[], line: Omit<Line, "who">): Line[] {
     ((line.response !== undefined && line.response === last.response) || (line.event === last.event && line.text.startsWith(last.text)))
   if (!again) return addLine(lines, { who: "agent", ...line })
   return addLine(lines.slice(0, -1), { who: "agent", ...line, sources: [...(last.sources ?? []), ...(line.sources ?? [])] })
-}
-
-/** Cuts a line down to what was heard, after the visitor talked over it. */
-export function correctLine(lines: Line[], original: string, corrected: string, event: number): Line[] {
-  const exact = lines.findLastIndex((l) => l.who === "agent" && l.text === original)
-  const at = exact < 0 ? lines.findLastIndex((l) => l.who === "agent" && l.event === event) : exact
-  // Cut off before a word of it was heard, the line goes.
-  if (!hasWords(corrected)) return lines.filter((_, i) => i !== at)
-  return lines.map((l, i) => (i === at ? { ...l, text: `${corrected.trim().replace(/[.…]+$/, "")}…` } : l))
 }
 
 /** Lines one after another from the same speaker read as one turn. */
@@ -118,17 +102,14 @@ const Mark = ({ className }: { className?: string }) => (
 export default function Transcript({
   lines,
   waiting,
-  announce,
 }: {
   lines: Line[]
   /** The agent has a question it hasn't answered yet. */
   waiting: boolean
-  /** Read new lines to screen readers. Off while the agent speaks its answers, or they'd be heard twice. */
-  announce: boolean
 }) {
   let note = ""
   return (
-    <div role="log" aria-label="Conversation" aria-live={announce ? "polite" : "off"} className="space-y-8">
+    <div role="log" aria-label="Conversation" aria-live="polite" className="space-y-8">
       {turns(lines).map((turn, i) => {
         if (turn[0].who === "note") {
           // Said once, unless it's different this time. A line on its own is enough to show where a conversation starts.
