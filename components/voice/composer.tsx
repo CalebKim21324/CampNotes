@@ -87,6 +87,10 @@ export default function Composer({
           </button>
         </form>
       </div>
+      {/* The field takes no more than this, and cuts off the rest of anything pasted. */}
+      <p role="status" className="mt-2 px-3 text-sm text-gray-600 empty:hidden">
+        {value.length >= MAX_QUESTION && `That's the most a question can have: ${MAX_QUESTION} characters.`}
+      </p>
     </>
   )
 }
