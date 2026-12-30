@@ -55,15 +55,24 @@ export default function STier({ champions, more, children }: { champions: Pick[]
       </ul>
       <div className="wide mt-5 md:hidden">{more}</div>
 
-      {/* The art needs the dark: it melts into a dark page, and on a light one it's a dark panel. */}
-      <div className="dark relative isolate mx-auto hidden w-[calc(100%-4rem)] max-w-[72rem] overflow-hidden rounded-2xl bg-[#0b0e0c] py-3 text-ink dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent dark:py-0 md:block">
-        <div aria-hidden className={cn(css.art, "absolute inset-y-0 right-0 -z-10 w-[86%] overflow-hidden xl:w-[78%]")}>
+      {/*
+       * The champion fills it from edge to edge, in light and dark. Their art covers the right, and its colors alone carry on
+       * behind the text, so there's no empty black there.
+       */}
+      <div className="dark relative isolate hidden w-full overflow-hidden text-ink [--w:86%] md:block xl:[--w:78%]">
+        <div aria-hidden className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden bg-[#0b0e0c]")}>
           {champions.map((p, i) => (
-            <Image key={p.id} src={splashUrl(p.id)} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.on, "object-cover object-[50%_18%]")} />
+            <div key={p.id} className={cn(css.splash, i === on && css.on, "absolute inset-0")}>
+              {["right-[calc(var(--w)-24%)] -scale-x-100 blur-[56px]", "right-0 [mask-image:linear-gradient(to_right,transparent,#000_26%)]"].map((side) => (
+                <span key={side} className={cn("absolute inset-y-0 w-[var(--w)]", side)}>
+                  <Image src={splashUrl(p.id)} alt="" fill sizes="1280px" className="object-cover object-[50%_18%]" />
+                </span>
+              ))}
+            </div>
           ))}
         </div>
-        <div className="wide flex min-h-[440px] flex-col justify-between gap-10 pb-4 pt-6">
-          <div className="max-w-sm">
+        <div className="wide flex min-h-[500px] flex-col justify-between gap-10 py-9">
+          <div className="max-w-[17rem] lg:max-w-sm">
             {children}
             <div className="mt-5">{more}</div>
           </div>

@@ -1,6 +1,6 @@
 # Camp Notes
 
-Jungle tier lists built on real games, and in-depth champion guides by a jungler who climbed to Master.
+Jungle tier lists and builds from real games, in-depth champion guides by a jungler who climbed to Master, and answers to jungle questions.
 
 **Live at [campnotes.lol](https://www.campnotes.lol)**
 

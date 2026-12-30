@@ -43,7 +43,7 @@ function Won({ honour }: { honour: Honour }) {
     <span
       className={cn(
         box,
-        "rounded-md bg-gradient-to-b from-[#f2c14e]/[0.16] to-[#f2c14e]/[0.05] font-display text-xs font-bold tracking-wide text-[#ffdf8f] shadow-[inset_0_0_0_1px_rgb(242_193_78/0.4)]",
+        "rounded-md bg-gradient-to-b from-[#f2c14e]/40 to-[#f2c14e]/20 font-display text-xs font-bold tracking-wide text-[#6b4700] shadow-[inset_0_0_0_1px_rgb(201_138_20/0.55)] dark:from-[#f2c14e]/[0.16] dark:to-[#f2c14e]/[0.05] dark:text-[#ffdf8f] dark:shadow-[inset_0_0_0_1px_rgb(242_193_78/0.4)]",
       )}
     >
       {honour.event}
@@ -53,7 +53,7 @@ function Won({ honour }: { honour: Honour }) {
 
 function Flag({ of }: { of: Server }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-0.5 -right-1 h-[15px] w-[15px] rounded-full ring-2 ring-[#0b0e0c]">
+    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-0.5 -right-1 h-[15px] w-[15px] rounded-full ring-2 ring-paper">
       {of === "KR" && (
         <>
           <path fill="#fff" d="M0 0h20v20H0z" />
@@ -101,9 +101,9 @@ export default function PlayersStage({ players, children }: { players: Player[];
   }
 
   return (
-    // Like the S tier: it melts into a dark page, and on a light one it's a dark panel.
-    <div className="dark relative isolate mx-5 overflow-hidden rounded-2xl bg-[#0b0e0c] text-ink dark:mx-auto dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent md:mx-auto md:w-[calc(100%-4rem)] md:max-w-[80rem]">
-      <div className="relative mx-auto grid w-full max-w-[76rem] px-4 py-7 dark:px-5 sm:px-8 sm:dark:px-8 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
+    // Like the S tier: the champion is a picture of its own, the same in light and dark.
+    <div className="relative isolate mx-auto w-full text-ink">
+      <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-7 sm:px-8 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
         <div className="z-10 flex flex-col md:justify-between md:gap-6 md:py-6">
           <div>{children}</div>
           <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-5 grid grid-cols-3 gap-1.5 md:mt-0 md:block md:max-w-[12.5rem]">
@@ -127,7 +127,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   onClick={() => setOn(i)}
                   className={cn(css.pick, i === on && css.lit, "group flex h-10 min-w-0 items-center gap-1.5 rounded-lg p-1 text-left max-[389px]:gap-1 max-[389px]:pr-0 md:mt-1.5 md:h-auto md:w-full md:gap-2.5 md:p-1 md:pr-2.5")}
                 >
-                  <span className={cn(css.face, "relative block h-7 w-7 shrink-0 overflow-hidden rounded-md bg-white/10 max-[389px]:h-6 max-[389px]:w-6 max-[350px]:hidden md:h-8 md:w-8")}>
+                  <span className={cn(css.face, "relative block h-7 w-7 shrink-0 overflow-hidden rounded-md bg-gray-100 dark:bg-white/10 max-[389px]:h-6 max-[389px]:w-6 max-[350px]:hidden md:h-8 md:w-8")}>
                     <Image
                       src={p.picture.src}
                       alt=""
@@ -146,15 +146,15 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
         </div>
 
-        <div className="relative mt-3 h-52 overflow-hidden rounded-xl md:static md:mt-0 md:h-auto md:overflow-visible md:rounded-none" aria-hidden>
-          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[20%] md:right-[14%] lg:left-[16%] lg:right-[4%]")}>
+        <div className="dark relative mt-3 h-52 overflow-hidden rounded-xl text-ink md:my-6 md:h-auto md:rounded-2xl" aria-hidden>
+          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl")}>
             {players.map((p, i) => (
               <Image key={p.name} src={p.art} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.shown, "object-cover object-[50%_20%]")} />
             ))}
           </div>
           <div className="absolute inset-0 md:relative md:h-full">
             {players.map((p, i) => (
-              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:inset-x-0 md:bottom-9 md:gap-4 lg:bottom-11 lg:left-4 lg:gap-5")}>
+              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-2.5 lg:gap-5")}>
                 <span className={cn(css.frame, "relative h-28 w-28 shrink-0 overflow-hidden rounded-xl max-[350px]:h-24 max-[350px]:w-24 md:h-32 md:w-32 lg:h-44 lg:w-44")}>
                   {/* With some room above their hair, when they're cut out. */}
                   <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>
@@ -184,7 +184,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
               <h3 className="sr-only">
                 {p.name}, {p.team}
               </h3>
-              <ul className="mt-3 divide-y divide-white/10 border-y border-white/10" aria-label={`What ${p.name} has won`}>
+              <ul className="mt-3 divide-y divide-gray-200 border-y border-gray-200 dark:divide-white/10 dark:border-white/10" aria-label={`What ${p.name} has won`}>
                 {p.honours.map((h, n) => (
                   <li key={n} className={cn(css.row, "flex items-center gap-3 py-2")} style={{ "--i": n } as React.CSSProperties}>
                     <Won honour={h} />
@@ -192,7 +192,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
                       <span className="block text-sm font-semibold leading-snug text-gray-900">{h.title}</span>
                       <span className="block text-xs text-gray-500">{h.note}</span>
                     </span>
-                    {h.times && <span className="font-display text-base font-semibold tabular-nums text-[#f0c764]">{h.times}x</span>}
+                    {h.times && <span className="font-display text-base font-semibold tabular-nums text-[#8a5a05] dark:text-[#f0c764]">{h.times}x</span>}
                   </li>
                 ))}
               </ul>

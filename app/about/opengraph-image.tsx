@@ -41,7 +41,7 @@ export default async function Image() {
     </>
   )
 
-  return new ImageResponse(<PageCard title="About me" line="I'm Caleb. I play jungle on NA, where I climbed to Master." aside={aside} />, {
+  return new ImageResponse(<PageCard title="About" line="I'm Caleb. I play jungle on NA, where I climbed to Master." aside={aside} />, {
     ...size,
     fonts,
   })
