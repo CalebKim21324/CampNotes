@@ -4,7 +4,7 @@ import "./alias.mjs"
 
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 
@@ -76,8 +76,11 @@ test("one question gets six lookups, however many Claude asks for", async () => 
 
 test("only who has the Challenger study hears about it", async () => {
   const sent = async (study) => { const { body } = (await ask([say("Yes.")], { study })).requests[0]; return { text: JSON.stringify([body.system, body.tools]), body } }
-  const [visitor, owner] = [await sent(false), await sent(true)]
+  const visitor = await sent(false)
   assert.doesNotMatch(visitor.text, /challenger|study/i)
+  // The public copy of the site doesn't have the file.
+  if (!existsSync(new URL("../../voice/challengers.json", import.meta.url))) return
+  const owner = await sent(true)
   assert.match(owner.text, /# Challenger games.*# How to answer/)
   const topics = ({ body }) => body.tools.find((t) => t.name === "get_fundamentals").input_schema.properties.topic.enum
   assert.deepEqual(topics(owner).slice(0, topics(visitor).length), topics(visitor))
