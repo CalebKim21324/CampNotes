@@ -1,0 +1,164 @@
+[
+  {
+    "name": "get_tier_list",
+    "description": "Gets junglers from the Camp Notes solo queue tier list with each one's class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for the best junglers, a tier or a class, the highest or most of any stat, champions like another one (same class), or what patch the data is from.",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "tier": {
+          "type": "string",
+          "description": "Only this tier. S is the best and D the worst. Leave it out for every tier.",
+          "enum": [
+            "S",
+            "A",
+            "B",
+            "C",
+            "D"
+          ]
+        },
+        "class": {
+          "type": "string",
+          "description": "Only this class. Use the class get_champion gives to find champions like another one. Leave it out for every class.",
+          "enum": [
+            "tank",
+            "bruiser",
+            "AD bruiser",
+            "AP bruiser",
+            "assassin",
+            "AD assassin",
+            "AP assassin",
+            "mage",
+            "marksman"
+          ]
+        },
+        "sort_by": {
+          "type": "string",
+          "description": "What to put first. rank is best to worst and is what best, strongest or top means. The others go from highest to lowest. Leave it out for rank.",
+          "enum": [
+            "rank",
+            "win_rate",
+            "pick_rate",
+            "ban_rate",
+            "games"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "How many champions to return, from 1 to 10. Leave it out for 5."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_champion",
+    "description": "Gets one champion's jungle stats: class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Says so when Camp Notes has no jungle data for that champion or the name isn't recognised, with close matches.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player said it. Nicknames such as J4 are fine."
+        }
+      }
+    }
+  },
+  {
+    "name": "compare_champions",
+    "description": "Gets two champions' jungle stats side by side, with which one ranks higher, which one wins more and by how much. Use it whenever the player asks about two champions. These are overall stats: there are none for one champion against the other.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "type": "string",
+          "description": "The first champion's name as the player said it."
+        },
+        "b": {
+          "type": "string",
+          "description": "The second champion's name as the player said it."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_build",
+    "description": "Gets what solo queue players run on a champion in the jungle: runes, first item, core items, boots, starting items, skill order and summoner spells, each with its pick rate, win rate and games. Use it for any question about what to buy, run, take or level. It also gives what the Camp Notes guide recommends, if there is one, which can be something else.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player wrote or said it."
+        }
+      }
+    }
+  },
+  {
+    "name": "get_guide",
+    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
+    "input_schema": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The champion's name as the player wrote or said it."
+        },
+        "chapter": {
+          "type": "string",
+          "description": "The chapter that answers the question. mid-game is for objectives: drake, grubs, Herald and Baron. win-condition is the plan for the whole game. early-game is for ganks and skirmishes, and builds for runes, items and skill order. Leave it out if none clearly does.",
+          "enum": [
+            "win-condition",
+            "first-clear",
+            "early-game",
+            "builds",
+            "matchups",
+            "mid-game",
+            "teamfights",
+            "mistakes"
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "get_fundamentals",
+    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, Baron, and when things spawn. Without a topic it returns a one line summary of each, and when things spawn.",
+    "input_schema": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "topic": {
+          "type": "string",
+          "description": "The topic that answers the question. tracking is for where the enemy jungler is. second-crab is also for when the first camps, crabs and drake spawn, and baron for when Baron does. smite is for how Smite grows, and holding-smite for when to use it or save it. Leave it out if none clearly does.",
+          "enum": [
+            "pets",
+            "first-camp",
+            "farm",
+            "second-crab",
+            "smite",
+            "tracking",
+            "ganking",
+            "invading",
+            "recalling",
+            "trading",
+            "holding-smite",
+            "baron"
+          ]
+        }
+      }
+    }
+  }
+]

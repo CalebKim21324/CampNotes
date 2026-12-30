@@ -76,6 +76,7 @@ function Raised({ children }: { children: React.ReactNode }) {
 
 /** What each lesson on reading the map looks like. */
 const PICTURES: Record<MapRule["id"], React.ReactNode> = {
+  baron: <Monster name="baron" className="object-[96%_40%] sm:object-[62%_40%]" sizes="(min-width: 640px) 760px, 680px" />,
   tracking: <WardView box="325 165 440 560" className="h-full" />,
   trading: (
     <span className="flex h-full flex-col gap-px">
@@ -113,8 +114,16 @@ const PICTURES: Record<MapRule["id"], React.ReactNode> = {
   ),
 }
 
-/** The order of the pictures: the ones that decide most of the map first. */
-const ORDER: MapRule["id"][] = ["tracking", "trading", "ganking", "invading", "recalling", "holding-smite"]
+/** Where each picture goes: Baron biggest, then the two that decide most of the map, then the rest in a row. */
+const ORDER: { id: MapRule["id"]; className: string; big?: boolean }[] = [
+  { id: "baron", className: "col-span-2 h-[200px] sm:h-[320px] lg:col-span-6", big: true },
+  { id: "tracking", className: "h-[180px] sm:h-[260px] lg:col-span-3 lg:h-[320px]" },
+  { id: "trading", className: "h-[180px] sm:h-[260px] lg:col-span-3 lg:h-[320px]" },
+  { id: "ganking", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "invading", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "recalling", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "holding-smite", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+]
 
 /** The rule in a line, where its own summary leans on what stands next to it on /fundamentals. */
 const LINES: Partial<Record<MapRule["id"], string>> = {
@@ -149,18 +158,18 @@ export default function HomeFundamentals() {
       {later.length > 0 && (
         <>
           <h3 className="mb-4 mt-9 text-lg sm:mt-12 sm:text-xl">{parts[1]?.title}</h3>
-          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
-            {ORDER.map((id) => {
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12">
+            {ORDER.map(({ id, className, big }) => {
               const rule = later.find((r) => r.id === id)
               return (
                 rule && (
-                  <li key={id} className="h-[150px] sm:h-[220px] lg:h-[250px]">
+                  <li key={id} className={className}>
                     <Link href={`/fundamentals#${id}`} className="group relative block h-full overflow-hidden rounded-xl bg-[#0b100d] text-white">
                       <span aria-hidden className="absolute inset-0">{PICTURES[id]}</span>
                       <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent to-70%" />
-                      <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-4">
-                        <span className="block text-balance font-display text-sm font-semibold leading-tight tracking-tight sm:text-base sm:leading-tight">{rule.title}</span>
-                        <span className="mt-1.5 block text-[13px] leading-snug text-white/80 max-sm:hidden">{LINES[id] ?? plain(rule.summary)}</span>
+                      <span className={cn("absolute inset-x-0 bottom-0 block", big ? "p-4 sm:p-6" : "p-3 sm:p-4")}>
+                        <span className={cn("block text-balance font-display font-semibold tracking-tight", big ? "max-w-60 text-lg leading-tight sm:text-xl sm:leading-tight" : "text-sm leading-tight sm:text-[15px] sm:leading-tight")}>{rule.title}</span>
+                        <span className={cn("mt-1.5 block text-white/80", "max-sm:hidden", big ? "max-w-64 text-sm leading-snug" : "text-[13px] leading-snug")}>{LINES[id] ?? plain(rule.summary)}</span>
                       </span>
                     </Link>
                   </li>

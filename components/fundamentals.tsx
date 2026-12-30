@@ -472,6 +472,28 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
         <section id={rule.id}>
           <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
           <div className={cn(card, "overflow-hidden")}>
+            {rule.id === "baron" && (
+              <div className="relative">
+                <Picture alt="Baron Nashor" className="h-52 sm:h-72 lg:h-[340px]">
+                  <Monster name="baron" className="object-[96%_18%]" sizes="(min-width: 1024px) 832px, (min-width: 480px) 100vw, 480px" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent to-50% sm:bg-gradient-to-r sm:from-black/60 sm:via-black/20 sm:to-60%" />
+                </Picture>
+                {/* What to know about it, in the empty half of the picture. On phones only the name fits there. */}
+                <div className="sm:absolute sm:inset-y-0 sm:left-0 sm:flex sm:flex-col sm:justify-center sm:p-8 lg:p-10">
+                  <p className="font-display text-xl font-semibold leading-none tracking-tight text-white max-sm:absolute max-sm:left-5 max-sm:top-52 max-sm:-translate-y-[calc(100%+1rem)] sm:text-3xl lg:text-4xl">
+                    Baron Nashor
+                  </p>
+                  <dl className="text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:border-b max-sm:px-5 max-sm:py-4 sm:mt-6 sm:grid sm:grid-cols-[auto_auto] sm:justify-start sm:gap-x-6 sm:gap-y-2">
+                    {rule.timers?.map(([what, time]) => (
+                      <div key={what} className="sm:contents">
+                        <dt className="text-gray-600 max-sm:text-[13px] sm:text-white/70">{what}</dt>
+                        <dd className="font-semibold tabular-nums text-gray-900 max-sm:mt-0.5 sm:text-white">{time}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </div>
+            )}
             <div className="grid divide-y md:grid-cols-2 md:divide-x md:divide-y-0">
               <div className={pad}>
                 <p className="mb-4 text-sm font-semibold text-brushink">Do</p>

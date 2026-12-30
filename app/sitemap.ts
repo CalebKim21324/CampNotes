@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 
 import { championSlug } from "@/lib/champions"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { guides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...guides.map((g) => ({ url: `${SITE}/guides/${championSlug(g.championId)}`, priority: 0.8 })),
     { url: `${SITE}/fundamentals`, priority: 0.7 },
     ...roster.map((c) => ({ url: `${SITE}/champions/${c.slug}`, priority: 0.6, ...data })),
+    ...(ASK_IS_OPEN ? [{ url: `${SITE}/ask`, priority: 0.7 }] : []),
     { url: `${SITE}/about`, priority: 0.5 },
     { url: `${SITE}/terms`, priority: 0.1 },
     { url: `${SITE}/privacy`, priority: 0.1 },

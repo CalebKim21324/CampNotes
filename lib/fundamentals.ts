@@ -148,7 +148,7 @@ export { published, SHOW_DRAFTS } from "@/lib/drafts"
  * a row don't all look alike, and its picture carries part of the rule instead of repeating the text beside it.
  */
 export type MapRule = {
-  id: "tracking" | "ganking" | "invading" | "recalling" | "trading" | "holding-smite"
+  id: "tracking" | "ganking" | "invading" | "recalling" | "trading" | "holding-smite" | "baron"
   title: string
   /** The rule in one line. */
   summary: string
@@ -160,8 +160,8 @@ export type MapRule = {
   | { kind: "waves"; gank: string; skip: string; tips: string[] }
   /** Conditions that all have to hold, and a timer worth knowing. */
   | { kind: "checks"; checks: { title: string; text: string }[]; timer: { time: string; text: string } }
-  /** What to do, in order, and what to avoid. */
-  | { kind: "plan"; steps: string[]; avoid: string[] }
+  /** What to do, in order, and what to avoid. `timers` stand on its picture, each a name and a time. */
+  | { kind: "plan"; timers?: [string, string][]; steps: string[]; avoid: string[] }
   /** What they take, what you take instead, and how. */
   | { kind: "trade"; theirs: string; yours: string; points: string[] }
   /** When to keep Smite ready, when to spend it, and when to press it. */
@@ -238,6 +238,19 @@ export const mapRules: MapRule[] = [
     hold: "An **objective spawns soon**, or their jungler is close.",
     spend: "**Nothing is up.** Use it on a camp: Smite you never use is clear speed thrown away.",
     last: "Wait until the monster's health drops **below your Smite damage**: 600, 1,000 or 1,400, depending on how far your pet has grown.",
+  },
+  {
+    id: "baron",
+    title: "Start Baron when they're down a player",
+    summary: "With **someone on their team dead**, Baron is far easier to take. **Their jungler** matters most.",
+    kind: "plan",
+    // The same since patch 26.1.
+    timers: [["First spawn", "20:00"], ["Respawn", "6:00"], ["Buff lasts", "3:00"]],
+    steps: ["**Win a fight** or catch someone, their jungler if you can", "**Gather** three or more at the pit", "**Start** while they're still dead"],
+    avoid: [
+      "Starting while **all five of them** are alive.",
+      "**Dying while Baron is up.** Losing the **jungler** hurts your team the most.",
+    ],
   },
 ]
 

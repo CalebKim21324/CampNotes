@@ -9,6 +9,7 @@ import Navbar, { type NavLink } from "@/components/navbar"
 import Search, { type SearchGroup } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
 import { championSlug, getChampion, portraitUrl } from "@/lib/champions"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { contents } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
@@ -48,6 +49,7 @@ const nav: NavLink[] = [
   { href: "/guides", label: "Guides", phone: true },
   { href: "/fundamentals", label: "Fundamentals" },
   { href: "/players", label: "Lookup", phone: "roomy" },
+  ...(ASK_IS_OPEN ? [{ href: "/ask", label: "Ask" }] : []),
   { href: "/about", label: "About" },
 ]
 
@@ -65,6 +67,7 @@ const footerNav = [
       { href: "/guides", label: "Champion guides" },
       { href: "/fundamentals", label: "Fundamentals" },
       { href: "/players", label: "Player lookup" },
+      ...(ASK_IS_OPEN ? [{ href: "/ask", label: "Ask Camp Notes" }] : []),
     ],
   },
   {
