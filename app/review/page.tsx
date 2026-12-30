@@ -31,7 +31,7 @@ function Day({ day, games }: { day: string; games: Review[] }) {
       <ul className="space-y-2">
         {games.map((r) => (
           <li key={r.id}>
-            <GameCard review={r} />
+            <GameCard game={r} href={`/review/${r.id}`} />
           </li>
         ))}
       </ul>
@@ -52,7 +52,7 @@ export default async function ReviewsPage() {
       </p>
       {reviews.length > 0 ? (
         <div className="mt-10 space-y-10">
-          <Averages reviews={reviews} />
+          <Averages games={reviews} />
           {[...days].map(([day, games]) => (
             <Day key={day} day={day} games={games} />
           ))}

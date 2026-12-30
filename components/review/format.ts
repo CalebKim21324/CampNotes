@@ -1,6 +1,6 @@
 import championData from "@/data/champions.json"
 import { getChampion } from "@/lib/champions"
-import type { Fight, FightStep, Measure } from "@/components/review/types"
+import type { Fight, FightStep, Measure, ScorePart } from "@/components/review/types"
 
 /** Game clock: 519 is "8:39". */
 export function clock(seconds: number) {
@@ -56,3 +56,12 @@ export function amount(value: number, unit: Measure["unit"]) {
   const n = value.toLocaleString("en-US", { maximumFractionDigits: unit === "gold" ? 0 : 1 })
   return unit === "percent" ? `${n}%` : n
 }
+
+/** The parts of a score in their order, under the names every page uses: short enough to sit above a column. */
+export const SCORE_PARTS: { key: ScorePart["key"]; label: string }[] = [
+  { key: "early", label: "Early" },
+  { key: "farm", label: "Farm" },
+  { key: "fights", label: "Fights" },
+  { key: "objectives", label: "Objectives" },
+  { key: "survival", label: "Survival" },
+]

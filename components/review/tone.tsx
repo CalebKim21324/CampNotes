@@ -13,9 +13,9 @@ interface Look {
 
 /** The gold is the marksman badge's (see class-tag.tsx), since red is kept for real mistakes. */
 export const TONES: Record<Tone, Look> = {
-  good: { label: "Did well", fill: "bg-brush", ink: "text-white", text: "text-brushink", Icon: Check },
+  good: { label: "Did well", fill: "bg-brush", ink: "text-paper", text: "text-brushink", Icon: Check },
   better: { label: "Could be better", fill: "bg-[#E9B02C]", ink: "text-[#2E1F00]", text: "text-gray-900", Icon: ArrowUp },
-  lesson: { label: "Lesson", fill: "bg-danger", ink: "text-white", text: "text-dangerink", Icon: TriangleAlert },
+  lesson: { label: "Lesson", fill: "bg-danger", ink: "text-paper", text: "text-dangerink", Icon: TriangleAlert },
   note: { label: "Note", fill: "bg-gray-400", ink: "text-paper", text: "text-gray-600", Icon: Minus },
 }
 

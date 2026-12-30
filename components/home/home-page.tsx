@@ -12,6 +12,7 @@ import TierGap, { GapKey, type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
 import { guidesLine } from "@/lib/guides"
+import { examplePath } from "@/lib/lookup/made-up"
 import { peak } from "@/lib/owner"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
@@ -141,6 +142,24 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
             </Link>
           </Head>
           <HomeFundamentals />
+        </section>
+
+        <section className="wide">
+          <div className="rounded-2xl border bg-paper/70 px-6 py-9 sm:px-10">
+            <div className="grid grid-cols-1 items-center gap-x-10 gap-y-7 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto]">
+              <RankEmblem tier="CHALLENGER" alt="" className="-my-8 w-44 max-lg:hidden" />
+              <div>
+                <h2 className="text-xl sm:text-2xl">Go back over your own games</h2>
+                <p className="mt-3 max-w-md text-gray-600">
+                  Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time. It isn&apos;t
+                  open yet, because Riot has to approve Camp Notes first.
+                </p>
+              </div>
+              <Link href={examplePath} className={cn(more, "justify-self-start")}>
+                See an example
+              </Link>
+            </div>
+          </div>
         </section>
 
         <section>

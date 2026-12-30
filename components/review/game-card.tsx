@@ -3,22 +3,14 @@ import { Video } from "lucide-react"
 
 import Portrait from "@/components/portrait"
 import { BuildStrip } from "@/components/review/build"
-import { championOf, clock, plain, timeOf } from "@/components/review/format"
+import { championOf, clock, plain, SCORE_PARTS, timeOf } from "@/components/review/format"
 import Matchup from "@/components/review/matchup"
 import ResultTag, { resultOf } from "@/components/review/result"
 import { standing } from "@/components/review/score"
 import { STANDING } from "@/components/review/tone"
-import type { Comp, Position, Review, ScorePart } from "@/components/review/types"
+import type { Comp, Game, Position, ScorePart } from "@/components/review/types"
 import { cn } from "@/lib/utils"
 
-/** The parts of the score in their column order, with names short enough to sit above a column. */
-const PARTS: { key: ScorePart["key"]; label: string }[] = [
-  { key: "early", label: "Early" },
-  { key: "farm", label: "Farm" },
-  { key: "fights", label: "Fights" },
-  { key: "objectives", label: "Objectives" },
-  { key: "survival", label: "Survival" },
-]
 const ROLES: Position[] = ["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
 
 /** Shared by the averages and every game, so each part of the score lines up from top to bottom. */
@@ -27,28 +19,28 @@ const COLUMNS =
 const SCORE = "col-start-2 row-start-1 justify-self-end lg:col-start-6"
 
 /** The whole game's score, colored by how it compares with a typical Challenger game. */
-function Total({ score, label }: { score: number; label: string }) {
+export function Total({ score, label, className }: { score: number; label: string; className?: string }) {
   const { fill, on } = STANDING[standing(score)]
   return (
-    <span className={cn("flex h-11 w-[3.25rem] items-center justify-center rounded-lg font-display text-[1.375rem] font-semibold leading-none tracking-tight", fill, on, SCORE)}>
+    <span className={cn("flex h-11 w-[3.25rem] items-center justify-center rounded-lg font-display text-[1.375rem] font-semibold leading-none tracking-tight", fill, on, className)}>
       <span className="sr-only">{label} </span>
       {score}
     </span>
   )
 }
 
-function Parts({ scores, details, named }: { scores: Partial<Record<ScorePart["key"], number>>; details?: ScorePart[]; named?: boolean }) {
+/** Every row names its parts itself: a score on its own in the middle of a long list says nothing. */
+function Parts({ scores, details }: { scores: Partial<Record<ScorePart["key"], number>>; details?: NonNullable<Game["score"]>["parts"] }) {
   return (
     <span className="col-span-2 grid grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.3fr)_minmax(0,1fr)] gap-x-2 lg:col-span-1 lg:col-start-5 lg:gap-x-3">
-      {PARTS.map(({ key, label }) => {
+      {SCORE_PARTS.map(({ key, label }) => {
         const score = scores[key]
         if (score === undefined) return <span key={key} />
         const detail = details?.find((p) => p.key === key)?.detail
         return (
           <span key={key} className="min-w-0" title={detail}>
-            {/* On wide screens the column names above do this for every game. */}
-            <span className={cn("block truncate text-xs text-gray-600", !named && "lg:sr-only")}>{label}</span>
-            <span className={cn("block font-display text-base font-semibold leading-tight tracking-tight text-gray-900", named && "lg:mt-0.5")}>{score}</span>
+            <span className="block truncate text-xs text-gray-600">{label}</span>
+            <span className="block font-display text-base font-semibold leading-tight tracking-tight text-gray-900 lg:mt-0.5">{score}</span>
             <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-sm bg-ink/10">
               <span className={cn("block h-full rounded-sm", STANDING[standing(score)].fill)} style={{ width: `${score}%` }} />
             </span>
@@ -60,18 +52,18 @@ function Parts({ scores, details, named }: { scores: Partial<Record<ScorePart["k
 }
 
 const mean = (numbers: number[]) => Math.round(numbers.reduce((sum, n) => sum + n, 0) / numbers.length)
-export const averageScore = (reviews: Review[]) => {
-  const totals = reviews.flatMap((r) => r.score?.total ?? [])
+export const averageScore = (games: Game[]) => {
+  const totals = games.flatMap((r) => r.score?.total ?? [])
   return totals.length ? mean(totals) : null
 }
 
-/** Every scored game averaged, part by part. It doubles as the column names for the games under it. */
-export function Averages({ reviews }: { reviews: Review[] }) {
-  const scored = reviews.flatMap((r) => r.score ?? [])
-  const total = averageScore(reviews)
+/** Every scored game averaged, part by part. */
+export function Averages({ games }: { games: Game[] }) {
+  const scored = games.flatMap((r) => r.score ?? [])
+  const total = averageScore(games)
   if (total === null) return null
   const scores = Object.fromEntries(
-    PARTS.flatMap(({ key }) => {
+    SCORE_PARTS.flatMap(({ key }) => {
       const all = scored.flatMap((s) => s.parts.find((p) => p.key === key)?.score ?? [])
       return all.length ? [[key, mean(all)]] : []
     }),
@@ -84,8 +76,8 @@ export function Averages({ reviews }: { reviews: Review[] }) {
         </span>
         <span className="block text-sm text-gray-600">50 is a typical Challenger game</span>
       </span>
-      <Parts scores={scores} named />
-      <Total score={total} label="Overall" />
+      <Parts scores={scores} />
+      <Total score={total} label="Overall" className={SCORE} />
     </section>
   )
 }
@@ -106,16 +98,17 @@ function Team({ comp }: { comp: Comp }) {
 }
 
 /** The one line a review leads with: its first takeaway's **opening words**, or all of it if nothing is marked. */
-const lesson = (r: Review) => r.takeaways[0]?.match(/^\*\*(.+?)\*\*/)?.[1] ?? (r.takeaways[0] && plain(r.takeaways[0]))
+export const lesson = (r: Game) => r.takeaways[0]?.match(/^\*\*(.+?)\*\*/)?.[1] ?? (r.takeaways[0] && plain(r.takeaways[0]))
 
-/** One game, laid out the way trackers do it, with what to work on where they put badges. */
-export default function GameCard({ review: r }: { review: Review }) {
+/** One game, laid out the way trackers do it, with what to work on where they put badges. With `href` it links to its review. */
+export default function GameCard({ game: r, href }: { game: Game; href?: string }) {
   const [champion, foe] = [championOf(r.champion), championOf(r.foe)]
   const { edge, row } = resultOf(r.win)
   const [kills, deaths, assists] = r.kda
   const takeaway = lesson(r)
-  return (
-    <Link href={`/review/${r.id}`} className="group relative block overflow-hidden rounded-lg bg-paper">
+  const card = "relative block overflow-hidden rounded-lg bg-paper"
+  const content = (
+    <>
       <span aria-hidden className={cn("absolute inset-0 transition-colors", row)} />
       <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1.5", edge)} />
       <span className={cn(COLUMNS, "relative py-3.5 tabular-nums")}>
@@ -151,7 +144,7 @@ export default function GameCard({ review: r }: { review: Review }) {
         {r.score && (
           <>
             <Parts scores={Object.fromEntries(r.score.parts.map((p) => [p.key, p.score]))} details={r.score.parts} />
-            <Total score={r.score.total} label="Score" />
+            <Total score={r.score.total} label="Score" className={SCORE} />
           </>
         )}
 
@@ -179,6 +172,13 @@ export default function GameCard({ review: r }: { review: Review }) {
           </span>
         )}
       </span>
+    </>
+  )
+  return href ? (
+    <Link href={href} className={cn("group", card)}>
+      {content}
     </Link>
+  ) : (
+    <div className={card}>{content}</div>
   )
 }

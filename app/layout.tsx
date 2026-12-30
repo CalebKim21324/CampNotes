@@ -46,6 +46,7 @@ const nav: NavLink[] = [
   { href: "/tierlist", label: "Tier list", phone: true },
   { href: "/guides", label: "Guides", phone: true },
   { href: "/fundamentals", label: "Fundamentals" },
+  { href: "/players", label: "Lookup", phone: "roomy" },
   { href: "/about", label: "About" },
 ]
 
@@ -62,6 +63,7 @@ const footerNav = [
     links: [
       { href: "/guides", label: "Champion guides" },
       { href: "/fundamentals", label: "Fundamentals" },
+      { href: "/players", label: "Player lookup" },
     ],
   },
   {
