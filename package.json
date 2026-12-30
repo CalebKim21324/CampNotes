@@ -26,6 +26,7 @@
     "voice:eval": "node --experimental-strip-types --no-warnings scripts/voice/eval.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "lucide-react": "^0.454.0",

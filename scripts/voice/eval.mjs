@@ -7,7 +7,10 @@
 // --questions and --out take paths, for questions and results that have to stay out of git.
 // --no-lessons leaves out the owner's private study of Challenger games, like a computer without it. Answers that may hold
 // any of it are only saved where git ignores them.
-// Each question is asked on its own, with the site's real tools. It uses the Claude plan that's signed in on this computer.
+// --api asks through the Claude API instead, exactly like the public page: without the private study, on the key in
+// ASK_ANTHROPIC_KEY (or .env.local), and paid by the question. The 20 questions cost about 10 cents.
+// Each question is asked on its own, with the site's real tools. Without --api it uses the Claude plan that's signed in on
+// this computer.
 import "./alias.mjs"
 import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -41,6 +44,9 @@ export async function answerTo({ ask, before }, tools, askClaude) {
   const got = await askClaude({ question: ask, history: before && [before], tools: recorded }).then((text) => ({ messages: [{ text, after: calls.length }] }), (e) => ({ messages: [], error: e.message }))
   return { ...got, calls, ms: Math.round(performance.now() - start) }
 }
+
+/** What a turn cost in dollars, at Sonnet 5.6's prices per million tokens (platform.claude.com/docs/en/about-claude/pricing). */
+const costOf = (u) => (u.input_tokens * 2 + (u.cache_creation_input_tokens ?? 0) * 2.5 + (u.cache_read_input_tokens ?? 0) * 0.1 + u.output_tokens * 10) / 1e6
 
 /** What the scorer looks answers up in for Ask Camp Notes, besides the tier list: straight from the site's own sources. */
 export async function askSources(patch) {
@@ -88,7 +94,7 @@ function isPublic(file) {
 }
 
 async function main() {
-  const { values: args } = parseArgs({ options: { label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, model: { type: "string" }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, "no-lessons": { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
+  const { values: args } = parseArgs({ options: { label: { type: "string" }, questions: { type: "string" }, out: { type: "string" }, model: { type: "string" }, api: { type: "boolean", default: false }, only: { type: "string" }, repeat: { type: "string", default: "1" }, extra: { type: "boolean", default: false }, "no-lessons": { type: "boolean", default: false }, force: { type: "boolean", default: false } } })
   const stop = (why) => { console.error(why); process.exit(1) }
   // Or answers to questions kept out of git would be saved among the results that are in it.
   if (args.questions && !args.out) stop("--questions needs --out as well, to say where the results go")
@@ -98,8 +104,11 @@ async function main() {
   // Checked before anything is asked, so an earlier run can't be lost.
   if (existsSync(file) && !args.force) stop(`${path.relative(ROOT, file)} is already there. Use another ${args.out ? "--out" : "--label"}, or --force to replace it.`)
   const { readLessons } = await import("@/lib/voice/lessons")
-  const lessons = args["no-lessons"] ? undefined : readLessons()
+  const lessons = args["no-lessons"] || args.api ? undefined : readLessons()
   if (lessons && isPublic(file)) stop(`Answers could hold the private study, and ${path.relative(ROOT, file)} isn't ignored by git. Use --no-lessons, or an --out in .coach.`)
+  if (args.api) process.env.ASK_ANTHROPIC_KEY ||= existsSync(path.join(ROOT, ".env.local")) ? readFileSync(path.join(ROOT, ".env.local"), "utf8").match(/^ASK_ANTHROPIC_KEY=(\S+)/m)?.[1] ?? "" : ""
+  if (args.api && args.model) stop("--api only knows what the page's own model costs, so it can't be used with --model")
+  if (args.api && !process.env.ASK_ANTHROPIC_KEY) stop("--api needs a Claude API key: put ASK_ANTHROPIC_KEY=... in .env.local")
   const repeat = Number(args.repeat)
   if (!Number.isInteger(repeat) || repeat < 1) stop("--repeat takes a whole number")
   const only = args.only?.split(",")
@@ -118,7 +127,9 @@ async function main() {
   const { voiceData } = await import("@/lib/voice/data")
   const { voiceClientTools } = await import("@/lib/voice/tools")
   const { getLibrary } = await import("@/lib/voice/library")
-  const { askClaude, MODEL } = await import("@/lib/voice/claude")
+  const { MODEL } = await import("@/lib/voice/ask")
+  const { askClaude } = await import("@/lib/voice/claude")
+  const { askApi } = await import("@/lib/voice/api")
   const model = args.model ?? MODEL
   const library = { ...(await getLibrary()), lessons }
   const tools = voiceClientTools(voiceData, async () => library)
@@ -129,12 +140,13 @@ async function main() {
   const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8" }).trim()
 
   async function askOne({ q, run }) {
-    const got = await answerTo(q, tools, (question) => askClaude({ ...question, model }))
+    let cost = 0
+    const got = await answerTo(q, tools, (question) => (args.api ? askApi({ ...question, model, used: (u) => (cost += costOf(u)) }) : askClaude({ ...question, model })))
     const { pass, checks } = score(q, got)
     console.log(`${pass ? "pass " : got.error ? "ERROR" : "FAIL "} ${q.id}`)
     return {
       id: q.id, ...(repeat > 1 && { run }), ...(q.before && { before: q.before }), ask: q.ask, covers: q.covers, expected: expected(q), pass, ...(got.error && { error: got.error }),
-      answer: got.messages.map((m) => m.text).join(" "), checks, calls: got.calls, messages: got.messages, ms: got.ms,
+      answer: got.messages.map((m) => m.text).join(" "), checks, calls: got.calls, messages: got.messages, ms: got.ms, ...(args.api && { cost }),
     }
   }
 
@@ -150,7 +162,7 @@ async function main() {
   const line = ({ passed, of, errors }) => `${passed} of ${of} passed${errors ? ` (${errors} got no answer)` : ""}`
   const summary = {
     set: "ask", label, date: new Date().toISOString(), patch: soloq.patch, dataUpdated: soloq.updated,
-    commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model,
+    commit: git("rev-parse", "--short", "HEAD"), uncommittedChanges: git("status", "--porcelain") !== "", model, ...(args.api && { through: "api", cost: results.reduce((sum, r) => sum + r.cost, 0) }),
     ...(only && { only }), ...(repeat > 1 && { repeat }), score: tally(main), ...(lessons && { withLessons: lessons.list.length }),
   }
   mkdirSync(path.dirname(file), { recursive: true })
@@ -164,7 +176,7 @@ async function main() {
     console.log(`${r.id.padEnd(width)}  ${r.pass ? "pass  " : r.error ? "ERROR " : "FAIL  "} ${secs(r.ms)}  ${why}`)
   }
   for (const r of results.filter((r) => !r.pass && r.answer)) console.log(`\n${r.id}: ${r.ask}\n  ${r.answer}`)
-  console.log(`\n${line(tally(main))}.${extra.length ? ` Extra, not in that score: ${line(tally(extra))}.` : ""} Saved to ${path.relative(ROOT, file)}`)
+  console.log(`\n${line(tally(main))}.${extra.length ? ` Extra, not in that score: ${line(tally(extra))}.` : ""} ${args.api ? `It cost $${summary.cost.toFixed(3)}, ${((summary.cost / results.length) * 100).toFixed(2)} cents a question. ` : ""}Saved to ${path.relative(ROOT, file)}`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

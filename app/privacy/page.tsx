@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { LegalPage, Section } from "@/components/legal-page"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { pageMeta } from "@/lib/meta"
 
 export const metadata: Metadata = pageMeta("Privacy Policy", "What Camp Notes collects: no accounts, no ads, no analytics, no cookies.", {
@@ -12,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="December 17, 2026"
+      updated={ASK_IS_OPEN ? "December 29, 2026" : "December 17, 2026"}
       lead="Camp Notes has no accounts, no ads, no analytics and no cookies. Here is everything the site touches."
     >
       <Section title="What your browser keeps">
@@ -29,6 +30,28 @@ export default function PrivacyPage() {
           <a href="https://vercel.com/legal/privacy-policy">Vercel&apos;s privacy policy</a>.
         </p>
       </Section>
+
+      {ASK_IS_OPEN && (
+        <Section title="Ask Camp Notes">
+          <p>
+            When you ask a question, it goes to Claude, an AI made by Anthropic, together with the last few questions and
+            answers of that chat. Please don&apos;t put anything private in it. We don&apos;t save your questions, and the
+            chat is gone when you leave the page. Anthropic normally deletes them{" "}
+            <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">
+              within 30 days
+            </a>{" "}
+            and{" "}
+            <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training">
+              doesn&apos;t train its models on them
+            </a>
+            .
+          </p>
+          <p>
+            To share Ask fairly, we count how many questions come from each IP address in a day. The count is only kept in
+            memory, and starts again every day.
+          </p>
+        </Section>
+      )}
 
       <Section title="Images from Riot Games">
         <p>

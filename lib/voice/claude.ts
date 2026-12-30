@@ -1,45 +1,20 @@
 import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { readFileSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import type { AddressInfo } from "node:net"
 import os from "node:os"
-import path from "node:path"
 
 import { command, isLimit } from "@/scripts/coach/ask.mjs"
-import type { Exchange, Problem } from "@/lib/voice/types"
+import { AskError, deadline, EFFORT, instructions, MAX_TURNS, MODEL, promptFor, type Question, type Tools } from "@/lib/voice/ask"
 import definitions from "@/voice/tools.json"
 
 /*
  * Asks Claude through the Claude Code that's signed in on this computer, so it runs on the owner's own plan and needs no
- * API key. That's only for their own use: Anthropic doesn't allow a personal plan to answer a site's visitors. A public
- * version would replace askClaude() with a call to the Claude API. The prompt and the tools can stay as they are.
+ * API key. That's only for their own use: Anthropic doesn't allow a personal plan to answer a site's visitors, so they get
+ * their answers from api.ts.
  */
 
-/** Haiku was no faster this way, and more often left out part of a condition. */
-export const MODEL = "claude-sonnet-5-6"
-/** Higher ones think first, which takes longer. */
-const EFFORT = "low"
-/** Longer than any answer has taken. */
-const TOO_LONG_MS = 30_000
-/** Every tool call is a turn, and so is the answer. No question needs more than two or three. */
-const MAX_TURNS = 8
 const SERVER = "camp"
-
-export class AskError extends Error {
-  readonly problem: Problem
-  constructor(problem: Problem, message: string) {
-    super(message)
-    this.problem = problem
-  }
-}
-
-/** Each one takes what the model sent and gives back JSON as text. */
-export type Tools = Record<string, (params: unknown) => string | Promise<string>>
-
-/** The question, after what was said before it. */
-export const promptFor = (question: string, history: Exchange[] = []) =>
-  [...history.map(({ ask, answer }) => `The player asked before: "${ask}" Your answer was: "${answer}"`), question].join("\n\n")
 
 /** One message of the Model Context Protocol, which is how Claude Code is given tools. Undefined for the ones without a reply. */
 async function reply({ id, method, params }: { id?: number | string; method: string; params?: Record<string, unknown> }, tools: Tools) {
@@ -97,7 +72,7 @@ const options = (config: string, model: string) => [
   "-p",
   ...["--model", model, "--effort", EFFORT],
   ...["--output-format", "json"],
-  ...["--system-prompt", readFileSync(path.join(/* turbopackIgnore: true */ process.cwd(), "voice/prompt.md"), "utf8")],
+  ...["--system-prompt", instructions()],
   // Only the six tools: none of Claude Code's own, and none of the owner's settings, instructions or connected accounts.
   ...["--tools", "", "--strict-mcp-config", "--mcp-config", config, "--allowedTools", `mcp__${SERVER}`, "--permission-mode", "dontAsk"],
   ...["--setting-sources", "", "--max-turns", String(MAX_TURNS), "--no-session-persistence"],
@@ -117,20 +92,13 @@ function answerIn(out: string) {
   return is_error ? undefined : result?.trim()
 }
 
-interface Question {
-  question: string
-  history?: Exchange[]
-  tools: Tools
-  /** Stops Claude when nobody is waiting for the answer any more. */
-  signal?: AbortSignal
-  /** Another one, to compare them. */
-  model?: string
+interface PlanQuestion extends Question {
   /** The program to run and what comes before its options. Tests put a pretend one here. */
   claude?: string[]
 }
 
 /** Asks one question and gives back the answer. Fails with an AskError. */
-export async function askClaude({ question, history, tools, signal, model = MODEL, claude = [command()] }: Question): Promise<string> {
+export async function askClaude({ question, history, tools, signal, model = MODEL, claude = [command()] }: PlanQuestion): Promise<string> {
   const { server, config } = await serve(tools)
   try {
     return await new Promise<string>((resolve, reject) => {
@@ -139,7 +107,7 @@ export async function askClaude({ question, history, tools, signal, model = MODE
         cwd: os.tmpdir(),
         env: environment(),
         windowsHide: true,
-        signal: AbortSignal.any([AbortSignal.timeout(TOO_LONG_MS), ...(signal ? [signal] : [])]),
+        signal: deadline(signal),
       })
       let out = ""
       child.stdout.setEncoding("utf8").on("data", (text) => {

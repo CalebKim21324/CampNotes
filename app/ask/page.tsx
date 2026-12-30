@@ -5,18 +5,14 @@ import { notFound } from "next/navigation"
 import { PageTransition } from "@/components/motion"
 import Ask from "@/components/voice/ask"
 import type { Suggestion } from "@/components/voice/suggestions"
-import { ON_THIS_COMPUTER } from "@/lib/drafts"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { pageMeta } from "@/lib/meta"
 import { soloq } from "@/lib/soloq"
 import { voiceData } from "@/lib/voice/data"
 
-/** Only on the owner's computer (see ON_THIS_COMPUTER), so search engines are asked to leave it out too. */
-export const metadata: Metadata = {
-  ...pageMeta("Ask Camp Notes", "Ask about a champion, a build or how to jungle, and get an answer from Camp Notes' own pages.", {
-    siteCard: true,
-  }),
-  robots: { index: false, follow: false },
-}
+export const metadata: Metadata = pageMeta("Ask Camp Notes", "Ask about a champion, a build or how to jungle, and get an answer from Camp Notes' own pages.", {
+  siteCard: true,
+})
 
 /** One of each kind of question it can answer: the tier list, a guide, a build and the fundamentals. */
 const suggestions: Suggestion[] = [
@@ -27,7 +23,7 @@ const suggestions: Suggestion[] = [
 ]
 
 export default function AskPage() {
-  if (!ON_THIS_COMPUTER) notFound()
+  if (!ASK_IS_OPEN) notFound()
   return (
     <PageTransition>
       {voiceData ? (

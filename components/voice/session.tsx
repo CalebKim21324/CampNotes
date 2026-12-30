@@ -21,7 +21,8 @@ async function send(question: string, history: Exchange[], signal: AbortSignal):
     body: JSON.stringify({ question, history }),
     signal,
   })
-  return res.json()
+  // The host turns away too many questions with a page of its own.
+  return res.json().catch(() => ({ error: res.status === 429 ? "limit" : "unavailable" }))
 }
 
 /** The conversation: what's been said, what's being typed, and whether an answer is on its way. */

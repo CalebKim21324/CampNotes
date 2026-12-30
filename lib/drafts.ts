@@ -10,7 +10,13 @@ export const published = <T extends { draft?: boolean }>(list: T[]) => list.filt
 
 /**
  * Whether this is Caleb's own computer: `pnpm dev`, or a local build run with SHOW_DRAFTS=1. His reviewed games, and
- * the lookup that opens them, only work here, because Riot doesn't allow a public product on a personal API key. So does
- * Ask Camp Notes, because it runs on his own Claude plan, which mustn't answer visitors. Never on Vercel, previews included.
+ * the lookup that opens them, only work here, because Riot doesn't allow a public product on a personal API key. Never on
+ * Vercel, previews included.
  */
 export const ON_THIS_COMPUTER = process.env.NODE_ENV === "development" || (process.env.SHOW_DRAFTS === "1" && !process.env.VERCEL)
+
+/**
+ * Whether Ask Camp Notes is open: on Caleb's computer, where it can run on his own Claude plan, and anywhere that has a
+ * Claude API key for it, since the plan mustn't answer visitors. Pages are built with this, so a new key needs a new build.
+ */
+export const ASK_IS_OPEN = ON_THIS_COMPUTER || !!process.env.ASK_ANTHROPIC_KEY

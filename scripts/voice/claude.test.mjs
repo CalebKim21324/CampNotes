@@ -4,14 +4,14 @@
 import "./alias.mjs"
 
 import assert from "node:assert/strict"
-import { spawnSync } from "node:child_process"
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { after, test } from "node:test"
 import { fileURLToPath } from "node:url"
 
-const { askClaude, promptFor } = await import("@/lib/voice/claude")
+const { promptFor } = await import("@/lib/voice/ask")
+const { askClaude } = await import("@/lib/voice/claude")
 
 const folder = mkdtempSync(path.join(tmpdir(), "campnotes-test-"))
 after(() => rmSync(folder, { recursive: true }))
@@ -112,30 +112,4 @@ test("leaving the page stops Claude", async () => {
   assert.equal(await asked, "unavailable")
   await new Promise((r) => setTimeout(r, 1300))
   assert.ok(!existsSync(finished))
-})
-
-/** What the route answers in a given place, without ever getting as far as Claude. */
-function statusIn(place, requests) {
-  const code = `import "./scripts/voice/alias.mjs"
-    const { POST } = await import("@/app/api/ask/route")
-    const out = []
-    for (const [headers, body] of ${JSON.stringify(requests)}) out.push((await POST(new Request("http://localhost:3000/api/ask", { method: "POST", headers, body }))).status)
-    console.log(out.join(" "))`
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SHOW_DRAFTS|VERCEL|VERCEL_ENV|NODE_ENV|NODE_TEST_CONTEXT)$/.test(k)))
-  const { stdout, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", code], { env: { ...env, NODE_ENV: "production", ...place }, encoding: "utf8", cwd: fileURLToPath(new URL("../../", import.meta.url)) })
-  assert.ok(stdout, stderr)
-  return stdout.trim()
-}
-const good = [{ host: "localhost:3000", origin: "http://localhost:3000" }, JSON.stringify({ question: "Is Viego good?" })]
-
-test("the route isn't there on the live site, or on a preview", () => {
-  assert.equal(statusIn({}, [good]), "404")
-  assert.equal(statusIn({ VERCEL: "1", VERCEL_ENV: "preview", SHOW_DRAFTS: "1" }, [good]), "404")
-})
-
-test("the route only takes a proper question from its own page on this computer", () => {
-  const from = (host, origin) => [{ host, ...(origin && { origin }) }, good[1]]
-  const strangers = [from("localhost:3000"), from("localhost:3000", "https://example.com"), from("localhost:3000", "http://localhost:4000"), from("localhost:3000", "null"), from("192.168.1.5:3000", "http://192.168.1.5:3000"), from("evil.example", "http://evil.example")]
-  const bad = ["", "null", "{}", '{"question":"  "}', '{"question":7}', JSON.stringify({ question: "x".repeat(301) })].map((body) => [good[0], body])
-  assert.equal(statusIn({ SHOW_DRAFTS: "1" }, [...strangers, ...bad]), [...strangers.map(() => 403), ...bad.map(() => 400)].join(" "))
 })

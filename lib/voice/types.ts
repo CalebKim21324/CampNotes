@@ -125,8 +125,8 @@ export interface Exchange {
   answer: string
 }
 
-/** Why there's no answer: Claude Code isn't there or isn't signed in, the plan's limit is reached, or anything else. */
-export type Problem = "not-configured" | "limit" | "unavailable"
+/** Why there's no answer: Claude Code isn't there or isn't signed in, a limit is reached, Claude won't answer it, or anything else. */
+export type Problem = "not-configured" | "limit" | "refused" | "unavailable"
 
 /** What the tools read besides the tier list. */
 export interface Library {

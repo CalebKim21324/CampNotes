@@ -1,13 +1,15 @@
 # Ask Camp Notes
 
-A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. It isn't on the live site: there the page answers 404 and nothing links to it (`ON_THIS_COMPUTER` in `lib/drafts.ts`). Run locally, it's in the top bar.
+A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. It isn't on the live site yet: without a Claude API key the page answers 404 there and nothing links to it (`ASK_IS_OPEN` in `lib/drafts.ts`). Run locally, it's in the top bar.
 
 It grew out of a voice prototype, which only knew the tier list. Talking has since been taken out, and that prototype is only on the `voice-agent` branch. The folders here are still called `voice`.
 
 ## How it works
 
 1. The page sends the question to `POST /api/ask`, with the last three questions and answers, so "And his runes?" still makes sense.
-2. The server asks Claude through the Claude Code that's signed in on this computer (`lib/voice/claude.ts`). It runs on the owner's own plan: there is no API key, and any key in the environment is kept from it.
+2. The server asks Claude, in one of two ways with the same prompt, tools and model:
+   - **With a key** in `ASK_ANTHROPIC_KEY`, through the Claude API (`lib/voice/api.ts`). This is the only way that may answer visitors.
+   - **Without one,** through the Claude Code that's signed in on this computer (`lib/voice/claude.ts`), on the owner's own plan. This only works there.
 3. Claude gets the prompt (`voice/prompt.md`) and six tools (`voice/tools.json`), and nothing else: no files, no web, none of the owner's own settings. It has to call a tool before it states a fact.
 4. The answer shows with links to the pages its tools read.
 
@@ -20,8 +22,10 @@ It grew out of a voice prototype, which only knew the tier list. Talking has sin
 | `get_fundamentals` | the jungle fundamentals, by topic |
 
 - **It's grounded, not trained.** The model is a standard one (`claude-sonnet-5-6`). It isn't taught anything about the game: each answer is looked up when it's asked.
-- **It only answers its own page on this computer.** The route is 404 on Vercel and in a normal production build, and refuses requests from any other address.
-- **If no answer comes in 30 seconds,** or the plan's limit is reached, it says so and puts the question back in the field.
+- **It only answers its own page.** Requests from another site are refused, and on this computer also requests from anyone else on the network.
+- **Visitors get 30 questions a day each,** and 200 together (`lib/voice/limit.ts`). That's counted in the server's memory, so it's roughly right and not exact. The spending limit on the key can't be passed.
+- **The private study of Challenger games** is never part of a public answer: on Vercel it isn't read, and it isn't in the repo.
+- **If no answer comes in 30 seconds,** a limit is reached or Claude turns a question down, it says so and puts the question back in the field.
 - **New chat,** or leaving the page, stops a question that's still being answered.
 
 ## Test results
@@ -79,16 +83,21 @@ Until December 29, 2026 the same prompt and tools ran as an ElevenLabs agent, on
 - It's slower than it was on ElevenLabs, since each question starts Claude Code again.
 - It was only tried in desktop Chrome, not on real phones or with real screen readers.
 
+## What a question costs on the API
+
+About **0.3 cents** when someone asked in the last 5 minutes, and **1.6 cents** when nobody did, because then the prompt and the tools are read at full price again. This is worked out from the tokens the 20 questions used on the plan, at the API's prices on December 29, 2026. It hasn't been measured on the API yet: `pnpm voice:eval --api --label <name>` does that.
+
 ## Run it
 
-1. Install Claude Code and sign in to it with `claude`, on a paid plan.
-2. `pnpm dev`, and open http://localhost:3000/ask. A production build only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
+1. Install Claude Code and sign in to it with `claude`, on a paid plan. Or put a Claude API key in `.env.local` as `ASK_ANTHROPIC_KEY=...`, which then pays for every question.
+2. `pnpm dev`, and open http://localhost:3000/ask. A production build without a key only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
 
-`pnpm voice:test` checks the tools, the route, the scorer and the runner without asking Claude anything. `pnpm voice:eval --label <name>` asks all 20 questions on the plan, and `--model` tries another model.
+`pnpm voice:test` checks the tools, the route, the limits, the scorer and the runner without asking Claude anything. `pnpm voice:eval --label <name>` asks all 20 questions on the plan, `--api` asks them through the API, and `--model` tries another model.
 
 ## Before it's public
 
-1. **An API key.** Anthropic's terms don't let a personal plan answer a site's visitors, so `askClaude()` would call the Claude API instead. The prompt and the tools can stay.
-2. A limit per visitor and a spending limit, with a message for when it's reached.
-3. A line about it on the privacy page.
-4. Take `ON_THIS_COMPUTER` off its page, its route and its links.
+1. A key from its own workspace in the Claude Console, with a monthly spending limit. The key goes in Vercel as `ASK_ANTHROPIC_KEY`, for Production only.
+2. The 20 questions asked through the API, and their answers read.
+3. Better, but not needed: a rate limit rule in Vercel's firewall for `/api/ask`, which stops a flood before it reaches the site.
+
+To turn it off again, disable the key in the Console, which works at once. Taking it out of Vercel and deploying again also hides the page.

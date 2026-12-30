@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react"
+import Link from "next/link"
 import { SquarePen } from "lucide-react"
 
 import Composer from "@/components/voice/composer"
@@ -119,7 +120,12 @@ export default function Ask({ data, suggestions }: Props) {
           <>
             <Suggestions suggestions={suggestions} onAsk={ask} busy={busy} />
             <p className="mt-7 pb-4 text-[13px] leading-relaxed text-gray-500">
-              Your questions go to Claude, the AI that answers them. Stats are from patch {data.patch}, {data.region}, {data.rank}.
+              Your questions go to Claude, the AI that answers them. It can be wrong, so check the page it links to.{" "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-gray-900">
+                Privacy
+              </Link>
+              <br />
+              Stats are from patch {data.patch}, {data.region}, {data.rank}.
             </p>
           </>
         )}
