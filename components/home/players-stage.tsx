@@ -154,19 +154,18 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
           <div className="absolute inset-0 md:relative md:h-full">
             {players.map((p, i) => (
-              <span
-                key={p.name}
-                className={cn(
-                  css.player,
-                  i === on && css.here,
-                  "absolute bottom-5 left-[calc(100%-1rem-var(--box)/2)] block h-[--box] w-[--box] overflow-hidden rounded-xl border-2 border-white/85 [--box:8.25rem] max-[350px]:[--box:7rem] md:bottom-16 md:left-[42%] md:[--box:10rem] lg:left-[36%] lg:[--box:13rem]",
-                )}
-              >
-                {/* With some room above their hair, when they're cut out. */}
-                <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>
-                  <Image src={p.picture.src} alt="" fill sizes="600px" className="object-cover object-top" />
+              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:inset-x-0 md:bottom-9 md:gap-4 lg:bottom-11 lg:left-4 lg:gap-5")}>
+                <span className={cn(css.frame, "relative h-28 w-28 shrink-0 overflow-hidden rounded-xl max-[350px]:h-24 max-[350px]:w-24 md:h-32 md:w-32 lg:h-44 lg:w-44")}>
+                  {/* With some room above their hair, when they're cut out. */}
+                  <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>
+                    <Image src={p.picture.src} alt="" fill sizes="600px" className="object-cover object-top" />
+                  </span>
                 </span>
-              </span>
+                <span className="min-w-0 pb-1 lg:pb-2">
+                  <span className="block font-display text-xl font-semibold leading-tight tracking-tight text-gray-900 lg:text-2xl">{p.name}</span>
+                  <span className="mt-0.5 block text-sm text-gray-700">{p.team}</span>
+                </span>
+              </div>
             ))}
           </div>
         </div>
@@ -181,11 +180,10 @@ export default function PlayersStage({ players, children }: { players: Player[];
               inert={i !== on}
               className={cn(css.panel, i === on && css.open, "col-start-1 row-start-1 flex flex-col md:justify-center")}
             >
-              {/* On phones the name stands on the picture, next to them. */}
-              <div className="max-md:absolute max-md:-mt-[4.25rem] max-md:ml-4">
-                <h3 className="text-xl leading-tight">{p.name}</h3>
-                <p className="mt-0.5 text-sm text-gray-600">{p.team}</p>
-              </div>
+              {/* Seen next to their picture instead. */}
+              <h3 className="sr-only">
+                {p.name}, {p.team}
+              </h3>
               <ul className="mt-3 divide-y divide-white/10 border-y border-white/10" aria-label={`What ${p.name} has won`}>
                 {p.honours.map((h, n) => (
                   <li key={n} className={cn(css.row, "flex items-center gap-3 py-2")} style={{ "--i": n } as React.CSSProperties}>
