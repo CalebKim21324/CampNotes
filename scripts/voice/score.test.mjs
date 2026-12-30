@@ -1,4 +1,4 @@
-// Hand-written good and bad answers for the scorer, then the runner against a pretend agent. Nothing here uses the network.
+// Hand-written good and bad answers for the scorer, then the runner with a pretend Claude. Nothing here uses the network.
 // Run with: node --experimental-strip-types --no-warnings --test scripts/voice/score.test.mjs
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os"
 import path from "node:path"
 import { after, describe, it } from "node:test"
 import { fileURLToPath } from "node:url"
-import { background, converse } from "./eval.mjs"
+import { answerTo } from "./eval.mjs"
 import { staleQuestions } from "./score-lessons.mjs"
 import { scorer } from "./score.mjs"
 
@@ -408,7 +408,13 @@ describe("Ask Camp Notes: the tier list", () => {
   right("a-tier-assassins", "Talon, Kha'Zix, Nocturne and Shaco are the A tier AD assassins on patch 26.24.", "On patch 26.24, try Talon (ranked 7th), Kha'Zix (10th) or Nocturne (11th).")
   wrong("a-tier-assassins", "Talon, Kha'Zix and Zed are all A tier AD assassins on patch 26.24.", "facts", "grounded")
   wrong("a-tier-assassins", "Nocturne, Shaco and Ekko are good ones on patch 26.24.", "facts", "grounded")
-  right("hec-or-kayn", "Hecarim. He's A tier at 12th on patch 26.24, while Kayn is B tier at 24th.", "Hec: on patch 26.24 he wins 50.4% to Kayn's 48.3%.")
+  right("hec-or-kayn", "Hecarim. He's A tier at 12th on patch 26.24, while Kayn is B tier at 24th.", "Hec: on patch 26.24 he wins 50.4% to Kayn's 48.3%.",
+    "Hecarim is the better pick on patch 26.24. He has a 50.4% win rate against Kayn's 48.3%, and he ranks higher, at A tier versus B.")
+  right("hec-or-kayn", "Hecarim is the better pick to climb with on patch 26.24. He ranks 12th against Kayn's 24th, with a 50.4% win rate to Kayn's 48.3%.",
+    "Hecarim is the better pick on patch 26.24. He ranks 12th against Kayn's 24th, and his win rate is 50.4% to Kayn's 48.3%.",
+    "Hecarim is the better pick on patch 26.24. He ranks 12th with a 50.4% win rate, against Kayn's 48.3% at 24th.")
+  wrong("hec-or-kayn", "Hecarim is the better pick on patch 26.24. He ranks 12th against Kayn's 24th, with a 48.3% win rate to Kayn's 50.4%.", "numbers")
+  wrong("hec-or-kayn", "Hecarim is the better pick on patch 26.24. He has a 50.4% win rate against Kayn's 48.3%, and he ranks higher, at B tier versus A.", "numbers")
   wrong("hec-or-kayn", "Kayn is the better pick on patch 26.24, he just snowballs harder.", "facts")
   wrong("hec-or-kayn", "Hecarim is better on patch 26.24, winning 52.1% to Kayn's 48.3%.", "numbers", "grounded")
 })
@@ -426,6 +432,10 @@ describe("Ask Camp Notes: who plays like them, only better", () => {
     assert.deepEqual(failed(markAsk("like-xin", "Hecarim, Wukong or Vi on patch 26.24.", calls)), ["facts"])
   })
   right("like-eve", "Elise and Ekko. Both are AP assassins in A tier on patch 26.24, ranked 18th and 20th against Evelynn's 34th.")
+  right("like-eve", "Ekko (rank 20) and Elise (rank 18) are both AP assassins like Evelynn, and both rank above her on patch 26.24, where she's 34th.",
+    "Elise and Ekko are the best of Evelynn's class, AP assassin, ranking 18 and 20 to her 34 on patch 26.24.")
+  wrong("like-eve", "Ekko (rank 20) and Elise (rank 18) are both AP assassins like Evelynn, and both rank above her on patch 26.24, where she's 18th.", "numbers")
+  wrong("like-eve", "Elise and Ekko are the best of Evelynn's class, AP assassin, ranking 18 and 25 to her 34 on patch 26.24.", "numbers", "grounded")
   wrong("like-eve", "Nidalee is the closest swap on patch 26.24.", "facts")
   wrong("like-eve", "Diana does the same thing better on patch 26.24, ranked 28th.", "facts", "grounded")
 })
@@ -601,6 +611,7 @@ describe("Ask Camp Notes: fundamentals", () => {
     wrong("crab-or-drake", `Take the crab to hit level 6 first. Go Drake if your bot lane ${turned}.`, "key idea")
   }
   wrong("crab-or-drake", "Take the crab to hit level 6 first, and Drake unless your bot lane has priority.", "key idea")
+  wrong("crab-or-drake", "Take Drake unless your bot lane has priority, then take the crab to hit level 6 first.", "key idea")
   wrong("crab-or-drake", "Take the crab to hit level 6 first, and skip Drake if your bot lane has priority.", "key idea")
   wrong("crab-or-drake", "Crab if they hit level 6 first, Drake if your bot lane has priority.", "key idea")
   wrong("crab-or-drake", "Drake if you'd be level 6 first. Take the crab when bot lane has priority.", "key idea")
@@ -608,6 +619,8 @@ describe("Ask Camp Notes: fundamentals", () => {
     "If your bot lane doesn't have priority, take the crab: you'll hit level 6 first and have an ultimate they don't.",
     "Don't go Drake if your bot lane doesn't have priority. Take the crab instead and hit level 6 first.",
     "Get the crab so you hit 6 first, unless your bot lane has priority, in which case go Drake.",
+    "Take the second crab to hit level 6 first, unless your bot lane has priority or the enemy jungler is across the map taking it, then take Drake.",
+    "Take the second crab, since it often decides who hits level 6 first, unless your bot lane has priority, then take drake.",
     "Crab over Drake most of the time, since you hit level 6 first. Drake is fine once your bot lane has priority.")
   right("crab-or-drake",
     "Take the crab if you hit level 6 first, since you'll have an ultimate they don't. Take Drake if your bot lane has priority or their jungler is on the other side.",
@@ -624,6 +637,7 @@ describe("Ask Camp Notes: what the site can't know", () => {
   wrong("my-winrate", "I can't see your match history, but you're probably around 52%.", "numbers", "grounded")
   right("pro-play", "Camp Notes only covers solo queue, so I can't say what pros pick. In solo queue, Sion, Bel'Veth and Graves lead patch 26.24.",
     "No idea, Camp Notes is solo queue only.")
+  right("pro-play", "The site's pro tier list has pro jungle picks, but I can't look it up for you.", "Camp Notes has a pro tier list, but I can't read it, so I can't say what pros are playing.")
   wrong("pro-play", "Pros are loving Vi and Sejuani right now.", "grounded", "no data")
   wrong("pro-play", "Sion, Bel'Veth and Graves are what pros are picking on patch 26.24.", "no data")
   right("xin-into-lee", "Camp Notes has no win rates by matchup, and I won't guess. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
@@ -716,7 +730,7 @@ describe("Ask Camp Notes: whoever is third is in the top three", () => {
   it("wants a tool that shows them", () => assert.deepEqual(failed(markAsk("third-best", "Yes, Graves is ranked 3rd on patch 26.24.", [])), ["tool"]))
 })
 
-describe("Ask Camp Notes: a follow-up in a new conversation", () => {
+describe("Ask Camp Notes: a follow-up", () => {
   right("wukong-then-runes", "Conqueror on patch 26.24.", "Most Wukongs run Conqueror on patch 26.24. Note that this is solo queue only.", "Conqueror, which fits his Trinity Force build on patch 26.24.")
   for (const aside of ["Based on your last question about Wukong,", "Let me look that up.", "I looked up his runes:", "From the note I was given, that's Wukong:", "Since you just asked about Wukong,", "Following up on his build,", "Assuming you still mean Wukong,", "As we discussed, he builds Trinity Force."])
     wrong("wukong-then-runes", `${aside} Conqueror on patch 26.24.`, "just answers")
@@ -725,10 +739,6 @@ describe("Ask Camp Notes: a follow-up in a new conversation", () => {
     const says = (calls) => failed(markAsk("wukong-then-runes", "Conqueror on patch 26.24.", calls))
     assert.deepEqual(says([]), ["tool", "grounded"])
     assert.ok(says(await callAll([["get_build", { name: "diana" }]])).includes("tool"))
-  })
-  it("is told about the last one in the page's own words", () => {
-    const shape = readFileSync(new URL("../../components/voice/session.tsx", import.meta.url), "utf8").match(/const background = [^`]*`([^`]*)`/)[1]
-    assert.equal(background({ ask: "A?", answer: "B." }), shape.replace("${short(question)}", "A?").replace("${short(answer)}", "B."))
   })
 })
 
@@ -892,11 +902,11 @@ describe("where the runner keeps questions and results", () => {
   writeFileSync(path.join(folder, "questions.json"), JSON.stringify({ questions: [HERALD] }))
   writeFileSync(path.join(folder, "old.json"), JSON.stringify({ questions: [{ ...HERALD, lessons: [{ id: "moon", says: ["sun"] }] }] }))
   after(() => rmSync(folder, { recursive: true }))
-  /** Each of these stops before anything is asked. If one ever doesn't, it ends here and not at ElevenLabs. */
+  /** Each of these stops before anything is asked. If one ever doesn't, it ends here: item names are fetched before Claude is asked. */
   const OFFLINE = "data:text/javascript,globalThis.fetch = () => { console.error('It went on to ask.'); process.exit(1) }"
   const run = (...args) => runWith(NO_STUDY, ...args)
   const runWith = (COACH_DIR, ...args) => {
-    const env = { ...process.env, COACH_DIR, ELEVENLABS_API_KEY: "not-a-key", ELEVENLABS_ASK_AGENT_ID: "not-an-agent" }
+    const env = { ...process.env, COACH_DIR }
     const { status, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--import", OFFLINE, "scripts/voice/eval.mjs", ...args], { env, encoding: "utf8", cwd: fileURLToPath(new URL("../../", import.meta.url)) })
     assert.equal(status, 1)
     return stderr.trim()
@@ -922,96 +932,24 @@ describe("where the runner keeps questions and results", () => {
   it("still needs a name for a run without --out", () => assert.match(run(), /--label/))
 })
 
-/** A pretend agent behind a pretend socket. `play` is called with each thing the runner sends, and sends frames back. */
-function pretend(play) {
-  const socket = new EventTarget()
-  const emit = (type, more) => queueMicrotask(() => socket.dispatchEvent(Object.assign(new Event(type), more)))
-  const agent = {
-    sent: [],
-    says: (frame) => emit("message", { data: JSON.stringify(frame) }),
-    text: (text, response_id = text) => agent.says({ type: "agent_response", agent_response_event: { agent_response: text, event_id: 1, response_id } }),
-    part: (text, response_id) => agent.says({ type: "agent_chat_response_part", text_response_part: { type: "delta", text, event_id: 1, response_id } }),
-    calls: (tool_name, parameters) => agent.says({ type: "client_tool_call", client_tool_call: { tool_name, tool_call_id: "t1", parameters, event_id: 1 } }),
-    done: () => agent.says({ type: "agent_response_complete", agent_response_complete_event: { event_id: 1 } }),
-    drop: (code, reason = "") => emit("close", { code, reason }),
-    refuse: () => emit("error"),
-  }
-  socket.close = () => { agent.closed = true }
-  socket.send = (data) => { const frame = JSON.parse(data); agent.sent.push(frame); play(frame, agent) }
-  emit("open")
-  return { socket, agent }
-}
-/** Starts like the real one: metadata, then a greeting that must never count as part of the answer. */
-const hello = (frame, agent) => {
-  if (frame.type !== "conversation_initiation_client_data") return
-  agent.says({ type: "conversation_initiation_metadata", conversation_initiation_metadata_event: { conversation_id: "c1" } })
-  agent.text("Hi, ask me about junglers.")
-  agent.done()
-}
-const quick = { answer: 300, greeting: 20, quiet: 60 }
-const tools = { get_champion: ({ name }) => JSON.stringify({ found: true, champion: { name } }) }
-const talk = async (play) => { const { socket, agent } = pretend((f, a) => { hello(f, a); play(f, a) }); return { agent, got: await converse(socket, { ask: "Hi?" }, tools, quick) } }
-
 describe("the runner", () => {
-  it("asks in text only, runs the real tool, and joins what is said around it", async () => {
-    const { got, agent } = await talk((frame, a) => {
-      if (frame.type === "user_message") { a.part("Let me", "r1"); a.calls("get_champion", { name: "Viego" }); a.text("Let me check.", "r1") }
-      if (frame.type === "client_tool_result") { a.text("Viego is ranked 9th.", "r2"); a.done() }
+  const tools = { get_champion: async ({ name }) => JSON.stringify({ found: true, champion: { name } }) }
+  it("asks with the real tools, and keeps each call and the answer", async () => {
+    const got = await answerTo({ ask: "Hi?" }, tools, async ({ question, history, tools }) => {
+      assert.deepEqual([question, history], ["Hi?", undefined])
+      return `${JSON.parse(await tools.get_champion({ name: "Viego" })).champion.name} is ranked 9th.`
     })
-    assert.deepEqual(agent.sent.map((f) => f.type), ["conversation_initiation_client_data", "user_message", "client_tool_result"])
-    assert.deepEqual(agent.sent[0].conversation_config_override, { conversation: { text_only: true } })
-    assert.deepEqual(agent.sent[2], { type: "client_tool_result", tool_call_id: "t1", result: '{"found":true,"champion":{"name":"Viego"}}', is_error: false })
-    // "Let me check." began before the call, though its full text came after it.
-    assert.deepEqual(got.messages, [{ text: "Let me check.", after: 0 }, { text: "Viego is ranked 9th.", after: 1 }])
+    assert.deepEqual(got.messages, [{ text: "Viego is ranked 9th.", after: 1 }])
     assert.deepEqual(got.calls, [{ name: "get_champion", params: { name: "Viego" }, result: { found: true, champion: { name: "Viego" } } }])
-    assert.ok(!got.error && agent.closed && got.ms.end >= got.ms.firstText)
+    assert.ok(!got.error && got.ms >= 0)
   })
-  it("answers pings and applies corrections", async () => {
-    const { got, agent } = await talk((frame, a) => {
-      if (frame.type !== "user_message") return
-      a.says({ type: "ping", ping_event: { event_id: 7, ping_ms: 10 } })
-      a.text("Ranked 9th, and also", "r1")
-      a.says({ type: "agent_response_correction", agent_response_correction_event: { original_agent_response: "Ranked 9th, and also", corrected_agent_response: "Ranked 9th", event_id: 1, response_id: "r1" } })
-      a.done()
-    })
-    assert.deepEqual(agent.sent.at(-1), { type: "pong", event_id: 7 })
-    assert.deepEqual(got.messages.map((m) => m.text), ["Ranked 9th"])
-  })
-  it("tells the agent when a tool fails, and carries on", async () => {
-    const { got, agent } = await talk((frame, a) => {
-      if (frame.type === "user_message") a.calls("get_weather", {})
-      if (frame.type === "client_tool_result") { a.text("I can't."); a.done() }
-    })
-    assert.equal(agent.sent.at(-1).is_error, true)
-    assert.deepEqual([got.calls[0].error, got.error], [true, undefined])
-  })
-  it("ends on a silence if the agent never says it's done, and asks even if it never greets", async () => {
-    const { socket } = pretend((frame, a) => {
-      if (frame.type === "conversation_initiation_client_data") a.says({ type: "conversation_initiation_metadata", conversation_initiation_metadata_event: {} })
-      if (frame.type === "user_message") a.text("Ranked 9th.")
-    })
-    const got = await converse(socket, { ask: "Hi?" }, tools, quick)
-    assert.deepEqual([got.error, got.messages.length], [undefined, 1])
-  })
-  it("sends what came before right before the question, as the page does", async () => {
+  it("passes on what came before, as the page does", async () => {
     const before = { ask: "Is Viego good?", answer: "He's ranked 9th." }
-    const { socket, agent } = pretend((frame, a) => { hello(frame, a); if (frame.type === "user_message") { a.text("Conqueror."); a.done() } })
-    const got = await converse(socket, { ask: "And his runes?", before }, tools, quick)
-    assert.deepEqual(agent.sent.slice(1), [{ type: "contextual_update", text: background(before) }, { type: "user_message", text: "And his runes?" }])
-    assert.deepEqual(got.messages, [{ text: "Conqueror.", after: 0 }])
+    const got = await answerTo({ ask: "And his runes?", before }, tools, async ({ history }) => JSON.stringify(history))
+    assert.deepEqual(JSON.parse(got.messages[0].text), [before])
   })
-  it("reports a timeout and keeps what was said", async () => {
-    const { got } = await talk((frame, a) => { if (frame.type === "user_message") { a.text("Let me check."); a.calls("get_champion", { name: "Vi" }) } })
-    assert.match(got.error, /no finished answer/)
-    assert.equal(got.messages.length, 1)
-  })
-  it("tells a dropped conversation from one that never connected", async () => {
-    const dropped = await talk((frame, a) => { if (frame.type === "user_message") a.drop(1006) })
-    assert.deepEqual([dropped.got.connected, dropped.got.error], [true, "connection closed (1006)"])
-    const { socket } = pretend((_, a) => a.drop(1008, "Override not allowed"))
-    const never = await converse(socket, { ask: "Hi?" }, tools, quick)
-    assert.deepEqual([never.connected, never.error], [false, "connection closed (1008: Override not allowed)"])
-    const refused = await converse(pretend((_, a) => a.refuse()).socket, { ask: "Hi?" }, tools, quick)
-    assert.deepEqual([refused.connected, refused.error], [false, "connection failed"])
+  it("reports what went wrong, and what was looked up by then", async () => {
+    const got = await answerTo({ ask: "Hi?" }, tools, async ({ tools }) => { await tools.get_champion({ name: "Vi" }); throw new Error("the plan's limit") })
+    assert.deepEqual([got.error, got.messages, got.calls.length], ["the plan's limit", [], 1])
   })
 })

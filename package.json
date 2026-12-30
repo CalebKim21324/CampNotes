@@ -22,12 +22,10 @@
     "coach:test": "node --experimental-strip-types --no-warnings --test scripts/coach/*.test.mjs",
     "coach:open": "next dev -H localhost",
     "lookup:test": "node --experimental-strip-types --no-warnings --test scripts/lookup/*.test.mjs",
-    "voice:push": "node --env-file=.env.local scripts/voice/push-agent.mjs",
     "voice:test": "node --experimental-strip-types --no-warnings --test scripts/voice/*.test.mjs",
-    "voice:eval": "node --experimental-strip-types --no-warnings --env-file=.env.local scripts/voice/eval.mjs"
+    "voice:eval": "node --experimental-strip-types --no-warnings scripts/voice/eval.mjs"
   },
   "dependencies": {
-    "@elevenlabs/react": "^1.26.8",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "lucide-react": "^0.454.0",

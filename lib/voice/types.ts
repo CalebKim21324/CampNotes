@@ -116,7 +116,19 @@ export interface Lessons {
   list: StudyLesson[]
 }
 
-/** Everything too big to send with the page. Fetched from /ask/library the first time a tool needs it. */
+/** The longest question the page lets you type, and the longest one that's answered. */
+export const MAX_QUESTION = 300
+
+/** A question from before, and what was answered. */
+export interface Exchange {
+  ask: string
+  answer: string
+}
+
+/** Why there's no answer: Claude Code isn't there or isn't signed in, the plan's limit is reached, or anything else. */
+export type Problem = "not-configured" | "limit" | "unavailable"
+
+/** What the tools read besides the tier list. */
 export interface Library {
   /** By champion name, as in VoiceChampion. */
   builds: Record<string, Build>

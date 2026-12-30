@@ -726,22 +726,6 @@ test("drafts stay out, even where the site shows them", () => {
   }
 })
 
-test("the route answers with the library, made once with the site", async () => {
-  const route = await import("@/app/ask/library/route")
-  assert.equal(route.dynamic, "force-static")
-  assert.deepEqual(await (await route.GET()).json(), asSent(await getLibrary()))
-})
-
-test("on the live site, neither the library nor a session can be had", () => {
-  const code = `import "./scripts/voice/alias.mjs"
-    const library = await (await import("@/app/ask/library/route")).GET()
-    const session = await (await import("@/app/api/voice/session/route")).POST(new Request("https://www.campnotes.lol/api/voice/session", { method: "POST", headers: { origin: "https://www.campnotes.lol", "sec-fetch-site": "same-origin" } }))
-    console.log(library.status, session.status)`
-  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(SHOW_DRAFTS|VERCEL|VERCEL_ENV|NODE_TEST_CONTEXT|ELEVENLABS_.*)$/.test(k)))
-  const { stdout, stderr } = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", "--input-type=module", "-e", code], { env: { ...env, NODE_ENV: "production" }, encoding: "utf8" })
-  assert.equal(stdout.trim(), "404 404", stderr)
-})
-
 /* Builds, guides and fundamentals as the agent gets them */
 
 test("get_build: what the library has, what the guide advises, and a warning when there are few games", async () => {
@@ -987,7 +971,7 @@ test("client tools answer the same as the tools, as JSON", async () => {
 })
 
 test("everything voice/tools.json lets the agent ask for is understood", async () => {
-  const asks = (tool, field) => JSON.parse(sourceOf("voice/tools.json")).find((t) => t.name === tool).parameters.properties[field].enum
+  const asks = (tool, field) => JSON.parse(sourceOf("voice/tools.json")).find((t) => t.name === tool).input_schema.properties[field].enum
   for (const label of asks("get_tier_list", "class")) assert.equal(tools.get_tier_list({ class: label }).class, label)
   for (const sort of asks("get_tier_list", "sort_by")) assert.equal(tools.get_tier_list({ sort_by: sort }).sorted_by, sort)
   // It may also offer the topics only the lessons cover. Without them those get the outline, as any other word does.
@@ -1060,8 +1044,6 @@ test("lessons: never on Vercel", async () => {
     try {
       assert.equal(readLessons(), undefined)
       assert.ok(!("lessons" in (await getLibrary())))
-      const { GET } = await import("@/app/ask/library/route")
-      assert.ok(!(await (await GET()).text()).includes("Eat more camps"))
     } finally {
       delete process.env.VERCEL
     }

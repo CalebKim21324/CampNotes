@@ -1,11 +1,10 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react"
-import { ConversationProvider } from "@elevenlabs/react"
 import { SquarePen } from "lucide-react"
 
 import Composer from "@/components/voice/composer"
-import { useAskSession } from "@/components/voice/session"
+import { useAsk } from "@/components/voice/session"
 import { describe } from "@/components/voice/status"
 import Suggestions, { type Suggestion } from "@/components/voice/suggestions"
 import Transcript, { type Line } from "@/components/voice/transcript"
@@ -13,17 +12,9 @@ import type { VoiceData } from "@/lib/voice/types"
 import { cn } from "@/lib/utils"
 
 interface Props {
-  data: VoiceData
+  /** Which games the stats are from. */
+  data: Pick<VoiceData, "patch" | "region" | "rank">
   suggestions: Suggestion[]
-}
-
-/** Ask Camp Notes: a question in a text field, and the answer above it. */
-export default function Ask(props: Props) {
-  return (
-    <ConversationProvider>
-      <Chat {...props} />
-    </ConversationProvider>
-  )
 }
 
 /** How far the end of the chat can be below the screen and still count as being looked at. */
@@ -65,8 +56,9 @@ function useFollow(chat: RefObject<HTMLElement | null>, lines: Line[], waiting: 
   }, [chat, lines, waiting])
 }
 
-function Chat({ data, suggestions }: Props) {
-  const { state, lines, draft, setDraft, ask, clear } = useAskSession(data)
+/** Ask Camp Notes: a question in a text field, and the answer above it. */
+export default function Ask({ data, suggestions }: Props) {
+  const { state, lines, draft, setDraft, ask, clear } = useAsk()
   const chat = useRef<HTMLElement>(null)
   const started = lines.length > 0
   const busy = state.phase === "waiting"
@@ -127,7 +119,7 @@ function Chat({ data, suggestions }: Props) {
           <>
             <Suggestions suggestions={suggestions} onAsk={ask} busy={busy} />
             <p className="mt-7 pb-4 text-[13px] leading-relaxed text-gray-500">
-              Your questions go to ElevenLabs, which runs the AI. Stats are from patch {data.patch}, {data.region}, {data.rank}.
+              Your questions go to Claude, the AI that answers them. Stats are from patch {data.patch}, {data.region}, {data.rank}.
             </p>
           </>
         )}

@@ -27,10 +27,10 @@ import {
 } from "@/lib/voice/types"
 
 /*
- * The six read-only tools Ask Camp Notes answers from. They run in the page: the tier list came with it, and the
- * library of builds, guides and fundamentals is fetched the first time a question needs it. What the tools are given
- * was written by a language model from something typed in a hurry or spelled by ear, so nothing about it is trusted:
- * anything missing or of the wrong type is read as empty, and no input makes them throw.
+ * The six read-only tools Ask Camp Notes answers from. They run on the server, on the
+ * tier list and the library of builds, guides and fundamentals. What the tools are given was written by a language model
+ * from something typed in a hurry or spelled by ear, so nothing about it is trusted: anything missing or of the wrong
+ * type is read as empty, and no input makes them throw.
  */
 
 /** Below this many games a win rate can be off by more than 4 points, so the agent has to say so. */
@@ -456,7 +456,7 @@ export function createVoiceTools(data: VoiceData, library: () => Promise<Library
 }
 
 /**
- * The same tools the way the ElevenLabs SDK calls them: one object in, a string out. The pages an answer came from go
+ * The same tools the way a language model calls them: one object in, a string out. The pages an answer came from go
  * to `onSources` and not in the string: the agent has no use for them, and would read them out.
  */
 export function voiceClientTools(data: VoiceData, library: () => Promise<Library>, onSources?: (sources: Source[]) => void) {

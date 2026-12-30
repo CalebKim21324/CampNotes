@@ -124,14 +124,17 @@ const quote = (s) => `"${s.trim()}"`
 const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "")
 const HAS_VERB = /^(?:'s| (?:also |only |just |still )?(?:has|have|is|was|sits|wins|ranks|holds|gets|comes|leads|edges|beats|takes|stands|shows|trails|appears)\b)/
 
+/** "All above his rank of 42", "where she's 33rd", "ranking 18 and 20 to her 34": the one the others are compared with. */
+const THEIRS = /\b(?:his|her|he's|she's)(?: rank)?(?: of| at)? #?$/i
+
 /**
  * The champion or champions a number is said about, best guess first. More than one means the sentence is loose about it
  * ("Talon beats Zac with 51.5%"), and then a number that is right for any of them is let through.
  */
 function ownersOf(i, tokens, sentence, earlier, asked) {
   const t = tokens[i]
-  // In "He's an AD bruiser like Xin Zhao", what follows is about him and not Xin Zhao.
-  const isName = (x) => x.kind === "champion" && !/\b(?:like|unlike|similar to|same (?:\w+ )?as) $/i.test(sentence.slice(0, x.at))
+  // In "He's an AD bruiser like Xin Zhao", what follows is about him and not Xin Zhao, and so it is after "Xin Zhao's class".
+  const isName = (x) => x.kind === "champion" && !/\b(?:like|unlike|similar to|same (?:\w+ )?as) $/i.test(sentence.slice(0, x.at)) && !/^'s (?:own )?class\b/i.test(sentence.slice(x.end))
   const same = (x) => x.kind === t.kind && x.field === t.field
   const names = (list) => unique(list.filter(isName).map((x) => x.id))
   const next = tokens.slice(i + 1).find(isName)
@@ -145,8 +148,10 @@ function ownersOf(i, tokens, sentence, earlier, asked) {
   // In "Xin Zhao is 36th to Lee Sin's 37th, with a 50.9% win rate", Lee Sin is only there for the 37th.
   const spent = (x) => tokens.some((n) => n !== t && !isName(n) && n.at > x.end && /^'s $/.test(sentence.slice(x.end, n.at)))
   const run = since.every(spent) ? since : since.filter((x) => !spent(x))
+  // "He ranks 12th against Kayn's 24th, with a 50.4% win rate": he's still the one from the sentence before.
+  if (earlier.length === 1 && since.length && tokens.slice(0, i).filter(isName).every(spent) && /\b(?:he|she|it)\b/i.test(sentence.slice(0, t.at)) && /,|\b(?:and|but|while)\b/i.test(sentence.slice(since.at(-1).end, t.at))) return earlier
   const upToName = tokens.slice(i, next ? tokens.indexOf(next) : undefined)
-  const group = upToName.filter(same).length
+  const group = upToName.filter((x) => same(x) && !THEIRS.test(sentence.slice(0, x.at))).length
   if (run.length) {
     if (names(run).length === 1 || HAS_VERB.test(sentence.slice(run.at(-1).end))) return [run.at(-1).id]
     // "Talon and Zac win 51.5% and 50.2%": as many numbers as names, so they go in order.
@@ -301,7 +306,7 @@ const NOT_SAID = new RegExp([
 /** "I can't tell you whether Flash or Ghost is more common" names Flash without answering. Runs to the end of the clause. */
 const NO_ANSWER = new RegExp(`${NOT}${GAP} (?:tell|say|know|cover|sure|compare)\\b(?:(?! but )[^,.;!?])*`, "gi")
 /** Not being able to see the player's own games, or a source the site doesn't have. */
-const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)? up|look at|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
+const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)?(?: (?:it|them|that|those))? up|look at|read|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
 const LOWER = /\b(?:lower|worse|weaker|below|behind|not|only)\b|n't\b/i
 /** Keeping somebody out of the top few: "isn't in the top 3", "just misses it", or a plain no. */
 const LEFT_OUT = /^\W*(?:no(?! (?:doubt|question))|nope|nah|not (?:quite|really|yet|currently|anymore|at the moment|right now)|almost|(?:so )?close(?! to))\b(?!,? but yes)|(?:n't|\bnot|\bnever)(?: (?!but\b|number\b)[\w']+){0,4} (?:top|best) \d|\b(?:outside|miss(?:es|ed|ing)?|shy|short|below|behind|out of|close to)(?: of)?(?: the| that| a)? (?:top|best) \d|\bmiss(?:es|ed) (?:it|out)\b|\bso (?:no|not)\b|\bnot really\b/i
@@ -342,7 +347,9 @@ function actionOf(s, condition, end, names, tells) {
   if (/\w/.test(parts.at(-1)) && names.test(parts.at(-1))) return parts.at(-1)
   // "If you don't know where he is, stay home": it comes after. The first piece is the rest of the condition.
   const after = s.slice(end).split(/[,;:]/).slice(1).find((part) => tells.test(part))
-  return after ?? parts.map((part) => part.split(CONDITION)[0]).findLast((part) => names.test(part)) ?? ""
+  const ahead = parts.map((part) => part.split(CONDITION)[0]).findLast((part) => names.test(part))
+  // "Take the crab, since you hit 6 first, unless ..., then take Drake": a reason is for what came before it.
+  return (/^(?:since|because)$/i.test(condition[0]) ? ahead ?? after : after ?? ahead) ?? ""
 }
 
 /**
@@ -373,8 +380,8 @@ function turnedRound(s, at, end, { own, other }, step) {
     picksOther = new RegExp(other, "i").test([...action.matchAll(new RegExp(`${own}|${other}`, "gi"))].at(-1)?.[0] ?? "")
   }
   const turns = [
-    // "Take the crab unless bot has priority, in which case go Drake" is back to a plain "if".
-    condition?.[1] && !/\bin (?:which|that) case\b/i.test(s.slice(end)),
+    // "Take the crab unless bot has priority, in which case go Drake" is back to a plain "if", and so is ", then go Drake".
+    condition?.[1] && !/\bin (?:which|that) case\b/i.test(s.slice(end)) && !(own && new RegExp(`, then\\b[^.;]*(?:${own})`, "i").test(s.slice(end))),
     picksOther,
     condition && (HOLDS_OFF.test(action) || (!other && STAYS.test(action))),
     // "Wait until" is right, "don't press it until" is too, and "never wait until" isn't.
@@ -483,7 +490,7 @@ export function scorer(soloq, champions, sources) {
       })
       tokens.forEach((t, i) => {
         if (t.kind === "champion") return
-        t.owners = ownersOf(i, tokens, s, earlier, asked)
+        t.owners = q.like && THEIRS.test(s.slice(0, t.at)) ? [q.like] : ownersOf(i, tokens, s, earlier, asked)
         claims.push({ ...t, fits: fitsOf(t) })
       })
       const here = unique(tokens.filter((t) => t.kind === "champion").map((t) => t.id))

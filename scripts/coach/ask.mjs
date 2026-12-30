@@ -6,7 +6,7 @@ import os from "node:os"
 import path from "node:path"
 
 /** On Windows the npm shim can't be spawned without a shell, which mangles the schema's quotes, so find the real binary. */
-function command() {
+export function command() {
   if (process.platform !== "win32") return "claude"
   const exe = path.join(process.env.APPDATA ?? "", "npm/node_modules/@anthropic-ai/claude-code/bin/claude.exe")
   return existsSync(exe) ? exe : "claude.exe"
@@ -27,7 +27,8 @@ export const isLimit = (text, status) => !/not your usage limit/i.test(text) && 
 export function ask({ system, prompt, schema, images = [], used = () => {} }) {
   return new Promise((resolve, reject) => {
     const child = spawn(
-      command(),
+      // The comment keeps the site's build, which only uses command() and isLimit(), from bundling the whole folder.
+      /* turbopackIgnore: true */ command(),
       ["-p", ...(images.length ? ["--input-format", "stream-json", "--output-format", "stream-json", "--verbose"] : ["--output-format", "json"]), "--json-schema", JSON.stringify(schema), "--system-prompt", system, "--tools", "", "--strict-mcp-config", "--no-session-persistence"],
       // Outside the repo, so the project's own instructions for coding agents don't end up in the coach's head.
       { cwd: os.tmpdir(), stdio: ["pipe", "pipe", "pipe"], windowsHide: true, timeout: TOO_LONG },

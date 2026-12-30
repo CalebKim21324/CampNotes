@@ -1,12 +1,8 @@
 [
   {
-    "type": "client",
     "name": "get_tier_list",
     "description": "Gets junglers from the Camp Notes solo queue tier list with each one's class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Use it for the best junglers, a tier or a class, the highest or most of any stat, champions like another one (same class), or what patch the data is from.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [],
       "properties": {
@@ -55,13 +51,9 @@
     }
   },
   {
-    "type": "client",
     "name": "get_champion",
     "description": "Gets one champion's jungle stats: class, tier, rank, win rate, pick rate, ban rate and games, plus the current patch. Says so when Camp Notes has no jungle data for that champion or the name isn't recognised, with close matches.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [
         "name"
@@ -75,13 +67,9 @@
     }
   },
   {
-    "type": "client",
     "name": "compare_champions",
     "description": "Gets two champions' jungle stats side by side, with which one ranks higher, which one wins more and by how much. Use it whenever the player asks about two champions. These are overall stats: there are none for one champion against the other.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [
         "a",
@@ -100,13 +88,9 @@
     }
   },
   {
-    "type": "client",
     "name": "get_build",
     "description": "Gets what solo queue players run on a champion in the jungle: runes, first item, core items, boots, starting items, skill order and summoner spells, each with its pick rate, win rate and games. Use it for any question about what to buy, run, take or level. It also gives what the Camp Notes guide recommends, if there is one, which can be something else.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [
         "name"
@@ -120,13 +104,9 @@
     }
   },
   {
-    "type": "client",
     "name": "get_guide",
     "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [
         "name"
@@ -154,13 +134,9 @@
     }
   },
   {
-    "type": "client",
     "name": "get_fundamentals",
     "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion, together with what a study of Challenger games found on the same topic. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, grubs, Herald, Baron, playing from behind, what to do after a kill, when to fight, and what a good pace is. Without a topic it returns a one line summary of each.",
-    "expects_response": true,
-    "response_timeout_secs": 10,
-    "pre_tool_speech": "off",
-    "parameters": {
+    "input_schema": {
       "type": "object",
       "required": [],
       "properties": {

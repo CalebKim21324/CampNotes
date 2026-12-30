@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef } from "react"
 import { ArrowUp } from "lucide-react"
 
-import type { SessionState } from "@/components/voice/session"
+import type { AskState } from "@/components/voice/session"
 import { describe } from "@/components/voice/status"
 import { hasWords } from "@/components/voice/transcript"
+import { MAX_QUESTION } from "@/lib/voice/types"
 
 /** The text field, with the send button in it. */
 export default function Composer({
@@ -12,7 +13,7 @@ export default function Composer({
   onChange,
   onAsk,
 }: {
-  state: SessionState
+  state: AskState
   value: string
   onChange: (value: string) => void
   onAsk: (question: string) => void
@@ -70,7 +71,7 @@ export default function Composer({
               submit()
             }}
             placeholder="Ask a jungle question"
-            maxLength={300}
+            maxLength={MAX_QUESTION}
             autoComplete="off"
             enterKeyHint="send"
             className="max-h-40 min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-[1rem] leading-6 sm:text-base sm:leading-6 text-gray-900 outline-none [field-sizing:content] [scrollbar-width:thin] placeholder:text-gray-500"

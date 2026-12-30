@@ -7,29 +7,14 @@ import { championBySlug } from "@/lib/champions"
 import type { Source } from "@/lib/voice/types"
 
 export interface Line {
-  who: "you" | "agent" | "note"
+  who: "you" | "agent"
   text: string
-  /** The agent's own IDs for what it said, to find the line again when more of it comes. */
-  event?: number
-  response?: string
   /** The pages it came from. */
   sources?: Source[]
 }
 
 /** Whether there's anything in it to read, and not only spaces or dots. */
 export const hasWords = (text: string) => /[\p{L}\p{N}]/u.test(text)
-
-export const addLine = (lines: Line[], line: Line) => (hasWords(line.text) ? [...lines, line] : lines)
-
-/** Adds what the agent said. The same response can be sent again as it grows, and then it replaces what's there. */
-export function addAgentLine(lines: Line[], line: Omit<Line, "who">): Line[] {
-  const last = lines.at(-1)
-  const again =
-    last?.who === "agent" &&
-    ((line.response !== undefined && line.response === last.response) || (line.event === last.event && line.text.startsWith(last.text)))
-  if (!again) return addLine(lines, { who: "agent", ...line })
-  return addLine(lines.slice(0, -1), { who: "agent", ...line, sources: [...(last.sources ?? []), ...(line.sources ?? [])] })
-}
 
 /** Lines one after another from the same speaker read as one turn. */
 function turns(lines: Line[]) {
@@ -60,7 +45,7 @@ function sourcesOf(turn: Line[]) {
 
 const chip = "inline-flex h-9 max-w-full items-center gap-2 rounded-lg border pr-2.5 text-sm text-gray-600"
 
-/** Where an answer came from. Pages open in a new tab, since leaving this one would end the conversation. */
+/** Where an answer came from. Pages open in a new tab, since the conversation is gone after leaving this one. */
 function Sources({ turn }: { turn: Line[] }) {
   const sources = sourcesOf(turn)
   if (!sources.length) return null
@@ -107,22 +92,9 @@ export default function Transcript({
   /** The agent has a question it hasn't answered yet. */
   waiting: boolean
 }) {
-  let note = ""
   return (
     <div role="log" aria-label="Conversation" aria-live="polite" className="space-y-8">
       {turns(lines).map((turn, i) => {
-        if (turn[0].who === "note") {
-          // Said once, unless it's different this time. A line on its own is enough to show where a conversation starts.
-          const same = turn[0].text === note
-          note = turn[0].text
-          return same ? (
-            <hr key={i} />
-          ) : (
-            <p key={i} className="border-t pt-3 text-[13px] text-gray-500">
-              {note}
-            </p>
-          )
-        }
         if (turn[0].who === "you") {
           return (
             <div key={i} className="turn-in ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-gray-100 px-4 py-2.5 text-gray-900">

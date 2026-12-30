@@ -5,12 +5,12 @@ import { notFound } from "next/navigation"
 import { PageTransition } from "@/components/motion"
 import Ask from "@/components/voice/ask"
 import type { Suggestion } from "@/components/voice/suggestions"
-import { SHOW_UNRELEASED } from "@/lib/drafts"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
 import { pageMeta } from "@/lib/meta"
 import { soloq } from "@/lib/soloq"
 import { voiceData } from "@/lib/voice/data"
 
-/** Not public yet (see SHOW_UNRELEASED), so search engines are asked to leave it out too. */
+/** Only on the owner's computer (see ON_THIS_COMPUTER), so search engines are asked to leave it out too. */
 export const metadata: Metadata = {
   ...pageMeta("Ask Camp Notes", "Ask about a champion, a build or how to jungle, and get an answer from Camp Notes' own pages.", {
     siteCard: true,
@@ -27,11 +27,11 @@ const suggestions: Suggestion[] = [
 ]
 
 export default function AskPage() {
-  if (!SHOW_UNRELEASED) notFound()
+  if (!ON_THIS_COMPUTER) notFound()
   return (
     <PageTransition>
       {voiceData ? (
-        <Ask data={voiceData} suggestions={suggestions} />
+        <Ask data={{ patch: voiceData.patch, region: voiceData.region, rank: voiceData.rank }} suggestions={suggestions} />
       ) : (
         <div className="mx-auto max-w-[44rem]">
           <h1 className="text-[1.625rem] sm:text-[2rem]">Ask Camp Notes</h1>

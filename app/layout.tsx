@@ -9,7 +9,7 @@ import Navbar, { type NavLink } from "@/components/navbar"
 import Search, { type SearchGroup } from "@/components/search"
 import { archetypeOf } from "@/lib/archetypes"
 import { championSlug, getChampion, portraitUrl } from "@/lib/champions"
-import { SHOW_UNRELEASED } from "@/lib/drafts"
+import { ON_THIS_COMPUTER } from "@/lib/drafts"
 import { contents } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
@@ -48,7 +48,7 @@ const nav: NavLink[] = [
   { href: "/guides", label: "Guides", phone: true },
   { href: "/fundamentals", label: "Fundamentals" },
   { href: "/players", label: "Lookup", phone: "roomy" },
-  ...(SHOW_UNRELEASED ? [{ href: "/ask", label: "Ask" }] : []),
+  ...(ON_THIS_COMPUTER ? [{ href: "/ask", label: "Ask" }] : []),
   { href: "/about", label: "About" },
 ]
 
@@ -66,7 +66,7 @@ const footerNav = [
       { href: "/guides", label: "Champion guides" },
       { href: "/fundamentals", label: "Fundamentals" },
       { href: "/players", label: "Player lookup" },
-      ...(SHOW_UNRELEASED ? [{ href: "/ask", label: "Ask Camp Notes" }] : []),
+      ...(ON_THIS_COMPUTER ? [{ href: "/ask", label: "Ask Camp Notes" }] : []),
     ],
   },
   {
