@@ -1,7 +1,10 @@
-/** Plenty for one person in a day, and about 10 cents on the Claude API. */
-const PER_VISITOR = 30
-/** For everyone together. At 1.6 cents each, which is the most one normally costs, a month of days this busy is just under $100. */
-const EVERYONE = 200
+/** Enough to go over a few champions, and it leaves something for everyone else. */
+const PER_VISITOR = 10
+/**
+ * For everyone together. Low to start with, while there's only a few dollars on the key: at 1.6 cents each, which is the most
+ * one normally costs, a day this busy is 64 cents. With $100 a month it can be 200.
+ */
+const EVERYONE = 40
 
 let today = ""
 let total = 0

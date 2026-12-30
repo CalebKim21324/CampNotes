@@ -93,12 +93,12 @@ test("it stops after 8 turns, and when nobody is waiting any more", async () => 
   assert.deepEqual([left.problem, left.requests.length], ["unavailable", 0])
 })
 
-test("one visitor gets 30 questions a day, and everyone together 200", () => {
+test("one visitor gets 10 questions a day, and everyone together 40", () => {
   const count = (visitor, times, day) => Array.from({ length: times }, () => mayAsk(visitor, new Date(day))).filter(Boolean).length
-  assert.equal(count("a", 40, "2027-01-01T08:00:00Z"), 30)
+  assert.equal(count("a", 15, "2027-01-01T08:00:00Z"), 10)
   assert.equal(count("b", 1, "2027-01-01T23:59:59Z"), 1)
-  assert.equal(count("a", 40, "2027-01-02T00:00:00Z"), 30)
-  assert.equal(Array.from({ length: 20 }, (_, i) => count(`c${i}`, 20, "2027-01-02T10:00:00Z")).reduce((a, b) => a + b), 170)
+  assert.equal(count("a", 15, "2027-01-02T00:00:00Z"), 10)
+  assert.equal(Array.from({ length: 20 }, (_, i) => count(`c${i}`, 20, "2027-01-02T10:00:00Z")).reduce((a, b) => a + b), 30)
 })
 
 /** What the route answers in a given place, one request after the other, with a Claude API that always says yes. */
@@ -144,7 +144,7 @@ test("with a key, visitors of the live site get answers, and other sites don't",
 })
 
 test("a visitor who asks too much is told so without asking Claude, and others aren't affected", () => {
-  const { calls, out } = answersIn({ ...LIVE, ASK_ANTHROPIC_KEY: "k" }, [...Array(31).fill(visitor("1.1.1.1")), visitor("2.2.2.2")])
-  assert.deepEqual(out.slice(29), [[200, { answer: "Yes.", sources: [] }], [429, { error: "limit" }], [200, { answer: "Yes.", sources: [] }]])
-  assert.equal(calls, 31)
+  const { calls, out } = answersIn({ ...LIVE, ASK_ANTHROPIC_KEY: "k" }, [...Array(11).fill(visitor("1.1.1.1")), visitor("2.2.2.2")])
+  assert.deepEqual(out.slice(9), [[200, { answer: "Yes.", sources: [] }], [429, { error: "limit" }], [200, { answer: "Yes.", sources: [] }]])
+  assert.equal(calls, 11)
 })
