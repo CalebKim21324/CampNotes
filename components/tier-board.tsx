@@ -41,8 +41,9 @@ export interface BoardSlice {
 
 const kindKey = (a: Archetype) => `${a.kind}${a.damage ?? ""}`
 
-// Portraits shrink down the tiers, so the board reads at a glance.
-const SIZES: Record<Tier, number> = { S: 104, A: 84, B: 76, C: 68, D: 62 }
+// Portraits shrink a little down the tiers, so the board reads at a glance. On phones they're all one size (PHONE).
+const SIZES: Record<Tier, number> = { S: 92, A: 76, B: 72, C: 68, D: 64 }
+const PHONE = 54
 
 /** The tier list with its switches. `queue` is the solo queue or pro play switch, which leads them. */
 export default function TierBoard({ slices, decimals, queue }: { slices: BoardSlice[]; decimals: number; queue: React.ReactNode }) {
@@ -57,7 +58,7 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
   )
 
   return (
-    <div className="mt-6 sm:mt-8">
+    <div className="mt-5 sm:mt-7">
       {/* Phones keep the queue and the view on the first row; the games included come under them. */}
       <div className="flex flex-wrap gap-2 sm:gap-3">
         {queue}
@@ -84,7 +85,7 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
           ]}
         />
       </div>
-      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-gray-500">
+      <p className="mt-3.5 max-w-2xl text-sm leading-relaxed text-gray-500">
         {slice.caption}
         {view === "tiers" && slice.champions.some((c) => c.hasGuide) && (
           <span className="mt-1 block">
@@ -95,10 +96,10 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
           </span>
         )}
       </p>
-      {/* Each badge can be tapped 40px tall: the space between the rows belongs to them. */}
-      <div className="-mx-1.5 mt-2 flex flex-wrap items-center">
+      {/* Each badge can be tapped 40px tall: the space between the rows belongs to them. On phones they're one row to swipe through. */}
+      <div className="mt-2 flex items-center [scrollbar-width:none] max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-3.5 sm:-mx-1.5 sm:flex-wrap">
         {/* "Clear" takes the place of "Filter", so nothing moves when a class is picked. */}
-        <span className="grid items-center text-sm [&>*]:[grid-area:1/1]">
+        <span className="grid shrink-0 items-center text-sm [&>*]:[grid-area:1/1]">
           <span className={cn("px-1.5 text-gray-500", only && "invisible")}>Filter</span>
           <button
             type="button"
@@ -114,13 +115,13 @@ export default function TierBoard({ slices, decimals, queue }: { slices: BoardSl
             const k = kindKey(a)
             const on = only === k
             return (
-              <li key={k} className="flex">
+              <li key={k} className="flex shrink-0">
                 <button
                   type="button"
                   aria-pressed={on}
                   onClick={() => setOnly(on ? null : k)}
                   className={cn(
-                    "press flex h-10 items-center rounded px-1.5 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brush",
+                    "press flex h-10 shrink-0 items-center rounded px-1.5 transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brush",
                     only && !on ? "opacity-30 hover:opacity-70" : "hover:opacity-80",
                   )}
                 >
@@ -180,7 +181,7 @@ function Move({ c, lastPatch }: { c: BoardChampion; lastPatch?: string }) {
 function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[]; decimals: number; lastPatch?: string }) {
   let index = 0
   return (
-    <div className="mt-4 space-y-3 sm:mt-5">
+    <div className="mt-3 space-y-2.5 sm:mt-5 sm:space-y-3">
       {TIERS.map((tier) => {
         const row = champions.filter((c) => c.tier === tier)
         if (!row.length) return null
@@ -189,11 +190,11 @@ function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[];
           <section
             key={tier}
             className={cn(
-              "grid grid-cols-[34px_minmax(0,1fr)] items-start gap-x-3 rounded-xl border px-4 py-6 backdrop-blur-[2px] sm:grid-cols-[76px_minmax(0,1fr)] sm:gap-x-6 sm:px-9 sm:py-8",
+              "grid grid-cols-[1.25rem_minmax(0,1fr)] items-start gap-x-2.5 rounded-xl border px-3 py-4 backdrop-blur-[2px] sm:grid-cols-[60px_minmax(0,1fr)] sm:gap-x-6 sm:px-8 sm:py-7",
               top ? "border-brush/40 bg-brush/10" : "bg-paper/60",
             )}
           >
-            <h2 className={cn("text-3xl leading-none sm:text-[2.75rem]", top && "text-brushink")}>
+            <h2 className={cn("text-2xl leading-none sm:text-[2.5rem]", top && "text-brushink")}>
               {tier}
               <span className="sr-only"> tier</span>
             </h2>
@@ -201,30 +202,32 @@ function Tiers({ champions, decimals, lastPatch }: { champions: BoardChampion[];
                 long names like Nunu & Willump spill a little into the gap rather than widen their column. */}
             <ul
               className={cn(
-                "grid grid-cols-3 gap-x-1 gap-y-6 sm:gap-x-3",
-                top ? "sm:grid-cols-[repeat(auto-fill,minmax(116px,1fr))]" : "sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))]",
+                "grid grid-cols-[repeat(auto-fill,minmax(58px,1fr))] gap-x-1 gap-y-4 sm:gap-x-3 sm:gap-y-6",
+                top ? "sm:grid-cols-[repeat(auto-fill,minmax(108px,1fr))]" : "sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))]",
               )}
             >
               {row.map((c) => (
                 <li key={c.id} className="min-w-0">
                   <Link href={`/champions/${c.slug}`} className="group flex flex-col items-center text-center sm:px-1.5">
-                    <span className="relative">
-                      <Portrait id={c.id} size={SIZES[tier]} ring={c.presence} index={index++} className="max-sm:[zoom:0.74]" />
+                    <span className="relative" style={{ "--phone": PHONE / SIZES[tier] } as React.CSSProperties}>
+                      <Portrait id={c.id} size={SIZES[tier]} ring={c.presence} index={index++} className="max-sm:[zoom:var(--phone)]" />
                       <ClassTag
                         archetype={c.archetype}
-                        height={top ? 19 : 17}
+                        height={17}
                         onArt
-                        className="absolute -bottom-1.5 -right-2.5 max-sm:[zoom:0.8]"
+                        className="absolute -bottom-1.5 -right-2.5 max-sm:-bottom-2 max-sm:-right-2.5 max-sm:[zoom:0.8]"
                       />
                       {c.hasGuide && (
                         <GuideMark label="Has a guide" className="absolute -left-1 -top-1 flex h-6 w-6 rounded border-2 border-paper max-sm:[zoom:0.8]" />
                       )}
                     </span>
-                    <span className="mt-2.5 max-w-[104px] text-sm font-medium leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
+                    <span className="mt-2 max-w-full text-xs font-medium leading-tight sm:mt-2.5 sm:text-sm sm:leading-tight text-gray-900 underline-offset-4 group-hover:underline sm:max-w-none sm:whitespace-nowrap">
                       {c.name}
                     </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-xs tabular-nums text-gray-500">
-                      {c.winRate.toFixed(decimals)}% WR
+                    <span className="mt-0.5 flex items-center gap-1 text-xs tabular-nums text-gray-500 sm:gap-1.5">
+                      <span>
+                        {c.winRate.toFixed(decimals)}%<span className="max-sm:sr-only"> WR</span>
+                      </span>
                       <Move c={c} lastPatch={lastPatch} />
                     </span>
                   </Link>

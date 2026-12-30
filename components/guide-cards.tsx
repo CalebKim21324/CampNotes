@@ -35,7 +35,7 @@ function Slot({ src, name, size, label }: { src: string; name: string; size: num
       {/* The icons have a rim of their own, so they're zoomed past it. */}
       <Image src={src} alt={name} width={size} height={size} className="block scale-[1.14]" />
       {label && (
-        <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-[3px] text-[9px] font-semibold leading-[13px] text-white">
+        <span className="absolute bottom-0 right-0 rounded-tl-[4px] bg-black/75 px-[3px] text-[10px] font-semibold leading-[13px] text-white">
           {label}
         </span>
       )}
@@ -119,20 +119,20 @@ function MainCard({ guide }: { guide: Guide }) {
               </span>
             )}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+          <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-6">
             <div className="flex min-h-7 items-center justify-between gap-3">
-              <ClassTag archetype={archetypeOf(c.id)} height={18} />
-              <Tier id={c.id} />
+              <ClassTag archetype={archetypeOf(c.id)} height={17} />
+              <Tier id={c.id} small />
             </div>
-            <h3 className="mt-5 text-2xl leading-none">{c.name}</h3>
-            <p className="mt-1.5 text-sm text-gray-500">{titleOf(c.title)}</p>
-            <p className="mt-4 line-clamp-5 leading-relaxed text-gray-700">
+            <h3 className="mt-3 text-xl leading-tight sm:mt-4 sm:text-2xl">{c.name}</h3>
+            <p className="mt-0.5 text-[13px] text-gray-500 sm:text-sm">{titleOf(c.title)}</p>
+            <p className="mt-2.5 line-clamp-5 text-sm leading-relaxed text-gray-700 sm:mt-3.5 sm:text-base sm:leading-relaxed">
               {hook ? hookOf(hook) : "Being written."}
             </p>
             {guide.draft && <DraftTag />}
           </div>
         </div>
-        <div className="border-t bg-gray-50/80 px-5 py-4 sm:px-6">
+        <div className="border-t bg-gray-50/80 px-4 py-3 sm:px-6 sm:py-4">
           <Loadout guide={guide} />
         </div>
       </Link>
@@ -140,27 +140,27 @@ function MainCard({ guide }: { guide: Guide }) {
   )
 }
 
-/** Another champion in Caleb's pool: a smaller card with its tier and core items. */
-function PoolCard({ guide }: { guide: Guide }) {
+/** Another champion in Caleb's pool: a smaller card with its tier and core items. `wide` fills a phone's row when it has it to itself. */
+function PoolCard({ guide, wide }: { guide: Guide; wide?: boolean }) {
   const c = getChampion(guide.championId)
   const { core } = glance(guide)
   return (
-    <li>
+    <li className={cn(wide && "max-sm:col-span-2")}>
       <Link
         href={`/guides/${championSlug(c.id)}`}
         className="group flex h-full flex-col overflow-hidden rounded-xl border bg-paper/70 backdrop-blur-[2px] transition-colors duration-300 hover:border-brush/70"
       >
-        <div className="relative aspect-[3/2] bg-gray-100">
+        <div className={cn("relative aspect-[3/2] bg-gray-100", wide && "max-sm:aspect-[3/1]")}>
           <SplashArt id={c.id} skin={guideSkin(c.id)} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
         </div>
-        <div className="flex flex-1 flex-col p-4">
-          <h3 className="truncate text-xl leading-tight">{c.name}</h3>
-          <div className="mt-2.5 flex items-center justify-between gap-2">
+        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+          <h3 className="truncate text-lg leading-tight sm:text-xl sm:leading-tight">{c.name}</h3>
+          <div className="mt-2 flex items-center justify-between gap-2">
             <ClassTag archetype={archetypeOf(c.id)} height={15} />
             <Tier id={c.id} small />
           </div>
           {guide.draft && <DraftTag />}
-          <span className="mt-auto flex gap-1 pt-4">
+          <span className="mt-auto flex gap-1 pt-3">
             {core.slice(0, 3).map((id, i) => (
               <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={26} />
             ))}
@@ -207,15 +207,15 @@ function FramedCard({ guide }: { guide: Guide }) {
 /** The guides on the homepage: the mains in their frames, then the rest of the pool and the way to all of them. */
 export function HomeGuides() {
   const all = [...mainGuides, ...moreGuides].map((g) => g.championId)
-  const tile = "group relative flex h-24 items-end overflow-hidden rounded-lg p-3 text-sm font-semibold sm:h-28 sm:text-base"
+  const tile = "group relative flex h-20 items-end overflow-hidden rounded-lg p-3 text-sm font-semibold sm:h-24"
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-5">
+      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:gap-5">
         {mainGuides.map((g) => (
           <FramedCard key={g.championId} guide={g} />
         ))}
       </ul>
-      <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-5 lg:grid-cols-6">
+      <ul className="mt-2.5 grid grid-cols-2 gap-2.5 sm:mt-4 sm:grid-cols-3 sm:gap-3 lg:mt-6 lg:grid-cols-6">
         {moreGuides.map((g) => (
           <li key={g.championId}>
             <Link href={`/guides/${championSlug(g.championId)}`} className={cn(tile, "bg-[#0b100d] text-white")}>
@@ -251,16 +251,16 @@ export function HomeGuides() {
 export default function GuideCards({ className }: { className?: string }) {
   return (
     <div className={className}>
-      <h3 className="mb-4 font-sans text-base font-medium text-gray-500">My mains</h3>
-      <ul className="grid gap-4 md:grid-cols-2">
+      <h3 className="mb-3 font-sans text-sm font-medium text-gray-500 sm:mb-4 sm:text-base">My mains</h3>
+      <ul className="grid gap-3 sm:gap-4 md:grid-cols-2">
         {mainGuides.map((g) => (
           <MainCard key={g.championId} guide={g} />
         ))}
       </ul>
-      <h3 className="mb-4 mt-12 font-sans text-base font-medium text-gray-500">Also in my pool</h3>
+      <h3 className="mb-3 mt-9 font-sans text-sm font-medium text-gray-500 sm:mb-4 sm:mt-12 sm:text-base">Also in my pool</h3>
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
-        {moreGuides.map((g) => (
-          <PoolCard key={g.championId} guide={g} />
+        {moreGuides.map((g, i) => (
+          <PoolCard key={g.championId} guide={g} wide={i % 2 === 0 && i === moreGuides.length - 1} />
         ))}
       </ul>
     </div>

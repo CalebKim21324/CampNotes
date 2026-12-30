@@ -24,31 +24,36 @@ const pct = (n: number) => `${n.toFixed(1)}%`
 
 /**
  * The S tier as a champion select: one champion's splash art fills the stage, and the row under it picks who's on. Hovering
- * or tabbing to one shows it, and clicking opens its page. Phones get the same champions as cards to swipe through.
+ * or tabbing to one shows it, and clicking opens its page. Phones get the same champions as cards to swipe through, and `more`,
+ * the way to the full list, after them.
  */
-export default function STier({ champions, children }: { champions: Pick[]; children: React.ReactNode }) {
+export default function STier({ champions, more, children }: { champions: Pick[]; more: React.ReactNode; children: React.ReactNode }) {
   const [on, setOn] = useState(0)
   const c = champions[on]
   return (
     <>
       <div className="wide md:hidden">{children}</div>
-      <ul className="mt-7 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:hidden">
+      <ul className="mt-6 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:hidden">
         {champions.map((p) => (
-          <li key={p.id} className="w-[76vw] max-w-[310px] shrink-0 snap-start">
-            <Link href={`/champions/${p.slug}`} className="group relative block h-[380px] overflow-hidden rounded-xl bg-rift-deep text-white">
+          <li key={p.id} className="w-[62vw] max-w-[250px] shrink-0 snap-start">
+            <Link href={`/champions/${p.slug}`} className="group relative block h-[270px] overflow-hidden rounded-xl bg-rift-deep text-white">
               <Image src={splashUrl(p.id)} alt="" fill sizes="700px" className="object-cover object-[50%_20%]" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-              <span className="absolute inset-x-0 bottom-0 flex flex-col p-5">
-                <ClassTag archetype={p.archetype} height={19} className="dark mb-2.5 self-start" />
-                <span className="font-display text-3xl font-semibold tracking-tight">{p.name}</span>
-                <span className="mt-1.5 text-balance text-sm tabular-nums text-white/85">
-                  Wins {pct(p.winRate)}, picked {pct(p.pickRate)}, banned {pct(p.banRate)}
+              <span className="absolute inset-x-0 bottom-0 flex flex-col p-4">
+                <ClassTag archetype={p.archetype} height={17} className="dark mb-2 self-start" />
+                <span className="font-display text-2xl font-semibold leading-tight tracking-tight">{p.name}</span>
+                <span className="mt-1 text-[13px] leading-snug tabular-nums text-white/85">
+                  <span className="font-semibold text-white">{pct(p.winRate)}</span> win rate
+                  <span className="block">
+                    {pct(p.pickRate)} picked, {pct(p.banRate)} banned
+                  </span>
                 </span>
               </span>
             </Link>
           </li>
         ))}
       </ul>
+      <div className="wide mt-5 md:hidden">{more}</div>
 
       {/* The art needs the dark: it melts into a dark page, and on a light one it's a dark panel. */}
       <div className="dark relative isolate mx-auto hidden w-[calc(100%-4rem)] max-w-[72rem] overflow-hidden rounded-2xl bg-[#0b0e0c] py-3 text-ink dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent dark:py-0 md:block">
@@ -57,14 +62,17 @@ export default function STier({ champions, children }: { champions: Pick[]; chil
             <Image key={p.id} src={splashUrl(p.id)} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.on, "object-cover object-[50%_18%]")} />
           ))}
         </div>
-        <div className="wide flex min-h-[480px] flex-col justify-between gap-12 pb-4 pt-6">
-          <div className="max-w-sm">{children}</div>
+        <div className="wide flex min-h-[440px] flex-col justify-between gap-10 pb-4 pt-6">
+          <div className="max-w-sm">
+            {children}
+            <div className="mt-5">{more}</div>
+          </div>
           <div>
             {/* A new key on every change, so the name comes in again. */}
             <div key={c.id} className={css.name}>
-              <ClassTag archetype={c.archetype} height={21} />
-              <p className="mt-3 font-display text-4xl font-semibold leading-none tracking-tighter text-gray-900 lg:text-[3.25rem]">{c.name}</p>
-              <p className="mt-3.5 flex flex-wrap gap-x-6 gap-y-1 tabular-nums text-gray-600">
+              <ClassTag archetype={c.archetype} height={19} />
+              <p className="mt-3 font-display text-4xl font-semibold leading-none tracking-tighter text-gray-900 lg:text-[2.75rem]">{c.name}</p>
+              <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 tabular-nums text-gray-600">
                 {[
                   [pct(c.winRate), "win rate"],
                   [pct(c.pickRate), "picked"],
@@ -76,14 +84,14 @@ export default function STier({ champions, children }: { champions: Pick[]; chil
                 ))}
               </p>
             </div>
-            <ul className="mt-8 grid grid-cols-6 gap-3">
+            <ul className="mt-7 grid grid-cols-6 gap-3">
               {champions.map((p, i) => (
                 <li key={p.id}>
                   <Link
                     href={`/champions/${p.slug}`}
                     onPointerEnter={() => setOn(i)}
                     onFocus={() => setOn(i)}
-                    className={cn(css.pick, i === on && css.picked, "group relative block h-24 overflow-hidden rounded-lg bg-rift-deep text-white")}
+                    className={cn(css.pick, i === on && css.picked, "group relative block h-20 overflow-hidden rounded-lg bg-rift-deep text-white")}
                   >
                     <Image src={splashUrl(p.id)} alt="" fill sizes="190px" className="object-cover object-[50%_18%]" />
                     <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />

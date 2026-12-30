@@ -26,7 +26,7 @@ function List({ title, tone, habits }: { title: string; tone: "better" | "good";
                 </p>
               )}
               {h.read && (
-                <Link href={h.read.href} className="group mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-gray-900 hover:text-brushink">
+                <Link href={h.read.href} className="group -mb-2 mt-1 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-gray-900 hover:text-brushink">
                   {h.read.label}
                   <ArrowRight aria-hidden className="h-4 w-4 text-brushink transition-transform group-hover:translate-x-0.5" />
                 </Link>
@@ -78,9 +78,9 @@ function Comparison({ rows }: { rows: Compared[] }) {
 export default function Habits({ habits }: { habits: Player["habits"] }) {
   const both = habits.better.length > 0 && habits.good.length > 0
   return (
-    <div className="space-y-14">
+    <div className="space-y-10 sm:space-y-14">
       {habits.better.length + habits.good.length > 0 && (
-        <div className={cn("grid gap-x-14 gap-y-12", both ? "md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-3xl")}>
+        <div className={cn("grid gap-x-14 gap-y-9", both ? "md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]" : "max-w-3xl")}>
           <List title="Work on" tone="better" habits={habits.better} />
           <List title="Keep doing" tone="good" habits={habits.good} />
         </div>

@@ -134,9 +134,9 @@ export default async function SoloqBuild({ championId, name }: { championId: str
           {others.options.map((o) => (
             <li key={o.key} className="flex flex-col items-center text-center">
               <ItemIcon id={o.key} name={item(o.key).name} src={item(o.key).icon} size={40} />
-              <span className="mt-1.5 line-clamp-2 min-h-[2lh] text-[11px] leading-tight text-gray-700">{item(o.key).name}</span>
+              <span className="mt-1.5 line-clamp-3 min-h-[2lh] text-xs leading-tight text-gray-700">{item(o.key).name}</span>
               <span className="mt-1 text-xs font-semibold tabular-nums text-gray-900">{o.pick.toFixed(0)}% pick</span>
-              <span className="text-[11px] tabular-nums text-gray-500">{o.winRate.toFixed(1)}% WR</span>
+              <span className="text-xs tabular-nums text-gray-500">{o.winRate.toFixed(1)}% WR</span>
             </li>
           ))}
         </ul>
@@ -158,7 +158,7 @@ export default async function SoloqBuild({ championId, name }: { championId: str
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <h2 className="text-2xl">Solo queue build</h2>
+        <h2 className="text-xl sm:text-2xl">Solo queue build</h2>
         <Updated at={soloq.updated} every={SOLOQ_REFRESH} />
       </div>
       <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
@@ -166,7 +166,7 @@ export default async function SoloqBuild({ championId, name }: { championId: str
         items, skill order and core builds come from the games read in full, so they rest on fewer.
       </p>
       <Summary dd={dd} build={build} />
-      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">{panels}</div>
+      <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2">{panels}</div>
     </section>
   )
 }
@@ -207,9 +207,9 @@ function Panel({
   children: React.ReactNode
 }) {
   return (
-    <div className={cn("rounded-xl border bg-paper/70 p-5 backdrop-blur-[2px] sm:p-6", className)}>
+    <div className={cn("rounded-xl border bg-paper/70 p-4 backdrop-blur-[2px] sm:p-6", className)}>
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-lg">{title}</h3>
+        <h3 className="text-base sm:text-lg">{title}</h3>
         <span className="text-xs tabular-nums text-gray-500">{kind.games.toLocaleString("en-US")} games</span>
       </div>
       {note && <p className="mt-0.5 text-xs text-gray-500">{note}</p>}
@@ -338,7 +338,7 @@ function RuneRow({ dd, runeKey }: { dd: Ddragon; runeKey: string }) {
       {tile(primary.perks[0], 30)}
       <span className="flex gap-1">{primary.perks.slice(1).map((id) => tile(id, 20))}</span>
       {secondary && (
-        <span className="ml-1.5 flex gap-1 border-l pl-2.5">{secondary.perks.map((id) => tile(id, 20))}</span>
+        <span className="flex gap-1 border-l pl-1.5 sm:ml-1.5 sm:pl-2.5">{secondary.perks.map((id) => tile(id, 20))}</span>
       )}
     </>
   )
@@ -359,7 +359,7 @@ function Named({ names, children }: { names: string[]; children: React.ReactNode
   return (
     <span className="flex min-w-0 flex-col gap-1.5">
       <span className="flex items-center gap-1.5">{children}</span>
-      <span className="truncate text-xs text-gray-500">{names.join(", ")}</span>
+      <span className="text-xs leading-snug text-gray-500">{names.join(", ")}</span>
     </span>
   )
 }
@@ -369,7 +369,7 @@ function ItemName({ dd, id }: { dd: Ddragon; id: string }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <ItemIcon id={id} name={it.name} src={it.icon} size={32} />
-      <span className="truncate text-sm font-medium text-gray-900">{it.name}</span>
+      <span className="text-sm font-medium leading-snug text-gray-900">{it.name}</span>
     </span>
   )
 }
@@ -384,7 +384,7 @@ function Icon({ src, name, size }: { src?: string; name: string; size: number })
 
 function Count({ n }: { n: number }) {
   return (
-    <span className="absolute -bottom-1 -right-1 rounded-[4px] bg-paper px-1 text-[10px] font-semibold leading-4 text-gray-900 shadow-[0_0_0_1px_rgb(var(--gray-200))]">
+    <span className="absolute -bottom-1 -right-1 rounded-[4px] bg-paper px-1 text-[11px] font-semibold leading-4 text-gray-900 shadow-[0_0_0_1px_rgb(var(--gray-200))]">
       ×{n}
     </span>
   )

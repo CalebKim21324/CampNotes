@@ -9,7 +9,7 @@ import { roster } from "@/lib/roster"
 function Next({ href, icon, title, text }: { href: string; icon: React.ReactNode; title: string; text: string }) {
   return (
     <li>
-      <Link href={href} className="group flex h-full items-center gap-4 rounded-xl border bg-paper/70 p-4 transition-colors hover:border-brush/70">
+      <Link href={href} className="group flex h-full items-center gap-4 rounded-xl border bg-paper/70 p-3 transition-colors sm:p-4 hover:border-brush/70">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-brush/15 text-brushink">{icon}</span>
         <span className="min-w-0 leading-snug">
           <span className="block font-medium text-gray-900 transition-colors group-hover:text-brushink">{title}</span>
@@ -26,9 +26,9 @@ export default function GuideEnd({ guide }: { guide: Guide }) {
   const next = getChampion(all[(all.findIndex((g) => g.championId === guide.championId) + 1) % all.length].championId)
   const me = getChampion(guide.championId)
   return (
-    <nav aria-label="Read next" className="mt-14 border-t pt-10 sm:mt-20">
+    <nav aria-label="Read next" className="mt-10 border-t pt-9 sm:mt-16">
       <h2 className="text-xl sm:text-2xl">Read next</h2>
-      <ul className="mt-6 grid gap-3 md:grid-cols-3">
+      <ul className="mt-5 grid gap-2.5 sm:gap-3 md:grid-cols-3">
         <Next
           href="/fundamentals"
           icon={<BookOpen aria-hidden className="h-5 w-5" />}

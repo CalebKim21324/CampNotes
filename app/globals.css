@@ -200,6 +200,29 @@ body {
     opacity: 0;
   }
 }
+/* On a phone the whole map is a third of its size, so what's written on it is larger, and the board leans back less. */
+@media (max-width: 639px) {
+  .rift-tilt .rift-label,
+  .rift-whole .rift-label {
+    font-size: 41px;
+    stroke-width: 9px;
+  }
+  .rift-below {
+    transform: translateY(9px);
+  }
+  .rift-number {
+    font-size: 28px;
+  }
+  .rift-board .rift-stage {
+    aspect-ratio: 1.5 / 1;
+  }
+  .rift-board .rift-tilt {
+    transform: rotateX(calc(46deg + var(--rx, 0deg) * 0.5)) rotateY(calc(var(--ry, 0deg) * 0.6));
+  }
+  .rift-board .rift-stand {
+    transform: scale(1.1, 1.42);
+  }
+}
 @media (min-width: 640px) {
   .rift-label {
     font-size: 27px;

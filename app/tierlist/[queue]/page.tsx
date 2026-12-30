@@ -79,8 +79,8 @@ export default async function TierListPage({ params }: Props) {
     <PageTransition id={queue}>
       <>
         <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle tier list</h1>
-        {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-4" />}
-        {queue === "pro" && <Updated at={updated} className="mt-4" />}
+        {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-2.5 sm:mt-3.5" />}
+        {queue === "pro" && <Updated at={updated} className="mt-2.5 sm:mt-3.5" />}
 
         {queue === "pro" && (
           <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} queue={<TierQueue queue={queue} />} />
@@ -101,8 +101,8 @@ export default async function TierListPage({ params }: Props) {
         )}
 
         {(queue === "pro" || soloq) && (
-          <details className="mt-10 max-w-2xl text-sm leading-relaxed text-gray-600">
-            <summary className="cursor-pointer font-medium text-gray-900">How tiers are decided</summary>
+          <details className="mt-7 max-w-2xl text-sm leading-relaxed text-gray-600 sm:mt-9">
+            <summary className="cursor-pointer py-2 font-medium text-gray-900">How tiers are decided</summary>
             {queue === "soloq" && soloq ? (
               <>
                 <p className="mt-3">

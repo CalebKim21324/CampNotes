@@ -6,7 +6,7 @@ import { profileIconUrl } from "@/lib/champions"
 import type { Player } from "@/lib/lookup/types"
 
 /** The icon and the rank emblem share a column, so the name and the rank start on the same line. */
-const column = "w-16 shrink-0 sm:w-20"
+const column = "w-14 shrink-0 sm:w-20"
 
 const percent = (part: number, whole: number) => Math.round((part / whole) * 100)
 
@@ -18,14 +18,14 @@ export default function PlayerHero({ player: { id, icon, rank, peak, champions }
   const shown = peak ?? rank
   const played = rank ? rank.wins + rank.losses : 0
   return (
-    <div className="relative -mt-28 sm:-mt-32">
+    <div className="relative -mt-24 sm:-mt-32">
       {champions[0] && <HeroArt id={champions[0].id} />}
-      <header className="dark relative flex min-h-[340px] flex-col justify-end pb-9 pt-44 sm:min-h-[400px] sm:pb-11">
+      <header className="dark relative flex min-h-[300px] flex-col justify-end pb-7 pt-36 sm:min-h-[380px] sm:pb-10">
         <div className="flex items-center gap-4 sm:gap-5">
           {icon !== undefined && (
             <Image src={profileIconUrl(icon)} alt="" width={80} height={80} priority className={`${column} rounded-xl border border-white/20`} />
           )}
-          <h1 className="min-w-0 break-words text-[1.875rem] leading-[1.05] tracking-tighter sm:text-[2.5rem]">
+          <h1 className="min-w-0 break-words text-[1.625rem] leading-[1.05] tracking-tighter sm:text-[2.5rem]">
             {id.name}
             <span className="font-medium text-white/65">#{id.tag}</span>
           </h1>
@@ -35,7 +35,7 @@ export default function PlayerHero({ player: { id, icon, rank, peak, champions }
             <>
               <RankEmblem tier={shown.tier} alt="" className={`${column} -my-2`} />
               <p className="leading-snug">
-                <span className="block text-lg font-semibold text-gray-900">
+                <span className="block font-semibold text-gray-900 sm:text-lg">
                   {peak && "Peak "}
                   {rankText(shown)}
                 </span>

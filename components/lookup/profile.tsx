@@ -10,7 +10,7 @@ function Section({ title, intro, children }: { title: string; intro: string; chi
     <section>
       <h2 className="text-xl sm:text-2xl">{title}</h2>
       <p className="mt-2.5 max-w-xl text-gray-500">{intro}</p>
-      {children && <div className="mt-8">{children}</div>}
+      {children && <div className="mt-6 sm:mt-8">{children}</div>}
     </section>
   )
 }
@@ -25,12 +25,12 @@ export default function Profile({ player, note }: { player: Player; note: React.
     <article>
       <PlayerHero player={player} />
       <div className="mt-6">{note}</div>
-      <div className="mt-14 space-y-20 sm:mt-16 sm:space-y-24">
+      <div className="mt-10 space-y-14 sm:mt-14 sm:space-y-20">
         <Section
           title="Recent games"
           intro="Scored next to how Challenger junglers play. In a real lookup, each one opens its full review."
         >
-          <div className="space-y-10">
+          <div className="space-y-6 sm:space-y-8">
             <Averages games={games} />
             {/* Not under their days: these were never played. */}
             <ul className="space-y-2">

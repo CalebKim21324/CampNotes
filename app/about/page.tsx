@@ -6,6 +6,7 @@ import { PageTransition, SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
 import RoleIcon from "@/components/role-icon"
+import { buttons, primary, secondary } from "@/lib/button"
 import { championSlug, fullSplashUrl, getChampion, loadingUrl, profileIconUrl, splashUrl } from "@/lib/champions"
 import { guideSkin, writtenGuides } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
@@ -35,16 +36,12 @@ const CLIMB = [
   { tier: "MASTER", when: "2025", note: `Peak ${peak.lp} LP`, height: 264, color: "186 92 246", goal: true },
 ]
 
-const button = "press inline-flex h-12 items-center rounded-lg px-7 text-sm font-medium"
-const primary = cn(button, "bg-gray-900 text-paper transition-opacity hover:opacity-85")
-const secondary = cn(button, "border bg-paper/60 text-gray-900 backdrop-blur transition-colors hover:bg-gray-100")
-
 /** A section's title with a line under it. */
 function Head({ title, text }: { title: string; text: string }) {
   return (
     <div className="max-w-2xl">
       <h2 className="text-2xl leading-tight sm:text-[1.75rem]">{title}</h2>
-      <p className="mt-3 leading-relaxed text-gray-600">{text}</p>
+      <p className="mt-2.5 leading-relaxed text-gray-600">{text}</p>
     </div>
   )
 }
@@ -52,13 +49,21 @@ function Head({ title, text }: { title: string; text: string }) {
 /** One fact on the player card: its picture, the fact, and what it is. */
 function Fact({ picture, value, label, className }: { picture: React.ReactNode; value: React.ReactNode; label: string; className?: string }) {
   return (
-    <div className={cn("flex items-center gap-4 bg-[#0d110f]/85 px-4 py-4 backdrop-blur-sm sm:px-5 lg:py-5", className)}>
+    <div className={cn("flex items-center gap-3 bg-[#0d110f]/85 px-3.5 py-3 max-[380px]:gap-2.5 max-[380px]:px-2.5 backdrop-blur-sm sm:gap-4 sm:px-5 sm:py-4", className)}>
       <dt className="sr-only">{label}</dt>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center sm:h-14 sm:w-14">{picture}</span>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center sm:h-12 sm:w-12">{picture}</span>
       <dd className="min-w-0 leading-tight">
-        <span className="block truncate font-display text-lg font-semibold tracking-tight text-gray-900">{value}</span>
-        <span className="mt-1 block text-sm text-gray-500" aria-hidden>
-          {label}
+        <span className="block truncate font-display text-base font-semibold tracking-tight text-gray-900 sm:text-lg">{value}</span>
+        <span className="mt-0.5 block text-[13px] text-gray-500 sm:text-sm" aria-hidden>
+          {/* Two of these share a phone's row, where "Secondary Role" is a word too long. */}
+          {label.endsWith(" Role") ? (
+            <>
+              {label.slice(0, -5)}
+              <span className="max-sm:hidden"> Role</span>
+            </>
+          ) : (
+            label
+          )}
         </span>
       </dd>
     </div>
@@ -68,8 +73,10 @@ function Fact({ picture, value, label, className }: { picture: React.ReactNode; 
 /** The facts that back the page up, like a player card in the client. The peak and not the current rank: see `peak`. */
 function PlayerCard({ className }: { className?: string }) {
   return (
-    <dl aria-label="Caleb's profile" className={cn("grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4", className)}>
+    <dl aria-label="Caleb's profile" className={cn("grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 grid-cols-2 lg:grid-cols-4", className)}>
+      {/* On phones the two roles share a row under the name and the rank. */}
       <Fact
+        className="max-sm:col-span-2"
         picture={owner.profileIcon !== undefined && <Image src={profileIconUrl(owner.profileIcon)} alt="" width={112} height={112} className="h-full w-full rounded-lg" />}
         value={
           <a href={OPGG_URL} className="transition-colors hover:text-brushink">
@@ -78,21 +85,22 @@ function PlayerCard({ className }: { className?: string }) {
         }
         label={owner.region === "NA" ? "North America" : owner.region}
       />
-      <Fact picture={<RankEmblem tier={peak.tier} alt="" className="w-[4.75rem] max-w-none" />} value={`${rankName(peak.tier)}, ${peak.lp} LP`} label="Peak Rank" />
+      <Fact className="max-sm:col-span-2" picture={<RankEmblem tier={peak.tier} alt="" className="w-16 max-w-none sm:w-[4.25rem]" />} value={`${rankName(peak.tier)}, ${peak.lp} LP`} label="Peak Rank" />
       <Fact
-        className="bg-[#17150c]/90"
+        className="bg-[#17150c]/90 max-[350px]:col-span-2"
         picture={
           <span className="flex h-full w-full items-center justify-center rounded-lg bg-[#c8aa6e]/15 text-[#e6c883] ring-1 ring-inset ring-[#c8aa6e]/60">
-            <RoleIcon role="jungle" className="h-9 w-9 sm:h-10 sm:w-10" />
+            <RoleIcon role="jungle" className="h-8 w-8 sm:h-9 sm:w-9" />
           </span>
         }
         value="Jungle"
         label="Main Role"
       />
       <Fact
+        className="max-[350px]:col-span-2"
         picture={
           <span className="flex h-full w-full items-center justify-center rounded-lg text-gray-500 ring-1 ring-inset ring-white/15">
-            <RoleIcon role="top" className="h-7 w-7 sm:h-8 sm:w-8" />
+            <RoleIcon role="top" className="h-6 w-6 sm:h-7 sm:w-7" />
           </span>
         }
         value="Top"
@@ -106,20 +114,20 @@ function PlayerCard({ className }: { className?: string }) {
 function Opening() {
   return (
     <header className="dark relative isolate mx-auto w-[calc(100%-2.5rem)] max-w-[80rem] overflow-hidden rounded-2xl bg-[#0b0e0c] text-ink dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent">
-      <div className="relative mx-auto flex max-w-[76rem] flex-col justify-between gap-12 px-5 pb-6 pt-72 sm:px-8 md:min-h-[600px] md:pb-8 md:pt-14">
+      <div className="relative mx-auto flex max-w-[76rem] flex-col justify-between gap-8 px-5 pb-5 pt-56 sm:px-8 md:min-h-[540px] md:pb-8 md:pt-10">
         <div
           aria-hidden
-          className="absolute inset-x-0 top-0 -z-10 h-80 [mask-image:linear-gradient(#000_45%,transparent)] md:-right-[3%] md:left-[44%] lg:left-[26%] md:h-full md:[mask-composite:intersect] md:[mask-image:linear-gradient(to_right,transparent,#000_42%,#000_84%,transparent),linear-gradient(to_top,transparent_4%,#000_44%,#000_88%,transparent)]"
+          className="absolute inset-x-0 top-0 -z-10 h-72 [mask-image:linear-gradient(#000_45%,transparent)] md:-right-[3%] md:left-[44%] lg:left-[26%] md:h-full md:[mask-composite:intersect] md:[mask-image:linear-gradient(to_right,transparent,#000_42%,#000_84%,transparent),linear-gradient(to_top,transparent_4%,#000_44%,#000_88%,transparent)]"
         >
           <Image src={splashUrl(FAVORITE.champion, FAVORITE.skin)} alt="" fill priority sizes="1280px" className="object-cover object-[50%_18%]" />
         </div>
         <div className="md:pt-8">
-          <h1 className="settle text-[2rem] leading-tight sm:text-[2.75rem]">About me</h1>
-          <p className="settle mt-5 max-w-sm text-base lg:max-w-md leading-relaxed text-gray-600 [--d:90ms]">
+          <h1 className="settle text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem]">About me</h1>
+          <p className="settle mt-3 max-w-sm text-base sm:mt-4 md:max-w-[21rem] lg:max-w-md leading-relaxed text-gray-600 [--d:90ms]">
             I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me: guides to the champions I play, the
             fundamentals that matter on any champion, and tier lists built on real games.
           </p>
-          <div className="settle mt-8 flex flex-wrap gap-3 [--d:150ms]">
+          <div className={cn(buttons, "settle mt-6 [--d:150ms] sm:mt-7")}>
             <Link href="/guides" className={primary}>
               Browse guides
             </Link>
@@ -131,9 +139,10 @@ function Opening() {
             </a>
           </div>
         </div>
-        <div className="settle [--d:220ms]">
-          <p className="mb-3 text-right text-xs text-gray-700 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)]">{FAVORITE.name}, my favorite skin</p>
-          <PlayerCard />
+        <div>
+          {/* Under the art: on phones that's at the top of the page. */}
+          <p className="text-right text-xs text-gray-700 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)] max-md:absolute max-md:right-5 max-md:top-48 sm:max-md:right-8 md:mb-3">{FAVORITE.name}, my favorite skin</p>
+          <PlayerCard className="settle [--d:220ms]" />
         </div>
       </div>
     </header>
@@ -144,7 +153,7 @@ function Opening() {
 function Stairs() {
   return (
     // Five even steps on phones; from sm up, Emerald takes two columns for its two years.
-    <ol className="stairs mt-12 grid grid-cols-5 items-end gap-1.5 sm:grid-cols-6 sm:gap-3">
+    <ol className="stairs mt-8 grid grid-cols-5 items-end gap-1.5 sm:mt-10 sm:grid-cols-6 sm:gap-3">
       {CLIMB.map((s, i) => (
         <li key={s.tier} className={cn("flex flex-col items-center", s.wide && "sm:col-span-2")} style={{ "--i": i } as React.CSSProperties}>
           <RankEmblem tier={s.tier} alt="" className="stair-emblem mb-1 w-full max-w-[124px]" />
@@ -157,12 +166,12 @@ function Stairs() {
             )}
             style={{ "--h": `${s.height}px`, "--rank": s.color } as React.CSSProperties}
           >
-            <span className="font-display text-[12px] font-semibold tracking-tight sm:text-xl">{rankName(s.tier)}</span>
-            <span className={cn("text-[10px] leading-tight tabular-nums sm:text-sm", "text-gray-700")}>
+            <span className="font-display text-xs font-semibold tracking-tight sm:text-lg">{rankName(s.tier)}</span>
+            <span className={cn("text-[11px] leading-tight tabular-nums sm:text-sm", "text-gray-700")}>
               {s.when}
             </span>
             {s.note && (
-              <span className={cn("mt-1 hidden text-xs leading-snug sm:block", "text-gray-700")}>
+              <span className={cn("mt-1 hidden whitespace-nowrap text-xs leading-snug lg:block", "text-gray-700")}>
                 {s.note}
               </span>
             )}
@@ -176,12 +185,12 @@ function Stairs() {
 /** The three champions the climb was on, each linking to its guide. */
 function ClimbedOn() {
   return (
-    <ul className="mt-3 grid gap-3 sm:grid-cols-3 lg:gap-4" aria-label="The champions I climbed on">
+    <ul className="mt-3 grid gap-2.5 sm:grid-cols-3 sm:gap-3" aria-label="The champions I climbed on">
       {climbedOn.map((c) => {
         const mastery = masteryOf(c.id)
         return (
           <li key={c.id}>
-            <Link href={`/guides/${championSlug(c.id)}`} className="group relative flex h-40 items-end overflow-hidden rounded-xl bg-[#0b100d] p-5 text-white sm:h-48">
+            <Link href={`/guides/${championSlug(c.id)}`} className="group relative flex h-28 items-end overflow-hidden rounded-xl bg-[#0b100d] p-4 text-white sm:h-44 sm:p-5">
               {/* Wukong's centered art cuts through his helmet, so his is the whole painting. */}
               {c.id === "MonkeyKing" ? (
                 <SplashArt src={fullSplashUrl(c.id, guideSkin(c.id))} position="50% 0" still sizes="1215px" />
@@ -190,7 +199,7 @@ function ClimbedOn() {
               )}
               <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
               <span className="relative leading-tight">
-                <span className="block font-display text-xl font-semibold tracking-tight">{getChampion(c.id).name}</span>
+                <span className="block font-display text-lg font-semibold tracking-tight sm:text-xl">{getChampion(c.id).name}</span>
                 <span className="mt-1 block text-sm text-white/80">
                   {c.role}
                   {mastery && `, ${mastery} mastery`}
@@ -219,7 +228,7 @@ function Offers() {
           {fan.map((id, i) => (
             <span
               key={id}
-              className="absolute left-1/2 top-7 h-60 w-32 overflow-hidden rounded-lg shadow-[0_18px_40px_rgb(0_0_0/0.55)] ring-1 ring-white/20 transition-[rotate,translate] duration-500 ease-out [rotate:calc(var(--n)*9deg)] [translate:calc(-50%+var(--n)*88px)_calc(var(--n)*var(--n)*14px)] group-hover:[rotate:calc(var(--n)*12deg)] group-hover:[translate:calc(-50%+var(--n)*100px)_calc(var(--n)*var(--n)*18px)] motion-reduce:transition-none"
+              className="absolute left-1/2 top-6 h-52 w-[6.75rem] md:h-56 md:w-28 overflow-hidden rounded-lg shadow-[0_18px_40px_rgb(0_0_0/0.55)] ring-1 ring-white/20 transition-[rotate,translate] duration-500 ease-out [rotate:calc(var(--n)*9deg)] [translate:calc(-50%+var(--n)*76px)_calc(var(--n)*var(--n)*14px)] group-hover:[rotate:calc(var(--n)*12deg)] group-hover:[translate:calc(-50%+var(--n)*88px)_calc(var(--n)*var(--n)*18px)] motion-reduce:transition-none"
               style={{ "--n": i - 1, zIndex: i === 1 ? 1 : 0 } as React.CSSProperties}
             >
               <Image src={loadingUrl(id, guideSkin(id))} alt="" fill sizes="260px" className="object-cover object-top" />
@@ -242,9 +251,9 @@ function Offers() {
         : "Pro play from Worlds and the major leagues.",
       picture: (
         <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,#4a3a12,#14110a_72%)]">
-          <span className="absolute inset-x-0 top-9 mx-auto grid w-[212px] grid-cols-3 gap-2.5">
+          <span className="absolute inset-x-0 top-6 mx-auto grid w-[176px] grid-cols-3 gap-2 md:top-9">
             {top.map((c) => (
-              <Portrait key={c.id} id={c.id} size={64} />
+              <Portrait key={c.id} id={c.id} size={53} />
             ))}
           </span>
         </span>
@@ -252,15 +261,15 @@ function Offers() {
     },
   ]
   return (
-    <ul className="mt-9 grid gap-3 md:grid-cols-3 lg:gap-4">
+    <ul className="mt-6 grid gap-2.5 sm:mt-8 sm:gap-3 md:grid-cols-3">
       {offers.map((o) => (
         <li key={o.href}>
-          <Link href={o.href} className="group relative flex h-80 items-end overflow-hidden rounded-xl bg-[#0b100d] p-5 text-white lg:p-6">
+          <Link href={o.href} className="group relative flex h-60 items-end overflow-hidden rounded-xl bg-[#0b100d] p-4 text-white md:h-72 lg:p-5">
             {o.picture}
             <span className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/70 via-30% to-transparent to-65%" />
             <span className="relative z-10">
-              <span className="block font-display text-xl font-semibold tracking-tight">{o.title}</span>
-              <span className="mt-1.5 block text-sm leading-relaxed text-white/80">{o.text}</span>
+              <span className="block font-display text-lg font-semibold tracking-tight">{o.title}</span>
+              <span className="mt-1 block text-sm leading-snug text-white/80">{o.text}</span>
             </span>
           </Link>
         </li>
@@ -280,13 +289,13 @@ const PRINCIPLES = [
 function RankStrip() {
   const tiers = RANK_TIERS.slice(0, 8)
   return (
-    <ol className="grid grid-cols-4 items-end gap-x-2 gap-y-6 sm:grid-cols-8">
+    <ol className="grid grid-cols-4 items-end gap-x-2 gap-y-4 sm:grid-cols-8">
       {tiers.map((t, i) => {
         const goal = i === tiers.length - 1
         return (
           <li key={t} className="flex flex-col items-center">
-            <RankEmblem tier={t} alt="" className={cn("w-full max-w-[120px]", !goal && "opacity-85")} />
-            <span className={cn("mt-1.5 text-sm", goal ? "font-semibold text-gray-900" : "text-gray-500")}>{rankName(t)}</span>
+            <RankEmblem tier={t} alt="" className={cn("w-full max-w-[68px] sm:max-w-[104px]", !goal && "opacity-85")} />
+            <span className={cn("mt-1 text-[13px] sm:text-sm", goal ? "font-semibold text-gray-900" : "text-gray-500")}>{rankName(t)}</span>
           </li>
         )
       })}
@@ -297,7 +306,7 @@ function RankStrip() {
 export default function AboutPage() {
   return (
     <PageTransition>
-      <article className="bleed space-y-20 sm:space-y-28">
+      <article className="bleed space-y-14 sm:space-y-24">
         <Opening />
 
         <section className="wide">
@@ -310,18 +319,18 @@ export default function AboutPage() {
         </section>
 
         <section className="wide">
-          <div className="relative flex min-h-[340px] items-end overflow-hidden rounded-2xl bg-[#0b0e12] text-white md:min-h-[400px] md:items-center">
+          <div className="relative flex min-h-[320px] items-end overflow-hidden rounded-2xl bg-[#0b0e12] text-white md:min-h-[360px] md:items-center">
             <SplashArt src="/monsters/elder.webp" still position="50% 70%" sizes="1500px" className="max-md:!h-[62%] md:!left-[26%] md:!w-[80%]" />
             <span className="absolute inset-0 bg-gradient-to-t from-[#0b0e12] via-[#0b0e12] via-40% to-transparent md:bg-gradient-to-r md:from-35% md:via-[#0b0e12]/60 md:via-55% md:to-80%" />
-            <div className="relative max-w-lg p-6 pt-52 sm:p-10 sm:pt-60 md:pt-10">
+            <div className="relative max-w-lg p-5 pt-44 sm:p-9 sm:pt-56 md:max-w-[26rem] md:pt-9 lg:max-w-lg">
               <h2 className="flex items-center gap-3 text-base font-semibold text-[#e6c883]">
                 <RoleIcon role="jungle" className="h-6 w-6" />
                 Why jungle
               </h2>
-              <p className="mt-4 font-display text-2xl font-semibold leading-snug tracking-tight sm:text-[1.75rem]">
+              <p className="mt-3 font-display text-xl font-semibold leading-snug tracking-tight sm:text-2xl sm:leading-snug">
                 Jungle is the most impactful role in the game. With macro alone, you control how the game goes.
               </p>
-              <p className="mt-4 leading-relaxed text-white/75">Most of the time, anyway. When a lane loses too hard, there&apos;s only so much one jungler can do.</p>
+              <p className="mt-3 text-sm leading-relaxed text-white/75 sm:text-base sm:leading-relaxed">Most of the time, anyway. When a lane loses too hard, there&apos;s only so much one jungler can do.</p>
             </div>
           </div>
         </section>
@@ -329,11 +338,11 @@ export default function AboutPage() {
         <section className="wide">
           <Head title="What's on Camp Notes" text="The site I wish I'd had during those two years in Emerald." />
           <Offers />
-          <dl className="mt-10 grid gap-x-10 gap-y-7 md:grid-cols-3">
+          <dl className="mt-7 grid gap-x-10 gap-y-5 sm:mt-9 md:grid-cols-3">
             {PRINCIPLES.map((p) => (
               <div key={p.title}>
-                <dt className="font-display text-lg font-semibold leading-snug tracking-tight text-gray-900">{p.title}</dt>
-                <dd className="mt-1.5 text-sm leading-relaxed text-gray-600">{p.text}</dd>
+                <dt className="font-display text-base font-semibold leading-snug tracking-tight text-gray-900">{p.title}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-gray-600">{p.text}</dd>
               </div>
             ))}
           </dl>
@@ -344,10 +353,10 @@ export default function AboutPage() {
             title="Who it's for"
             text="Any jungler from Iron to Diamond who wants to reach Master, whether you just started jungling or you've been stuck in one rank for a while. Already Master or above? You'll know most of this."
           />
-          <div className="mt-9">
+          <div className="mt-7">
             <RankStrip />
           </div>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className={cn(buttons, "mt-8")}>
             <Link href="/fundamentals" className={primary}>
               Start with the fundamentals
             </Link>

@@ -344,7 +344,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
                   <text x={x} y={y + 8} textAnchor="middle" className="rift-number">
                     {i + 1}
                   </text>
-                  <text x={x + label.dx} y={y + dy} textAnchor={label.anchor} className="rift-label">
+                  <text x={x + label.dx} y={y + dy} textAnchor={label.anchor} className={cn("rift-label", label.dy > 20 && "rift-below")}>
                     {label.name}
                   </text>
                 </g>

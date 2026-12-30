@@ -8,11 +8,13 @@ import GuideEnd from "@/components/guide-end"
 import { GuidePart, Rich } from "@/components/guide-parts"
 import { PageTransition } from "@/components/motion"
 import ProBuild from "@/components/pro-build"
+import { secondary } from "@/lib/button"
 import { championBySlug, championSlug } from "@/lib/champions"
 import { getGuide, guideSkin, glance, guides } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
 import { getStats } from "@/lib/pro"
 import { roster } from "@/lib/roster"
+import { cn } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -36,7 +38,7 @@ export default async function GuidePage({ params }: Props) {
     <PageTransition id={c.id}>
       <article>
         <ChampionHero id={c.id} skin={guideSkin(c.id)} name={c.name}>
-          <p className="mt-3 text-lg text-gray-700">
+          <p className="mt-2 text-base text-gray-700 sm:text-lg">
             Guide by{" "}
             <Link href="/about" className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
               {guide.author.name}
@@ -44,10 +46,7 @@ export default async function GuidePage({ params }: Props) {
             , {guide.author.rank}
           </p>
           {roster.some((r) => r.id === c.id) && (
-            <Link
-              href={`/champions/${championSlug(c.id)}`}
-              className="press mt-6 inline-flex h-12 items-center self-start rounded-lg border bg-paper/70 px-7 text-sm font-medium text-gray-900 backdrop-blur transition-colors hover:bg-gray-100"
-            >
+            <Link href={`/champions/${championSlug(c.id)}`} className={cn(secondary, "mt-5 self-start")}>
               See stats
             </Link>
           )}
@@ -60,9 +59,9 @@ export default async function GuidePage({ params }: Props) {
           </p>
         )}
 
-        <div className="mt-10 md:mt-14 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-16">
+        <div className="md:mt-14 md:grid md:grid-cols-[200px_minmax(0,1fr)] md:gap-16">
           <ChapterNav chapters={guide.chapters.map(({ id, title }) => ({ id, title }))} />
-          <div className="max-w-2xl divide-y max-md:mt-9">
+          <div className="max-w-2xl divide-y max-md:mt-7">
             {guide.chapters.map((ch) => (
               <section key={ch.id} id={ch.id} className="scroll-mt-14 py-9 first:pt-0 md:scroll-mt-0">
                 <h2 className="text-xl sm:text-2xl">{ch.title}</h2>

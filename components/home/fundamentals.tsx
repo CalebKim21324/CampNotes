@@ -63,7 +63,7 @@ const EARLY: Record<string, { picture: React.ReactNode; text: string }> = {
 /** What the lesson needs from the game, in the picture's corner: a Control Ward, Smite, or their Flash already used. */
 function Corner({ src, used }: { src: string; used?: boolean }) {
   return (
-    <span className={cn("absolute right-2.5 top-2.5 h-8 w-8 overflow-hidden rounded-md ring-2 sm:right-4 sm:top-4 sm:h-11 sm:w-11", used ? "brightness-[0.55] grayscale ring-white/60" : "ring-white/80")}>
+    <span className={cn("absolute right-2.5 top-2.5 h-7 w-7 overflow-hidden rounded-md ring-2 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9", used ? "brightness-[0.55] grayscale ring-white/60" : "ring-white/80")}>
       <Image src={src} alt="" width={44} height={44} className="h-full w-full scale-[1.14]" />
     </span>
   )
@@ -132,8 +132,8 @@ export default function HomeFundamentals() {
       <ol className="mt-3 grid max-lg:divide-y lg:mt-6 lg:grid-cols-5 lg:gap-8">
         {early.entries.map((e) => (
           <li key={e.id}>
-            <Link href={`/fundamentals#${e.id}`} className="group flex items-center gap-4 py-3.5 sm:gap-5 lg:block lg:py-0">
-              <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#0b100d]">{EARLY[e.id]?.picture}</span>
+            <Link href={`/fundamentals#${e.id}`} className="group flex items-center gap-4 py-3 sm:gap-5 lg:block lg:py-0">
+              <span className="relative block h-14 w-14 shrink-0 lg:h-16 lg:w-16 overflow-hidden rounded-lg bg-[#0b100d]">{EARLY[e.id]?.picture}</span>
               <span className="min-w-0 lg:mt-4 lg:block">
                 <span className="flex items-center gap-3 font-display font-semibold leading-snug tracking-tight text-gray-900 decoration-2 underline-offset-4 group-hover:underline">
                   {e.title}
@@ -148,19 +148,19 @@ export default function HomeFundamentals() {
 
       {later.length > 0 && (
         <>
-          <h3 className="mb-5 mt-16 text-lg sm:text-xl">{parts[1]?.title}</h3>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+          <h3 className="mb-4 mt-9 text-lg sm:mt-12 sm:text-xl">{parts[1]?.title}</h3>
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
             {ORDER.map((id) => {
               const rule = later.find((r) => r.id === id)
               return (
                 rule && (
-                  <li key={id} className="h-[180px] sm:h-[250px] lg:h-[270px]">
+                  <li key={id} className="h-[150px] sm:h-[220px] lg:h-[250px]">
                     <Link href={`/fundamentals#${id}`} className="group relative block h-full overflow-hidden rounded-xl bg-[#0b100d] text-white">
                       <span aria-hidden className="absolute inset-0">{PICTURES[id]}</span>
                       <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent to-70%" />
-                      <span className="absolute inset-x-0 bottom-0 block p-4 lg:p-5">
-                        <span className="block text-balance font-display text-[15px] font-semibold leading-tight tracking-tight lg:text-lg">{rule.title}</span>
-                        <span className="mt-1.5 block text-[13px] leading-snug text-white/80 max-sm:hidden lg:text-sm">{LINES[id] ?? plain(rule.summary)}</span>
+                      <span className="absolute inset-x-0 bottom-0 block p-3 sm:p-4">
+                        <span className="block text-balance font-display text-sm font-semibold leading-tight tracking-tight sm:text-base sm:leading-tight">{rule.title}</span>
+                        <span className="mt-1.5 block text-[13px] leading-snug text-white/80 max-sm:hidden">{LINES[id] ?? plain(rule.summary)}</span>
                       </span>
                     </Link>
                   </li>
