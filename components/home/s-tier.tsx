@@ -55,21 +55,21 @@ export default function STier({ champions, more, children }: { champions: Pick[]
       </ul>
       <div className="wide mt-5 md:hidden">{more}</div>
 
-      {/* The art needs the dark: it melts into a dark page, and on a light one it's a dark panel. */}
-      <div className="dark relative isolate mx-auto hidden w-[calc(100%-4rem)] max-w-[72rem] overflow-hidden rounded-2xl bg-[#0b0e0c] py-3 text-ink dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent dark:py-0 md:block">
+      {/* The art melts into a dark page. On a light one it would only fade to grey, so there it's a picture of its own beside the text. */}
+      <div className="relative isolate mx-auto hidden w-full text-ink md:block">
         <div aria-hidden className={cn(css.art, "absolute inset-y-0 right-0 -z-10 w-[86%] overflow-hidden xl:w-[78%]")}>
           {champions.map((p, i) => (
             <Image key={p.id} src={splashUrl(p.id)} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.on, "object-cover object-[50%_18%]")} />
           ))}
         </div>
-        <div className="wide flex min-h-[440px] flex-col justify-between gap-10 pb-4 pt-6">
-          <div className="max-w-sm">
+        <div className="wide flex min-h-[500px] flex-col justify-between gap-10 pb-4 pt-6 dark:min-h-[440px]">
+          <div className="max-w-[min(24rem,37%)] dark:max-w-sm">
             {children}
             <div className="mt-5">{more}</div>
           </div>
           <div>
             {/* A new key on every change, so the name comes in again. */}
-            <div key={c.id} className={css.name}>
+            <div key={c.id} className={cn(css.name, "max-w-[37%] dark:max-w-none")}>
               <ClassTag archetype={c.archetype} height={19} />
               <p className="mt-3 font-display text-4xl font-semibold leading-none tracking-tighter text-gray-900 lg:text-[2.75rem]">{c.name}</p>
               <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 tabular-nums text-gray-600">

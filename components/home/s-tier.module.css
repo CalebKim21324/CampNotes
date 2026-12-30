@@ -5,6 +5,14 @@
     linear-gradient(to top, transparent 3%, rgb(0 0 0 / 0.75) 40%, #000 60%, #000 86%, transparent);
   mask-composite: intersect;
 }
+/* On a light page: a picture from the top down to the row of champions, along the right edge of the homepage's width. */
+:global(html:not(.dark)) .art {
+  right: calc(max(0px, 50% - 38rem) + 2rem);
+  bottom: 8.5rem;
+  width: calc((min(100%, 76rem) - 4rem) * 0.6);
+  border-radius: 1rem;
+  mask: none;
+}
 .splash {
   opacity: 0;
   transform: scale(1.07);
@@ -33,8 +41,11 @@
     translate 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.3s;
 }
+:global(html:not(.dark)) .pick,
 .picked {
   opacity: 1;
+}
+.picked {
   translate: 0 -6px;
   box-shadow:
     0 0 0 2px rgb(var(--paper)),

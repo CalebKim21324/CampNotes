@@ -69,9 +69,10 @@ export default function Navbar({ links }: { links: NavLink[] }) {
     <header className="pointer-events-none fixed inset-x-0 top-3 z-40 flex justify-center px-3 sm:top-4">
       <nav
         aria-label="Main"
+        // See-through only in the dark: on a light page, dark art under it would turn it grey.
         // On the bar itself: on the header around it, it would cut the bar's blur off from the page behind.
         style={{ viewTransitionName: "site-header" }}
-        className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper/80 p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] backdrop-blur-md max-md:w-full"
+        className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] dark:bg-paper/80 dark:backdrop-blur-md max-md:w-full"
       >
         <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-gray-900 max-[374px]:px-2 md:h-9 md:pl-2.5" aria-label="Camp Notes home">
           <Logo className="h-5 w-5" />
