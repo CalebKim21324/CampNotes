@@ -166,6 +166,15 @@ function firstCampText() {
   ].join("\n")
 }
 
+const timersOf = (timers: [string, string][]) => sentences(timers.map(([what, time]) => `${what}: ${time}`))
+
+/** When things spawn, wherever the fundamentals say so: the first minutes, then Baron. */
+const timers = () =>
+  [
+    ...opening.map((m) => sentence(`${m.time}, ${m.title}: ${m.detail}`)),
+    ...mapRules.flatMap((r) => (r.kind === "plan" && r.timers && !r.draft ? [`${r.id === "baron" ? "Baron Nashor" : r.title}. ${timersOf(r.timers)}`] : [])),
+  ].join(" ")
+
 function mapRuleText(rule: MapRule): string {
   switch (rule.kind) {
     case "ward":
@@ -175,7 +184,7 @@ function mapRuleText(rule: MapRule): string {
     case "checks":
       return `${sentences(rule.checks.map((c) => `${c.title}: ${c.text}`))} ${sentence(rule.timer.text)}`
     case "plan":
-      return `Do: ${sentences(rule.steps)} Avoid: ${sentences(rule.avoid)}`
+      return `${rule.timers ? `${timersOf(rule.timers)} ` : ""}Do: ${sentences(rule.steps)} Avoid: ${sentences(rule.avoid)}`
     case "trade":
       return `They take: ${sentence(rule.theirs)} You take: ${sentence(rule.yours)} ${sentences(rule.points)}`
     case "smite":
@@ -244,6 +253,7 @@ export function makeLibrary(dd: Ddragon | null, lessons?: Lessons): Library {
       ]),
     ),
     fundamentals: fundamentals(),
+    timers: timers(),
     ...(lessons && { lessons }),
   }
 }

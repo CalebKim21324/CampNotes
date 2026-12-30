@@ -429,7 +429,7 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
         const summary = `What Challenger games show${near ? `. The fundamentals cover parts of it in ${near}` : ""}.`
         return answer({ topics: [{ id, title, summary, ...challengers(lessons, id) }] }, ...study)
       }
-      const outline = { topics: library.fundamentals.map(inShort), ...(more.length && { challenger_topics: more.map((m) => m.id) }) }
+      const outline = { topics: library.fundamentals.map(inShort), timers: library.timers, ...(more.length && { challenger_topics: more.map((m) => m.id) }) }
       if (!topic) return answer({ ...outline, unknown_topic: asked })
       return answer(outline, { label: "Jungle fundamentals", href: "/fundamentals" })
     },

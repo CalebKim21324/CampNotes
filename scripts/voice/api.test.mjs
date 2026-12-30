@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 
 process.env.ASK_ANTHROPIC_KEY = "the-key-for-ask"
 const { askApi } = await import("@/lib/voice/api")
-const { promptFor } = await import("@/lib/voice/ask")
+const { briefing, promptFor } = await import("@/lib/voice/ask")
 const { mayAsk } = await import("@/lib/voice/limit")
 
 const tools = { get_champion: async ({ name }) => JSON.stringify({ champion: name }), get_build: async () => { throw new Error("no builds") } }
@@ -62,6 +62,28 @@ test("tools are used, and Claude's turn goes back exactly as it came", async () 
     ] },
   ])
   assert.deepEqual(spent, [usage, usage])
+})
+
+test("one question gets six lookups, however many Claude asks for", async () => {
+  const names = Array.from({ length: 5 }, (_, i) => ["get_champion", { name: `Champion ${i}` }])
+  const { answer, requests } = await ask([use(...names), use(...names), say("Yes.")])
+  assert.equal(answer, "Yes.")
+  const given = requests[2].body.messages.filter((m) => m.role === "user").slice(1).map((m) => m.content)
+  // Each call still gets a result, or the API turns the request down.
+  assert.deepEqual(given.map((g) => g.map((r) => !r.is_error)), [[true, true, true, true, true], [true, false, false, false, false]])
+  assert.match(given[1][1].content, /too much to look up/)
+})
+
+test("only who has the Challenger study hears about it", async () => {
+  const sent = async (study) => { const { body } = (await ask([say("Yes.")], { study })).requests[0]; return { text: JSON.stringify([body.system, body.tools]), body } }
+  const [visitor, owner] = [await sent(false), await sent(true)]
+  assert.doesNotMatch(visitor.text, /challenger|study/i)
+  assert.match(owner.text, /# Challenger games.*# How to answer/)
+  const topics = ({ body }) => body.tools.find((t) => t.name === "get_fundamentals").input_schema.properties.topic.enum
+  assert.deepEqual(topics(owner).slice(0, topics(visitor).length), topics(visitor))
+  assert.ok(topics(owner).includes("their-jungler-died") && !topics(visitor).includes("their-jungler-died"))
+  // Asking for one doesn't change the other.
+  assert.deepEqual(briefing().tools, visitor.body.tools)
 })
 
 test("what was said before goes in front of the question", async () => {

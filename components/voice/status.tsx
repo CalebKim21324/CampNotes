@@ -5,7 +5,9 @@ export type Words = [label: string, detail: string]
 
 const PROBLEMS: Record<string, Words> = {
   "not-configured": ["Not signed in", "Ask runs on the Claude Code on this computer. Open it and sign in, then try again."],
-  limit: ["Out of questions for now", "Ask has reached its limit. Try again later."],
+  limit: ["Out of questions for now", "There's a limit on questions each day. Try again tomorrow."],
+  // Only when one that failed went back in front of the next one: the field doesn't let anyone type more.
+  bad_question: ["Too long", "A question can have 300 characters. Make it shorter, then try again."],
   refused: ["No answer to that one", "Claude turned it down. Try asking it another way."],
   dropped: ["Connection lost", "The site can't be reached. Check your connection, then try again."],
 }

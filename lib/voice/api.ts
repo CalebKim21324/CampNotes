@@ -1,7 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk"
 
-import { AskError, deadline, EFFORT, instructions, MAX_TURNS, MODEL, promptFor, type Question, type Tools } from "@/lib/voice/ask"
-import definitions from "@/voice/tools.json"
+import { AskError, briefing, deadline, EFFORT, MAX_TURNS, MODEL, promptFor, type Question, type Tools } from "@/lib/voice/ask"
 
 /*
  * Asks Claude through the Claude API, which is paid by the question and may answer visitors. The key has a name of its own,
@@ -11,19 +10,23 @@ export const apiKey = () => process.env.ASK_ANTHROPIC_KEY
 
 /** An answer is 60 words at most. The rest is room to think before it. */
 const MAX_TOKENS = 2048
+/** More than any normal question needs. Without it, "the builds of all S and A tiers" costs ten times as much as another. */
+const MAX_CALLS = 6
 
 type Message = Anthropic.Beta.Messages.BetaMessageParam
 type Block = Anthropic.Beta.Messages.BetaContentBlock
 export type Usage = Anthropic.Beta.Messages.BetaUsage
 
-async function results(content: Block[], tools: Tools): Promise<Message> {
+/** What the tools answered. Only the first `left` calls are made. */
+async function results(content: Block[], tools: Tools, left: number): Promise<Message> {
   const calls = content.filter((block) => block.type === "tool_use")
   return {
     role: "user",
     content: await Promise.all(
-      calls.map(async ({ id, name, input }) => {
+      calls.map(async ({ id, name, input }, i) => {
         const result = { type: "tool_result" as const, tool_use_id: id }
         try {
+          if (i >= left) throw new Error("That is too much to look up for one question. Answer with what you have, and say it's all you could look up at once")
           if (!Object.hasOwn(tools, name)) throw new Error("There is no such tool")
           return { ...result, content: await tools[name](input) }
         } catch (error) {
@@ -46,11 +49,13 @@ interface ApiQuestion extends Question {
 }
 
 /** Asks one question and gives back the answer. Fails with an AskError. */
-export async function askApi({ question, history, tools, signal, model = MODEL, used, fetch }: ApiQuestion): Promise<string> {
+export async function askApi({ question, history, tools, study, signal, model = MODEL, used, fetch }: ApiQuestion): Promise<string> {
   // Nothing from the environment but the key, so an account that's set up on this computer isn't mixed in.
   const client = new Anthropic({ apiKey: apiKey(), authToken: null, baseURL: "https://api.anthropic.com", maxRetries: 1, fetch })
   const messages: Message[] = [{ role: "user", content: promptFor(question, history) }]
   const until = deadline(signal)
+  const { prompt, tools: definitions } = briefing(study)
+  let calls = 0
   try {
     for (let turn = 0; turn < MAX_TURNS; turn++) {
       const reply = await client.beta.messages.create(
@@ -59,7 +64,7 @@ export async function askApi({ question, history, tools, signal, model = MODEL, 
           max_tokens: MAX_TOKENS,
           output_config: { effort: EFFORT },
           // Kept for 5 minutes together with the tools, which makes them 20 times cheaper to send again.
-          system: [{ type: "text", text: instructions(), cache_control: { type: "ephemeral" } }],
+          system: [{ type: "text", text: prompt, cache_control: { type: "ephemeral" } }],
           tools: definitions as Anthropic.Beta.Messages.BetaTool[],
           messages,
           // A question that's turned down by mistake gets a second try on another model.
@@ -72,7 +77,8 @@ export async function askApi({ question, history, tools, signal, model = MODEL, 
       if (reply.stop_reason === "refusal") throw new AskError("refused", `Claude turned it down (${(reply.stop_details?.type === "refusal" && reply.stop_details.category) || "no reason given"})`)
       if (reply.stop_reason === "tool_use") {
         // Exactly as it came, or the next turn is rejected.
-        messages.push({ role: "assistant", content: reply.content }, await results(reply.content, tools))
+        messages.push({ role: "assistant", content: reply.content }, await results(reply.content, tools, MAX_CALLS - calls))
+        calls += reply.content.filter((block) => block.type === "tool_use").length
         continue
       }
       const answer = reply.content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("").trim()

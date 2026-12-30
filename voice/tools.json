@@ -135,14 +135,14 @@
   },
   {
     "name": "get_fundamentals",
-    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion, together with what a study of Challenger games found on the same topic. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, grubs, Herald, Baron, playing from behind, what to do after a kill, when to fight, and what a good pace is. Without a topic it returns a one line summary of each.",
+    "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, Baron, and when things spawn. Without a topic it returns a one line summary of each, and when things spawn.",
     "input_schema": {
       "type": "object",
       "required": [],
       "properties": {
         "topic": {
           "type": "string",
-          "description": "The topic that answers the question. tracking is for where the enemy jungler is, also at a given minute. smite is for how Smite grows, and holding-smite for when to use it or save it. pace is for good CS, level and timing numbers. drake-or-grubs is for which of the two to take, and for how much an early drake is worth. style is for what the best junglers do differently. their-jungler-died is for what to do right after killing the enemy jungler, and after-a-kill for any other kill or won fight. Leave it out if none clearly does.",
+          "description": "The topic that answers the question. tracking is for where the enemy jungler is. second-crab is also for when the first camps, crabs and drake spawn, and baron for when Baron does. smite is for how Smite grows, and holding-smite for when to use it or save it. Leave it out if none clearly does.",
           "enum": [
             "pets",
             "first-camp",
@@ -155,17 +155,7 @@
             "recalling",
             "trading",
             "holding-smite",
-            "baron",
-            "drake",
-            "grubs",
-            "herald",
-            "behind",
-            "after-a-kill",
-            "their-jungler-died",
-            "fights",
-            "pace",
-            "drake-or-grubs",
-            "style"
+            "baron"
           ]
         }
       }

@@ -384,13 +384,6 @@ function Picture({ alt, className, children }: { alt: string; className: string;
   )
 }
 
-/** Baron's timers, the same since patch 26.1. */
-const BARON = [
-  ["First spawn", "20:00"],
-  ["Respawn", "6:00"],
-  ["Buff lasts", "3:00"],
-]
-
 /** One way to read the map. Each kind gets its own layout. */
 export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
   switch (rule.kind) {
@@ -491,7 +484,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
                     Baron Nashor
                   </p>
                   <dl className="text-sm max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:border-b max-sm:px-5 max-sm:py-4 sm:mt-6 sm:grid sm:grid-cols-[auto_auto] sm:justify-start sm:gap-x-6 sm:gap-y-2">
-                    {BARON.map(([what, time]) => (
+                    {rule.timers?.map(([what, time]) => (
                       <div key={what} className="sm:contents">
                         <dt className="text-gray-600 max-sm:text-[13px] sm:text-white/70">{what}</dt>
                         <dd className="font-semibold tabular-nums text-gray-900 max-sm:mt-0.5 sm:text-white">{time}</dd>

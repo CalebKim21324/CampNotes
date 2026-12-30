@@ -813,11 +813,15 @@ test("a phrase that fits two sections gets the outline, and one that fits none i
     assert.deepEqual(await tools.get_guide({ name, chapter }), { error: "unknown_chapter", asked: chapter, valid: passages.map((p) => p.id) })
   }
   const topics = short(library.fundamentals)
+  // "When does drake spawn" gets this far and no further, so the times are in the outline.
+  const { timers } = library
+  assert.match(timers, /5:00, Drake: The first one spawns\..*Baron Nashor\. First spawn: 20:00\. Respawn: 6:00\. Buff lasts: 3:00\./)
+  assert.match((await tools.get_fundamentals({ topic: "baron" })).topics[0].text, /First spawn: 20:00\. Respawn: 6:00\. Buff lasts: 3:00\./)
   for (const topic of [undefined, "", "drake", "objectives", "farm or gank"]) {
-    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics }, topic)
+    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics, timers }, topic)
   }
   for (const topic of ["pizza", "[", "support"]) {
-    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics, unknown_topic: topic })
+    assert.deepEqual(await tools.get_fundamentals({ topic }), { topics, timers, unknown_topic: topic })
   }
 })
 
@@ -971,13 +975,14 @@ test("client tools answer the same as the tools, as JSON", async () => {
 })
 
 test("everything voice/tools.json lets the agent ask for is understood", async () => {
-  const asks = (tool, field) => JSON.parse(sourceOf("voice/tools.json")).find((t) => t.name === tool).input_schema.properties[field].enum
+  const { briefing } = await import("@/lib/voice/ask")
+  const asks = (tool, field, study) => briefing(study).tools.find((t) => t.name === tool).input_schema.properties[field].enum
   for (const label of asks("get_tier_list", "class")) assert.equal(tools.get_tier_list({ class: label }).class, label)
   for (const sort of asks("get_tier_list", "sort_by")) assert.equal(tools.get_tier_list({ sort_by: sort }).sorted_by, sort)
-  // It may also offer the topics only the lessons cover. Without them those get the outline, as any other word does.
+  // With the study it also offers the topics only the lessons cover.
   const own = library.fundamentals.map((p) => p.id)
-  assert.deepEqual(asks("get_fundamentals", "topic").slice(0, own.length), own)
-  for (const id of asks("get_fundamentals", "topic").slice(own.length)) assert.ok(Object.hasOwn(LESSON_TOPICS, id), id)
+  assert.deepEqual(asks("get_fundamentals", "topic"), own)
+  assert.deepEqual(asks("get_fundamentals", "topic", true), [...own, ...Object.keys(LESSON_TOPICS)])
   assert.deepEqual(asks("get_guide", "chapter"), guides[0].chapters.map((c) => c.id))
 })
 
@@ -1148,7 +1153,7 @@ test("lessons: topics the fundamentals don't have", async () => {
   // The outline only names them, and only those there's something on.
   const plain = await parsed("get_fundamentals", {})
   for (const topic of [undefined, "objectives", "drake or baron", "nashor or dragon"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { ...plain, challenger_topics: ids }, topic)
-  for (const topic of ["pizza", "grubs or herald"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { topics: plain.topics, challenger_topics: ids, unknown_topic: topic, sources: null })
+  for (const topic of ["pizza", "grubs or herald"]) assert.deepEqual(await parsed("get_fundamentals", { topic }, from), { topics: plain.topics, timers: plain.timers, challenger_topics: ids, unknown_topic: topic, sources: null })
   assert.deepEqual((await parsed("get_fundamentals", { topic: "drake" }, withLessons(lesson("Grubs", ["grubs"])))).challenger_topics, ["grubs"])
 })
 

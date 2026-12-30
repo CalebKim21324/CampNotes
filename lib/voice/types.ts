@@ -135,6 +135,8 @@ export interface Library {
   /** The written guides by champion name. Drafts are never in here. */
   guides: Record<string, Passage[]>
   fundamentals: Passage[]
+  /** When drake, Baron and the rest first spawn, in sentences. */
+  timers: string
   /** Only on the owner's own computer (lib/voice/lessons.ts). The public site never has them. */
   lessons?: Lessons
 }
@@ -263,6 +265,8 @@ export type GuideResult = GuideFound | UnknownChapter | NothingOn | ChampionNotF
 export interface FundamentalsResult {
   /** The topic asked for in full, or the one line summaries of all of them when none was, or none matched. */
   topics: { id: string; title: string; summary: string; text?: string; challengers?: Lesson[] }[]
+  /** With the outline: when things spawn, since "drake" fits several sections and none of their summaries says it. */
+  timers?: string
   /** With the outline: more topics to ask for, which the fundamentals don't have but Challenger games say something on. */
   challenger_topics?: string[]
   /** Only there when a topic was asked for that isn't one. */

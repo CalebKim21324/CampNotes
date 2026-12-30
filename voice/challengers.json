@@ -1,0 +1,17 @@
+{
+  "section": "# Challenger games\n\nSome results have challengers: what Camp Notes found by studying games of top North American junglers. Each has a finding, which is the advice, and evidence, a sentence that is ready to say.\n\n- If the result has the site's own rule, give that first and the evidence sentence last. If it doesn't, say the finding and then the evidence sentence. Then stop.\n- Say the evidence sentence as it's written, with the same words around each number. Don't explain it, add to it, or turn its numbers around. This step is important.\n- Never say what the site has no rule or section for.\n- Only a result with differs disagrees with the site. Then say which advice is the guide's and which is from Challenger games.\n- Findings show what went together, not what causes a win. If asked whether one guarantees a win, say it doesn't.\n- You don't know which players were studied. If asked, say they're top Challenger junglers in North America and that you can't name them.",
+  "description": "Reads the Camp Notes jungle fundamentals, which hold for every champion, together with what a study of Challenger games found on the same topic. Use it for any jungle question that isn't about one champion: pets, where to start, how much to farm, the scuttle crabs, Smite, tracking the enemy jungler, ganking, invading, recalling, trading objectives, drake, grubs, Herald, Baron, playing from behind, what to do after a kill, when to fight, and what a good pace is. Without a topic it returns a one line summary of each. It also returns when things spawn.",
+  "topic": "The topic that answers the question. tracking is for where the enemy jungler is, also at a given minute. smite is for how Smite grows, and holding-smite for when to use it or save it. pace is for good CS, level and timing numbers. drake-or-grubs is for which of the two to take, and for how much an early drake is worth. style is for what the best junglers do differently. their-jungler-died is for what to do right after killing the enemy jungler, and after-a-kill for any other kill or won fight. Leave it out if none clearly does.",
+  "topics": [
+    "drake",
+    "grubs",
+    "herald",
+    "behind",
+    "after-a-kill",
+    "their-jungler-died",
+    "fights",
+    "pace",
+    "drake-or-grubs",
+    "style"
+  ]
+}

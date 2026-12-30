@@ -5,8 +5,7 @@ import type { AddressInfo } from "node:net"
 import os from "node:os"
 
 import { command, isLimit } from "@/scripts/coach/ask.mjs"
-import { AskError, deadline, EFFORT, instructions, MAX_TURNS, MODEL, promptFor, type Question, type Tools } from "@/lib/voice/ask"
-import definitions from "@/voice/tools.json"
+import { AskError, briefing, deadline, EFFORT, MAX_TURNS, MODEL, promptFor, type Question, type Tools } from "@/lib/voice/ask"
 
 /*
  * Asks Claude through the Claude Code that's signed in on this computer, so it runs on the owner's own plan and needs no
@@ -16,8 +15,10 @@ import definitions from "@/voice/tools.json"
 
 const SERVER = "camp"
 
+type Definitions = ReturnType<typeof briefing>["tools"]
+
 /** One message of the Model Context Protocol, which is how Claude Code is given tools. Undefined for the ones without a reply. */
-async function reply({ id, method, params }: { id?: number | string; method: string; params?: Record<string, unknown> }, tools: Tools) {
+async function reply({ id, method, params }: { id?: number | string; method: string; params?: Record<string, unknown> }, tools: Tools, definitions: Definitions) {
   if (id === undefined) return undefined
   const result = (value: object) => ({ jsonrpc: "2.0", id, result: value })
   if (method === "initialize") {
@@ -37,7 +38,7 @@ async function reply({ id, method, params }: { id?: number | string; method: str
 }
 
 /** Serves the tools to one question, on this computer only and to whoever has the token. */
-async function serve(tools: Tools): Promise<{ server: Server; config: string }> {
+async function serve(tools: Tools, definitions: Definitions): Promise<{ server: Server; config: string }> {
   const authorization = `Bearer ${randomUUID()}`
   const server = createServer(async (req, res) => {
     if (req.headers.authorization !== authorization) return res.writeHead(401).end()
@@ -45,7 +46,7 @@ async function serve(tools: Tools): Promise<{ server: Server; config: string }> 
     try {
       let body = ""
       for await (const chunk of req.setEncoding("utf8")) body += chunk
-      const answer = await reply(JSON.parse(body), tools)
+      const answer = await reply(JSON.parse(body), tools, definitions)
       if (!answer) return res.writeHead(202).end()
       res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(answer))
     } catch {
@@ -68,11 +69,11 @@ const environment = () => ({
   CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
 })
 
-const options = (config: string, model: string) => [
+const options = (config: string, model: string, prompt: string) => [
   "-p",
   ...["--model", model, "--effort", EFFORT],
   ...["--output-format", "json"],
-  ...["--system-prompt", instructions()],
+  ...["--system-prompt", prompt],
   // Only the six tools: none of Claude Code's own, and none of the owner's settings, instructions or connected accounts.
   ...["--tools", "", "--strict-mcp-config", "--mcp-config", config, "--allowedTools", `mcp__${SERVER}`, "--permission-mode", "dontAsk"],
   ...["--setting-sources", "", "--max-turns", String(MAX_TURNS), "--no-session-persistence"],
@@ -98,11 +99,12 @@ interface PlanQuestion extends Question {
 }
 
 /** Asks one question and gives back the answer. Fails with an AskError. */
-export async function askClaude({ question, history, tools, signal, model = MODEL, claude = [command()] }: PlanQuestion): Promise<string> {
-  const { server, config } = await serve(tools)
+export async function askClaude({ question, history, tools, study, signal, model = MODEL, claude = [command()] }: PlanQuestion): Promise<string> {
+  const { prompt, tools: definitions } = briefing(study)
+  const { server, config } = await serve(tools, definitions)
   try {
     return await new Promise<string>((resolve, reject) => {
-      const child = spawn(claude[0], [...claude.slice(1), ...options(config, model)], {
+      const child = spawn(claude[0], [...claude.slice(1), ...options(config, model, prompt)], {
         // Outside the repo, so its instructions for coding agents don't end up in an answer.
         cwd: os.tmpdir(),
         env: environment(),

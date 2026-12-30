@@ -24,7 +24,8 @@ It grew out of a voice prototype, which only knew the tier list. Talking has sin
 - **It's grounded, not trained.** The model is a standard one (`claude-sonnet-5-6`). It isn't taught anything about the game: each answer is looked up when it's asked.
 - **It only answers its own page.** Requests from another site are refused, and on this computer also requests from anyone else on the network.
 - **Visitors get 10 questions a day each,** and 40 together (`lib/voice/limit.ts`). That's counted in the server's memory, so it's roughly right and not exact. The spending limit on the key can't be passed.
-- **The private study of Challenger games** is never part of a public answer: on Vercel it isn't read, and it isn't in the repo.
+- **The private study of Challenger games** is never part of a public answer: on Vercel it isn't read, and it isn't in the repo. What Claude is told about using it is in `voice/challengers.json`, and only goes along when the study is there, so visitors don't hear about it either.
+- **One question gets six lookups.** Without that, "the builds of 24 champions" made 24 of them and cost about ten times as much as another.
 - **If no answer comes in 30 seconds,** a limit is reached or Claude turns a question down, it says so and puts the question back in the field.
 - **New chat,** or leaving the page, stops a question that's still being answered.
 
@@ -86,6 +87,8 @@ Until December 29, 2026 the same prompt and tools ran as an ElevenLabs agent, on
 ## What a question costs on the API
 
 The 20 questions cost **10.5 cents** through the API on December 29, 2026, so about half a cent each. The first ones cost up to 1.5 cents, because the prompt and the tools were read at full price. After that it was 0.1 to 0.6 cents, which holds as long as someone asks every 5 minutes. All 20 passed on that first run (`voice/eval/results/ask-api-first.json`). `pnpm voice:eval --api --label <name>` measures it again.
+
+A review of the public version then found that Ask said the site doesn't give Baron's spawn time, though its page does, and that it told visitors about the private study. Both are fixed. After that the 20 questions passed again, **20 of 20 for 9.9 cents** (`voice/eval/results/ask-api-second.json`).
 
 ## Run it
 

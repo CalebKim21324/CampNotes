@@ -141,7 +141,7 @@ async function main() {
 
   async function askOne({ q, run }) {
     let cost = 0
-    const got = await answerTo(q, tools, (question) => (args.api ? askApi({ ...question, model, used: (u) => (cost += costOf(u)) }) : askClaude({ ...question, model })))
+    const got = await answerTo(q, tools, (question) => (args.api ? askApi({ ...question, model, study: !!lessons, used: (u) => (cost += costOf(u)) }) : askClaude({ ...question, model, study: !!lessons })))
     const { pass, checks } = score(q, got)
     console.log(`${pass ? "pass " : got.error ? "ERROR" : "FAIL "} ${q.id}`)
     return {
