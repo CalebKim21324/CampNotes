@@ -1,27 +1,33 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
+import ItemIcon from "@/components/item-icon"
+import Logo from "@/components/logo"
 import { PageTransition, SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import RankEmblem, { RANK_TIERS, rankName } from "@/components/rank-emblem"
 import RoleIcon from "@/components/role-icon"
 import { buttons, primary, secondary } from "@/lib/button"
 import { championSlug, fullSplashUrl, getChampion, loadingUrl, profileIconUrl, splashUrl } from "@/lib/champions"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { guideSkin, writtenGuides } from "@/lib/guides"
+import { examplePath } from "@/lib/lookup/made-up"
 import { pageMeta } from "@/lib/meta"
 import { climbedOn, FAVORITE, masteryOf, OPGG_URL, owner, peak, PORTFOLIO_URL } from "@/lib/owner"
 import { soloq } from "@/lib/soloq"
+import { getSoloqBuild } from "@/lib/soloq-builds"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = pageMeta(
-  "About me",
-  "I'm Caleb, a peak Master jungler on NA. Why I built Camp Notes, and who it's for.",
+  "About",
+  "I'm Caleb, a peak Master jungler on NA. What's on Camp Notes, why I built it, and who it's for.",
 )
 
 /*
- * Who writes this and why to trust him: Caleb in front of his favorite skin, with his rank and roles like a player card, then
- * the climb, why jungle, what's on the site, and a clear next step. As wide and as full of the game's art as the homepage.
+ * What this site is and who writes it: Caleb beside a favorite skin, with a player card of their rank and roles, then what's on
+ * the site, the climb, why jungle, and a clear next step. As wide and as full of the game's art as the homepage.
  */
 
 /**
@@ -121,10 +127,10 @@ function Opening() {
           <figcaption className="absolute bottom-3 right-4 text-xs text-white/85">{FAVORITE.name}, my favorite skin</figcaption>
         </figure>
         <div>
-          <h1 className="settle text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem]">About me</h1>
+          <h1 className="settle text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem]">About</h1>
           <p className="settle mt-3 max-w-sm text-base sm:mt-4 md:max-w-[21rem] lg:max-w-md leading-relaxed text-gray-600 [--d:90ms]">
-            I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me: guides to the champions I play, the
-            fundamentals that matter on any champion, and tier lists built on real games.
+            I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me: guides to the champions I play and the
+            fundamentals that matter on any champion, next to tier lists and builds from real games.{ASK_IS_OPEN && " Got a question? You can ask it here too."}
           </p>
           <div className={cn(buttons, "settle mt-6 [--d:150ms] sm:mt-7")}>
             <Link href="/guides" className={primary}>
@@ -208,12 +214,55 @@ function ClimbedOn() {
   )
 }
 
-/** What the site has, each part with a look at the real thing. */
+const top = soloq ? soloq.champions.filter((c) => c.tier === "S").slice(0, 6) : []
+
+/** A question to Ask Camp Notes and its answer, made from today's tier list so it's never out of date. */
+function AskExample({ names, patch }: { names: string[]; patch: string }) {
+  return (
+    <span aria-hidden className="block w-full max-w-[25rem] text-sm leading-relaxed sm:text-[15px]">
+      <span className="ml-auto block w-fit rounded-2xl rounded-br-md bg-gray-100 px-4 py-2.5 text-gray-900">Who should I play right now?</span>
+      <span className="mt-4 flex gap-3">
+        <Logo className="mt-0.5 h-5 w-5 shrink-0 text-gray-900" />
+        <span className="text-gray-900">
+          {names[0]} is the strongest jungler on patch {patch}, then {names[1]} and {names[2]}.
+          <span className="mt-3 flex w-fit items-center gap-2 rounded-lg border bg-paper py-1.5 pl-2 pr-3 text-[13px] text-gray-600">
+            <span className="flex gap-1">
+              {top.slice(0, 3).map((c) => (
+                <Portrait key={c.id} id={c.id} size={20} />
+              ))}
+            </span>
+            Solo queue tier list
+          </span>
+        </span>
+      </span>
+    </span>
+  )
+}
+
+/** What the site has, each part with a look at the real thing: Ask first, since it knows the rest. */
 function Offers() {
   const guides = writtenGuides()
-  const top = soloq ? soloq.champions.filter((c) => c.tier === "S").slice(0, 6) : []
   const fan = ["Gwen", "Aatrox", "Viego"]
+  const built = soloq?.champions.filter((c) => getSoloqBuild(c.id)?.core?.options[0]) ?? []
+  const build = built[0] && { ...built[0], items: getSoloqBuild(built[0].id)!.core!.options[0].key.split(",").filter(Boolean) }
+  const asks = ASK_IS_OPEN && top.length > 2
   const offers = [
+    {
+      href: "/tierlist",
+      title: "Tier lists",
+      text: soloq
+        ? `${soloq.games.toLocaleString("en-US")} solo queue games on patch ${soloq.patch}, and pro play from Worlds.`
+        : "Pro play from Worlds and the major leagues.",
+      picture: (
+        <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,#4a3a12,#14110a_72%)]">
+          <span className="absolute inset-x-0 top-6 mx-auto grid w-[176px] grid-cols-3 gap-2 md:top-9">
+            {top.map((c) => (
+              <Portrait key={c.id} id={c.id} size={53} />
+            ))}
+          </span>
+        </span>
+      ),
+    },
     {
       href: "/guides",
       title: "Champion guides",
@@ -235,30 +284,56 @@ function Offers() {
     {
       href: "/fundamentals",
       title: "Jungle fundamentals",
-      text: "Your pet, your first six minutes, and how to read the map.",
-      picture: <SplashArt src="/tips/gank.webp" still position="50% 30%" sizes="760px" />,
+      text: "Your pet, your first six minutes, reading the map, and when to start Baron.",
+      picture: <SplashArt src="/monsters/baron.webp" still position="70% 30%" sizes="760px" />,
     },
-    {
-      href: "/tierlist",
-      title: "Tier lists",
-      text: soloq
-        ? `${soloq.games.toLocaleString("en-US")} solo queue games on patch ${soloq.patch}, and pro play from Worlds.`
-        : "Pro play from Worlds and the major leagues.",
-      picture: (
-        <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,#4a3a12,#14110a_72%)]">
-          <span className="absolute inset-x-0 top-6 mx-auto grid w-[176px] grid-cols-3 gap-2 md:top-9">
-            {top.map((c) => (
-              <Portrait key={c.id} id={c.id} size={53} />
-            ))}
-          </span>
-        </span>
-      ),
-    },
+    ...(build
+      ? [
+          {
+            href: `/champions/${build.slug}`,
+            title: "Champion builds",
+            text: `Runes, items and skill orders for ${built.length} junglers, from real solo queue games.`,
+            picture: (
+              <>
+                <SplashArt id={build.id} sizes="760px" className="object-[50%_20%]" />
+                <span className="absolute right-4 top-4 z-10 flex gap-1.5">
+                  {build.items.map((id) => (
+                    <span key={id} className="rounded-[7px] ring-1 ring-white/35">
+                      <ItemIcon id={id} name="" size={34} />
+                    </span>
+                  ))}
+                </span>
+              </>
+            ),
+          },
+        ]
+      : []),
   ]
   return (
-    <ul className="mt-6 grid gap-2.5 sm:mt-8 sm:gap-3 md:grid-cols-3">
-      {offers.map((o) => (
-        <li key={o.href}>
+    <ul className="mt-6 grid gap-2.5 sm:mt-8 sm:grid-cols-2 sm:gap-3 lg:grid-cols-6">
+      {asks && (
+        <li className="sm:col-span-2 lg:col-span-4">
+          <Link
+            href="/ask"
+            className="group flex h-full flex-col gap-7 rounded-xl border bg-paper p-5 transition-colors hover:border-gray-400 sm:flex-row sm:items-center sm:justify-between sm:p-7 lg:min-h-72"
+          >
+            <span className="sm:max-w-[15rem]">
+              <span className="block font-display text-lg font-semibold tracking-tight text-gray-900 sm:text-xl">Ask Camp Notes</span>
+              <span className="mt-2 block text-sm leading-relaxed text-gray-600">
+                Type a jungle question and get a short answer from the tier lists, builds and guides on this site, with a link to where it came from. It&apos;s
+                written by Claude, an AI.
+              </span>
+              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-gray-900">
+                Ask a question
+                <ArrowRight aria-hidden className="h-4 w-4 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+              </span>
+            </span>
+            <AskExample names={top.map((c) => c.name)} patch={soloq!.patch} />
+          </Link>
+        </li>
+      )}
+      {offers.map((o, i) => (
+        <li key={o.href} className={i || asks ? "lg:col-span-2" : "lg:col-span-6"}>
           <Link href={o.href} className="group relative flex h-60 items-end overflow-hidden rounded-xl bg-[#0b100d] p-4 text-white md:h-72 lg:p-5">
             {o.picture}
             <span className="absolute inset-0 z-10 bg-gradient-to-t from-black via-black/70 via-30% to-transparent to-65%" />
@@ -269,6 +344,21 @@ function Offers() {
           </Link>
         </li>
       ))}
+      <li className="sm:col-span-2 lg:col-span-6">
+        <div className="flex flex-col gap-5 rounded-xl border bg-paper p-5 sm:flex-row sm:items-center sm:gap-7 sm:px-7">
+          <RankEmblem tier="CHALLENGER" alt="" className="-my-5 w-28 shrink-0 max-sm:hidden" />
+          <div className="flex-1">
+            <h3 className="text-lg leading-snug sm:text-xl">Player lookup, coming next</h3>
+            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-gray-600">
+              Look yourself up and see each jungle game scored next to how Challenger junglers play. It isn&apos;t open yet, because Riot has to approve Camp Notes
+              first.
+            </p>
+          </div>
+          <Link href={examplePath} className={cn(secondary, "self-start sm:self-center")}>
+            See an example
+          </Link>
+        </div>
+      </li>
     </ul>
   )
 }
@@ -305,6 +395,19 @@ export default function AboutPage() {
         <Opening />
 
         <section className="wide">
+          <Head title="What's on Camp Notes" text="The site I wish I'd had while I was stuck in Emerald." />
+          <Offers />
+          <dl className="mt-7 grid gap-x-10 gap-y-5 sm:mt-9 md:grid-cols-3">
+            {PRINCIPLES.map((p) => (
+              <div key={p.title}>
+                <dt className="font-display text-base font-semibold leading-snug tracking-tight text-gray-900">{p.title}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-gray-600">{p.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section className="wide">
           <Head
             title="Bronze to Master"
             text="I started ranked in 2022 and played jungle, mostly Wukong. Gold came the same year, then two years stuck in Emerald. Diamond and Master both came in 2025."
@@ -328,19 +431,6 @@ export default function AboutPage() {
               <p className="mt-3 text-sm leading-relaxed text-white/75 sm:text-base sm:leading-relaxed">Most of the time, anyway. When a lane loses too hard, there&apos;s only so much one jungler can do.</p>
             </div>
           </div>
-        </section>
-
-        <section className="wide">
-          <Head title="What's on Camp Notes" text="The site I wish I'd had during those two years in Emerald." />
-          <Offers />
-          <dl className="mt-7 grid gap-x-10 gap-y-5 sm:mt-9 md:grid-cols-3">
-            {PRINCIPLES.map((p) => (
-              <div key={p.title}>
-                <dt className="font-display text-base font-semibold leading-snug tracking-tight text-gray-900">{p.title}</dt>
-                <dd className="mt-1 text-sm leading-relaxed text-gray-600">{p.text}</dd>
-              </div>
-            ))}
-          </dl>
         </section>
 
         <section className="wide">

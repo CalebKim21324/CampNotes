@@ -55,21 +55,30 @@ export default function STier({ champions, more, children }: { champions: Pick[]
       </ul>
       <div className="wide mt-5 md:hidden">{more}</div>
 
-      {/* The art is a picture of its own beside the text, the same in light and dark. Faded into a light page it would only turn grey. */}
-      <div className="relative isolate mx-auto hidden w-full text-ink md:block">
-        <div aria-hidden className={cn(css.art, "absolute top-0 -z-10 overflow-hidden")}>
+      {/*
+       * The champion fills it from edge to edge, in light and dark. Their art covers the right, and the same art mirrored carries
+       * its background on behind the text, so there's no empty black there.
+       */}
+      <div className="dark relative isolate hidden w-full overflow-hidden text-ink [--w:86%] md:block xl:[--w:78%]">
+        <div aria-hidden className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden bg-[#0b0e0c]")}>
           {champions.map((p, i) => (
-            <Image key={p.id} src={splashUrl(p.id)} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.on, "object-cover object-[50%_18%]")} />
+            <div key={p.id} className={cn(css.splash, i === on && css.on, "absolute inset-0")}>
+              {["right-[calc(var(--w)-1px)] -scale-x-100", "right-0"].map((side) => (
+                <span key={side} className={cn("absolute inset-y-0 w-[var(--w)]", side)}>
+                  <Image src={splashUrl(p.id)} alt="" fill sizes="1280px" className="object-cover object-[50%_18%]" />
+                </span>
+              ))}
+            </div>
           ))}
         </div>
-        <div className="wide flex min-h-[500px] flex-col justify-between gap-10 pb-4 pt-6">
-          <div className="max-w-[min(24rem,37%)]">
+        <div className="wide flex min-h-[500px] flex-col justify-between gap-10 py-9">
+          <div className="max-w-sm">
             {children}
             <div className="mt-5">{more}</div>
           </div>
           <div>
             {/* A new key on every change, so the name comes in again. */}
-            <div key={c.id} className={cn(css.name, "max-w-[37%]")}>
+            <div key={c.id} className={css.name}>
               <ClassTag archetype={c.archetype} height={19} />
               <p className="mt-3 font-display text-4xl font-semibold leading-none tracking-tighter text-gray-900 lg:text-[2.75rem]">{c.name}</p>
               <p className="mt-3 flex flex-wrap gap-x-6 gap-y-1 tabular-nums text-gray-600">
