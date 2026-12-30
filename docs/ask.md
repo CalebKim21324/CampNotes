@@ -1,14 +1,14 @@
 # Ask Camp Notes
 
-A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. It isn't on the live site: there the page answers 404 and nothing links to it (`SHOW_UNRELEASED` in `lib/drafts.ts`). Run locally, it's in the top bar.
+A page at `/ask`. You type a jungle question and it answers in one to three sentences, using only what's on the site, with links to the pages it read. It isn't on the live site: there the page answers 404 and nothing links to it (`ON_THIS_COMPUTER` in `lib/drafts.ts`). Run locally, it's in the top bar.
 
 It grew out of a voice prototype, which only knew the tier list. Talking has since been taken out, and that prototype is only on the `voice-agent` branch. The folders here are still called `voice`.
 
 ## How it works
 
-1. The page asks `POST /api/voice/session` for a signed URL. The ElevenLabs key stays on the server.
-2. The browser connects to the agent with that URL. The agent is set to text only, so nothing asks for the microphone.
-3. The agent has to call a tool before it states a fact. The tools run in the page, on data the site already has.
+1. The page sends the question to `POST /api/ask`, with the last three questions and answers, so "And his runes?" still makes sense.
+2. The server asks Claude through the Claude Code that's signed in on this computer (`lib/voice/claude.ts`). It runs on the owner's own plan: there is no API key, and any key in the environment is kept from it.
+3. Claude gets the prompt (`voice/prompt.md`) and six tools (`voice/tools.json`), and nothing else: no files, no web, none of the owner's own settings. It has to call a tool before it states a fact.
 4. The answer shows with links to the pages its tools read.
 
 | Tool | Reads |
@@ -19,25 +19,42 @@ It grew out of a voice prototype, which only knew the tier list. Talking has sin
 | `get_guide` | a champion's guide, by chapter |
 | `get_fundamentals` | the jungle fundamentals, by topic |
 
-- **It's grounded, not trained.** The model is a standard one (`claude-haiku-5-5`). It isn't taught anything about the game: each answer is looked up when it's asked.
-- **Sessions end by themselves** after about 95 seconds. The next question starts another, which is told the last question and answer, so "And his runes?" still makes sense.
-- **If no answer comes in 20 seconds,** it says so and puts the question back in the field.
-- **New chat** clears the page and what the next question is told.
+- **It's grounded, not trained.** The model is a standard one (`claude-sonnet-5-6`). It isn't taught anything about the game: each answer is looked up when it's asked.
+- **It only answers its own page on this computer.** The route is 404 on Vercel and in a normal production build, and refuses requests from any other address.
+- **If no answer comes in 30 seconds,** or the plan's limit is reached, it says so and puts the question back in the field.
+- **New chat,** or leaving the page, stops a question that's still being answered.
 
 ## Test results
 
-`voice/eval/ask.json` has 20 questions. The scorer has no AI judge: it checks the facts asked for, and that every champion, item, rune and number in an answer came from a tool. Every answer was also read against the data by hand.
+`voice/eval/ask.json` has 20 questions. The scorer has no AI judge: it checks the facts asked for, and that every champion, item, rune and number in an answer came from a tool. Answers were also read against the data by hand.
+
+| | First run | Final run | Final run, with the private study |
+|---|---|---|---|
+| Model | Haiku | Sonnet | Sonnet |
+| Score as it ran | **15 of 20** | **20 of 20** | **56 of 60** (each question three times) |
+| Marked again with the fixed scorer | 16 | 20 | 59 |
+| Average answer | 41 words | 33 words | 32 words |
+| Typical time to a finished answer | 2.5 s | 2.3 s | 2.3 s |
+| Slowest | 8.5 s | 3.6 s | 4.8 s |
+
+All of it ran on December 29, 2026. The first and last runs could quote the private study of Challenger games, so their answers aren't saved in the repo. The other one is in `voice/eval/results/ask-claude.json`.
+
+- **What was wrong in the first run:** it left out the last step of a clear, said to invade when lanes are "pushed in", said bot lane "needs priority", and one answer was 64 words. The prompt is stricter about all four.
+- **Why Sonnet:** on the same prompt, asked three times each, Haiku got 55 of 60 and Sonnet 56. Haiku's slowest answer took 8.0 seconds and Sonnet's 3.4.
+- **The four misses in the last run:** three said the pro tier list can't be looked up, which is right and which the scorer didn't know. One was 62 words, 2 over the limit.
+- The questions were also used to improve the prompt, so expect new ones to do a little worse.
+
+### Before that, on ElevenLabs
+
+Until December 29, 2026 the same prompt and tools ran as an ElevenLabs agent, on Haiku.
 
 | | First run | Second run | Final run |
 |---|---|---|---|
 | Score as it ran | **15 of 20** | **15 of 20** | **16 of 20** |
 | Read by hand | 13 | 17 | 18 |
-| Marked again with the fixed scorer | 12 | 17 | 16 |
 | Average answer | 52 words | 44 words | 48 words |
 | Typical time to a finished answer | 1.5 s | 1.3 s | 1.3 s |
 | Slowest | 2.4 s | 2.1 s | 2.0 s |
-
-The three answers that were really wrong in the second run were fixed and asked again three times each: 9 of 9. That isn't a new score for all 20. Twenty questions asked once is a small sample, so a point or two either way means little.
 
 ### What failed and what fixed it
 
@@ -56,32 +73,22 @@ The three answers that were really wrong in the second run were fixed and asked 
 - **A second question sent too early got lost** or showed the first one's links. The page now waits for each answer.
 - **A bug on the live site.** The same rune page was counted twice when its two secondary runes were picked in a different order, for 19 of 62 junglers. It's fixed here, and not on the live site yet.
 
-### The final run
-
-It ran on December 29, 2026, typed only, and with the private study of Challenger games loaded. Its answers can quote that study, so they aren't saved in the repo. The first two runs didn't have it.
-
-- **Wrong:** it said "most" Kha'Zix players run a rune page that 29.9% run. The build tool now says when the top choice is under half, and the scorer fails it. That fix hasn't been asked live.
-- **Too long:** how to gank on Lee Sin came to 4 sentences and 103 words. The facts were right. This isn't fixed.
-- **Marked wrong, but fine by hand:** two answers were 5 and 10 words over the limit of 60, and one said "no head-to-head win rates", which the scorer didn't know. It does now.
-- **Right but incomplete:** second crab or Drake left out that bot lane priority is also a reason to take Drake.
-
 ## Known issues
 
-- The model is small and rewords what it reads, so a condition can still come out wrong. Answers with several conditions are the ones to check by hand.
-- Answers that read two tools run long, and one still opened with "I'll check", which the prompt forbids.
+- It rewords what it reads, so a condition can still come out wrong. Answers with several conditions are the ones to check by hand.
+- It's slower than it was on ElevenLabs, since each question starts Claude Code again.
 - It was only tried in desktop Chrome, not on real phones or with real screen readers.
-- The session route has no rate limit. A script could call it until the agent's 60 conversations a day or the account's credits run out.
 
 ## Run it
 
-1. Put `ELEVENLABS_API_KEY` in `.env.local`, which git ignores.
-2. `pnpm voice:push` creates or updates the agent and adds `ELEVENLABS_ASK_AGENT_ID` there.
-3. `pnpm dev`, and open http://localhost:3000/ask. A production build only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
+1. Install Claude Code and sign in to it with `claude`, on a paid plan.
+2. `pnpm dev`, and open http://localhost:3000/ask. A production build only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
 
-`pnpm voice:test` checks the tools, the scorer and the runner offline. `pnpm voice:eval --label <name>` asks the live agent all 20 questions, for about 690 credits.
+`pnpm voice:test` checks the tools, the route, the scorer and the runner without asking Claude anything. `pnpm voice:eval --label <name>` asks all 20 questions on the plan, and `--model` tries another model.
 
 ## Before it's public
 
-1. A real rate limit on the session route.
-2. A line about ElevenLabs on the privacy page.
-3. Take `SHOW_UNRELEASED` off its page and links.
+1. **An API key.** Anthropic's terms don't let a personal plan answer a site's visitors, so `askClaude()` would call the Claude API instead. The prompt and the tools can stay.
+2. A limit per visitor and a spending limit, with a message for when it's reached.
+3. A line about it on the privacy page.
+4. Take `ON_THIS_COMPUTER` off its page, its route and its links.

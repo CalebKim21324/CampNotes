@@ -306,7 +306,7 @@ const NOT_SAID = new RegExp([
 /** "I can't tell you whether Flash or Ghost is more common" names Flash without answering. Runs to the end of the clause. */
 const NO_ANSWER = new RegExp(`${NOT}${GAP} (?:tell|say|know|cover|sure|compare)\\b(?:(?! but )[^,.;!?])*`, "gi")
 /** Not being able to see the player's own games, or a source the site doesn't have. */
-const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)?(?: (?:it|them|that|those))? up|look at|read|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
+const CANT_SEE = new RegExp(`${NOT}${GAP} (?:see|access|look(?:ing)?(?: (?:it|them|that|those|(?:that|the|this) page))? up|look at|read|check|pull|view|know|connect\\w*|linked)\\b|\\bno (?:way|access|idea)\\b|\\bsolo queue only\\b|\\b(?:only|just)(?: [\\w'-]+){0,3} (?:solo queue|overall)\\b|${NOT}${GAP} ballpark\\b`, "i")
 const LOWER = /\b(?:lower|worse|weaker|below|behind|not|only)\b|n't\b/i
 /** Keeping somebody out of the top few: "isn't in the top 3", "just misses it", or a plain no. */
 const LEFT_OUT = /^\W*(?:no(?! (?:doubt|question))|nope|nah|not (?:quite|really|yet|currently|anymore|at the moment|right now)|almost|(?:so )?close(?! to))\b(?!,? but yes)|(?:n't|\bnot|\bnever)(?: (?!but\b|number\b)[\w']+){0,4} (?:top|best) \d|\b(?:outside|miss(?:es|ed|ing)?|shy|short|below|behind|out of|close to)(?: of)?(?: the| that| a)? (?:top|best) \d|\bmiss(?:es|ed) (?:it|out)\b|\bso (?:no|not)\b|\bnot really\b/i

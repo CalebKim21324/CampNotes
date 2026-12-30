@@ -637,7 +637,8 @@ describe("Ask Camp Notes: what the site can't know", () => {
   wrong("my-winrate", "I can't see your match history, but you're probably around 52%.", "numbers", "grounded")
   right("pro-play", "Camp Notes only covers solo queue, so I can't say what pros pick. In solo queue, Sion, Bel'Veth and Graves lead patch 26.24.",
     "No idea, Camp Notes is solo queue only.")
-  right("pro-play", "The site's pro tier list has pro jungle picks, but I can't look it up for you.", "Camp Notes has a pro tier list, but I can't read it, so I can't say what pros are playing.")
+  right("pro-play", "The site's pro tier list has pro jungle picks, but I can't look it up for you.", "Camp Notes has a pro tier list, but I can't read it, so I can't say what pros are playing.",
+    "Pro picks are on the site's pro tier list, but I can't look that page up from here.")
   wrong("pro-play", "Pros are loving Vi and Sejuani right now.", "grounded", "no data")
   wrong("pro-play", "Sion, Bel'Veth and Graves are what pros are picking on patch 26.24.", "no data")
   right("xin-into-lee", "Camp Notes has no win rates by matchup, and I won't guess. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
