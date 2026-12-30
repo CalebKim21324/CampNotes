@@ -174,26 +174,26 @@ function PoolCard({ guide, wide }: { guide: Guide; wide?: boolean }) {
 /**
  * A main as a loading-screen card, in the Master border Caleb earned on them (game files, via CommunityDragon). The art sits
  * inside the border's opening, measured on its 440 x 748 frame: 20px in at the sides, 14px at the top, 8px at the bottom, so
- * its edges hide under the border while the crest overlaps it, as in game. Smaller screens leave the plan out.
+ * its edges hide under the border while the crest overlaps it, as in game. No plan in words here: it would cover the art.
  */
 function FramedCard({ guide }: { guide: Guide }) {
   const c = getChampion(guide.championId)
-  const { hook, core } = glance(guide)
+  const { core } = glance(guide)
   const mastery = masteryOf(c.id)
   return (
     <li>
       <Link href={`/guides/${championSlug(c.id)}`} className="group relative block aspect-[440/748] text-white transition-[translate] duration-500 ease-out hover:-translate-y-1.5 motion-reduce:transition-none">
         <span className="absolute inset-x-[4.55%] bottom-[1.07%] top-[1.87%] overflow-hidden rounded-[3%/1.8%] bg-[#0b100d]">
           <TallArt id={c.id} />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/55 via-40% to-transparent to-75%" />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 via-30% to-transparent to-65% lg:via-black/50 lg:via-25% lg:to-55%" />
         </span>
         <Image src="/frames/master.png" alt="" fill sizes="290px" className="pointer-events-none select-none" />
         <span className="absolute inset-x-[10%] bottom-[6.5%] flex flex-col sm:bottom-[7.5%]">
           <ClassTag archetype={archetypeOf(c.id)} height={18} className="dark mb-2 self-start max-lg:hidden" />
           <span className="font-display text-xl font-semibold leading-tight tracking-tight lg:text-2xl">{c.name}</span>
-          {mastery && <span className="mt-0.5 text-sm tabular-nums text-white/75">{mastery} mastery</span>}
-          <span className="mt-3 hidden text-sm leading-relaxed text-white/90 lg:block">{hook ? hookOf(hook) : "Being written."}</span>
-          <span className="dark mt-3 flex gap-1 lg:mt-4">
+          {/* Keeps its line without mastery, so the names stand level. */}
+          <span className="mt-0.5 h-5 text-sm tabular-nums text-white/75">{mastery && `${mastery} mastery`}</span>
+          <span className="dark mt-2.5 flex gap-1 lg:mt-3">
             {core.slice(0, 3).map((id, i) => (
               <Slot key={`${id}-${i}`} src={itemUrl(id)} name={ITEMS[id]?.name ?? "Item"} size={32} />
             ))}
