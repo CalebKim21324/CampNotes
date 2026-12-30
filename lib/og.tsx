@@ -3,6 +3,8 @@ import path from "node:path"
 
 import { classColors, classLabel, weaponShapes } from "@/components/class-tag"
 import { rankName } from "@/components/rank-emblem"
+import { drawWard, GEM } from "@/components/title/ward"
+import letters from "@/components/title/letters.json"
 import type { Archetype } from "@/lib/archetypes"
 import { owner, peak } from "@/lib/owner"
 
@@ -40,11 +42,76 @@ function asset(file: string) {
   }
 }
 
-/** The Summoner's Rift map from the homepage, 640 square (public/rift.webp as a JPEG: next/og can't read WebP). */
-export const riftMap = asset("rift.jpg").src
+/** The homepage's Baron, cut out of public/monsters/hero-2x.webp at the size the card shows it (next/og can't read WebP). */
+export const baron = asset("baron.png")
+/** The Elder Dragon from public/monsters/elder-near-2x.webp, cut to the right 820 pixels of a card. */
+export const elder = { ...asset("elder.jpg"), width: 820, height: 630 }
 
-/** Caleb's Riot ID with the highest rank he's reached, as on the site's author line. */
-export function Author({ size = 1 }: { size?: number }) {
+/** A picture from Riot's servers as a data URL. Null when it's missing: the card goes without it, and the build goes on. */
+export async function picture(url: string) {
+  const res = await fetch(url)
+  return res.ok ? `data:${res.headers.get("content-type") ?? "image/jpeg"};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}` : null
+}
+
+/** A layer over the whole card, for shading the art under the text. */
+export const Shade = ({ image }: { image: string }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: image }} />
+)
+
+/** What a card is about, in the gold of the site's headings (components/gold.tsx) with the stroke under it. */
+export function Gold({ children, size }: { children: string; size: number }) {
+  return (
+    <div style={{ display: "flex", position: "relative", alignSelf: "flex-start" }}>
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none" width="100%" height={size * 0.2} style={{ position: "absolute", left: 0, top: size * 1.02 }}>
+        <path d="M0 7 C24 2.6 62 .8 100 2.6 C72 3.6 36 5.4 13 9 C8 9.8 1 9.2 0 7Z" fill="#f2b632" />
+      </svg>
+      <div style={{ backgroundImage: "linear-gradient(100deg, #f2b632 25%, #fff0bd 50%, #f2b632 75%)", backgroundClip: "text", color: "transparent" }}>{children}</div>
+    </div>
+  )
+}
+
+/** The look of every card's title. */
+export const heading = (size: number) => ({ fontFamily: "Manrope", fontWeight: 600, fontSize: size, lineHeight: 1.1, letterSpacing: "-0.035em" }) as const
+
+/** How far the title's ring has come, in hundredths of the font size. */
+const RING = 118
+
+/**
+ * The homepage's title (components/title/title.tsx), standing still: the ward for the "t", its light on the letters around
+ * it, and its ring on the way out. `size` is the font size.
+ */
+export function Title({ size }: { size: number }) {
+  const t = letters.letters.find((l) => l.c === "t")!
+  const ward = (t.box[0] + t.box[2]) / 2
+  const name = letters.letters.filter((l) => l !== t).map((l) => l.d).join("")
+  // Room around the letters for the ring, which next/og would cut off.
+  const [left, top, width, height] = [-10, GEM - RING - 10, letters.width + 40, 2 * RING + 60]
+  const k = size / 100
+  return (
+    <div style={{ display: "flex", position: "relative", width: letters.width * k, height: 100 * k }}>
+      <svg
+        viewBox={`${left} ${top} ${width} ${height}`}
+        width={width * k}
+        height={height * k}
+        style={{ position: "absolute", left: left * k, top: (top + 74) * k }}
+      >
+        <defs>
+          <radialGradient id="light" gradientUnits="userSpaceOnUse" cx={ward} cy={GEM} r={115}>
+            <stop offset="0.25" stopColor="#ffe39a" />
+            <stop offset="1" stopColor="#ffe39a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx={ward} cy={GEM} r={RING} fill="none" stroke="#ffe39a" strokeWidth={1.5} strokeOpacity={0.36} />
+        <path d={name} fill={DARK.ink} />
+        <path d={name} fill="url(#light)" />
+        <g transform={`translate(${ward} 0)`}>{drawWard("ward")}</g>
+      </svg>
+    </div>
+  )
+}
+
+/** Caleb's Riot ID with the highest rank he's reached, as on the site's author line. `gray` is lighter over art. */
+export function Author({ size = 1, gray = DARK.gray }: { size?: number; gray?: string }) {
   const emblem = asset(`ranks/${peak.tier.toLowerCase()}.png`)
   const tall = 58 * size
   return (
@@ -52,7 +119,11 @@ export function Author({ size = 1 }: { size?: number }) {
       <img src={emblem.src} height={tall} width={(tall * emblem.width) / emblem.height} />
       <div style={{ display: "flex", flexDirection: "column", fontFamily: "Manrope" }}>
         <div style={{ fontSize: 26 * size, fontWeight: 600, color: DARK.ink, lineHeight: 1.15 }}>{owner.riotId}</div>
-        <div style={{ fontSize: 21 * size, color: DARK.gray, marginTop: 4 * size }}>{`Peak ${rankName(peak.tier)} ${peak.lp} LP, ${owner.region}`}</div>
+        {/* In two pieces: next/og leaves a wide gap after a comma that the font tucks under the letter before it. */}
+        <div style={{ display: "flex", fontSize: 21 * size, color: gray, marginTop: 4 * size }}>
+          <span>{`Peak ${rankName(peak.tier)} ${peak.lp} LP`}</span>
+          <span>{`, ${owner.region}`}</span>
+        </div>
       </div>
     </div>
   )
@@ -64,75 +135,16 @@ const DOT_CENTERS = Array.from({ length: Math.ceil(630 / DOT_GAP) }, (_, row) =>
   Array.from({ length: Math.ceil(1200 / DOT_GAP) }, (_, col) => [col * DOT_GAP + DOT_GAP / 2, row * DOT_GAP + DOT_GAP / 2]),
 ).flat()
 
-/** The site's dot grid across the whole card. Put it first, so everything else sits on it. */
-export function Dots() {
+/** The site's dot grid across the whole card. Put it first, so everything else sits on it. With `until`, it's gone by there: art starts. */
+export function Dots({ until }: { until?: number }) {
   return (
     <svg width={1200} height={630} viewBox="0 0 1200 630" style={{ position: "absolute", left: 0, top: 0 }}>
       {DOT_CENTERS.map(([x, y]) => (
-        <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} fill={DARK.ink} fillOpacity={0.14} />
+        <circle key={`${x},${y}`} cx={x} cy={y} r={1.6} fill={DARK.ink} fillOpacity={until ? 0.14 * Math.max(0, Math.min(1, (until - x) / 160)) : 0.14} />
       ))}
     </svg>
   )
 }
-
-/**
- * Text with its **marked** words in `strong` and the rest in `color`, as on the site's highlighted text. Laid out
- * word by word, since next/og has no inline text to mix colors in one line.
- */
-export function Marked({ text, size, color, strong, width }: { text: string; size: number; color: string; strong: string; width: number }) {
-  // Each word is a list of pieces, so a mark ending mid-word keeps the rest beside it: "**level 6**," stays "6,".
-  const words: { piece: string; on: boolean }[][] = []
-  let spaced = true
-  text.split("**").forEach((part, i) => {
-    // Glued to the last word only when no space sits between them, on either side of the mark.
-    let glued = !spaced && !/^\s/.test(part)
-    if (part) spaced = /\s$/.test(part)
-    for (const token of part.split(/(\s+)/)) {
-      if (!token) continue
-      if (/^\s+$/.test(token)) glued = false
-      else if (glued) words[words.length - 1].push({ piece: token, on: i % 2 === 1 })
-      else words.push([{ piece: token, on: i % 2 === 1 }])
-      glued = false
-    }
-  })
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", width, columnGap: size * 0.26, rowGap: size * 0.2, fontFamily: "Manrope", fontSize: size, lineHeight: 1.2 }}>
-      {words.map((pieces, i) => (
-        <div key={i} style={{ display: "flex" }}>
-          {pieces.map(({ piece, on }, j) => (
-            <span key={j} style={{ color: on ? strong : color, fontWeight: on ? 600 : 500 }}>
-              {piece}
-            </span>
-          ))}
-        </div>
-      ))}
-    </div>
-  )
-}
-
-/**
- * A page's card: the brand, the page's title and line, and Caleb's author line, on the left; `aside` draws the
- * right side.
- */
-export function PageCard({ title, line, aside }: { title: string; line: string; aside?: React.ReactNode }) {
-  return (
-    <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
-      <Dots />
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex" }}>{aside}</div>
-      <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 72px", width: 700 }}>
-        <Brand color={DARK.ink} />
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 92, lineHeight: 1.02, letterSpacing: "-0.035em" }}>{title}</div>
-          <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24, maxWidth: 560 }}>{line}</div>
-        </div>
-        <Author />
-      </div>
-    </div>
-  )
-}
-
-/** The first sentence of `text`, keeping its ** marks: a guide's hook, short enough for a share card. */
-export const firstSentence = (text: string) => text.match(/^.*?\.(\*\*)?(?=\s|$)/)?.[0] ?? text
 
 /** The Camp Notes mark (components/logo.tsx), its brush in `color`. */
 export function LogoMark({ size, color }: { size: number; color: string }) {

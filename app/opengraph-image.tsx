@@ -1,97 +1,28 @@
 import { ImageResponse } from "next/og"
 
-import routes from "@/data/rift-routes.json"
-import { TAGLINE } from "@/lib/meta"
-import { Author, Brand, DARK, Dots, fonts, riftMap } from "@/lib/og"
+import { Author, baron, DARK, Dots, fonts, Title } from "@/lib/og"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
-export const alt = "Camp Notes: jungle tier lists and champion guides"
+export const alt = "Camp Notes: jungle tier lists, builds and guides, with Baron Nashor roaring at the title"
 
-type Point = [number, number]
-const camps = routes.camps as unknown as Record<string, Point>
-const legs = (routes.legs as unknown as Record<"blue", Point[][]>).blue
-
-/** The map's side, and the full clear from the homepage map drawn on it: blue buff to krugs, then the bot crab. */
-const MAP = 470
-const ORDER = ["blue", "gromp", "wolves", "raptors", "red", "krugs"]
-const TRAIL = "M" + legs.flatMap((leg, i) => (i ? leg.slice(1) : leg)).map((p) => p.join(" ")).join("L")
-
+/**
+ * The site's card, opening like the homepage: the title with its ward, and Baron roaring at it. The line is short because
+ * Discord writes the site's full description above the picture.
+ */
 export default function Image() {
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
         <Dots />
+        <img src={baron.src} width={baron.width} height={baron.height} style={{ position: "absolute", left: 1262 - baron.width, top: 0 }} />
 
-        <div
-          style={{
-            position: "absolute",
-            right: 72,
-            top: (630 - MAP) / 2,
-            width: MAP,
-            height: MAP,
-            display: "flex",
-            borderRadius: 24,
-            border: `3px solid ${DARK.brush}`,
-            boxShadow: "0 0 90px rgba(118,178,86,0.3)",
-            overflow: "hidden",
-          }}
-        >
-          <img src={riftMap} width={MAP} height={MAP} style={{ position: "absolute", left: -3, top: -3 }} />
-          {/* A little darker, as the homepage map's fog leaves it. */}
-          <div
-            style={{
-              position: "absolute",
-              left: -3,
-              top: -3,
-              width: MAP,
-              height: MAP,
-              display: "flex",
-              background: "rgba(4,12,6,0.3)",
-            }}
-          />
-          <svg width={MAP} height={MAP} viewBox="0 0 1024 1024" style={{ position: "absolute", left: -3, top: -3 }}>
-            <path d={TRAIL} fill="none" stroke="#040c06" strokeOpacity={0.45} strokeWidth={16} strokeLinejoin="round" strokeLinecap="round" />
-            <path d={TRAIL} fill="none" stroke="#e4f5c4" strokeWidth={6} strokeLinejoin="round" strokeLinecap="round" />
-          </svg>
-          {ORDER.map((camp, i) => {
-            const [x, y] = camps[camp]
-            return (
-              <div
-                key={camp}
-                style={{
-                  position: "absolute",
-                  left: (x / 1024) * MAP - 18,
-                  top: (y / 1024) * MAP - 18,
-                  width: 30,
-                  height: 30,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderRadius: 6,
-                  background: "rgba(4,12,6,0.8)",
-                  border: "2px solid rgba(228,245,196,0.6)",
-                  color: "#e4f5c4",
-                  fontFamily: "Manrope",
-                  fontWeight: 600,
-                  fontSize: 17,
-                }}
-              >
-                {String(i + 1)}
-              </div>
-            )
-          })}
+        <div style={{ position: "absolute", left: 64, top: 214, display: "flex", flexDirection: "column" }}>
+          <Title size={102} />
+          <div style={{ fontFamily: "Manrope", fontSize: 34, lineHeight: 1.35, color: DARK.gray, marginTop: 20 }}>Jungle tier lists, builds and guides</div>
         </div>
-
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "60px 24px 60px 72px", width: 640 }}>
-          <Brand color={DARK.ink} />
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 88, lineHeight: 1, letterSpacing: "-0.035em" }}>Camp Notes</div>
-            <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24 }}>
-              {TAGLINE}
-            </div>
-          </div>
-          <Author />
+        <div style={{ position: "absolute", left: 64, top: 500, display: "flex" }}>
+          <Author size={1.15} />
         </div>
       </div>
     ),
