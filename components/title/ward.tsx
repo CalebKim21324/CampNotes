@@ -9,7 +9,7 @@ export const GEM = -104
 const { gem, collar, foot, post, wing } = shapes
 
 /** One gold wing: the face, the bevel along its top edge, and the feathers carved into it. */
-function Wing({ id }: { id: string }) {
+function drawWing(id: string) {
   return (
     <>
       <path d={wing.shape} fill={`url(#${id}-gold)`} />
@@ -36,7 +36,11 @@ function Wing({ id }: { id: string }) {
  * starting at `--at`; the gem then flares and the wings lift with every pulse (`--pulse` goes from 1 to 0).
  */
 export default function Ward() {
-  const id = useId().replace(/\W/g, "")
+  return drawWard(useId().replace(/\W/g, ""))
+}
+
+/** The ward's shapes, their gradients named after `id`. The share card draws it too (lib/og.tsx), where hooks don't work. */
+export function drawWard(id: string) {
   const across = { gradientUnits: "userSpaceOnUse" as const, y1: 0, y2: 0 }
   const metal = (r: number) => (
     <linearGradient id={`${id}-metal${r}`} {...across} x1={-r} x2={r}>
@@ -107,13 +111,9 @@ export default function Ward() {
       <g className={css.squash}>
         <circle cy={GEM} r={78} fill={`url(#${id}-halo)`} className={css.glow} />
         <g className={css.left}>
-          <g transform="scale(-1 1)">
-            <Wing id={id} />
-          </g>
+          <g transform="scale(-1 1)">{drawWing(id)}</g>
         </g>
-        <g className={css.right}>
-          <Wing id={id} />
-        </g>
+        <g className={css.right}>{drawWing(id)}</g>
 
         <path d={post.shape} fill={`url(#${id}-wood)`} />
         <g fill="none" strokeLinecap="round" clipPath={`url(#${id}-post)`}>

@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og"
 
 import { archetypeOf } from "@/lib/archetypes"
-import { championBySlug, championSlug, itemUrl, splashUrl } from "@/lib/champions"
-import { getGuide, glance, guides, guideSkin } from "@/lib/guides"
-import { Author, Badge, Brand, DARK, firstSentence, fonts, Marked } from "@/lib/og"
-import { getSoloq } from "@/lib/soloq"
+import { championBySlug, championSlug, fullSplashUrl, splashUrl } from "@/lib/champions"
+import { guides, guideSkin } from "@/lib/guides"
+import { Author, Badge, Brand, DARK, fonts, heading, picture, Shade } from "@/lib/og"
+import { masteryOf } from "@/lib/owner"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
@@ -13,96 +13,37 @@ export const alt = "A champion jungle guide on Camp Notes"
 export const dynamicParams = false
 export const generateStaticParams = () => guides.map((g) => ({ slug: championSlug(g.championId) }))
 
-/** A guide's card: the splash, the champion, the guide's hook, its tier and its core build. */
+/** Riot's centered art has the champion in its middle, except this one, which cuts Wukong's head off: he gets the whole splash. */
+const WHOLE = new Set(["MonkeyKing"])
+
+/** A guide's card: the champion's art, class and name, and Caleb's mastery. The plan and the build would cover the art. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const c = championBySlug((await params).slug)!
-  const { hook, core } = glance(getGuide(c.id)!)
-  const tier = getSoloq(c.id)?.tier
-  // A missing splash leaves the card plain instead of failing the build.
-  const art = await fetch(splashUrl(c.id, guideSkin(c.id)))
-  const splash = art.ok ? await art.arrayBuffer() : null
+  const whole = WHOLE.has(c.id)
+  const art = await picture((whole ? fullSplashUrl : splashUrl)(c.id, guideSkin(c.id)))
+  const mastery = masteryOf(c.id)
 
   return new ImageResponse(
     (
       <div style={{ display: "flex", width: "100%", height: "100%", position: "relative", background: DARK.paper, color: DARK.ink }}>
-        {splash && (
-          // @ts-expect-error next/og takes an ArrayBuffer as an image source
-          <img src={splash} width={1100} height={649} style={{ position: "absolute", right: -80, top: -10, objectFit: "cover" }} />
-        )}
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 1200,
-            height: 630,
-            display: "flex",
-            backgroundImage: `linear-gradient(90deg, ${DARK.paper} 0%, ${DARK.paper} 16%, rgba(9,12,10,0.9) 38%, rgba(9,12,10,0.4) 60%, rgba(9,12,10,0) 80%)`,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width: 1200,
-            height: 630,
-            display: "flex",
-            backgroundImage: "linear-gradient(180deg, rgba(9,12,10,0.9) 0%, rgba(9,12,10,0.72) 17%, rgba(9,12,10,0) 42%, rgba(9,12,10,0) 70%, rgba(9,12,10,0.6) 100%)",
-          }}
-        />
+        {art && <img src={art} width={whole ? 1215 : 1130} height={whole ? 717 : 636} style={{ position: "absolute", left: whole ? 0 : 200, top: 0 }} />}
+        <Shade image="linear-gradient(90deg, #090C0A 0%, #090C0A 17%, rgba(9,12,10,0.82) 36%, rgba(9,12,10,0.25) 56%, rgba(9,12,10,0) 70%)" />
+        <Shade image="linear-gradient(180deg, rgba(9,12,10,0) 0%, rgba(9,12,10,0) 56%, rgba(9,12,10,0.78) 86%, rgba(9,12,10,0.9) 100%)" />
 
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "56px 64px", width: "100%" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <Brand color={DARK.ink} />
-            <Author size={0.9} />
-          </div>
-
+          <Brand color={DARK.ink} />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <Badge archetype={archetypeOf(c.id)} height={34} cut={DARK.paper} />
-            <div style={{ display: "flex", alignItems: "baseline", gap: 22, marginTop: 14 }}>
-              <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 104, lineHeight: 1, letterSpacing: "-0.035em" }}>{c.name}</div>
-              <div style={{ fontFamily: "Manrope", fontSize: 34, color: DARK.gray }}>Jungle guide</div>
-            </div>
-            {hook && (
-              <div style={{ display: "flex", marginTop: 22 }}>
-                <Marked text={firstSentence(hook)} size={31} color={DARK.gray} strong={DARK.ink} width={640} />
-              </div>
-            )}
-            <div style={{ display: "flex", alignItems: "center", gap: 28, marginTop: 32 }}>
-              {tier && (
-                <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: 66,
-                      height: 66,
-                      borderRadius: 10,
-                      background: tier === "S" ? DARK.brush : DARK.ink,
-                      color: DARK.paper,
-                      fontFamily: "Manrope",
-                      fontWeight: 600,
-                      fontSize: 42,
-                      paddingBottom: 4,
-                    }}
-                  >
-                    {tier}
-                  </div>
-                  <div style={{ fontFamily: "Manrope", fontSize: 28, color: DARK.gray }}>tier</div>
-                </div>
-              )}
-              {tier && core.length > 0 && <div style={{ width: 2, height: 50, background: "rgba(245,245,245,0.18)" }} />}
-              {core.length > 0 && (
-                <div style={{ display: "flex", gap: 10 }}>
-                  {core.slice(0, 3).map((id) => (
-                    <img key={id} src={itemUrl(id)} width={66} height={66} style={{ borderRadius: 10, border: "2px solid rgba(245,245,245,0.16)" }} />
-                  ))}
-                </div>
-              )}
+            <Badge archetype={archetypeOf(c.id)} height={40} cut={DARK.paper} />
+            <div style={{ ...heading(124), marginTop: 12 }}>{c.name}</div>
+            <div style={{ display: "flex", fontFamily: "Manrope", fontSize: 36, color: "#C4C4C6", marginTop: 10 }}>
+              <span>Jungle guide</span>
+              {mastery && <span>{`, ${mastery} mastery`}</span>}
             </div>
           </div>
+        </div>
+        {/* At the foot of the art, clear of the champion's face. */}
+        <div style={{ position: "absolute", left: 800, top: 512, width: 336, display: "flex", justifyContent: "flex-end" }}>
+          <Author gray="#D0D0D2" />
         </div>
       </div>
     ),
