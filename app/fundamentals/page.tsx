@@ -12,7 +12,6 @@ import {
   SectionNumber,
   SmiteStages,
 } from "@/components/fundamentals"
-import AuthorLine from "@/components/author-line"
 import { PageTransition } from "@/components/motion"
 import PageContents from "@/components/page-contents"
 import { Rich } from "@/components/rich"
@@ -120,7 +119,6 @@ export default function FundamentalsPage() {
           <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">
             What to get right every game, whichever champion you play.
           </p>
-          <AuthorLine className="mt-5" />
           <LearnedFrom />
           <Contents parts={parts} />
         </header>

@@ -13,8 +13,6 @@ import { cn } from "@/lib/utils"
 export interface NavLink {
   href: string
   label: string
-  /** Whether it's also in the bar on phones, where the rest are in the menu. "roomy" leaves it out on the smallest ones. */
-  phone?: boolean | "roomy"
 }
 
 /** Bigger on phones, where a thumb has to hit it. */
@@ -72,9 +70,9 @@ export default function Navbar({ links }: { links: NavLink[] }) {
         style={{ viewTransitionName: "site-header" }}
         className="pointer-events-auto flex items-center gap-0.5 rounded-xl border border-gray-200/80 bg-paper p-1 shadow-[0_10px_30px_-14px_rgb(0_0_0/0.35)] max-md:w-full"
       >
-        <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-gray-900 max-[374px]:px-2 md:h-9 md:pl-2.5" aria-label="Camp Notes home">
+        <Link href="/" className="flex h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-gray-900 md:h-9 md:pl-2.5" aria-label="Camp Notes home">
           <Logo className="h-5 w-5" />
-          <span className="hidden font-display text-sm font-semibold tracking-tight min-[480px]:inline">Camp Notes</span>
+          <span className="font-display text-sm font-semibold tracking-tight">Camp Notes</span>
         </Link>
         {links.map((l) => (
           <Link
@@ -82,10 +80,8 @@ export default function Navbar({ links }: { links: NavLink[] }) {
             href={l.href}
             aria-current={current(l.href) ? "page" : undefined}
             className={cn(
-              "flex h-11 items-center whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors max-[374px]:px-2 md:h-9 lg:px-3.5",
+              "flex h-9 items-center whitespace-nowrap rounded-lg px-2.5 text-sm transition-colors max-md:hidden lg:px-3.5",
               current(l.href) ? "bg-gray-100 font-medium text-gray-900" : "text-gray-600 hover:text-gray-900",
-              !l.phone && "max-md:hidden",
-              l.phone === "roomy" && "max-[359px]:hidden",
             )}
           >
             {l.label}

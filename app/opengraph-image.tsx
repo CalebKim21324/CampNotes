@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og"
 
 import routes from "@/data/rift-routes.json"
+import { TAGLINE } from "@/lib/meta"
 import { Author, Brand, DARK, Dots, fonts, riftMap } from "@/lib/og"
 
 export const size = { width: 1200, height: 630 }
@@ -87,7 +88,7 @@ export default function Image() {
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontFamily: "Manrope", fontWeight: 600, fontSize: 88, lineHeight: 1, letterSpacing: "-0.035em" }}>Camp Notes</div>
             <div style={{ fontFamily: "Manrope", fontSize: 32, lineHeight: 1.35, color: DARK.gray, marginTop: 24 }}>
-              Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master.
+              {TAGLINE}
             </div>
           </div>
           <Author />

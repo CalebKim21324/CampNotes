@@ -56,14 +56,14 @@ export default function STier({ champions, more, children }: { champions: Pick[]
       <div className="wide mt-5 md:hidden">{more}</div>
 
       {/*
-       * The champion fills it from edge to edge, in light and dark. Their art covers the right, and the same art mirrored carries
-       * its background on behind the text, so there's no empty black there.
+       * The champion fills it from edge to edge, in light and dark. Their art covers the right, and its colors alone carry on
+       * behind the text, so there's no empty black there.
        */}
       <div className="dark relative isolate hidden w-full overflow-hidden text-ink [--w:86%] md:block xl:[--w:78%]">
         <div aria-hidden className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden bg-[#0b0e0c]")}>
           {champions.map((p, i) => (
             <div key={p.id} className={cn(css.splash, i === on && css.on, "absolute inset-0")}>
-              {["right-[calc(var(--w)-1px)] -scale-x-100", "right-0"].map((side) => (
+              {["right-[calc(var(--w)-24%)] -scale-x-100 blur-[56px]", "right-0 [mask-image:linear-gradient(to_right,transparent,#000_26%)]"].map((side) => (
                 <span key={side} className={cn("absolute inset-y-0 w-[var(--w)]", side)}>
                   <Image src={splashUrl(p.id)} alt="" fill sizes="1280px" className="object-cover object-[50%_18%]" />
                 </span>
@@ -72,7 +72,7 @@ export default function STier({ champions, more, children }: { champions: Pick[]
           ))}
         </div>
         <div className="wide flex min-h-[500px] flex-col justify-between gap-10 py-9">
-          <div className="max-w-sm">
+          <div className="max-w-[17rem] lg:max-w-sm">
             {children}
             <div className="mt-5">{more}</div>
           </div>

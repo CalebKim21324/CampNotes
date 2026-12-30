@@ -2,10 +2,10 @@ import type { Metadata } from "next"
 
 import Hero from "@/components/home/hero"
 import HomePage from "@/components/home/home-page"
-import { pageMeta } from "@/lib/meta"
+import { pageMeta, TAGLINE } from "@/lib/meta"
 
 export const metadata: Metadata = {
-  ...pageMeta("Jungle tier lists and champion guides", "Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master."),
+  ...pageMeta("Jungle tier lists and champion guides", TAGLINE),
   title: { absolute: "Camp Notes" },
 }
 

@@ -12,7 +12,7 @@ import { championSlug, getChampion, portraitUrl } from "@/lib/champions"
 import { ASK_IS_OPEN } from "@/lib/drafts"
 import { contents } from "@/lib/fundamentals"
 import { writtenGuides } from "@/lib/guides"
-import { SITE } from "@/lib/meta"
+import { SITE, TAGLINE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
 import { cn } from "@/lib/utils"
@@ -22,13 +22,11 @@ const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
 // Only the class badges use it.
 const tough = Barlow_Condensed({ subsets: ["latin"], weight: ["700"], variable: "--font-tough" })
 
-const description = "Jungle tier lists built on real games, plus guides and fundamentals from a jungler who climbed to Master."
-
 export const metadata: Metadata = {
   // Share cards (opengraph-image.tsx) need absolute URLs.
   metadataBase: new URL(SITE),
   title: { default: "Camp Notes", template: "%s | Camp Notes" },
-  description,
+  description: TAGLINE,
   // No title or description here: link previews then use each page's own, not "Camp Notes" on every page.
   openGraph: { siteName: "Camp Notes", type: "website" },
 }
@@ -43,12 +41,12 @@ export const viewport: Viewport = {
   ],
 }
 
-/** The top bar, in the order of the homepage. Phones only have room for three of these, and find every page in the menu. */
+/** The top bar, in the order of the homepage. On phones they're all in its menu. */
 const nav: NavLink[] = [
-  { href: "/tierlist", label: "Tier list", phone: true },
-  { href: "/guides", label: "Guides", phone: true },
+  { href: "/tierlist", label: "Tier list" },
+  { href: "/guides", label: "Guides" },
   { href: "/fundamentals", label: "Fundamentals" },
-  { href: "/players", label: "Lookup", phone: "roomy" },
+  { href: "/players", label: "Lookup" },
   ...(ASK_IS_OPEN ? [{ href: "/ask", label: "Ask" }] : []),
   { href: "/about", label: "About" },
 ]
@@ -116,7 +114,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <Logo className="h-5 w-5" />
                     <span className="font-display text-base font-semibold tracking-tight">Camp Notes</span>
                   </Link>
-                  <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-gray-500">{TAGLINE}</p>
                 </div>
                 {/* On phones the longest group stands beside the two others. */}
                 <nav aria-label="Footer" className="grid shrink-0 grid-cols-2 gap-x-10 gap-y-6 text-sm sm:grid-cols-3 sm:gap-x-12">
