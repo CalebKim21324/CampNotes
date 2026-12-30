@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og"
 
 import { archetypeOf } from "@/lib/archetypes"
 import { championBySlug, championSlug, fullSplashUrl, splashUrl } from "@/lib/champions"
-import { guides, guideSkin } from "@/lib/guides"
+import { guides, guideSkin, needsWholeSplash } from "@/lib/guides"
 import { Author, Badge, Brand, DARK, fonts, heading, picture, Shade } from "@/lib/og"
 import { masteryOf } from "@/lib/owner"
 
@@ -13,13 +13,10 @@ export const alt = "A champion jungle guide on Camp Notes"
 export const dynamicParams = false
 export const generateStaticParams = () => guides.map((g) => ({ slug: championSlug(g.championId) }))
 
-/** Riot's centered art has the champion in its middle, except this one, which cuts Wukong's head off: he gets the whole splash. */
-const WHOLE = new Set(["MonkeyKing"])
-
 /** A guide's card: the champion's art, class and name, and Caleb's mastery. The plan and the build would cover the art. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const c = championBySlug((await params).slug)!
-  const whole = WHOLE.has(c.id)
+  const whole = needsWholeSplash(c.id)
   const art = await picture((whole ? fullSplashUrl : splashUrl)(c.id, guideSkin(c.id)))
   const mastery = masteryOf(c.id)
 
