@@ -39,7 +39,7 @@ function Parts({ scores, details }: { scores: Partial<Record<ScorePart["key"], n
         const detail = details?.find((p) => p.key === key)?.detail
         return (
           <span key={key} className="min-w-0" title={detail}>
-            <span className="block truncate text-xs text-gray-600">{label}</span>
+            <span className="block truncate text-xs text-gray-600 max-[350px]:text-[11px] max-[350px]:tracking-tight">{label}</span>
             <span className="block font-display text-base font-semibold leading-tight tracking-tight text-gray-900 lg:mt-0.5">{score}</span>
             <span aria-hidden className="mt-1 block h-1 overflow-hidden rounded-sm bg-ink/10">
               <span className={cn("block h-full rounded-sm", STANDING[standing(score)].fill)} style={{ width: `${score}%` }} />

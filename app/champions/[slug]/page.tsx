@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
 import SoloqBuild from "@/components/soloq-build"
+import { buttons, primary, secondary } from "@/lib/button"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
 import { pageMeta } from "@/lib/meta"
@@ -61,13 +62,10 @@ export default async function ChampionPage({ params }: Props) {
     <PageTransition id={c.id}>
       <>
         <ChampionHero id={c.id} name={c.name}>
-          <p className="mt-3 text-lg text-gray-700">{top.line}</p>
+          <p className="mt-2 text-base text-gray-700 sm:text-lg">{top.line}</p>
           {top.stats && <TopStats s={top.stats} />}
           {guide && (
-            <Link
-              href={`/guides/${championSlug(c.id)}`}
-              className="press mt-7 inline-flex h-12 items-center self-start rounded-lg bg-gray-900 px-7 text-sm font-medium text-paper transition-opacity hover:opacity-85"
-            >
+            <Link href={`/guides/${championSlug(c.id)}`} className={cn(primary, "mt-6 self-start")}>
               See the {c.name} guide
             </Link>
           )}
@@ -77,8 +75,8 @@ export default async function ChampionPage({ params }: Props) {
 
         {pro && (
           <>
-            <section className="mt-16">
-              <h2 className="text-2xl">{soloq ? "Solo queue vs pro play" : "Pro play"}</h2>
+            <section className="mt-12 sm:mt-16">
+              <h2 className="text-xl sm:text-2xl">{soloq ? "Solo queue vs pro play" : "Pro play"}</h2>
               <div className="mt-6 overflow-x-auto rounded-xl border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
                 <table className="w-full text-left tabular-nums sm:min-w-[600px]">
                   <thead>
@@ -111,9 +109,9 @@ export default async function ChampionPage({ params }: Props) {
               </div>
             </section>
 
-            <div className="mt-16 grid gap-14 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
+            <div className="mt-12 grid gap-12 sm:mt-16 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
               <section>
-                <h2 className="text-2xl">Pro build</h2>
+                <h2 className="text-xl sm:text-2xl">Pro build</h2>
                 <p className="mt-1 text-sm text-gray-500">
                   How often each item was finished, across {pro.games} {pro.games === 1 ? "game" : "games"}.
                 </p>
@@ -125,7 +123,7 @@ export default async function ChampionPage({ params }: Props) {
                 <ProBuild stats={pro} className="mt-6" />
               </section>
               <section>
-                <h2 className="text-2xl">Played most by</h2>
+                <h2 className="text-xl sm:text-2xl">Played most by</h2>
                 <ul className="mt-5 divide-y">
                   {pro.players.map((p) => (
                     <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
@@ -139,8 +137,8 @@ export default async function ChampionPage({ params }: Props) {
               </section>
             </div>
 
-            <section className="mt-16">
-              <h2 className="text-2xl">Latest pro games</h2>
+            <section className="mt-12 sm:mt-16">
+              <h2 className="text-xl sm:text-2xl">Latest pro games</h2>
               <ul className="mt-5 divide-y border-y">
                 {games.map((g, i) => (
                   <li key={i} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 text-sm">
@@ -173,19 +171,13 @@ export default async function ChampionPage({ params }: Props) {
           </>
         )}
 
-        <nav aria-label="Where to next" className="mt-12 flex flex-wrap gap-3">
+        <nav aria-label="Where to next" className={cn(buttons, "mt-10")}>
           {guide && (
-            <Link
-              href={`/guides/${championSlug(c.id)}`}
-              className="press inline-flex h-12 items-center rounded-lg bg-gray-900 px-7 text-sm font-medium text-paper transition-opacity hover:opacity-85"
-            >
+            <Link href={`/guides/${championSlug(c.id)}`} className={primary}>
               See the {c.name} guide
             </Link>
           )}
-          <Link
-            href={solo ? "/tierlist/soloq" : "/tierlist/pro"}
-            className="press inline-flex h-12 items-center rounded-lg border bg-paper/60 px-7 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100"
-          >
+          <Link href={solo ? "/tierlist/soloq" : "/tierlist/pro"} className={secondary}>
             Back to the tier list
           </Link>
         </nav>
@@ -203,11 +195,11 @@ function TopStats({ s }: { s: Pick<RowStats, "winRate" | "pickRate" | "banRate" 
     { label: "Games", value: s.games.toLocaleString("en-US") },
   ]
   return (
-    <dl className="mt-6 flex gap-x-7 tabular-nums sm:gap-x-10">
+    <dl className="mt-5 flex gap-x-6 tabular-nums sm:gap-x-10">
       {stats.map(({ label, value }) => (
         <div key={label}>
-          <dt className="text-sm text-gray-600">{label}</dt>
-          <dd className="mt-0.5 font-display text-xl font-semibold text-gray-900">{value}</dd>
+          <dt className="text-[13px] text-gray-600 sm:text-sm">{label}</dt>
+          <dd className="mt-0.5 font-display text-lg font-semibold text-gray-900 sm:text-xl">{value}</dd>
         </div>
       ))}
     </dl>

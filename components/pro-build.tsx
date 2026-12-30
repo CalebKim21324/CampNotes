@@ -16,7 +16,7 @@ export default function ProBuild({ stats, className }: { stats: ChampionStats; c
             <ItemIcon id={i.id} name={i.name} size={40} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="truncate font-medium text-gray-900">{i.name}</span>
+                <span className="font-medium leading-snug text-gray-900">{i.name}</span>
                 <span className="shrink-0 tabular-nums text-gray-500">{share}% of games</span>
               </div>
               <div className="mt-1.5 h-1.5 rounded-sm bg-gray-100">

@@ -17,11 +17,11 @@ export default function GuidesPage() {
     <PageTransition>
       <>
         <h1 className="text-[1.625rem] sm:text-[2rem]">Champion guides</h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
+        <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">
           {guidesLine()}
         </p>
-        <AuthorLine className="mt-7" />
-        <GuideCards className="mt-14" />
+        <AuthorLine className="mt-5 sm:mt-7" />
+        <GuideCards className="mt-9 sm:mt-12" />
         <OneTrickCall />
       </>
     </PageTransition>

@@ -31,7 +31,7 @@ const clid = players.find((p) => p.name === "Clid")
 /** Where the page's advice comes from, in Caleb's words. */
 function LearnedFrom() {
   return (
-    <p className="mt-5 max-w-2xl leading-relaxed text-gray-600">
+    <p className="mt-4 max-w-2xl leading-relaxed text-gray-600">
       Learned by playing a lot, and by watching a lot of Challenger junglers,{" "}
       {clid ? (
         <a
@@ -65,11 +65,11 @@ function Part({
   children: React.ReactNode
 }) {
   return (
-    <div id={id} className={cn("scroll-mt-28", divider && "border-t pt-14 sm:pt-20")}>
+    <div id={id} className={cn("scroll-mt-28", divider && "border-t pt-10 sm:pt-16")}>
       <h2 className="text-xl sm:text-2xl">{title}</h2>
-      <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>
+      <p className="mt-2 max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>
       {note}
-      <div className="mt-14 space-y-20 sm:mt-20 sm:space-y-28">{children}</div>
+      <div className="mt-9 space-y-14 sm:mt-14 sm:space-y-24">{children}</div>
     </div>
   )
 }
@@ -77,18 +77,18 @@ function Part({
 /** Both parts and their numbered sections, linking down the page. */
 function Contents({ parts }: { parts: { id: string; title: string; entries: Entry[] }[] }) {
   return (
-    <nav id="contents" aria-label="On this page" className={cn("mt-10 grid gap-x-12 gap-y-8 border-t pt-8", parts.length > 1 && "sm:grid-cols-2")}>
+    <nav id="contents" aria-label="On this page" className={cn("mt-7 grid gap-x-12 gap-y-6 border-t pt-6 sm:mt-9 sm:pt-7", parts.length > 1 && "sm:grid-cols-2")}>
       {parts.map((part) => (
         <div key={part.id}>
           <a href={`#${part.id}`} className="text-sm font-medium text-gray-500 hover:text-gray-900">
             {part.title}
           </a>
-          <ol className="mt-3 space-y-0.5">
+          <ol className="mt-1.5 sm:mt-3">
             {part.entries.map((e, i) => (
               <li key={e.id}>
                 <a
                   href={`#${e.id}`}
-                  className="flex items-baseline gap-3 rounded-md py-1.5 text-gray-900 transition-colors hover:text-brushink"
+                  className="flex items-baseline gap-3 rounded-md py-2 text-gray-900 sm:py-1.5 transition-colors hover:text-brushink"
                 >
                   <span className="w-5 shrink-0 font-display text-sm font-semibold tabular-nums text-brushink">
                     {String(i + 1).padStart(2, "0")}
@@ -114,13 +114,13 @@ export default function FundamentalsPage() {
   const parts = contents()
   return (
     <PageTransition>
-      <article className="space-y-20 sm:space-y-28">
+      <article className="space-y-12 sm:space-y-20">
         <header>
           <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle fundamentals</h1>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">
             What to get right every game, whichever champion you play.
           </p>
-          <AuthorLine className="mt-6" />
+          <AuthorLine className="mt-5" />
           <LearnedFrom />
           <Contents parts={parts} />
         </header>
@@ -130,7 +130,7 @@ export default function FundamentalsPage() {
           <section id="pets">
             <SectionNumber n={1} />
             <h3 className="text-lg sm:text-xl">Pick your pet</h3>
-            <p className="mb-8 mt-3 max-w-2xl leading-relaxed text-gray-700">
+            <p className="mb-6 mt-2.5 max-w-2xl sm:mb-8 leading-relaxed text-gray-700">
               <Rich text="All three clear the same and upgrade your Smite the same. What differs is the **bonus once your pet is fully grown**, so pick the one that **fits your champion**." />
             </p>
             <Pets />
@@ -138,7 +138,7 @@ export default function FundamentalsPage() {
 
           {start && <FirstCampSection n={2} />}
 
-          <section id={farm.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <section id={farm.id} className="grid gap-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <SectionNumber n={2 + shift} />
               <h3 className="text-lg sm:text-xl">{farm.title}</h3>
@@ -150,13 +150,13 @@ export default function FundamentalsPage() {
           <section id={crab.id}>
             <SectionNumber n={3 + shift} />
             <h3 className="text-lg sm:text-xl">{crab.title}</h3>
-            <RuleText rule={crab} full className="mb-8 mt-4 max-w-2xl" />
+            <RuleText rule={crab} full className="mb-6 mt-3 max-w-2xl sm:mb-8" />
             <OpeningTimeline />
-            <h4 className="mb-5 mt-12 font-display text-xl font-semibold tracking-tight text-gray-900">Your three plays</h4>
+            <h4 className="mb-4 mt-9 font-display text-base font-semibold sm:text-lg tracking-tight text-gray-900">Your three plays</h4>
             <CrabOptions />
           </section>
 
-          <section id={smite.id} className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <section id={smite.id} className="grid gap-6 lg:grid-cols-2 lg:gap-16">
             <div>
               <SectionNumber n={4 + shift} />
               <h3 className="text-lg sm:text-xl">{smite.title}</h3>

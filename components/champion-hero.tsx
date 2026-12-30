@@ -26,11 +26,11 @@ export function HeroArt({ id, skin }: { id: string; skin?: number }) {
  */
 export default function ChampionHero({ id, skin, name, children }: { id: string; skin?: number; name: string; children: React.ReactNode }) {
   return (
-    <div className="relative -mt-28 mb-10 sm:-mt-32">
+    <div className="relative -mt-24 mb-8 sm:-mt-32 sm:mb-10">
       <HeroArt id={id} skin={skin} />
-      <header className="dark relative flex min-h-[440px] flex-col justify-end pb-10 pt-64 sm:min-h-[540px] sm:pb-14">
-        <ClassTag archetype={archetypeOf(id)} height={26} className="mb-4 self-start" />
-        <h1 className="text-[2rem] tracking-tighter sm:text-[2.75rem]">{name}</h1>
+      <header className="dark relative flex min-h-[380px] flex-col justify-end pb-7 pt-48 sm:min-h-[500px] sm:pb-12">
+        <ClassTag archetype={archetypeOf(id)} height={22} className="mb-3 self-start" />
+        <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem]">{name}</h1>
         {children}
       </header>
     </div>

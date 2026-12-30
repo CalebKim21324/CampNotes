@@ -48,35 +48,48 @@ function SpellIcon({ championId, spell, size = 40 }: { championId: string; spell
   return <AbilityTile label={spell} name={s?.name} src={s && spellUrl(s.image)} size={size} />
 }
 
-/** Which ability was taken at each level, one column per level. Champion pages use it too. */
+/**
+ * Which ability was taken at each level, one column per level. Eighteen columns are too thin to read on a phone, so there
+ * it's the levels in order, nine to a row, with the ultimate filled in. Champion pages use it too.
+ */
 export function LevelGrid({ levels }: { levels: string }) {
   return (
-    <div
-      className="grid gap-[3px] text-[10px] sm:text-[11px]"
-      style={{ gridTemplateColumns: `1.5rem repeat(${levels.length}, minmax(0, 1fr))` }}
-      role="table"
-      aria-label="Ability taken at each level"
-    >
-      {(["Q", "W", "E", "R"] as Key[]).map((key) => (
-        <Fragment key={key}>
-          <span role="rowheader" className="grid place-items-center font-semibold text-gray-900">
-            {key}
-          </span>
-          {[...levels].map((taken, level) => (
-            <span
-              key={level}
-              role="cell"
-              className={cn(
-                "grid aspect-square place-items-center rounded-[3px] tabular-nums",
-                taken === key ? "bg-brushink font-semibold text-paper" : "bg-gray-100",
-              )}
-            >
-              {taken === key ? level + 1 : ""}
+    <>
+      <ol className="grid grid-cols-9 gap-x-1 gap-y-2.5 text-center sm:hidden" aria-label="Ability taken at each level">
+        {[...levels].map((key, level) => (
+          <li key={level}>
+            <span className="block text-[11px] leading-none tabular-nums text-gray-500">{level + 1}</span>
+            <span className={cn("mt-1 block rounded-md py-1 text-sm font-semibold leading-5", key === "R" ? "bg-brushink text-paper" : "bg-gray-100 text-gray-900")}>{key}</span>
+          </li>
+        ))}
+      </ol>
+      <div
+        className="grid gap-[3px] text-[11px] max-sm:hidden"
+        style={{ gridTemplateColumns: `1.5rem repeat(${levels.length}, minmax(0, 1fr))` }}
+        role="table"
+        aria-label="Ability taken at each level"
+      >
+        {(["Q", "W", "E", "R"] as Key[]).map((key) => (
+          <Fragment key={key}>
+            <span role="rowheader" className="grid place-items-center font-semibold text-gray-900">
+              {key}
             </span>
-          ))}
-        </Fragment>
-      ))}
-    </div>
+            {[...levels].map((taken, level) => (
+              <span
+                key={level}
+                role="cell"
+                className={cn(
+                  "grid aspect-square place-items-center rounded-[3px] tabular-nums",
+                  taken === key ? "bg-brushink font-semibold text-paper" : "bg-gray-100",
+                )}
+              >
+                {taken === key ? level + 1 : ""}
+              </span>
+            ))}
+          </Fragment>
+        ))}
+      </div>
+    </>
   )
 }
 
@@ -102,7 +115,6 @@ export function Steps({ steps }: { steps: string[] }) {
     <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm">
       {steps.map((step, i) => (
         <li key={i} className="flex items-center gap-1.5">
-          {i > 0 && <Arrow />}
           <span
             className={cn(
               "rounded-md border px-2.5 py-1",
@@ -111,6 +123,7 @@ export function Steps({ steps }: { steps: string[] }) {
           >
             {step}
           </span>
+          {i < steps.length - 1 && <Arrow />}
         </li>
       ))}
     </ol>
@@ -137,12 +150,12 @@ function Combo({ championId, keys }: { championId: string; keys: (Key | "Auto")[
       <ol className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-3" aria-label={keys.join(", ")}>
         {keys.map((key, i) => (
           <li key={i} className="flex items-center gap-1.5">
-            {i > 0 && <Arrow />}
             {key === "Auto" ? (
               <span className="grid h-10 place-items-center rounded-md border px-2.5 text-sm text-gray-700">Auto</span>
             ) : (
               <SpellIcon championId={championId} spell={key} />
             )}
+            {i < keys.length - 1 && <Arrow />}
           </li>
         ))}
       </ol>
@@ -180,14 +193,9 @@ function Build({ slots, then }: Extract<Part, { kind: "build" }>) {
   return (
     <div>
       <Heading>Items</Heading>
-      <ol className="mt-3 flex flex-wrap items-start gap-x-2 gap-y-4">
+      <ol className="mt-3 flex flex-wrap items-start gap-x-1 gap-y-4 sm:gap-x-2">
         {slots.map((slot, i) => (
-          <li key={i} className="flex items-start gap-2">
-            {i > 0 && (
-              <span className="mt-3">
-                <Arrow />
-              </span>
-            )}
+          <li key={i} className="flex items-start gap-1 sm:gap-2">
             <span className="flex items-start gap-1.5">
               {slot.map((s, j) => (
                 <Fragment key={s.id}>
@@ -199,6 +207,11 @@ function Build({ slots, then }: Extract<Part, { kind: "build" }>) {
                 </Fragment>
               ))}
             </span>
+            {i < slots.length - 1 && (
+              <span className="mt-3.5">
+                <Arrow />
+              </span>
+            )}
           </li>
         ))}
       </ol>
@@ -307,7 +320,7 @@ function Champions({ label, ids }: { label: string; ids: string[] }) {
   return (
     <div>
       <Heading>{label}</Heading>
-      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-3">
+      <ul className="mt-3 flex flex-wrap gap-x-2.5 gap-y-3 sm:gap-x-3">
         {ids.map((id) => (
           <li key={id} className="flex w-14 flex-col items-center gap-1.5 text-center">
             <Portrait id={id} size={48} />
