@@ -37,7 +37,7 @@ export default function LookupField({ initial = "", className }: { initial?: str
           wrong && "border-danger has-[input:focus]:border-danger",
         )}
       >
-        <abbr title="North America" className="ml-1 rounded-md bg-gray-100 px-2 py-1 text-[13px] font-medium text-gray-600 no-underline">
+        <abbr title="North America" className="ml-1 rounded-md bg-gray-100 px-2 py-1 text-[13px] max-[350px]:hidden font-medium text-gray-600 no-underline">
           NA
         </abbr>
         <input
@@ -55,18 +55,18 @@ export default function LookupField({ initial = "", className }: { initial?: str
           enterKeyHint="search"
           aria-invalid={wrong}
           aria-describedby={wrong ? `${id}-wrong` : undefined}
-          className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-[1rem] text-gray-900 sm:text-base outline-none placeholder:text-gray-500"
+          className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[1rem] text-gray-900 sm:text-base outline-none placeholder:text-gray-500"
         />
         <button
           type="submit"
           aria-disabled={loading}
-          className="press flex h-10 shrink-0 items-center gap-2 rounded-xl bg-gray-900 px-4 text-sm font-medium text-paper hover:opacity-85"
+          className="press flex h-10 shrink-0 items-center gap-2 rounded-xl bg-gray-900 px-3.5 text-sm sm:px-4 font-medium text-paper hover:opacity-85"
         >
           Look up
           {loading ? (
             <LoaderCircle aria-hidden className="h-4 w-4 motion-safe:animate-spin" />
           ) : (
-            <ArrowRight aria-hidden className="h-4 w-4" />
+            <ArrowRight aria-hidden className="h-4 w-4 max-[380px]:hidden" />
           )}
         </button>
       </div>

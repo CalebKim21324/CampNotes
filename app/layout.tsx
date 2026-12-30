@@ -15,6 +15,7 @@ import { writtenGuides } from "@/lib/guides"
 import { SITE } from "@/lib/meta"
 import { roster } from "@/lib/roster"
 import { soloq } from "@/lib/soloq"
+import { cn } from "@/lib/utils"
 
 // One variable font for headings and text.
 const body = Manrope({ subsets: ["latin"], variable: "--font-body" })
@@ -106,10 +107,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="font-sans antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Navbar links={nav} />
-          <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-24 pt-28 sm:px-8 sm:pt-32">{children}</main>
+          <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-16 pt-24 sm:px-8 sm:pb-24 sm:pt-32">{children}</main>
           <footer className="border-t bg-paper/60">
-            <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-14">
-              <div className="flex flex-col gap-10 md:flex-row md:justify-between">
+            <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+              <div className="flex flex-col gap-8 md:flex-row md:justify-between">
                 <div className="max-w-xs">
                   <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
                     <Logo className="h-5 w-5" />
@@ -117,14 +118,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </Link>
                   <p className="mt-3 text-sm leading-relaxed text-gray-500">{description}</p>
                 </div>
-                <nav aria-label="Footer" className="grid grid-cols-2 gap-x-14 gap-y-8 text-sm sm:grid-cols-3">
+                {/* On phones the longest group stands beside the two others. */}
+                <nav aria-label="Footer" className="grid shrink-0 grid-cols-2 gap-x-10 gap-y-6 text-sm sm:grid-cols-3 sm:gap-x-12">
                   {footerNav.map((group) => (
-                    <div key={group.title}>
+                    <div key={group.title} className={cn(group.title === "Learn" && "max-sm:row-span-2")}>
                       <p className="font-medium text-gray-900">{group.title}</p>
-                      <ul className="mt-3 space-y-2.5">
+                      <ul className="mt-1.5">
                         {group.links.map((l) => (
                           <li key={l.href}>
-                            <Link href={l.href} className="text-gray-500 transition-colors hover:text-gray-900">
+                            <Link href={l.href} className="block py-2 text-gray-500 transition-colors hover:text-gray-900 sm:py-1.5">
                               {l.label}
                             </Link>
                           </li>
@@ -134,7 +136,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   ))}
                 </nav>
               </div>
-              <div className="mt-12 space-y-3 border-t pt-8 text-xs leading-relaxed text-gray-500">
+              <div className="mt-8 space-y-3 border-t pt-7 text-xs leading-relaxed text-gray-500">
                 <p>
                   Pro match data from{" "}
                   <a className={footerLink} href="https://lol.fandom.com">

@@ -63,7 +63,7 @@ const EARLY: Record<string, { picture: React.ReactNode; text: string }> = {
 /** What the lesson needs from the game, in the picture's corner: a Control Ward, Smite, or their Flash already used. */
 function Corner({ src, used }: { src: string; used?: boolean }) {
   return (
-    <span className={cn("absolute right-2.5 top-2.5 h-8 w-8 overflow-hidden rounded-md ring-2 sm:right-4 sm:top-4 sm:h-11 sm:w-11", used ? "brightness-[0.55] grayscale ring-white/60" : "ring-white/80")}>
+    <span className={cn("absolute right-2.5 top-2.5 h-7 w-7 overflow-hidden rounded-md ring-2 sm:right-3.5 sm:top-3.5 sm:h-9 sm:w-9", used ? "brightness-[0.55] grayscale ring-white/60" : "ring-white/80")}>
       <Image src={src} alt="" width={44} height={44} className="h-full w-full scale-[1.14]" />
     </span>
   )
@@ -116,13 +116,13 @@ const PICTURES: Record<MapRule["id"], React.ReactNode> = {
 
 /** Where each picture goes: Baron biggest, then the two that decide most of the map, then the rest in a row. */
 const ORDER: { id: MapRule["id"]; className: string; big?: boolean }[] = [
-  { id: "baron", className: "col-span-2 h-[340px] sm:h-[360px] lg:col-span-6", big: true },
-  { id: "tracking", className: "h-[220px] sm:h-[300px] lg:col-span-3 lg:h-[360px]" },
-  { id: "trading", className: "h-[220px] sm:h-[300px] lg:col-span-3 lg:h-[360px]" },
-  { id: "ganking", className: "h-[170px] sm:h-[230px] lg:col-span-3" },
-  { id: "invading", className: "h-[170px] sm:h-[230px] lg:col-span-3" },
-  { id: "recalling", className: "h-[170px] sm:h-[230px] lg:col-span-3" },
-  { id: "holding-smite", className: "h-[170px] sm:h-[230px] lg:col-span-3" },
+  { id: "baron", className: "col-span-2 h-[200px] sm:h-[320px] lg:col-span-6", big: true },
+  { id: "tracking", className: "h-[180px] sm:h-[260px] lg:col-span-3 lg:h-[320px]" },
+  { id: "trading", className: "h-[180px] sm:h-[260px] lg:col-span-3 lg:h-[320px]" },
+  { id: "ganking", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "invading", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "recalling", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
+  { id: "holding-smite", className: "h-[150px] sm:h-[200px] lg:col-span-3" },
 ]
 
 /** The rule in a line, where its own summary leans on what stands next to it on /fundamentals. */
@@ -141,8 +141,8 @@ export default function HomeFundamentals() {
       <ol className="mt-3 grid max-lg:divide-y lg:mt-6 lg:grid-cols-5 lg:gap-8">
         {early.entries.map((e) => (
           <li key={e.id}>
-            <Link href={`/fundamentals#${e.id}`} className="group flex items-center gap-4 py-3.5 sm:gap-5 lg:block lg:py-0">
-              <span className="relative block h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#0b100d]">{EARLY[e.id]?.picture}</span>
+            <Link href={`/fundamentals#${e.id}`} className="group flex items-center gap-4 py-3 sm:gap-5 lg:block lg:py-0">
+              <span className="relative block h-14 w-14 shrink-0 lg:h-16 lg:w-16 overflow-hidden rounded-lg bg-[#0b100d]">{EARLY[e.id]?.picture}</span>
               <span className="min-w-0 lg:mt-4 lg:block">
                 <span className="flex items-center gap-3 font-display font-semibold leading-snug tracking-tight text-gray-900 decoration-2 underline-offset-4 group-hover:underline">
                   {e.title}
@@ -157,8 +157,8 @@ export default function HomeFundamentals() {
 
       {later.length > 0 && (
         <>
-          <h3 className="mb-5 mt-16 text-lg sm:text-xl">{parts[1]?.title}</h3>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-12 lg:gap-4">
+          <h3 className="mb-4 mt-9 text-lg sm:mt-12 sm:text-xl">{parts[1]?.title}</h3>
+          <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-12">
             {ORDER.map(({ id, className, big }) => {
               const rule = later.find((r) => r.id === id)
               return (
@@ -167,9 +167,9 @@ export default function HomeFundamentals() {
                     <Link href={`/fundamentals#${id}`} className="group relative block h-full overflow-hidden rounded-xl bg-[#0b100d] text-white">
                       <span aria-hidden className="absolute inset-0">{PICTURES[id]}</span>
                       <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent to-70%" />
-                      <span className={cn("absolute inset-x-0 bottom-0 block", big ? "p-5 sm:p-6" : "p-4")}>
-                        <span className={cn("block text-balance font-display font-semibold tracking-tight", big ? "max-w-60 text-xl leading-tight sm:text-2xl sm:leading-tight" : "text-[15px] leading-tight")}>{rule.title}</span>
-                        <span className={cn("mt-1.5 block text-white/80", big ? "max-w-64 text-sm leading-snug" : "text-[13px] leading-snug max-sm:hidden")}>{LINES[id] ?? plain(rule.summary)}</span>
+                      <span className={cn("absolute inset-x-0 bottom-0 block", big ? "p-4 sm:p-6" : "p-3 sm:p-4")}>
+                        <span className={cn("block text-balance font-display font-semibold tracking-tight", big ? "max-w-60 text-lg leading-tight sm:text-xl sm:leading-tight" : "text-sm leading-tight sm:text-[15px] sm:leading-tight")}>{rule.title}</span>
+                        <span className={cn("mt-1.5 block text-white/80", "max-sm:hidden", big ? "max-w-64 text-sm leading-snug" : "text-[13px] leading-snug")}>{LINES[id] ?? plain(rule.summary)}</span>
                       </span>
                     </Link>
                   </li>

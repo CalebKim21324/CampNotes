@@ -29,12 +29,12 @@ const GROUPS = [
 
 /** What they won it at: the event's name on a gold plaque, or for a rank 1 the Challenger emblem with the server's flag. */
 function Won({ honour }: { honour: Honour }) {
-  const box = "flex h-10 w-[4.25rem] shrink-0 items-center justify-center"
+  const box = "flex h-8 w-[3.5rem] shrink-0 items-center justify-center"
   if ("server" in honour)
     return (
       <span className={box}>
         <span className="relative">
-          <RankEmblem tier="challenger" alt="" className="w-[58px] max-w-none" />
+          <RankEmblem tier="challenger" alt="" className="w-[46px] max-w-none" />
           <Flag of={honour.server} />
         </span>
       </span>
@@ -43,7 +43,7 @@ function Won({ honour }: { honour: Honour }) {
     <span
       className={cn(
         box,
-        "rounded-md bg-gradient-to-b from-[#f2c14e]/[0.16] to-[#f2c14e]/[0.05] font-display text-[13px] font-bold tracking-wide text-[#ffdf8f] shadow-[inset_0_0_0_1px_rgb(242_193_78/0.4)]",
+        "rounded-md bg-gradient-to-b from-[#f2c14e]/[0.16] to-[#f2c14e]/[0.05] font-display text-xs font-bold tracking-wide text-[#ffdf8f] shadow-[inset_0_0_0_1px_rgb(242_193_78/0.4)]",
       )}
     >
       {honour.event}
@@ -53,7 +53,7 @@ function Won({ honour }: { honour: Honour }) {
 
 function Flag({ of }: { of: Server }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-1 -right-1.5 h-[18px] w-[18px] rounded-full ring-2 ring-[#0b0e0c]">
+    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-0.5 -right-1 h-[15px] w-[15px] rounded-full ring-2 ring-[#0b0e0c]">
       {of === "KR" && (
         <>
           <path fill="#fff" d="M0 0h20v20H0z" />
@@ -103,14 +103,14 @@ export default function PlayersStage({ players, children }: { players: Player[];
   return (
     // Like the S tier: it melts into a dark page, and on a light one it's a dark panel.
     <div className="dark relative isolate mx-5 overflow-hidden rounded-2xl bg-[#0b0e0c] text-ink dark:mx-auto dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent md:mx-auto md:w-[calc(100%-4rem)] md:max-w-[80rem]">
-      <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-8 sm:px-8 md:min-h-[640px] md:grid-cols-[13rem_minmax(0,1fr)_17.5rem] md:gap-x-6 md:py-0 lg:grid-cols-[17rem_minmax(0,1fr)_20rem] lg:gap-x-8">
-        <div className="z-10 flex flex-col md:justify-between md:gap-10 md:py-8">
+      <div className="relative mx-auto grid w-full max-w-[76rem] px-4 py-7 dark:px-5 sm:px-8 sm:dark:px-8 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
+        <div className="z-10 flex flex-col md:justify-between md:gap-6 md:py-6">
           <div>{children}</div>
-          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-6 grid grid-cols-6 gap-2 md:mt-0 md:block md:max-w-[15rem]">
+          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-5 grid grid-cols-3 gap-1.5 md:mt-0 md:block md:max-w-[12.5rem]">
             {players.map((p, i) => (
               <div key={p.name} role="presentation" className="contents md:block">
                 {players[i - 1]?.group !== p.group && (
-                  <p className={cn("hidden text-sm text-gray-500 md:block", i > 0 && "mt-4")}>{GROUPS.find((g) => g.id === p.group)!.title}</p>
+                  <p className={cn("hidden text-xs text-gray-500 md:block", i > 0 && "mt-3.5")}>{GROUPS.find((g) => g.id === p.group)!.title}</p>
                 )}
                 <button
                   ref={(el) => {
@@ -125,9 +125,9 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   onPointerEnter={(e) => e.pointerType === "mouse" && setOn(i)}
                   onFocus={() => setOn(i)}
                   onClick={() => setOn(i)}
-                  className={cn(css.pick, i === on && css.lit, "group md:mt-2 md:flex md:w-full md:items-center md:gap-3 md:rounded-lg md:p-1.5 md:pr-3 md:text-left")}
+                  className={cn(css.pick, i === on && css.lit, "group flex h-10 min-w-0 items-center gap-1.5 rounded-lg p-1 text-left max-[389px]:gap-1 max-[389px]:pr-0 md:mt-1.5 md:h-auto md:w-full md:gap-2.5 md:p-1 md:pr-2.5")}
                 >
-                  <span className={cn(css.face, "relative block aspect-square overflow-hidden rounded-lg bg-white/10 md:h-9 md:w-9 md:shrink-0 md:rounded-md")}>
+                  <span className={cn(css.face, "relative block h-7 w-7 shrink-0 overflow-hidden rounded-md bg-white/10 max-[389px]:h-6 max-[389px]:w-6 max-[350px]:hidden md:h-8 md:w-8")}>
                     <Image
                       src={p.picture.src}
                       alt=""
@@ -136,8 +136,8 @@ export default function PlayersStage({ players, children }: { players: Player[];
                       className={cn("object-cover object-top", p.picture.cutout && (p.picture.width > p.picture.height ? "origin-[50%_12%] scale-[1.45]" : "origin-[62%_0%] scale-[1.7]"))}
                     />
                   </span>
-                  <span className="block font-display font-semibold leading-tight tracking-tight max-md:mt-2 max-md:text-center max-md:text-[11px] md:flex-1 md:text-lg lg:text-xl">{p.name}</span>
-                  <svg aria-hidden viewBox="0 0 16 16" className={cn(css.arrow, "hidden h-4 w-4 shrink-0 md:block")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="min-w-0 flex-1 truncate font-display text-xs font-semibold leading-tight tracking-tight max-[389px]:tracking-tighter max-[350px]:text-center sm:text-[13px] md:text-base">{p.name}</span>
+                  <svg aria-hidden viewBox="0 0 16 16" className={cn(css.arrow, "hidden h-3.5 w-3.5 shrink-0 md:block")} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m6 3 5 5-5 5" />
                   </svg>
                 </button>
@@ -146,8 +146,8 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
         </div>
 
-        <div className="relative mt-4 h-[19rem] overflow-hidden rounded-xl md:static md:mt-0 md:h-auto md:overflow-visible md:rounded-none" aria-hidden>
-          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[20%] md:right-[14%] lg:left-[14%] lg:right-[-3%]")}>
+        <div className="relative mt-3 h-52 overflow-hidden rounded-xl md:static md:mt-0 md:h-auto md:overflow-visible md:rounded-none" aria-hidden>
+          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[20%] md:right-[14%] lg:left-[16%] lg:right-[4%]")}>
             {players.map((p, i) => (
               <Image key={p.name} src={p.art} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.shown, "object-cover object-[50%_20%]")} />
             ))}
@@ -162,11 +162,11 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   width={p.picture.width}
                   height={p.picture.height}
                   sizes="(min-width: 768px) 700px, 420px"
-                  className={cn(css.player, i === on && css.here, "absolute bottom-0 left-1/2 h-[min(94%,calc(var(--tall)*1.35))] w-auto max-w-none md:left-[34%] md:h-[calc(var(--tall)*0.9)] lg:h-[var(--tall)]")}
+                  className={cn(css.player, i === on && css.here, "absolute bottom-0 left-[68%] h-[min(94%,calc(var(--tall)*1.3))] w-auto max-w-none md:left-[42%] md:h-[calc(var(--tall)*0.72)] lg:left-[36%] lg:h-[calc(var(--tall)*0.9)]")}
                   style={{ "--tall": `${p.picture.tall}%` } as React.CSSProperties}
                 />
               ) : (
-                <span key={p.name} className={cn(css.framed, i === on && css.here, "absolute bottom-6 left-1/2 block h-40 w-40 md:left-[43%] lg:left-[34%] overflow-hidden rounded-2xl border-2 border-white/85 shadow-[0_18px_50px_rgb(0_0_0/0.6)] md:bottom-14 md:h-48 md:w-48 lg:h-56 lg:w-56")}>
+                <span key={p.name} className={cn(css.framed, i === on && css.here, "absolute bottom-5 left-[70%] block h-32 w-32 overflow-hidden rounded-xl border-2 border-white/85 shadow-[0_14px_40px_rgb(0_0_0/0.6)] md:bottom-12 md:left-[42%] md:h-32 md:w-32 lg:left-[36%] lg:h-40 lg:w-40")}>
                   <Image src={p.picture.src} alt="" fill sizes="448px" className="object-cover" />
                 </span>
               ),
@@ -174,7 +174,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
         </div>
 
-        <div className="z-10 mt-6 grid md:mt-0 md:py-8">
+        <div className="z-10 grid grid-cols-[minmax(0,1fr)] md:py-6">
           {players.map((p, i) => (
             <div
               key={p.name}
@@ -184,31 +184,34 @@ export default function PlayersStage({ players, children }: { players: Player[];
               inert={i !== on}
               className={cn(css.panel, i === on && css.open, "col-start-1 row-start-1 flex flex-col md:justify-center")}
             >
-              <h3 className="text-2xl leading-tight">{p.name}</h3>
-              <p className="mt-0.5 text-gray-600">{p.team}</p>
-              <ul className="mt-4 divide-y divide-white/10 border-y border-white/10" aria-label={`What ${p.name} has won`}>
+              {/* On phones the name stands on the picture, next to them. */}
+              <div className="max-md:absolute max-md:-mt-[4.25rem] max-md:ml-4">
+                <h3 className="text-xl leading-tight">{p.name}</h3>
+                <p className="mt-0.5 text-sm text-gray-600">{p.team}</p>
+              </div>
+              <ul className="mt-3 divide-y divide-white/10 border-y border-white/10" aria-label={`What ${p.name} has won`}>
                 {p.honours.map((h, n) => (
-                  <li key={n} className={cn(css.row, "flex items-center gap-4 py-3")} style={{ "--i": n } as React.CSSProperties}>
+                  <li key={n} className={cn(css.row, "flex items-center gap-3 py-2")} style={{ "--i": n } as React.CSSProperties}>
                     <Won honour={h} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug text-gray-900">{h.title}</span>
-                      <span className="block text-sm text-gray-500">{h.note}</span>
+                      <span className="block text-sm font-semibold leading-snug text-gray-900">{h.title}</span>
+                      <span className="block text-xs text-gray-500">{h.note}</span>
                     </span>
-                    {h.times && <span className="font-display text-xl font-semibold tabular-nums text-[#f0c764]">{h.times}x</span>}
+                    {h.times && <span className="font-display text-base font-semibold tabular-nums text-[#f0c764]">{h.times}x</span>}
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm leading-relaxed text-gray-600">{p.about}</p>
-              <div className="mt-5 flex items-center justify-between gap-3">
-                <ul className="flex gap-1.5" aria-label={`${p.name}'s favorite champions`}>
+              <p className="mt-3 text-[13px] leading-relaxed text-gray-600">{p.about}</p>
+              <div className="mt-4 flex items-center justify-between gap-2.5">
+                <ul className="flex gap-1.5 md:max-lg:[&>:nth-child(4)]:hidden" aria-label={`${p.name}'s favorite champions`}>
                   {p.champions.map((c) => (
                     <li key={c.id} title={c.name}>
                       <span className="sr-only">{c.name}</span>
-                      <Portrait id={c.id} size={34} />
+                      <Portrait id={c.id} size={30} />
                     </li>
                   ))}
                 </ul>
-                <a href={p.channel} className="press inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-lg border bg-paper/60 px-4 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-100">
+                <a href={p.channel} className="press inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg border bg-paper/60 px-3.5 text-[13px] font-medium text-gray-900 transition-colors hover:bg-gray-100">
                   Watch on {p.site}
                 </a>
               </div>
