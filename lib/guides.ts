@@ -103,6 +103,8 @@ const SKINS: Record<string, number> = {
   Gwen: 48, // Faerie Court
 }
 export const guideSkin = (championId: string) => SKINS[championId] ?? 0
+/** Riot's centered art has the champion in its middle, except Mecha Kingdoms Wukong's, which cuts his head off: he gets the whole splash. */
+export const needsWholeSplash = (championId: string) => championId === "MonkeyKing"
 /** Where the champion stands across the mains' full splashes, for the tall cards: about where the loading screen crops them. */
 export const STANDS: Record<string, string> = { MonkeyKing: "85%", XinZhao: "7%", Naafiri: "58%", Gwen: "75%" }
 
