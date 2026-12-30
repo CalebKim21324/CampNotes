@@ -12,7 +12,7 @@ export default function Hero() {
     <>
       <section className="wide grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div className="relative z-10">
-          <h1 className="text-[3.25rem] leading-[1.05] tracking-tighter sm:text-[4rem] lg:text-[5.5rem]">
+          <h1 className="text-[2.75rem] leading-[1.05] tracking-tighter sm:text-[3.25rem] lg:text-[4.25rem]">
             <span className="sr-only">Camp Notes</span>
             <Title />
           </h1>

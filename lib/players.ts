@@ -25,16 +25,15 @@ interface Profile {
   honours: Honour[]
   picture: Picture
 }
-/** A player's picture on the stage. Cut out, they stand on it, `tall` in % of its height; otherwise it's a framed channel picture. */
+/** A player's picture: cut out of its background, or a square one from their channel. */
 export interface Picture {
   src: string
   width: number
   height: number
   cutout: boolean
-  tall?: number
 }
 
-const cutout = (name: string, width: number, height: number, tall: number): Picture => ({ src: `/players/cutouts/${name}.webp`, width, height, tall, cutout: true })
+const cutout = (name: string, width: number, height: number): Picture => ({ src: `/players/cutouts/${name}.webp`, width, height, cutout: true })
 
 /**
  * Written by hand, in the order the site shows them. The rest about a player comes from data/players.json.
@@ -52,7 +51,7 @@ const PROFILES: Record<string, Profile> = {
       { event: "EWC", title: "Champion", note: "Esports World Cup 2025" },
       { event: "LCK", title: "Champion", note: "2020 to 2026", times: 6 },
     ],
-    picture: cutout("canyon", 637, 545, 68),
+    picture: cutout("canyon", 637, 545),
   },
   Sharvel: {
     group: "pro",
@@ -63,7 +62,7 @@ const PROFILES: Record<string, Profile> = {
       { event: "Asia", title: "Champion", note: "Asia Masters 2026" },
       { event: "Gen.G", title: "Signed", note: "November 2026" },
     ],
-    picture: cutout("sharvel", 606, 553, 68),
+    picture: cutout("sharvel", 606, 553),
   },
   Inspired: {
     group: "pro",
@@ -75,7 +74,7 @@ const PROFILES: Record<string, Profile> = {
       { event: "LEC", title: "MVP", note: "Summer 2021" },
       { event: "LCS", title: "MVP", note: "Summer 2022" },
     ],
-    picture: cutout("inspired", 708, 589, 70),
+    picture: cutout("inspired", 708, 589),
   },
   Clid: {
     group: "stream",
@@ -88,7 +87,7 @@ const PROFILES: Record<string, Profile> = {
       { event: "Worlds", title: "Semifinalist", note: "2019, with T1" },
       { event: "LCK", title: "All-Pro First Team", note: "2020" },
     ],
-    picture: cutout("clid", 689, 582, 62),
+    picture: cutout("clid", 689, 582),
   },
   NattyNatt: {
     group: "stream",
@@ -111,7 +110,7 @@ const PROFILES: Record<string, Profile> = {
       { server: "EUW", title: "Rank 1 EU West", note: "More than once" },
       { event: "Prime", title: "Champion", note: "Prime League 2025" },
     ],
-    picture: cutout("agurin", 378, 582, 78),
+    picture: cutout("agurin", 378, 582),
   },
 }
 

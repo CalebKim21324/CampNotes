@@ -84,7 +84,7 @@ function Flag({ of }: { of: Server }) {
 }
 
 /**
- * The players as a lineup: their names down the side, and whoever is pointed at walks on in front of their champion, with
+ * The players as a lineup: their names down the side, and whoever is pointed at comes up in a frame in front of their champion, with
  * everything they've won stacked beside them. The arrow keys move through the names. On phones, their faces pick instead.
  */
 export default function PlayersStage({ players, children }: { players: Player[]; children: React.ReactNode }) {
@@ -153,24 +153,21 @@ export default function PlayersStage({ players, children }: { players: Player[];
             ))}
           </div>
           <div className="absolute inset-0 md:relative md:h-full">
-            {players.map((p, i) =>
-              p.picture.cutout ? (
-                <Image
-                  key={p.name}
-                  src={p.picture.src}
-                  alt=""
-                  width={p.picture.width}
-                  height={p.picture.height}
-                  sizes="(min-width: 768px) 700px, 420px"
-                  className={cn(css.player, i === on && css.here, "absolute bottom-0 left-[68%] h-[min(94%,calc(var(--tall)*1.3))] w-auto max-w-none md:left-[42%] md:h-[calc(var(--tall)*0.72)] lg:left-[36%] lg:h-[calc(var(--tall)*0.9)]")}
-                  style={{ "--tall": `${p.picture.tall}%` } as React.CSSProperties}
-                />
-              ) : (
-                <span key={p.name} className={cn(css.framed, i === on && css.here, "absolute bottom-5 left-[70%] block h-32 w-32 overflow-hidden rounded-xl border-2 border-white/85 shadow-[0_14px_40px_rgb(0_0_0/0.6)] md:bottom-12 md:left-[42%] md:h-32 md:w-32 lg:left-[36%] lg:h-40 lg:w-40")}>
-                  <Image src={p.picture.src} alt="" fill sizes="448px" className="object-cover" />
+            {players.map((p, i) => (
+              <span
+                key={p.name}
+                className={cn(
+                  css.player,
+                  i === on && css.here,
+                  "absolute bottom-5 left-[calc(100%-1rem-var(--box)/2)] block h-[--box] w-[--box] overflow-hidden rounded-xl border-2 border-white/85 [--box:8.25rem] max-[350px]:[--box:7rem] md:bottom-16 md:left-[42%] md:[--box:10rem] lg:left-[36%] lg:[--box:13rem]",
+                )}
+              >
+                {/* With some room above their hair, when they're cut out. */}
+                <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>
+                  <Image src={p.picture.src} alt="" fill sizes="600px" className="object-cover object-top" />
                 </span>
-              ),
-            )}
+              </span>
+            ))}
           </div>
         </div>
 
