@@ -53,7 +53,7 @@ function Won({ honour }: { honour: Honour }) {
 
 function Flag({ of }: { of: Server }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-0.5 -right-1 h-[15px] w-[15px] rounded-full ring-2 ring-paper dark:ring-[#0b0e0c]">
+    <svg viewBox="0 0 20 20" aria-hidden className="absolute -bottom-0.5 -right-1 h-[15px] w-[15px] rounded-full ring-2 ring-paper">
       {of === "KR" && (
         <>
           <path fill="#fff" d="M0 0h20v20H0z" />
@@ -101,7 +101,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
   }
 
   return (
-    // Like the S tier: the champion melts into a dark page, and is a picture of its own on a light one.
+    // Like the S tier: the champion is a picture of its own, the same in light and dark.
     <div className="relative isolate mx-auto w-full text-ink">
       <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-7 sm:px-8 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
         <div className="z-10 flex flex-col md:justify-between md:gap-6 md:py-6">
@@ -146,15 +146,15 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
         </div>
 
-        <div className="dark relative mt-3 h-52 overflow-hidden rounded-xl text-ink md:my-6 md:h-auto md:rounded-2xl dark:md:static dark:md:my-0 dark:md:overflow-visible dark:md:rounded-none" aria-hidden>
-          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden md:inset-y-0 md:left-[20%] md:right-[14%] lg:left-[16%] lg:right-[4%]")}>
+        <div className="dark relative mt-3 h-52 overflow-hidden rounded-xl text-ink md:my-6 md:h-auto md:rounded-2xl" aria-hidden>
+          <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl")}>
             {players.map((p, i) => (
               <Image key={p.name} src={p.art} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.shown, "object-cover object-[50%_20%]")} />
             ))}
           </div>
           <div className="absolute inset-0 md:relative md:h-full">
             {players.map((p, i) => (
-              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:inset-x-0 md:bottom-9 md:gap-4 lg:bottom-11 lg:left-4 lg:gap-5")}>
+              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-2.5 lg:gap-5")}>
                 <span className={cn(css.frame, "relative h-28 w-28 shrink-0 overflow-hidden rounded-xl max-[350px]:h-24 max-[350px]:w-24 md:h-32 md:w-32 lg:h-44 lg:w-44")}>
                   {/* With some room above their hair, when they're cut out. */}
                   <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>

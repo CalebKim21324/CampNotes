@@ -49,7 +49,7 @@ function Head({ title, text }: { title: string; text: string }) {
 /** One fact on the player card: its picture, the fact, and what it is. */
 function Fact({ picture, value, label, className }: { picture: React.ReactNode; value: React.ReactNode; label: string; className?: string }) {
   return (
-    <div className={cn("flex items-center gap-3 bg-[#0d110f]/85 px-3.5 py-3 max-[380px]:gap-2.5 max-[380px]:px-2.5 backdrop-blur-sm sm:gap-4 sm:px-5 sm:py-4", className)}>
+    <div className={cn("flex items-center gap-3 bg-paper px-3.5 py-3 max-[380px]:gap-2.5 max-[380px]:px-2.5 sm:gap-4 sm:px-5 sm:py-4", className)}>
       <dt className="sr-only">{label}</dt>
       <span className="flex h-11 w-11 shrink-0 items-center justify-center sm:h-12 sm:w-12">{picture}</span>
       <dd className="min-w-0 leading-tight">
@@ -73,7 +73,7 @@ function Fact({ picture, value, label, className }: { picture: React.ReactNode; 
 /** The facts that back the page up, like a player card in the client. The peak and not the current rank: see `peak`. */
 function PlayerCard({ className }: { className?: string }) {
   return (
-    <dl aria-label="Caleb's profile" className={cn("grid gap-px overflow-hidden rounded-xl border border-white/10 bg-white/10 grid-cols-2 lg:grid-cols-4", className)}>
+    <dl aria-label="Caleb's profile" className={cn("grid gap-px overflow-hidden rounded-xl border bg-gray-200 grid-cols-2 lg:grid-cols-4", className)}>
       {/* On phones the two roles share a row under the name and the rank. */}
       <Fact
         className="max-sm:col-span-2"
@@ -87,9 +87,9 @@ function PlayerCard({ className }: { className?: string }) {
       />
       <Fact className="max-sm:col-span-2" picture={<RankEmblem tier={peak.tier} alt="" className="w-16 max-w-none sm:w-[4.25rem]" />} value={`${rankName(peak.tier)}, ${peak.lp} LP`} label="Peak Rank" />
       <Fact
-        className="bg-[#17150c]/90 max-[350px]:col-span-2"
+        className="bg-[#fcf5e3] max-[350px]:col-span-2 dark:bg-[#17150c]"
         picture={
-          <span className="flex h-full w-full items-center justify-center rounded-lg bg-[#c8aa6e]/15 text-[#e6c883] ring-1 ring-inset ring-[#c8aa6e]/60">
+          <span className="flex h-full w-full items-center justify-center rounded-lg bg-[#c8aa6e]/15 text-[#8a6414] ring-1 ring-inset ring-[#c8aa6e]/60 dark:text-[#e6c883]">
             <RoleIcon role="jungle" className="h-8 w-8 sm:h-9 sm:w-9" />
           </span>
         }
@@ -99,7 +99,7 @@ function PlayerCard({ className }: { className?: string }) {
       <Fact
         className="max-[350px]:col-span-2"
         picture={
-          <span className="flex h-full w-full items-center justify-center rounded-lg text-gray-500 ring-1 ring-inset ring-white/15">
+          <span className="flex h-full w-full items-center justify-center rounded-lg text-gray-500 ring-1 ring-inset ring-gray-300">
             <RoleIcon role="top" className="h-6 w-6 sm:h-7 sm:w-7" />
           </span>
         }
@@ -110,18 +110,17 @@ function PlayerCard({ className }: { className?: string }) {
   )
 }
 
-/** Caleb's opening: his favorite skin fills the right of the page, the way the S tier's champions do on the homepage. */
+/** The opening: the text on the page with a favorite skin framed beside it, the way the S tier's champions are on the homepage. */
 function Opening() {
   return (
-    <header className="dark relative isolate mx-auto w-[calc(100%-2.5rem)] max-w-[80rem] overflow-hidden rounded-2xl bg-[#0b0e0c] text-ink dark:w-full dark:max-w-none dark:overflow-visible dark:rounded-none dark:bg-transparent">
-      <div className="relative mx-auto flex max-w-[76rem] flex-col justify-between gap-8 px-5 pb-5 pt-56 sm:px-8 md:min-h-[540px] md:pb-8 md:pt-10">
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 -z-10 h-72 [mask-image:linear-gradient(#000_45%,transparent)] md:-right-[3%] md:left-[44%] lg:left-[26%] md:h-full md:[mask-composite:intersect] md:[mask-image:linear-gradient(to_right,transparent,#000_42%,#000_84%,transparent),linear-gradient(to_top,transparent_4%,#000_44%,#000_88%,transparent)]"
-        >
+    <header className="wide">
+      <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_58%] md:items-center md:gap-8">
+        <figure className="relative h-56 overflow-hidden rounded-2xl sm:h-72 md:order-last md:h-[400px]">
           <Image src={splashUrl(FAVORITE.champion, FAVORITE.skin)} alt="" fill priority sizes="1280px" className="object-cover object-[50%_18%]" />
-        </div>
-        <div className="md:pt-8">
+          <span aria-hidden className="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/70 to-transparent to-30% ring-1 ring-inset ring-white/10" />
+          <figcaption className="absolute bottom-3 right-4 text-xs text-white/85">{FAVORITE.name}, my favorite skin</figcaption>
+        </figure>
+        <div>
           <h1 className="settle text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem]">About me</h1>
           <p className="settle mt-3 max-w-sm text-base sm:mt-4 md:max-w-[21rem] lg:max-w-md leading-relaxed text-gray-600 [--d:90ms]">
             I&apos;m Caleb. I play jungle on NA, where I climbed to Master. Camp Notes is where I share what helped me: guides to the champions I play, the
@@ -139,12 +138,8 @@ function Opening() {
             </a>
           </div>
         </div>
-        <div>
-          {/* Under the art: on phones that's at the top of the page. */}
-          <p className="text-right text-xs text-gray-700 [text-shadow:0_1px_6px_rgb(0_0_0/0.8)] max-md:absolute max-md:right-5 max-md:top-48 sm:max-md:right-8 md:mb-3">{FAVORITE.name}, my favorite skin</p>
-          <PlayerCard className="settle [--d:220ms]" />
-        </div>
       </div>
+      <PlayerCard className="settle mt-6 [--d:220ms] md:mt-5" />
     </header>
   )
 }

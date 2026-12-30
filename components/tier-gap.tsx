@@ -29,7 +29,7 @@ function Verdict({ who, tier, why, look }: { who: string; tier: Tier; why: strin
   )
 }
 
-/** Champions one side rates higher, each a strip of its art with both verdicts next to it. The art only fades out in the dark. */
+/** Champions one side rates higher, each a strip of its art with both verdicts next to it. */
 export default function TierGap({ title, gaps, pro }: { title: string; gaps: Gap[]; pro?: boolean }) {
   return (
     <div>
@@ -44,7 +44,7 @@ export default function TierGap({ title, gaps, pro }: { title: string; gaps: Gap
               href={`/champions/${g.slug}`}
               className="group relative isolate flex h-[5.25rem] items-center overflow-hidden rounded-xl bg-white text-gray-900 ring-1 ring-inset ring-gray-200 transition-shadow duration-300 hover:ring-gray-400 dark:bg-[#0e1210] dark:text-white dark:ring-white/10 dark:hover:ring-white/45 sm:h-24"
             >
-              <span aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[34%] [clip-path:polygon(0_0,100%_0,calc(100%-1.25rem)_100%,0_100%)] max-[350px]:w-[28%] dark:w-[42%] dark:[clip-path:none] dark:[mask-image:linear-gradient(to_right,#000_45%,transparent)] xl:w-[29%] dark:xl:w-[38%]">
+              <span aria-hidden className="absolute inset-y-0 left-0 -z-10 w-[34%] [clip-path:polygon(0_0,100%_0,calc(100%-1.25rem)_100%,0_100%)] max-[350px]:w-[28%] xl:w-[29%]">
                 <SplashArt id={g.id} sizes="560px" className="object-[50%_16%]" />
               </span>
               <span className="ml-[37%] flex flex-1 flex-col gap-1.5 pr-3 max-[350px]:ml-[31%] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:pr-5 lg:max-xl:flex-col lg:max-xl:items-start lg:max-xl:gap-2 xl:ml-[31%]">
