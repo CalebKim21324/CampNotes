@@ -172,7 +172,7 @@ const GAP = "(?: [\\w'-]+){0,4}"
 const NOT = "(?:n't|\\b(?:not|never|cannot|unable to))"
 /** Ways of saying the data hasn't got it. "Ahri isn't great in the jungle" is an opinion and must not count. */
 const NO_DATA = new RegExp([
-  `\\b(?:no|any)${GAP} (?:data|stats?|numbers|info|information|results?|match|record|entry|win rate)\\b`,
+  `\\b(?:no|any)${GAP} (?:data|stats?|numbers|info|information|results?|match|record|entry|win rates?)\\b`,
   `${NOT}${GAP} (?:in|on|part of|from)(?: [\\w'-]+){0,6} (?:data|stats|numbers|list|rankings?|sample|results)\\b`,
   `${NOT}${GAP} (?:find|found|listed|include[sd]?|track(?:s|ed)?|cover(?:s|ed)?|show(?:s|n|ing)?(?: up)?|appear\\w*|recogni[sz]e\\w*|exist\\w*|ranked|guess|estimate|make up|give|tell|provide|offer)\\b`,
   `${NOT} (?:in|on) (?:it|there|here)\\b`,
@@ -728,7 +728,13 @@ export function scorer(soloq, champions, sources) {
     answer = answer.replace(/[‘’]/g, "'").replace(NO_ANSWER, (m) => " ".repeat(m.length))
     const said = thingsIn(answer)
     if (!said.has(top)) return `doesn't name ${top}, the most played`
-    const options = choicesOf(q.champions[0], q.build).map((c) => c.names[0])
+    const choices = choicesOf(q.champions[0], q.build)
+    // "Most run this page" takes over half of players. Only said of the whole choice, since rare pages with the same keystone
+    // aren't in the file: how many take First Strike in all isn't known.
+    const [{ names: whole, pick }] = choices
+    const most = answer.split(/(?<=[.!?])\s+/).map((s) => s.match(/\bmost (?!(?:often |commonly )?(?:played|popular|common|picked|used|run|taken)\b)(.*)/i)?.[1]).filter(Boolean)
+    if (pick < 50 && most.some((s) => { const named = thingsIn(s); return whole.every((n) => named.has(n)) })) return `says most take ${whole.join(", ")}, and ${pick.toFixed(1)}% do`
+    const options = choices.map((c) => c.names[0])
     const ahead = [...said].filter(([n, at]) => n !== top && at < said.get(top) && options.includes(n))
     if (!ahead.length) return null
     // "Some go Nashor's Tooth, but most build Dusk and Dawn" is fine, and "Most go Ghost, not Flash" isn't.

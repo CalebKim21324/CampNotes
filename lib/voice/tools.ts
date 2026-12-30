@@ -1,6 +1,7 @@
 import { TIERS, type Tier } from "@/lib/tiers"
 import { createNameMatcher } from "@/lib/voice/names"
 import {
+  type Build,
   CLASSES,
   LESSON_STRENGTHS,
   type BuildResult,
@@ -360,6 +361,7 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
           champion: name,
           build,
           guide: advice ? { title: advice.title, summary: advice.summary, ...(advice.text && { text: advice.text }) } : null,
+          ...shareNote(build),
           // Last, where it's hardest to miss.
           ...(games < FEW_GAMES && { few_games_warning: fewGamesWarning(games) }),
         },
@@ -432,6 +434,13 @@ function createAnswers(data: VoiceData, fetchLibrary: () => Promise<Library>) {
       return answer(outline, { label: "Jungle fundamentals", href: "/fundamentals" })
     },
   }
+}
+
+/** "Most players run First Strike" was said of a page that 3 in 10 run. */
+function shareNote(build: Build): { share_note?: string } {
+  const kinds = Object.entries({ ...build }).filter(([, choices]) => choices?.length && choices[0].pick_rate < 50).map(([kind]) => kind.replace("_", " "))
+  if (!kinds.length) return {}
+  return { share_note: `Under half of players pick the top choice here for: ${kinds.join(", ")}. Call it the most common one, never what most players run.` }
 }
 
 export function createVoiceTools(data: VoiceData, library: () => Promise<Library>) {

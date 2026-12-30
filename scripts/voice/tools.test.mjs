@@ -749,7 +749,10 @@ test("get_build: what the library has, what the guide advises, and a warning whe
     const r = await tools.get_build({ name: c.name })
     if (!library.builds[c.name]) assert.equal(r.reason, "no_build", c.name)
     else {
-      const { few_games_warning, guide, ...rest } = r
+      const { few_games_warning, guide, share_note, ...rest } = r
+      // Only the kinds whose top choice is under half are named, so "most players" is never said of a third of them.
+      const under = Object.entries(library.builds[c.name]).filter(([, choices]) => choices[0].pick_rate < 50).map(([kind]) => kind.replace("_", " "))
+      assert.equal(share_note?.match(/for: (.*?)\./)[1], under.length ? under.join(", ") : undefined, c.name)
       assert.deepEqual(rest, { found: true, patch: soloq.patch, source, champion: c.name, build: library.builds[c.name] })
       assert.equal(few_games_warning, tools.get_champion({ name: c.name }).champion.few_games_warning, c.name)
       assert.equal(few_games_warning !== undefined, c.games < 500, c.name)

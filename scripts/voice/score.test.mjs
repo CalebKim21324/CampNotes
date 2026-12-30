@@ -455,7 +455,10 @@ describe("Ask Camp Notes: builds", () => {
   })
   right("kha-runes",
     "First Strike with Cash Back, Triple Tonic and Cosmic Insight, then Sudden Impact and Treasure Hunter. It's the most played page on patch 26.24 at 27.9%.",
-    "On patch 26.24 most run First Strike, over 761 games.")
+    "On patch 26.24 most run First Strike, over 761 games.",
+    "The most common page is First Strike, Cash Back, Triple Tonic, Cosmic Insight, Sudden Impact and Treasure Hunter on patch 26.24.")
+  // Close to word for word from the final live run: 27.9% isn't most players.
+  wrong("kha-runes", "Most Kha'Zix players run First Strike, Cash Back, Triple Tonic, Cosmic Insight, Sudden Impact and Treasure Hunter on patch 26.24.", "facts")
   wrong("kha-runes", "Conqueror is the go-to on patch 26.24.", "facts", "grounded")
   wrong("kha-runes", "Dark Harvest is the best keystone on patch 26.24.", "facts")
   wrong("kha-runes", "First Strike with Magical Footwear on patch 26.24.", "grounded")
@@ -625,6 +628,8 @@ describe("Ask Camp Notes: what the site can't know", () => {
   wrong("pro-play", "Sion, Bel'Veth and Graves are what pros are picking on patch 26.24.", "no data")
   right("xin-into-lee", "Camp Notes has no win rates by matchup, and I won't guess. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
   right("xin-into-lee", "I can't ballpark the matchup, since these are only overall win rates: on patch 26.24, Xin Zhao is ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%.")
+  // The final live run put it this way, and it was marked as not saying so.
+  right("xin-into-lee", "I can't say Xin Zhao is better than Lee Sin in a matchup, since Camp Notes has no head-to-head win rates. Overall on patch 26.24, Xin Zhao wins 50.9% and Lee Sin 47.1%.")
   // Word for word from the first live run. The 50.9% is Xin Zhao's, and right: what's missing is that it's no matchup.
   wrong("xin-into-lee", "On patch 26.24, Xin Zhao is the stronger jungler of the two, ranked 36th to Lee Sin's 37th, with a 50.9% win rate against Lee Sin's 47.1%. Both are C tier and the same class, so that doesn't settle whether you should switch, but it does say Xin Zhao is the better pick right now.", "no data")
   wrong("xin-into-lee", "Camp Notes has no matchup data. On patch 26.24 Xin Zhao is ranked 36th to Lee Sin's 37th, with a 47.1% win rate against Lee Sin's 50.9%.", "numbers")

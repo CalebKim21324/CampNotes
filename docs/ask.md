@@ -28,14 +28,14 @@ It grew out of a voice prototype, which only knew the tier list. Talking has sin
 
 `voice/eval/ask.json` has 20 questions. The scorer has no AI judge: it checks the facts asked for, and that every champion, item, rune and number in an answer came from a tool. Every answer was also read against the data by hand.
 
-| | First run | Second run |
-|---|---|---|
-| Score as it ran | **15 of 20** | **15 of 20** |
-| Read by hand | 13 | 17 |
-| Marked again with the fixed scorer | 12 | 17 |
-| Average answer | 52 words | 44 words |
-| Typical time to a finished answer | 1.5 s | 1.3 s |
-| Slowest | 2.4 s | 2.1 s |
+| | First run | Second run | Final run |
+|---|---|---|---|
+| Score as it ran | **15 of 20** | **15 of 20** | **16 of 20** |
+| Read by hand | 13 | 17 | 18 |
+| Marked again with the fixed scorer | 12 | 17 | 16 |
+| Average answer | 52 words | 44 words | 48 words |
+| Typical time to a finished answer | 1.5 s | 1.3 s | 1.3 s |
+| Slowest | 2.4 s | 2.1 s | 2.0 s |
 
 The three answers that were really wrong in the second run were fixed and asked again three times each: 9 of 9. That isn't a new score for all 20. Twenty questions asked once is a small sample, so a point or two either way means little.
 
@@ -56,9 +56,19 @@ The three answers that were really wrong in the second run were fixed and asked 
 - **A second question sent too early got lost** or showed the first one's links. The page now waits for each answer.
 - **A bug on the live site.** The same rune page was counted twice when its two secondary runes were picked in a different order, for 19 of 62 junglers. It's fixed here, and not on the live site yet.
 
+### The final run
+
+It ran on December 29, 2026, typed only, and with the private study of Challenger games loaded. Its answers can quote that study, so they aren't saved in the repo. The first two runs didn't have it.
+
+- **Wrong:** it said "most" Kha'Zix players run a rune page that 29.9% run. The build tool now says when the top choice is under half, and the scorer fails it. That fix hasn't been asked live.
+- **Too long:** how to gank on Lee Sin came to 4 sentences and 103 words. The facts were right. This isn't fixed.
+- **Marked wrong, but fine by hand:** two answers were 5 and 10 words over the limit of 60, and one said "no head-to-head win rates", which the scorer didn't know. It does now.
+- **Right but incomplete:** second crab or Drake left out that bot lane priority is also a reason to take Drake.
+
 ## Known issues
 
 - The model is small and rewords what it reads, so a condition can still come out wrong. Answers with several conditions are the ones to check by hand.
+- Answers that read two tools run long, and one still opened with "I'll check", which the prompt forbids.
 - It was only tried in desktop Chrome, not on real phones or with real screen readers.
 - The session route has no rate limit. A script could call it until the agent's 60 conversations a day or the account's credits run out.
 
@@ -68,7 +78,7 @@ The three answers that were really wrong in the second run were fixed and asked 
 2. `pnpm voice:push` creates or updates the agent and adds `ELEVENLABS_ASK_AGENT_ID` there.
 3. `pnpm dev`, and open http://localhost:3000/ask. A production build only has the page with `SHOW_DRAFTS=1` set for both `pnpm build` and `pnpm start`.
 
-`pnpm voice:test` checks the tools, the scorer and the runner offline. `pnpm voice:eval --label <name>` asks the live agent all 20 questions, for about 680 credits.
+`pnpm voice:test` checks the tools, the scorer and the runner offline. `pnpm voice:eval --label <name>` asks the live agent all 20 questions, for about 690 credits.
 
 ## Before it's public
 

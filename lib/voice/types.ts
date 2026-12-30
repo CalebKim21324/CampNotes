@@ -212,6 +212,8 @@ export interface BuildFound {
   source: string
   champion: string
   build: Build
+  /** Names each kind whose top choice under half of players pick, so that it isn't called what most players run. */
+  share_note?: string
   /** Set when the champion has too few games for its numbers to be trusted. */
   few_games_warning?: string
   /** What the site's author recommends, which can be something else than most players run. null when there's no guide. */
