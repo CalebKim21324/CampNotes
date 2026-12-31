@@ -292,6 +292,42 @@ mark.hl {
   scale: 0.97;
 }
 
+/* The one thing to do next: lit from above, with a crisp edge and a soft shadow. */
+.cta {
+  color: rgb(var(--paper));
+  background: linear-gradient(#35383a, #111413);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 10px 20px -12px rgb(0 0 0 / 0.55);
+}
+.dark .cta {
+  color: #0b0e0c;
+  background: linear-gradient(#fff, #dfe3e0);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 2px rgb(0 0 0 / 0.4),
+    0 10px 24px -12px rgb(255 255 255 / 0.3);
+}
+.cta:hover {
+  filter: brightness(1.2);
+}
+.dark .cta:hover {
+  filter: brightness(0.92);
+}
+
+/* A part of the homepage on a tone of its own, so the page has a rhythm. It covers the dots. */
+.band {
+  @apply border-y;
+  background: color-mix(in srgb, rgb(var(--paper)) 96.5%, rgb(var(--ink)));
+}
+/* A panel that shows the product at work: it sits above what's behind it. */
+.lift {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 24px 48px -20px rgb(0 0 0 / 0.35);
+}
+
 /* A line in a conversation, as it's said. */
 .turn-in {
   animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -334,6 +370,12 @@ mark.hl {
       animation: drift linear both;
       animation-timeline: view();
     }
+    /* The homepage's headings come into focus as they scroll in. */
+    .focus-in {
+      animation: focus-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
     .hero-drift {
       animation: hero-drift linear both;
       animation-timeline: scroll(root);
@@ -366,6 +408,13 @@ mark.hl {
   }
   to {
     translate: 0 5%;
+  }
+}
+@keyframes focus-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 14px;
   }
 }
 @keyframes hero-drift {

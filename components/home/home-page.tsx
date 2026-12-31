@@ -2,7 +2,10 @@ import Link from "next/link"
 
 import Gold from "@/components/gold"
 import { HomeGuides } from "@/components/guide-cards"
+import HomeAsk from "@/components/home/ask"
+import Closing from "@/components/home/closing"
 import HomeFundamentals from "@/components/home/fundamentals"
+import HomeLookup from "@/components/home/lookup"
 import STier from "@/components/home/s-tier"
 import { PageTransition } from "@/components/motion"
 import PlayersToWatch from "@/components/players-to-watch"
@@ -12,8 +15,8 @@ import TierGap, { type Gap } from "@/components/tier-gap"
 import Updated from "@/components/updated"
 import { archetypeOf } from "@/lib/archetypes"
 import { secondary } from "@/lib/button"
+import { ASK_IS_OPEN } from "@/lib/drafts"
 import { guidesLine } from "@/lib/guides"
-import { examplePath } from "@/lib/lookup/made-up"
 import { peak } from "@/lib/owner"
 import { getSlice } from "@/lib/pro"
 import { getRising } from "@/lib/rising"
@@ -47,7 +50,7 @@ function Head({ title, text, children }: { title: React.ReactNode; text: string;
     </div>
   )
 }
-const heading = "text-2xl leading-tight sm:text-[1.75rem]"
+const heading = "focus-in text-2xl leading-tight sm:text-[2rem]"
 
 /** The homepage under its hero. */
 export default function HomePage({ hero }: { hero: React.ReactNode }) {
@@ -61,7 +64,7 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
 
   return (
     <PageTransition>
-      <div className="bleed space-y-16 sm:space-y-24">
+      <div className="bleed -mb-16 space-y-14 sm:-mb-24 sm:space-y-28">
         {hero}
 
         <section>
@@ -119,6 +122,8 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
           </section>
         )}
 
+        {ASK_IS_OPEN && <HomeAsk heading={heading} />}
+
         <section className="wide">
           <Head
             title={
@@ -160,23 +165,7 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
           </Link>
         </section>
 
-        <section className="wide">
-          <div className="rounded-2xl border bg-paper/70 px-5 py-6 sm:px-9 sm:py-8">
-            <div className="grid grid-cols-1 items-center gap-x-9 gap-y-6 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[auto_minmax(0,1fr)_auto]">
-              <RankEmblem tier="CHALLENGER" alt="" className="-my-8 w-36 max-lg:hidden" />
-              <div>
-                <h2 className="text-xl leading-snug sm:text-2xl">Go back over your own games</h2>
-                <p className="mt-2 max-w-md text-gray-600">
-                  Look yourself up: each jungle game scored next to how Challenger junglers play, with what to do next time. It isn&apos;t
-                  open yet, because Riot has to approve Camp Notes first.
-                </p>
-              </div>
-              <Link href={examplePath} className={cn(secondary, "justify-self-start")}>
-                See an example
-              </Link>
-            </div>
-          </div>
-        </section>
+        <HomeLookup heading={heading} />
 
         <section>
           <PlayersToWatch>
@@ -189,6 +178,8 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
             Pro headshots by the LCK and Riot Games, others from Leaguepedia and the streamers&apos; own channels. Titles from Leaguepedia.
           </p>
         </section>
+
+        <Closing />
       </div>
     </PageTransition>
   )

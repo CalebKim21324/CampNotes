@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated={ASK_IS_OPEN ? "December 30, 2026" : "December 17, 2026"}
+      updated={ASK_IS_OPEN ? "December 31, 2026" : "December 17, 2026"}
       lead="Camp Notes has no accounts, no ads, no analytics and no cookies. Here is everything the site touches."
     >
       <Section title="What your browser keeps">
@@ -21,6 +21,12 @@ export default function PrivacyPage() {
           If you switch between light and dark mode, your browser remembers the choice in its local storage, so the next
           page opens the same way. Nothing is sent to us, and clearing your browser data removes it.
         </p>
+        {ASK_IS_OPEN && (
+          <p>
+            A question you type on the homepage is kept in that browser tab for as long as it takes to open the Ask page,
+            and then removed.
+          </p>
+        )}
       </Section>
 
       <Section title="What our hosting sees">

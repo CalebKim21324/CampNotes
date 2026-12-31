@@ -47,7 +47,7 @@ const nav: NavLink[] = [
   { href: "/guides", label: "Guides" },
   { href: "/fundamentals", label: "Fundamentals" },
   { href: "/players", label: "Lookup" },
-  ...(ASK_IS_OPEN ? [{ href: "/ask", label: "Ask" }] : []),
+  ...(ASK_IS_OPEN ? [{ href: "/ask", label: "Ask", action: "Ask a question" }] : []),
   { href: "/about", label: "About" },
 ]
 
@@ -106,13 +106,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <Navbar links={nav} />
           <main className="mx-auto min-h-[80vh] max-w-5xl px-5 pb-16 pt-24 sm:px-8 sm:pb-24 sm:pt-32">{children}</main>
-          <footer className="border-t bg-paper/60">
-            <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-12">
+          <footer className="border-t bg-paper">
+            <div className="wide py-12 sm:py-16">
               <div className="flex flex-col gap-8 md:flex-row md:justify-between">
                 <div className="max-w-xs">
                   <Link href="/" className="inline-flex items-center gap-2 text-gray-900">
-                    <Logo className="h-5 w-5" />
-                    <span className="font-display text-base font-semibold tracking-tight">Camp Notes</span>
+                    <Logo className="h-7 w-7" />
+                    <span className="font-display text-xl font-semibold tracking-tight">Camp Notes</span>
                   </Link>
                   <p className="mt-3 text-sm leading-relaxed text-gray-500">{TAGLINE}</p>
                 </div>
@@ -134,7 +134,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   ))}
                 </nav>
               </div>
-              <div className="mt-8 space-y-3 border-t pt-7 text-xs leading-relaxed text-gray-500">
+              <div className="mt-10 grid gap-x-16 gap-y-3 border-t pt-7 text-xs leading-relaxed text-gray-500 sm:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
                 <p>
                   Pro match data from{" "}
                   <a className={footerLink} href="https://lol.fandom.com">
@@ -160,7 +160,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </Link>
                   .
                 </p>
-                <p className="max-w-3xl">
+                <p>
                   Camp Notes isn&apos;t endorsed by Riot Games and doesn&apos;t reflect the views or opinions of Riot Games or
                   anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated
                   properties are trademarks or registered trademarks of Riot Games, Inc.
