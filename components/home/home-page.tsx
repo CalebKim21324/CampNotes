@@ -4,6 +4,7 @@ import Gold from "@/components/gold"
 import { HomeGuides } from "@/components/guide-cards"
 import HomeAsk from "@/components/home/ask"
 import Closing from "@/components/home/closing"
+import Footage from "@/components/home/footage"
 import HomeFundamentals from "@/components/home/fundamentals"
 import HomeLookup from "@/components/home/lookup"
 import STier from "@/components/home/s-tier"
@@ -124,26 +125,30 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
 
         {ASK_IS_OPEN && <HomeAsk heading={heading} />}
 
-        <section className="wide">
-          <Head
-            title={
-              <>
-                <Gold>Guides</Gold> from someone who plays them
-              </>
-            }
-            text={guidesLine()}
-          >
-            <p className="flex items-center gap-3 text-gray-600">
-              <RankEmblem tier={peak.tier} alt="" className="-my-3 w-20" />
-              <span className="text-sm leading-snug">
-                My peak
-                <span className="block font-display text-base font-semibold tracking-tight text-gray-900">
-                  {rankName(peak.tier)}, {peak.lp} LP
+        <section>
+          <Footage>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <h2 className={heading}>
+                  <Gold>Guides</Gold> from someone who plays them
+                </h2>
+                <p className="mt-2.5 max-w-xl text-gray-700">{guidesLine()}</p>
+              </div>
+              <p className="flex shrink-0 items-center gap-3 whitespace-nowrap text-gray-700">
+                <RankEmblem tier={peak.tier} alt="" className="-my-3 w-20" />
+                <span className="text-sm leading-snug">
+                  My peak
+                  <span className="block font-display text-base font-semibold tracking-tight text-gray-900">
+                    {rankName(peak.tier)}, {peak.lp} LP
+                  </span>
                 </span>
-              </span>
-            </p>
-          </Head>
-          <HomeGuides />
+              </p>
+            </div>
+          </Footage>
+          {/* The cards stand on the footage's lower edge. */}
+          <div className="wide relative z-10 -mt-16 sm:-mt-28">
+            <HomeGuides />
+          </div>
         </section>
 
         <section className="wide">

@@ -31,129 +31,143 @@ export default async function SoloqBuild({ championId, name }: { championId: str
     options: build.items.options.filter((o) => !core || !ids(core.key).includes(o.key)).slice(0, 8),
   }
 
+  /** About how tall a panel is with this many rows. */
+  const rows = (kind: BuildKind, most: number, each: number) => 125 + each * Math.min(most, kind.options.length)
   const panels = [
-    build.runes && (
-      <Panel key="runes" title="Runes" kind={build.runes} className="md:row-span-2">
-        <RunePage dd={dd} choice={build.runes.options[0]} shards={build.shards?.options[0]?.key} />
-        {build.runes.options.length > 1 && (
-          <Choices label="Other rune pages" options={build.runes.options.slice(1, 3)} className="mt-6">
-            {(c) => <RuneRow dd={dd} runeKey={c.key} />}
+    build.runes && {
+      key: "runes",
+      height: 340 + 50 * Math.min(2, build.runes.options.length - 1) + 200,
+      panel: (
+        <Panel title="Runes" kind={build.runes}>
+          <RunePage dd={dd} choice={build.runes.options[0]} shards={build.shards?.options[0]?.key} />
+          {build.runes.options.length > 1 && (
+            <Choices label="Other rune pages" options={build.runes.options.slice(1, 3)} className="mt-6">
+              {(c) => <RuneRow dd={dd} runeKey={c.key} />}
+            </Choices>
+          )}
+          {build.shards && build.shards.options.length > 0 && (
+            <Choices label="Shards" options={build.shards.options.slice(0, 3)} className="mt-6">
+              {(c) => <Shards shardKey={c.key} size={24} />}
+            </Choices>
+          )}
+        </Panel>
+      ),
+    },
+    build.spells && {
+      key: "spells",
+      height: rows(build.spells, 3, 53),
+      panel: (
+        <Panel title="Summoner spells" kind={build.spells}>
+          <Choices options={build.spells.options.slice(0, 3)}>
+            {(c) =>
+              ids(c.key).map((id) => {
+                const s = dd.summoners[id]
+                return <Icon key={id} src={s?.icon} name={s?.name ?? id} size={32} />
+              })
+            }
           </Choices>
-        )}
-        {build.shards && build.shards.options.length > 0 && (
-          <Choices label="Shards" options={build.shards.options.slice(0, 3)} className="mt-6">
-            {(c) => <Shards shardKey={c.key} size={24} />}
-          </Choices>
-        )}
-      </Panel>
-    ),
-    build.spells && (
-      <Panel key="spells" title="Summoner spells" kind={build.spells}>
-        <Choices options={build.spells.options.slice(0, 3)}>
-          {(c) =>
-            ids(c.key).map((id) => {
-              const s = dd.summoners[id]
-              return <Icon key={id} src={s?.icon} name={s?.name ?? id} size={32} />
-            })
-          }
-        </Choices>
-      </Panel>
-    ),
-    build.skills && (
-      <Panel key="skills" title="Skill order" kind={build.skills}>
-        <Choices options={build.skills.options.slice(0, 3)}>
-          {(c) =>
-            ([...c.key] as Key[]).map((key, i) => (
-              <Fragment key={key}>
-                {i > 0 && <Arrow />}
-                <AbilityTile label={key} name={abilities?.[key].name} src={abilities?.[key].icon} size={30} />
-              </Fragment>
-            ))
-          }
-        </Choices>
-        {build.levels && (
-          <div className="mt-5">
-            <p className="mb-2.5 flex items-baseline justify-between gap-3 text-xs text-gray-500">
-              <span>Most taken order, levels 1 to {build.levels.options[0].key.length}</span>
-              <span className="tabular-nums">{build.levels.options[0].pick.toFixed(1)}% pick</span>
-            </p>
-            <LevelGrid levels={build.levels.options[0].key} />
-          </div>
-        )}
-      </Panel>
-    ),
-    build.core && (
-      <Panel key="core" title="Core build" note="First three items finished" kind={build.core}>
-        <Choices options={build.core.options.slice(0, 4)}>
-          {(c) => (
-            <Named names={ids(c.key).map((id) => item(id).name)}>
-              {ids(c.key).map((id, j) => (
-                <Fragment key={id}>
-                  {j > 0 && <Arrow />}
-                  <ItemIcon id={id} name={item(id).name} src={item(id).icon} size={32} />
+        </Panel>
+      ),
+    },
+    build.skills && {
+      key: "skills",
+      height: rows(build.skills, 3, 51) + (build.levels ? 170 : 0),
+      panel: (
+        <Panel title="Skill order" kind={build.skills}>
+          <Choices options={build.skills.options.slice(0, 3)}>
+            {(c) =>
+              ([...c.key] as Key[]).map((key, i) => (
+                <Fragment key={key}>
+                  {i > 0 && <Arrow />}
+                  <AbilityTile label={key} name={abilities?.[key].name} src={abilities?.[key].icon} size={30} />
                 </Fragment>
-              ))}
-            </Named>
+              ))
+            }
+          </Choices>
+          {build.levels && (
+            <div className="mt-5">
+              <p className="mb-2.5 flex items-baseline justify-between gap-3 text-xs text-gray-500">
+                <span>Most taken order, levels 1 to {build.levels.options[0].key.length}</span>
+                <span className="tabular-nums">{build.levels.options[0].pick.toFixed(1)}% pick</span>
+              </p>
+              <LevelGrid levels={build.levels.options[0].key} />
+            </div>
           )}
-        </Choices>
-      </Panel>
-    ),
-    build.starts && (
-      <Panel key="starts" title="Starting items" kind={build.starts}>
-        <Choices options={build.starts.options.slice(0, 3)}>
-          {(c) => (
-            <Named names={counted(ids(c.key)).map(([id, n]) => (n > 1 ? `${n} ${item(id).name}` : item(id).name))}>
-              {counted(ids(c.key)).map(([id, n]) => (
-                <span key={id} className="relative">
-                  <ItemIcon id={id} name={item(id).name} src={item(id).icon} size={32} />
-                  {n > 1 && <Count n={n} />}
-                </span>
-              ))}
-            </Named>
-          )}
-        </Choices>
-      </Panel>
-    ),
-    build.first && (
-      <Panel key="first" title="First item" kind={build.first}>
-        <Choices options={build.first.options.slice(0, 3)}>
-          {(c) => <ItemName dd={dd} id={c.key} />}
-        </Choices>
-      </Panel>
-    ),
-    build.boots && (
-      <Panel key="boots" title="Boots" kind={build.boots}>
-        <Choices options={build.boots.options.slice(0, 3)}>
-          {(c) => <ItemName dd={dd} id={c.key} />}
-        </Choices>
-      </Panel>
-    ),
-    others && others.options.length > 0 && (
-      <Panel key="items" title="Other items" note="Finished by the end of the game" kind={others} className="md:col-span-2">
-        <ul className="grid grid-cols-4 gap-x-3 gap-y-5 sm:grid-cols-8">
-          {others.options.map((o) => (
-            <li key={o.key} className="flex flex-col items-center text-center">
-              <ItemIcon id={o.key} name={item(o.key).name} src={item(o.key).icon} size={40} />
-              <span className="mt-1.5 line-clamp-3 min-h-[2lh] text-xs leading-tight text-gray-700">{item(o.key).name}</span>
-              <span className="mt-1 text-xs font-semibold tabular-nums text-gray-900">{o.pick.toFixed(0)}% pick</span>
-              <span className="text-xs tabular-nums text-gray-500">{o.winRate.toFixed(1)}% WR</span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
-    ),
-  ].filter(Boolean)
-  // Runes fill two cells and every other panel but the last one cell. With an odd count of single panels the last one
-  // would sit alone next to an empty cell (say Boots, when there are no core builds yet), so it takes the full row.
-  const singles = panels.length - Number(Boolean(build.runes)) - Number(Boolean(others?.options.length))
-  const lastSingle = panels.length - 1 - Number(Boolean(others?.options.length))
-  if (singles % 2 === 1 && panels[lastSingle]) {
-    panels[lastSingle] = (
-      <div key="wide" className="md:col-span-2">
-        {panels[lastSingle]}
-      </div>
+        </Panel>
+      ),
+    },
+    build.core && {
+      key: "core",
+      height: rows(build.core, 4, 76) + 16,
+      panel: (
+        <Panel title="Core build" note="First three items finished" kind={build.core}>
+          <Choices options={build.core.options.slice(0, 4)}>
+            {(c) => (
+              <Named names={ids(c.key).map((id) => item(id).name)}>
+                {ids(c.key).map((id, j) => (
+                  <Fragment key={id}>
+                    {j > 0 && <Arrow />}
+                    <ItemIcon id={id} name={item(id).name} src={item(id).icon} size={32} />
+                  </Fragment>
+                ))}
+              </Named>
+            )}
+          </Choices>
+        </Panel>
+      ),
+    },
+    build.starts && {
+      key: "starts",
+      height: rows(build.starts, 3, 76),
+      panel: (
+        <Panel title="Starting items" kind={build.starts}>
+          <Choices options={build.starts.options.slice(0, 3)}>
+            {(c) => (
+              <Named names={counted(ids(c.key)).map(([id, n]) => (n > 1 ? `${n} ${item(id).name}` : item(id).name))}>
+                {counted(ids(c.key)).map(([id, n]) => (
+                  <span key={id} className="relative">
+                    <ItemIcon id={id} name={item(id).name} src={item(id).icon} size={32} />
+                    {n > 1 && <Count n={n} />}
+                  </span>
+                ))}
+              </Named>
+            )}
+          </Choices>
+        </Panel>
+      ),
+    },
+    build.first && {
+      key: "first",
+      height: rows(build.first, 3, 53),
+      panel: (
+        <Panel title="First item" kind={build.first}>
+          <Choices options={build.first.options.slice(0, 3)}>{(c) => <ItemName dd={dd} id={c.key} />}</Choices>
+        </Panel>
+      ),
+    },
+    build.boots && {
+      key: "boots",
+      height: rows(build.boots, 3, 53),
+      panel: (
+        <Panel title="Boots" kind={build.boots}>
+          <Choices options={build.boots.options.slice(0, 3)}>{(c) => <ItemName dd={dd} id={c.key} />}</Choices>
+        </Panel>
+      ),
+    },
+  ].filter((p) => !!p)
+  // Two columns that end about level: each panel goes under the shorter one, by its rough height, and the last in each fills
+  // what's left. On phones they stay in this order.
+  const columns: React.ReactNode[][] = [[], []]
+  const heights = [0, 0]
+  panels.forEach(({ key, height, panel }, order) => {
+    const to = heights[0] <= heights[1] ? 0 : 1
+    heights[to] += height
+    columns[to].push(
+      <div key={key} style={{ order }} className="grid md:last:flex-1">
+        {panel}
+      </div>,
     )
-  }
+  })
 
   return (
     <section>
@@ -166,7 +180,31 @@ export default async function SoloqBuild({ championId, name }: { championId: str
         items, skill order and core builds come from the games read in full, so they rest on fewer.
       </p>
       <Summary dd={dd} build={build} />
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:mt-8 sm:gap-4 md:grid-cols-2">{panels}</div>
+      <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:gap-4 md:grid md:grid-cols-2">
+        {columns.map((column, i) => (
+          <div key={i} className="max-md:contents md:flex md:min-w-0 md:flex-col md:gap-4">
+            {column}
+          </div>
+        ))}
+        <div className="order-last empty:hidden md:col-span-2">
+          {others && others.options.length > 0 && (
+            <Panel key="items" title="Other items" note="Finished by the end of the game" kind={others}>
+              <ul className="grid grid-cols-4 gap-x-3 gap-y-5 sm:grid-cols-8">
+                {others.options.map((o) => (
+                  <li key={o.key} className="flex flex-col items-center text-center">
+                    <ItemIcon id={o.key} name={item(o.key).name} src={item(o.key).icon} size={40} />
+                    <span className="mt-1.5 line-clamp-3 min-h-[2lh] text-xs leading-tight text-gray-700">
+                      {item(o.key).name}
+                    </span>
+                    <span className="mt-1 text-xs font-semibold tabular-nums text-gray-900">{o.pick.toFixed(0)}% pick</span>
+                    <span className="text-xs tabular-nums text-gray-500">{o.winRate.toFixed(1)}% WR</span>
+                  </li>
+                ))}
+              </ul>
+            </Panel>
+          )}
+        </div>
+      </div>
     </section>
   )
 }
@@ -177,12 +215,22 @@ function Summary({ dd, build }: { dd: Ddragon; build: NonNullable<ReturnType<typ
   const runes = build.runes?.options[0]
   if (runes) parts.push(`take **${dd.perks[parseRunes(runes.key).primary.perks[0]]?.name ?? "their keystone"}**`)
   const spells = build.spells?.options[0]
-  if (spells) parts.push(`run **${ids(spells.key).map((id) => dd.summoners[id]?.name ?? id).join("** and **")}**`)
+  if (spells)
+    parts.push(
+      `run **${ids(spells.key)
+        .map((id) => dd.summoners[id]?.name ?? id)
+        .join("** and **")}**`,
+    )
   const skills = build.skills?.options[0]
   if (skills) parts.push(`max **${skills.key[0]}** first`)
   const core = build.core?.options[0]
   const first = build.first?.options[0]
-  if (core) parts.push(`build **${ids(core.key).map((id) => dd.items[id]?.name ?? id).join("**, then **")}**`)
+  if (core)
+    parts.push(
+      `build **${ids(core.key)
+        .map((id) => dd.items[id]?.name ?? id)
+        .join("**, then **")}**`,
+    )
   else if (first) parts.push(`rush **${dd.items[first.key]?.name ?? first.key}**`)
   if (!parts.length) return null
   const sentence = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]
@@ -245,11 +293,18 @@ function Choices({
         {options.map((c, i) => (
           <li key={c.key} className="flex items-center gap-3 py-2.5">
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{children(c, i)}</span>
-            <span className={cn("w-12 text-right text-sm tabular-nums", i === 0 ? "font-semibold text-brushink" : "text-gray-900")}>
+            <span
+              className={cn(
+                "w-12 text-right text-sm tabular-nums",
+                i === 0 ? "font-semibold text-brushink" : "text-gray-900",
+              )}
+            >
               {c.pick.toFixed(1)}%
             </span>
             <span className="w-12 text-right text-sm tabular-nums text-gray-900">{c.winRate.toFixed(1)}%</span>
-            <span className={cn("w-11 text-right text-xs tabular-nums text-gray-500", ROOMY)}>{c.games.toLocaleString("en-US")}</span>
+            <span className={cn("w-11 text-right text-xs tabular-nums text-gray-500", ROOMY)}>
+              {c.games.toLocaleString("en-US")}
+            </span>
           </li>
         ))}
       </ul>
@@ -266,7 +321,9 @@ function RunePage({ dd, choice, shards }: { dd: Ddragon; choice: Choice; shards?
     const t = dd.trees[id]
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
-        {t?.icon && <Image src={t.icon} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-[4px] bg-black p-0.5" />}
+        {t?.icon && (
+          <Image src={t.icon} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded-[4px] bg-black p-0.5" />
+        )}
         {t?.name ?? id}
       </p>
     )
@@ -317,7 +374,8 @@ function RunePage({ dd, choice, shards }: { dd: Ddragon; choice: Choice; shards?
       </div>
       <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums">
         <span>
-          <span className="font-semibold text-brushink">{choice.pick.toFixed(1)}%</span> <span className="text-gray-500">pick</span>
+          <span className="font-semibold text-brushink">{choice.pick.toFixed(1)}%</span>{" "}
+          <span className="text-gray-500">pick</span>
         </span>
         <span className="font-semibold text-gray-900">{choice.winRate.toFixed(1)}% WR</span>
         <span className="text-gray-500">{choice.games.toLocaleString("en-US")} games</span>

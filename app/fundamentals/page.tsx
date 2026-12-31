@@ -12,7 +12,8 @@ import {
   SectionNumber,
   SmiteStages,
 } from "@/components/fundamentals"
-import { PageTransition } from "@/components/motion"
+import { PageTransition, SplashArt } from "@/components/motion"
+import Gold from "@/components/gold"
 import PageContents from "@/components/page-contents"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
@@ -68,21 +69,26 @@ function Part({
       <h2 className="text-xl sm:text-2xl">{title}</h2>
       <p className="mt-2 max-w-xl text-base leading-relaxed text-gray-600">{intro}</p>
       {note}
-      <div className="mt-9 space-y-14 sm:mt-14 sm:space-y-24">{children}</div>
+      <div className="mt-9 space-y-12 sm:mt-12 sm:space-y-20">{children}</div>
     </div>
   )
 }
 
+/** What each part is about: the first buff, and a gank. */
+const ART: Record<string, string> = { "first-six-minutes": "/monsters/blue-buff.webp", "reading-the-map": "/tips/gank.webp" }
+
 /** Both parts and their numbered sections, linking down the page. */
 function Contents({ parts }: { parts: { id: string; title: string; entries: Entry[] }[] }) {
   return (
-    <nav id="contents" aria-label="On this page" className={cn("mt-7 grid gap-x-12 gap-y-6 border-t pt-6 sm:mt-9 sm:pt-7", parts.length > 1 && "sm:grid-cols-2")}>
+    <nav id="contents" aria-label="On this page" className={cn("mt-8 grid gap-3 sm:mt-10 sm:gap-4", parts.length > 1 && "md:grid-cols-2")}>
       {parts.map((part) => (
-        <div key={part.id}>
-          <a href={`#${part.id}`} className="text-sm font-medium text-gray-500 hover:text-gray-900">
-            {part.title}
+        <div key={part.id} className="overflow-hidden rounded-xl border bg-paper/70">
+          <a href={`#${part.id}`} className="group relative flex h-32 items-end overflow-hidden bg-[#0b100d] p-4 text-white sm:h-44 sm:p-6">
+            <SplashArt src={ART[part.id]} position={part.id === "reading-the-map" ? "50% 6%" : "50% 40%"} still eager sizes="(min-width: 768px) 480px, 100vw" />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+            <span className="relative font-display text-xl font-semibold tracking-tight sm:text-2xl">{part.title}</span>
           </a>
-          <ol className="mt-1.5 sm:mt-3">
+          <ol className="px-4 py-2.5 sm:px-6 sm:py-4">
             {part.entries.map((e, i) => (
               <li key={e.id}>
                 <a
@@ -115,7 +121,9 @@ export default function FundamentalsPage() {
     <PageTransition>
       <article className="space-y-12 sm:space-y-20">
         <header>
-          <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle fundamentals</h1>
+          <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
+              Jungle <Gold>fundamentals</Gold>
+            </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-gray-600">
             What to get right every game, whichever champion you play.
           </p>

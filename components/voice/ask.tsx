@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } fr
 import Link from "next/link"
 import { SquarePen } from "lucide-react"
 
+import Gold from "@/components/gold"
 import Composer from "@/components/voice/composer"
 import { useAsk } from "@/components/voice/session"
 import { describe } from "@/components/voice/status"
@@ -108,7 +109,9 @@ export default function Ask({ data, suggestions }: Props) {
           </>
         ) : (
           <header>
-            <h1 className="text-[1.625rem] sm:text-[2rem]">Ask Camp Notes</h1>
+            <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
+              Ask <Gold>Camp Notes</Gold>
+            </h1>
             <p className="mt-3 max-w-xl leading-relaxed text-gray-600">
               Champions, builds, clears and macro, answered from the tier list, guides and fundamentals on this site.
             </p>

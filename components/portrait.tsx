@@ -4,17 +4,19 @@ import { portraitUrl } from "@/lib/champions"
 import { framePath } from "@/lib/frame"
 import { cn } from "@/lib/utils"
 
-/** Champion portrait. With `ring` (0 to 100), the border around it fills up to show pick and ban presence. */
+/** Champion portrait. With `ring` (0 to 100), the border around it fills up to show pick and ban presence, in green or `ringColor`. */
 export default function Portrait({
   id,
   size,
   ring,
+  ringColor,
   index = 0,
   className,
 }: {
   id: string
   size: number
   ring?: number
+  ringColor?: string
   /** Position in a list, so borders sweep in one after another. */
   index?: number
   className?: string
@@ -32,7 +34,8 @@ export default function Portrait({
             d={frame}
             pathLength={100}
             strokeDasharray={`${ring} 100`}
-            className="ring-sweep stroke-brush"
+            className={cn("ring-sweep", !ringColor && "stroke-brush")}
+            stroke={ringColor}
             style={{ "--i": index } as React.CSSProperties}
           />
         </svg>
