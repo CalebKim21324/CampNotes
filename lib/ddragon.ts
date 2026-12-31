@@ -4,6 +4,7 @@
  * Only server components use this; nothing here reaches the browser bundle.
  */
 import type { Key } from "@/lib/guide-data"
+import { steadyFetch } from "@/lib/retry"
 
 const CDN = "https://ddragon.leagueoflegends.com/cdn"
 
@@ -41,7 +42,7 @@ export const shardOf = (id: string): Named => SHARDS[id] ?? { name: `Shard ${id}
 
 /** Fetches JSON. Versioned files never change, so they are cached; `fresh` ones are read once per build. */
 async function json<T>(url: string, fresh = false): Promise<T> {
-  const res = await fetch(url, fresh ? undefined : { cache: "force-cache" })
+  const res = await steadyFetch(url, fresh ? undefined : { cache: "force-cache" })
   if (!res.ok) throw new Error(`Data Dragon answered ${res.status} for ${url}`)
   return res.json() as Promise<T>
 }

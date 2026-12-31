@@ -6,6 +6,7 @@ import { Badge, Brand, DARK, fonts } from "@/lib/og"
 import { getSlice } from "@/lib/pro"
 import { roster } from "@/lib/roster"
 import { getSoloq, soloq } from "@/lib/soloq"
+import { steadyFetch } from "@/lib/retry"
 
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
@@ -27,8 +28,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const c = championBySlug((await params).slug)!
   const s = standing(c.id)
   // A missing splash leaves the card plain instead of failing the build.
-  const art = await fetch(splashUrl(c.id))
-  const splash = art.ok ? await art.arrayBuffer() : null
+  const art = await steadyFetch(splashUrl(c.id)).catch(() => null)
+  const splash = art?.ok ? await art.arrayBuffer() : null
 
   return new ImageResponse(
     (

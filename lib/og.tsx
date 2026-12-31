@@ -7,6 +7,7 @@ import { drawWard, GEM } from "@/components/title/ward"
 import letters from "@/components/title/letters.json"
 import type { Archetype } from "@/lib/archetypes"
 import { owner, peak } from "@/lib/owner"
+import { steadyFetch } from "@/lib/retry"
 
 /*
  * Shared parts of the share cards (opengraph-image.tsx files): fonts, colors, the logo and the class badge.
@@ -49,8 +50,8 @@ export const elder = { ...asset("elder.jpg"), width: 820, height: 630 }
 
 /** A picture from Riot's servers as a data URL. Null when it's missing: the card goes without it, and the build goes on. */
 export async function picture(url: string) {
-  const res = await fetch(url)
-  return res.ok ? `data:${res.headers.get("content-type") ?? "image/jpeg"};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}` : null
+  const res = await steadyFetch(url).catch(() => null)
+  return res?.ok ? `data:${res.headers.get("content-type") ?? "image/jpeg"};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}` : null
 }
 
 /** A layer over the whole card, for shading the art under the text. */
