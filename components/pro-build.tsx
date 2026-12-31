@@ -20,7 +20,7 @@ export default function ProBuild({ stats, className }: { stats: ChampionStats; c
                 <span className="shrink-0 tabular-nums text-gray-500">{share}% of games</span>
               </div>
               <div className="mt-1.5 h-1.5 rounded-sm bg-gray-100">
-                <div className="h-full rounded-sm bg-brush" style={{ width: `${share}%` }} />
+                <div className="h-full rounded-sm bg-gray-500" style={{ width: `${share}%` }} />
               </div>
             </div>
           </li>

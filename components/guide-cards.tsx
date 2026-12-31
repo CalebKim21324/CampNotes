@@ -5,6 +5,7 @@ import ClassTag from "@/components/class-tag"
 import { DraftTag } from "@/components/fundamentals"
 import { SplashArt } from "@/components/motion"
 import Portrait from "@/components/portrait"
+import TierLetter from "@/components/tier-letter"
 import { archetypeOf } from "@/lib/archetypes"
 import { championSlug, fullSplashUrl, getChampion, itemUrl, spellUrl } from "@/lib/champions"
 import { ITEMS, SPELLS } from "@/lib/guide-data"
@@ -49,15 +50,7 @@ export function Tier({ id, small }: { id: string; small?: boolean }) {
   if (!tier) return null
   return (
     <span className={cn("flex shrink-0 items-center gap-1.5 text-gray-600", small ? "text-xs" : "text-sm")} title="Solo queue tier this patch">
-      <span
-        className={cn(
-          "flex items-center justify-center rounded-[5px] font-display font-semibold leading-none",
-          small ? "h-6 w-6 text-sm" : "h-7 w-7 text-base",
-          tier === "S" ? "bg-brushink text-paper" : tier === "A" ? "bg-gray-900 text-paper" : "bg-gray-200 text-gray-900",
-        )}
-      >
-        {tier}
-      </span>
+      <TierLetter tier={tier} className={small ? "text-lg leading-none" : "text-xl leading-none"} />
       tier
     </span>
   )
@@ -151,7 +144,7 @@ function PoolCard({ guide, wide }: { guide: Guide; wide?: boolean }) {
         className="group flex h-full flex-col overflow-hidden rounded-xl border bg-paper/70 backdrop-blur-[2px] transition-colors duration-300 hover:border-brush/70"
       >
         <div className={cn("relative aspect-[3/2] bg-gray-100", wide && "max-sm:aspect-[3/1]")}>
-          <SplashArt id={c.id} skin={guideSkin(c.id)} sizes="(min-width: 1024px) 180px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
+          <SplashArt id={c.id} skin={guideSkin(c.id)} sizes="(min-width: 1024px) 460px, (min-width: 640px) 33vw, 50vw" className="object-[50%_22%]" />
         </div>
         <div className="flex flex-1 flex-col p-3.5 sm:p-4">
           <h3 className="truncate text-lg leading-tight sm:text-xl sm:leading-tight">{c.name}</h3>

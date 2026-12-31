@@ -36,6 +36,7 @@ function proSlice(key: SliceKey): BoardSlice {
   return {
     key,
     label: s.label,
+    enough: key === "worlds" ? 10 : 20,
     caption: `${s.games} pro games, ${day(s.from)} to ${day(s.to)}, ${patches}.`,
     champions: s.champions.flatMap((c) =>
       c.tier
@@ -61,6 +62,7 @@ const soloqSlice = (): BoardSlice | null =>
   soloq && {
     key: "soloq",
     label: "Solo queue",
+    enough: 1000,
     lastPatch: soloq.lastPatch,
     caption: `${soloq.games.toLocaleString("en-US")} games in ${soloq.region}, ${soloq.rank}, patch ${soloq.patch}.`,
     champions: soloq.champions.map(({ id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence }) => ({
@@ -74,20 +76,32 @@ const link = "underline underline-offset-2 hover:text-gray-900"
 export default async function TierListPage({ params }: Props) {
   const { queue } = await params
   const solo = soloqSlice()
+  const title = (
+    <>
+      <h1 className="text-[1.75rem] leading-tight sm:text-[2.5rem] sm:leading-tight">Jungle tier list</h1>
+      {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-2.5" />}
+      {queue === "pro" && <Updated at={updated} className="mt-2.5" />}
+    </>
+  )
 
   return (
     <PageTransition id={queue}>
-      <>
-        <h1 className="text-[1.625rem] sm:text-[2rem]">Jungle tier list</h1>
-        {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-2.5 sm:mt-3.5" />}
-        {queue === "pro" && <Updated at={updated} className="mt-2.5 sm:mt-3.5" />}
-
+      <div className="bleed">
+        <div className="wide">
         {queue === "pro" && (
-          <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} queue={<TierQueue queue={queue} />} />
+          <TierBoard key="pro" slices={[proSlice("worlds"), proSlice("all")]} decimals={0} queue={<TierQueue queue={queue} />}>
+            {title}
+          </TierBoard>
         )}
-        {queue === "soloq" && solo && <TierBoard key="soloq" slices={[solo]} decimals={1} queue={<TierQueue queue={queue} />} />}
+        {queue === "soloq" && solo && (
+          <TierBoard key="soloq" slices={[solo]} decimals={1} queue={<TierQueue queue={queue} />}>
+            {title}
+          </TierBoard>
+        )}
         {queue === "soloq" && !solo && (
-          <div className="mt-8 max-w-md">
+          <div className="max-w-md">
+            {title}
+            <div className="mt-8" />
             <TierQueue queue={queue} />
             <h2 className="mt-16 text-2xl">Solo queue isn&apos;t live yet</h2>
             <p className="mt-3 leading-relaxed text-gray-600">Until it is, the pro play list is the one to use.</p>
@@ -101,7 +115,7 @@ export default async function TierListPage({ params }: Props) {
         )}
 
         {(queue === "pro" || soloq) && (
-          <details className="mt-7 max-w-2xl text-sm leading-relaxed text-gray-600 sm:mt-9">
+          <details className="mt-4 rounded-2xl border bg-paper/80 px-4 py-2.5 text-sm leading-relaxed text-gray-600 open:pb-6 sm:px-6 [&>p]:max-w-3xl">
             <summary className="cursor-pointer py-2 font-medium text-gray-900">How tiers are decided</summary>
             {queue === "soloq" && soloq ? (
               <>
@@ -134,11 +148,12 @@ export default async function TierListPage({ params }: Props) {
               </>
             )}
             <p className="mt-3">
-              The green border around a champion shows how often it&apos;s picked or banned. It closes all the way around at 100% of games.
+              The border around each champion fills with how often they&apos;re picked or banned. It would close all the way at 100% of games.
             </p>
           </details>
         )}
-      </>
+        </div>
+      </div>
     </PageTransition>
   )
 }

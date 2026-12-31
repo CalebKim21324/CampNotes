@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import Gold from "@/components/gold"
 import Preview from "@/components/lookup/preview"
 import { PageTransition } from "@/components/motion"
 import { madeUp } from "@/lib/lookup/made-up"
@@ -15,7 +16,9 @@ export default function PlayersPage() {
     <PageTransition>
       <div className="grid grid-cols-1 items-center gap-x-14 gap-y-14 md:grid-cols-2 lg:min-h-[calc(100svh-16rem)]">
         <div className="max-w-xl">
-          <h1 className="text-[1.625rem] sm:text-[2rem]">Player lookup</h1>
+          <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
+            Player <Gold>lookup</Gold>
+          </h1>
           <p className="mt-3 max-w-md leading-relaxed text-gray-600">
             Go back over a jungler&apos;s ranked games: what went well, what didn&apos;t, and what to do next time.
           </p>

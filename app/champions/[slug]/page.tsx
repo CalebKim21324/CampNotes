@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
 import ProBuild from "@/components/pro-build"
 import SoloqBuild from "@/components/soloq-build"
+import TierLetter from "@/components/tier-letter"
 import { buttons, primary, secondary } from "@/lib/button"
 import { championBySlug, championSlug, getChampion } from "@/lib/champions"
 import { getGuide } from "@/lib/guides"
@@ -46,10 +47,10 @@ export default async function ChampionPage({ params }: Props) {
   // Solo queue leads. A champion pros played too little to rank gets no numbers here: a win rate from one game misleads.
   const top =
     solo && soloq
-      ? { line: `${solo.tier} tier in ${soloq.region} solo queue`, stats: solo }
+      ? { tier: solo.tier, line: `in ${soloq.region} solo queue`, stats: solo }
       : pro!.tier
-        ? { line: `${pro!.tier} tier in pro play ${major.label.toLowerCase()}`, stats: pro }
-        : { line: `Played in ${pro!.games} pro ${pro!.games === 1 ? "game" : "games"} ${major.label.toLowerCase()}` }
+        ? { tier: pro!.tier, line: `in pro play ${major.label.toLowerCase()}`, stats: pro }
+        : { tier: null, stats: null, line: `Played in ${pro!.games} pro ${pro!.games === 1 ? "game" : "games"} ${major.label.toLowerCase()}` }
 
   // Solo queue next to pro play. Each row's name is on two lines, so the table fits a phone without squeezing it into four.
   const rows = [
@@ -62,7 +63,10 @@ export default async function ChampionPage({ params }: Props) {
     <PageTransition id={c.id}>
       <>
         <ChampionHero id={c.id} name={c.name}>
-          <p className="mt-2 text-base text-gray-700 sm:text-lg">{top.line}</p>
+          <p className="mt-2 text-base text-gray-700 sm:text-lg">
+            {top.tier && <TierLetter tier={top.tier} className="mr-1.5 text-xl sm:text-2xl sm:leading-none">{top.tier} tier</TierLetter>}
+            {top.line}
+          </p>
           {top.stats && <TopStats s={top.stats} />}
           {guide && (
             <Link href={`/guides/${championSlug(c.id)}`} className={cn(primary, "mt-6 self-start")}>
@@ -109,7 +113,7 @@ export default async function ChampionPage({ params }: Props) {
               </div>
             </section>
 
-            <div className="mt-12 grid gap-12 sm:mt-16 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:gap-16">
+            <div className="mt-12 space-y-12 sm:mt-16 sm:space-y-16">
               <section>
                 <h2 className="text-xl sm:text-2xl">Pro build</h2>
                 <p className="mt-1 text-sm text-gray-500">
@@ -120,14 +124,14 @@ export default async function ChampionPage({ params }: Props) {
                     Keystone: {pro.runes.map((r) => `${r.name} (${Math.round((r.games / pro.games) * 100)}%)`).join(", ")}
                   </p>
                 )}
-                <ProBuild stats={pro} className="mt-6" />
+                <ProBuild stats={pro} className="mt-6 grid gap-x-12 gap-y-4 space-y-0 md:grid-cols-2" />
               </section>
               <section>
                 <h2 className="text-xl sm:text-2xl">Played most by</h2>
-                <ul className="mt-5 divide-y">
+                <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] sm:gap-3">
                   {pro.players.map((p) => (
-                    <li key={p.name} className="flex items-baseline justify-between gap-4 py-3">
-                      <span className="font-medium text-gray-900">{p.name}</span>
+                    <li key={p.name} className="rounded-xl border bg-paper/70 px-4 py-3">
+                      <span className="block truncate font-medium text-gray-900">{p.name}</span>
                       <span className="text-sm tabular-nums text-gray-500">
                         {p.games} {p.games === 1 ? "game" : "games"}, {Math.round((p.wins / p.games) * 100)}% WR
                       </span>
@@ -231,11 +235,12 @@ function StatCells({ s }: { s: RowStats }) {
       <td
         className={cn(
           "py-4 pr-3 sm:pr-4",
-          s.tier ? "font-display text-xl font-semibold" : "text-sm text-gray-500",
-          s.tier === "S" && "text-brushink",
+          !s.tier && "text-sm text-gray-500",
         )}
       >
-        {s.tier ?? (
+        {s.tier ? (
+          <TierLetter tier={s.tier} className="text-2xl leading-none" />
+        ) : (
           <>
             {/* A dash on phones leaves the row names room; screen readers still hear "Unranked". */}
             <span aria-hidden="true" className="sm:hidden">
