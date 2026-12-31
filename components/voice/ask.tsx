@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useRef, type RefObject } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react"
 import Link from "next/link"
 import { SquarePen } from "lucide-react"
 
@@ -9,6 +9,7 @@ import { useAsk } from "@/components/voice/session"
 import { describe } from "@/components/voice/status"
 import Suggestions, { type Suggestion } from "@/components/voice/suggestions"
 import Transcript, { type Line } from "@/components/voice/transcript"
+import { takeQuestion } from "@/lib/voice/handoff"
 import type { VoiceData } from "@/lib/voice/types"
 import { cn } from "@/lib/utils"
 
@@ -65,6 +66,16 @@ export default function Ask({ data, suggestions }: Props) {
   const busy = state.phase === "waiting"
   const waiting = busy && lines.at(-1)?.who === "you"
   useFollow(chat, lines, waiting)
+
+  // A question typed on the homepage is asked right away. After a tick, so that React's double mount in dev doesn't cancel it.
+  const first = useEffectEvent(() => {
+    const question = takeQuestion()
+    if (question) ask(question)
+  })
+  useEffect(() => {
+    const timer = setTimeout(() => first())
+    return () => clearTimeout(timer)
+  }, [])
 
   return (
     // As tall as what's left of the screen under the navbar. The field sits a little above the middle of it, and slides to
