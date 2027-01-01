@@ -18,7 +18,7 @@ export default async function ReviewsPage() {
   const reviews = await getReviews()
   return (
     <PageTransition>
-      <h1 className="text-[1.625rem] sm:text-[2rem]">Game reviews</h1>
+      <h1 className="page-title">Game reviews</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
         Your ranked games next to how Challenger junglers play them. Only on this computer.
       </p>

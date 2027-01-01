@@ -41,12 +41,12 @@ export default async function SoloqBuild({ championId, name }: { championId: str
         <Panel title="Runes" kind={build.runes}>
           <RunePage dd={dd} choice={build.runes.options[0]} shards={build.shards?.options[0]?.key} />
           {build.runes.options.length > 1 && (
-            <Choices label="Other rune pages" options={build.runes.options.slice(1, 3)} className="mt-6">
+            <Choices label="Other rune pages" options={build.runes.options.slice(1, 3)} className="mt-4 sm:mt-6">
               {(c) => <RuneRow dd={dd} runeKey={c.key} />}
             </Choices>
           )}
           {build.shards && build.shards.options.length > 0 && (
-            <Choices label="Shards" options={build.shards.options.slice(0, 3)} className="mt-6">
+            <Choices label="Shards" options={build.shards.options.slice(0, 3)} className="mt-4 sm:mt-6">
               {(c) => <Shards shardKey={c.key} size={24} />}
             </Choices>
           )}
@@ -175,12 +175,12 @@ export default async function SoloqBuild({ championId, name }: { championId: str
         <h2 className="text-xl sm:text-2xl">Solo queue build</h2>
         <Updated at={soloq.updated} every={SOLOQ_REFRESH} />
       </div>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500">
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-500 max-sm:hidden">
         What {soloq.rank} players run on {name} on patch {soloq.patch}, from {games.toLocaleString("en-US")} games. Starting
         items, skill order and core builds come from the games read in full, so they rest on fewer.
       </p>
       <Summary dd={dd} build={build} />
-      <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:gap-4 md:grid md:grid-cols-2">
+      <div className="mt-4 flex flex-col gap-2 sm:mt-8 sm:gap-4 md:grid md:grid-cols-2">
         {columns.map((column, i) => (
           <div key={i} className="max-md:contents md:flex md:min-w-0 md:flex-col md:gap-4">
             {column}
@@ -189,7 +189,7 @@ export default async function SoloqBuild({ championId, name }: { championId: str
         <div className="order-last empty:hidden md:col-span-2">
           {others && others.options.length > 0 && (
             <Panel key="items" title="Other items" note="Finished by the end of the game" kind={others}>
-              <ul className="grid grid-cols-4 gap-x-3 gap-y-5 sm:grid-cols-8">
+              <ul className="grid grid-cols-4 gap-x-3 gap-y-3 sm:grid-cols-8 sm:gap-y-5">
                 {others.options.map((o) => (
                   <li key={o.key} className="flex flex-col items-center text-center">
                     <ItemIcon id={o.key} name={item(o.key).name} src={item(o.key).icon} size={40} />
@@ -235,7 +235,7 @@ function Summary({ dd, build }: { dd: Ddragon; build: NonNullable<ReturnType<typ
   if (!parts.length) return null
   const sentence = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]
   return (
-    <p className="mt-5 max-w-3xl leading-relaxed text-gray-700">
+    <p className="mt-2.5 max-w-3xl leading-relaxed text-gray-700 max-sm:text-sm max-sm:leading-relaxed sm:mt-5">
       <Rich text={`Most players ${sentence}.`} />
     </p>
   )
@@ -255,13 +255,13 @@ function Panel({
   children: React.ReactNode
 }) {
   return (
-    <div className={cn("rounded-xl border bg-paper/70 p-4 backdrop-blur-[2px] sm:p-6", className)}>
+    <div className={cn("rounded-xl border bg-paper/70 p-3 backdrop-blur-[2px] sm:p-6", className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-base sm:text-lg">{title}</h3>
         <span className="text-xs tabular-nums text-gray-500">{kind.games.toLocaleString("en-US")} games</span>
       </div>
       {note && <p className="mt-0.5 text-xs text-gray-500">{note}</p>}
-      <div className="mt-4">{children}</div>
+      <div className="mt-2 sm:mt-4">{children}</div>
     </div>
   )
 }
@@ -283,7 +283,7 @@ function Choices({
 }) {
   return (
     <div className={className}>
-      <div className="flex items-end gap-3 border-b pb-2 text-xs text-gray-500">
+      <div className="flex items-end gap-3 border-b pb-1.5 text-xs sm:pb-2 text-gray-500">
         <span className="flex-1 font-medium text-gray-900">{label}</span>
         <span className="w-12 text-right">Pick</span>
         <span className="w-12 text-right">WR</span>
@@ -291,7 +291,7 @@ function Choices({
       </div>
       <ul className="divide-y">
         {options.map((c, i) => (
-          <li key={c.key} className="flex items-center gap-3 py-2.5">
+          <li key={c.key} className="flex items-center gap-3 py-1.5 sm:py-2.5">
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{children(c, i)}</span>
             <span
               className={cn(
@@ -329,28 +329,30 @@ function RunePage({ dd, choice, shards }: { dd: Ddragon; choice: Choice; shards?
     )
   }
   const Row = ({ id, size, strong }: { id: string; size: number; strong?: boolean }) => (
-    <li className="flex items-center gap-3">
-      <RuneTile src={perk(id).icon} name={perk(id).name} size={size} />
-      <span className={strong ? "font-semibold text-gray-900" : "text-sm text-gray-700"}>{perk(id).name}</span>
+    <li className="flex items-center gap-2 sm:gap-3">
+      <span className="shrink-0 max-sm:[zoom:0.75]">
+        <RuneTile src={perk(id).icon} name={perk(id).name} size={size} />
+      </span>
+      <span className={strong ? "font-semibold text-gray-900 max-sm:text-sm" : "text-gray-700 max-sm:text-[13px] max-sm:leading-tight sm:text-sm"}>{perk(id).name}</span>
     </li>
   )
   return (
     <div>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6">
         <div>
           <Tree id={primary.tree} />
-          <ul className="mt-3 space-y-2.5">
+          <ul className="mt-2 space-y-1.5 sm:mt-3 sm:space-y-2.5">
             <Row id={keystone} size={48} strong />
             {minor.map((id) => (
               <Row key={id} id={id} size={32} />
             ))}
           </ul>
         </div>
-        <div className="space-y-5">
+        <div className="space-y-3 sm:space-y-5">
           {secondary && (
             <div>
               <Tree id={secondary.tree} />
-              <ul className="mt-3 space-y-2.5">
+              <ul className="mt-2 space-y-1.5 sm:mt-3 sm:space-y-2.5">
                 {secondary.perks.map((id) => (
                   <Row key={id} id={id} size={32} />
                 ))}
@@ -358,7 +360,7 @@ function RunePage({ dd, choice, shards }: { dd: Ddragon; choice: Choice; shards?
             </div>
           )}
           {shards && (
-            <div>
+            <div className="max-sm:hidden">
               <p className="text-sm font-medium text-gray-900">Shards</p>
               <ul className="mt-2.5 space-y-2">
                 {ids(shards).map((id, i) => (
@@ -372,7 +374,7 @@ function RunePage({ dd, choice, shards }: { dd: Ddragon; choice: Choice; shards?
           )}
         </div>
       </div>
-      <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums">
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm tabular-nums sm:mt-5">
         <span>
           <span className="font-semibold text-brushink">{choice.pick.toFixed(1)}%</span>{" "}
           <span className="text-gray-500">pick</span>

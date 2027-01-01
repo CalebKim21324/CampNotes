@@ -21,10 +21,10 @@ export default function ChapterNav({ chapters, className }: { chapters: { id: st
   }, [current])
 
   return (
-    <nav aria-label="Chapters" className={cn("max-md:sticky max-md:top-[4.9rem] max-md:z-30 max-md:-mx-2", className)}>
+    <nav aria-label="Chapters" className={cn("max-md:sticky max-md:top-[calc(var(--bar)-1px)] max-md:z-30 max-md:-mx-[var(--side)]", className)}>
       <ol
         ref={list}
-        className="text-sm [scrollbar-width:none] max-md:relative max-md:flex max-md:overflow-x-auto max-md:scroll-smooth max-md:rounded-xl max-md:border max-md:border-gray-200/80 max-md:bg-paper/85 max-md:p-1 max-md:backdrop-blur-md md:sticky md:top-28 md:-ml-3 md:space-y-1"
+        className="text-sm [scrollbar-width:none] max-md:relative max-md:flex max-md:overflow-x-auto max-md:scroll-smooth max-md:border-y max-md:bg-paper max-md:px-[calc(var(--side)-0.75rem)] max-md:py-1 md:sticky md:top-28 md:-ml-3 md:space-y-1"
       >
         {chapters.map((c) => (
           <li key={c.id}>

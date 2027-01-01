@@ -31,7 +31,7 @@ export default function Nothing({ id, problem, example }: { id: RiotId; problem:
     // The footer starts below the screen, where it was while this loaded.
     <div className="min-h-[calc(100svh-8rem)] max-w-xl">
       <p className="break-words text-gray-500">{riotIdText(id)}</p>
-      <h1 className="mt-1.5 text-[1.625rem] leading-tight sm:text-[2rem]">{title}</h1>
+      <h1 className="page-title mt-1.5">{title}</h1>
       <p className="mt-4 leading-relaxed text-gray-600">
         {text}
         {example && problem === "not-connected" && " Until then, my own page shows what you'll get."}

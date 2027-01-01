@@ -30,7 +30,7 @@ export default function AskPage() {
         <Ask data={{ patch: voiceData.patch, region: voiceData.region, rank: voiceData.rank }} suggestions={suggestions} />
       ) : (
         <div className="mx-auto max-w-[44rem]">
-          <h1 className="text-[1.625rem] sm:text-[2rem]">Ask Camp Notes</h1>
+          <h1 className="page-title">Ask Camp Notes</h1>
           <p className="mt-3 leading-relaxed text-gray-600">
             Answers start from the solo queue tier list, and there&apos;s no data for it yet.
           </p>

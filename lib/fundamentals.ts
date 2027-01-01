@@ -115,28 +115,20 @@ export const opening: Moment[] = [
 export interface Option {
   title: string
   when: string
-  /** Riot's splash art for the monster (from the League of Legends Wiki). Two pieces sit side by side. */
-  art: { src: string; alt: string; position: string }[]
 }
 
 export const crabOptions: Option[] = [
   {
     title: "Take the crab",
     when: "You **hit level 6 first**, and can fight with an **ultimate** the enemy jungler doesn't have.",
-    art: [{ src: "/monsters/scuttle.webp", alt: "Rift Scuttler", position: "50% 50%" }],
   },
   {
     title: "Take Drake",
     when: "Your **bot lane has priority**, or the **enemy jungler is on the other side** of the map taking the crab.",
-    art: [{ src: "/monsters/drake.webp", alt: "Infernal Drake", position: "42% 50%" }],
   },
   {
     title: "Steal a buff",
     when: "Most junglers **start topside**, especially when they're **red side**. If they're blue side, check first. Buffs come back **5:00 after they die**, so the buff they **started on is up first**.",
-    art: [
-      { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
-      { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
-    ],
   },
 ]
 
@@ -259,7 +251,6 @@ export const mapRules: MapRule[] = [
 export interface Start {
   name: string
   camp: string
-  art: Option["art"]
   /** The camps in order, where the last step is where it leads, and when to take that route if there's more than one. */
   routes: { when?: string; steps: string[] }[]
   good: string[]
@@ -318,10 +309,6 @@ export const firstCamp: {
     {
       name: "Buff start",
       camp: "Red Brambleback or Blue Sentinel",
-      art: [
-        { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
-        { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
-      ],
       routes: [{ steps: ["Red", "Krugs", "Raptors", "Wolves", "Gromp", "Blue"] }],
       good: [
         "**Reliable and safe.** It gives the enemy nothing to punish.",
@@ -334,7 +321,6 @@ export const firstCamp: {
     {
       name: "Raptor start",
       camp: "Crimson Raptor and five Raptors",
-      art: [{ src: "/monsters/raptors.webp", alt: "Crimson Raptor", position: "38% 40%" }],
       // Both routes are Caleb's own rule (2026-12-29).
       routes: [
         {
@@ -414,6 +400,18 @@ export const firstCamp: {
     lesson:
       "It's only one camp, **4 CS**. But it puts you behind on XP, and late to **level 6**, the moment that matters most. **Start at a buff**, and you're free to take that gank.",
   },
+}
+
+/** What each lesson comes down to, without highlight marks: all that shows of it until it's opened. */
+export const points: Record<string, string> = {
+  pets: "They clear the same. Pick by the bonus: burn, speed or a shield.",
+  [firstCamp.id]: "A buff start is safe and simple. A raptor start buys tempo.",
+  farm: "Camps first. Ganks, counterganks and waves get the rest.",
+  "second-crab": "It often decides which jungler hits level 6 first.",
+  smite: "44 CS by then, and it's ready for the second crab fight.",
+  ...Object.fromEntries(mapRules.map((r) => [r.id, r.summary.replace(/\*\*/g, "")])),
+  // Its own summary leans on the checks that stand below it.
+  invading: "Only when you know where they are, your lanes can move, and you win the fight.",
 }
 
 /** One numbered section of /fundamentals. */

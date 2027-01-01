@@ -13,17 +13,12 @@ export const TIER_COLORS: Record<Tier, string> = {
   D: "[--t1:#7A7E85] [--t2:#6E7279] [--t3:#62666D] dark:[--t1:#9A9EA5] dark:[--t2:#8B8F96] dark:[--t3:#7C8087]",
 }
 
-/** A tier's name in plain type, tinted with its color: just the letter, or whatever `children` say. */
-export default function TierLetter({ tier, className, children = tier }: { tier: Tier; className?: string; children?: React.ReactNode }) {
+/** A tier's letter in its color, with a short line of the same color under it. `plain` leaves the line out, for long tables and a tier that's past. */
+export default function TierLetter({ tier, className, plain }: { tier: Tier; className?: string; plain?: boolean }) {
   return (
-    <span
-      className={cn(
-        "inline-block bg-[linear-gradient(120deg,var(--t1),var(--t2),var(--t3))] bg-clip-text font-display font-semibold leading-none tracking-tight text-transparent",
-        TIER_COLORS[tier],
-        className,
-      )}
-    >
-      {children}
+    <span className={cn("relative inline-block font-display font-semibold leading-none tracking-tight", TIER_COLORS[tier], className)}>
+      <span className="block bg-[linear-gradient(120deg,var(--t1),var(--t2),var(--t3))] bg-clip-text text-transparent">{tier}</span>
+      {!plain && <span aria-hidden className="absolute inset-x-0 top-full mt-[0.06em] h-[max(1.5px,0.07em)] rounded-full bg-[linear-gradient(90deg,var(--t1),var(--t3))]" />}
     </span>
   )
 }

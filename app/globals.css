@@ -44,6 +44,23 @@
   }
   html {
     scroll-padding-top: 6rem;
+    /* How tall the tabs along the bottom of a phone are, with the gap under them */
+    --tabs: 4rem;
+    /* The menu bar's height, for whatever sticks under it. */
+    --bar: calc(3.5rem + env(safe-area-inset-top));
+    /* The space between a page and the screen's edges, the same on every page. */
+    --side: 1.375rem;
+  }
+  @media (min-width: 640px) {
+    :root {
+      --side: 2rem;
+    }
+  }
+  /* Phones are held closer, so everything there is a step smaller. Still a share of the visitor's own text size. */
+  @media (max-width: 639px) {
+    html {
+      font-size: 93.75%;
+    }
   }
   @media (prefers-reduced-motion: no-preference) {
     html {
@@ -106,7 +123,16 @@ body {
 }
 /* Inside it, the homepage's own width: wider than the reading pages, since it's pictures more than text. */
 .wide {
-  @apply mx-auto w-full max-w-[76rem] px-5 sm:px-8;
+  @apply mx-auto w-full max-w-[76rem] px-[var(--side)];
+}
+
+/* ---- Headings: a page's title, and a section on the pages that show the site off. Reading pages use text-xl sm:text-2xl for theirs, so
+   on phones there are only two sizes anywhere. ---- */
+.page-title {
+  @apply text-[1.625rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight;
+}
+.section-title {
+  @apply text-xl leading-tight sm:text-[2rem] sm:leading-tight;
 }
 
 /* ---- Jungle map ---- */
@@ -333,7 +359,7 @@ mark.hl {
   animation: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* The phone menu opens from the bar above it. Browsers without @starting-style just show it. */
+/* A page's contents on phones open from their button. Browsers without @starting-style just show it. */
 .site-menu {
   transition:
     opacity 0.16s ease-out,
@@ -381,20 +407,6 @@ mark.hl {
       animation-timeline: scroll(root);
       animation-range: 0 640px;
     }
-    /* About page: the climb's steps rise one after another, each emblem landing on top of its step. */
-    .stairs {
-      view-timeline-name: --stairs;
-    }
-    .stair-step {
-      animation: stair-rise linear both;
-      animation-timeline: --stairs;
-      animation-range: cover calc(4% + var(--i) * 4%) cover calc(24% + var(--i) * 4%);
-    }
-    .stair-emblem {
-      animation: stair-emblem linear both;
-      animation-timeline: --stairs;
-      animation-range: cover calc(14% + var(--i) * 4%) cover calc(30% + var(--i) * 4%);
-    }
     mark.hl {
       animation: mark-in linear both;
       animation-timeline: view();
@@ -423,20 +435,6 @@ mark.hl {
     opacity: 0.55;
   }
 }
-@keyframes stair-rise {
-  from {
-    clip-path: inset(100% 0 0 0 round 6px 6px 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0 round 6px 6px 0 0);
-  }
-}
-@keyframes stair-emblem {
-  from {
-    opacity: 0;
-    translate: 0 24px;
-  }
-}
 @keyframes mark-in {
   from {
     background-size: 0% 38%;
@@ -452,15 +450,18 @@ mark.hl {
 ::view-transition-new(root) {
   animation: none;
 }
-/* The navbar stays put. */
-::view-transition-group(site-header) {
+/* The navbar and a phone's tabs stay put. */
+::view-transition-group(site-header),
+::view-transition-group(site-tabs) {
   animation: none;
   z-index: 100;
 }
-::view-transition-old(site-header) {
+::view-transition-old(site-header),
+::view-transition-old(site-tabs) {
   display: none;
 }
-::view-transition-new(site-header) {
+::view-transition-new(site-header),
+::view-transition-new(site-tabs) {
   animation: none;
 }
 /* A plain crossfade: the old page leaves fast, and the new one fades in with a slight lift. */

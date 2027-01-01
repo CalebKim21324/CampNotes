@@ -926,10 +926,12 @@ test("sources: every link leads to a page and a section that exist", async () =>
   // Those lists are what the pages put on their sections.
   assert.match(sourceOf("app/guides/[slug]/page.tsx"), /guide\.chapters\.map\(\(ch\) => \(\s*<section key=\{ch\.id\} id=\{ch\.id\}/)
   const page = sourceOf("app/fundamentals/page.tsx")
-  for (const id of ['"pets"', "{farm.id}", "{crab.id}", "{smite.id}"]) assert.ok(page.includes(`<section id=${id}`), id)
-  const sections = sourceOf("components/fundamentals.tsx")
-  assert.ok(sections.includes("<section id={firstCamp.id}"))
-  assert.equal(sections.match(/<section id=\{rule\.id\}/g).length, new Set(fundamentals.mapRules.map((r) => r.kind)).size)
+  for (const id of ['"pets"', "{start.id}", "{farm.id}", "{crab.id}", "{smite.id}"]) assert.ok(page.includes(`<Lesson id=${id}`), id)
+  assert.match(page, /map\.map\(\(rule, i\) => \(\s*<Lesson key=\{rule\.id\} id=\{rule\.id\}/)
+  assert.match(sourceOf("components/lesson.tsx"), /<details ref=\{box\} id=\{id\}/)
+  // Every kind of map rule has something to show in its lesson.
+  const bodies = sourceOf("components/fundamentals.tsx")
+  for (const { kind } of fundamentals.mapRules) assert.ok(bodies.includes(`case "${kind}":`), kind)
 })
 
 test("sources: a page that fails to show them doesn't lose the answer", async () => {

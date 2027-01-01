@@ -5,7 +5,7 @@ import Gold from "@/components/gold"
 import LookupField from "@/components/lookup/field"
 import Preview from "@/components/lookup/preview"
 import { PageTransition } from "@/components/motion"
-import { ON_THIS_COMPUTER } from "@/lib/drafts"
+import { LOOKUP_IS_OPEN, ON_THIS_COMPUTER } from "@/lib/drafts"
 import { getCaleb } from "@/lib/lookup/caleb"
 import { madeUp } from "@/lib/lookup/made-up"
 import { pageMeta } from "@/lib/meta"
@@ -32,13 +32,13 @@ export default async function PlayersPage() {
     <PageTransition>
       <div className="grid grid-cols-1 items-center gap-x-14 gap-y-14 md:grid-cols-2 lg:min-h-[calc(100svh-16rem)]">
         <div className="max-w-xl">
-          <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
+          <h1 className="page-title">
             Player <Gold>lookup</Gold>
           </h1>
           <p className="mt-3 max-w-md leading-relaxed text-gray-600">
             Go back over a jungler&apos;s ranked games: what went well, what didn&apos;t, and what to do next time.
           </p>
-          {ON_THIS_COMPUTER ? <LookupField className="mt-8" /> : <NotOpenYet />}
+          {LOOKUP_IS_OPEN ? <LookupField className="mt-8" /> : <NotOpenYet />}
         </div>
         <Preview player={player} />
       </div>

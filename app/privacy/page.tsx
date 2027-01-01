@@ -13,7 +13,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated="December 31, 2026"
+      updated="January 1, 2027"
       lead="Camp Notes has no accounts, no ads and no cookies. It counts visits anonymously. Here is everything the site touches."
     >
       <Section title="What your browser keeps">
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           store or show other players&apos; names, Riot IDs or match histories.
         </p>
         <p>
-          The <Link href="/about">About page</Link> shows the site owner&apos;s own rank and most-played champions.
+          The guides and the <Link href="/about">About page</Link> show their author&apos;s own peak rank, Riot ID and champion mastery.
         </p>
         <p>If we add a player lookup, this policy will be updated before it goes live.</p>
       </Section>

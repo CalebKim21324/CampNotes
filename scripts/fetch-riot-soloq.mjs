@@ -82,7 +82,7 @@ const MIN_MATCHES = Number(process.env.MIN_MATCHES) || 5_000
 const PRIOR_GAMES = 1_000
 /**
  * LOL.PS doesn't publish its PS Score formula. This one is fitted to their own NA Emerald+ jungle numbers
- * (patches 26.23 and 26.24, R² 0.92): win rate leads, popularity adds a little, bans barely count.
+ * (patches 26.23 and 26.24, R² 0.92): across junglers, pick rate moves it at least as much as win rate, and bans barely count.
  */
 const psScore = (winRate, pickRate, banRate) => -32.8 + 1.58 * winRate + 3.22 * Math.log(pickRate) + 0.05 * banRate
 /**

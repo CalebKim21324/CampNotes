@@ -154,6 +154,15 @@ export default function ClassTag({
   )
 }
 
+/** Just the class's weapon in its color, `size` pixels wide, where there's no room for the word. */
+export function ClassMark({ archetype, size, className }: { archetype: Archetype; size: number; className?: string }) {
+  return (
+    <span role="img" aria-label={ariaLabel(archetype)} className={cn("block", className)} style={{ width: size, height: size }}>
+      <Weapon kind={archetype.kind} color={colorsOf(archetype).color} className="block h-full w-full" />
+    </span>
+  )
+}
+
 /** Caleb's other favorite, not used yet: a big weapon with the word printed over it, its weapon `height` pixels tall. */
 export function ClassTagOverprint({ archetype, height = 27, className }: { archetype: Archetype; height?: number; className?: string }) {
   return (

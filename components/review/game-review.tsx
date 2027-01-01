@@ -62,7 +62,7 @@ export default function GameReview({ review, back }: { review: Review; back: { h
             takeaways={
               review.takeaways.length > 0 && (
                 <section aria-labelledby="takeaways">
-                  <h2 id="takeaways" className="text-2xl leading-tight">
+                  <h2 id="takeaways" className="text-xl leading-tight sm:text-2xl">
                     For your next game
                   </h2>
                   <div className="mt-4 max-w-3xl text-lg">
@@ -82,7 +82,7 @@ export default function GameReview({ review, back }: { review: Review; back: { h
                   <div className="flex sm:row-span-2">
                     <Matchup champion={champion.id} foe={foe.id} size={72} />
                   </div>
-                  <h1 className="text-2xl leading-tight sm:self-end sm:text-[1.875rem]">
+                  <h1 className="text-[1.625rem] leading-tight sm:self-end sm:text-[1.875rem]">
                     {champion.name} against {foe.name}
                   </h1>
                   <dl className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm max-sm:col-span-2 sm:self-start">

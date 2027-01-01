@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import Gold from "@/components/gold"
 import { PageTransition } from "@/components/motion"
 import PatchChanges from "@/components/patch-changes"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
@@ -38,6 +39,7 @@ function proSlice(key: SliceKey): BoardSlice {
     key,
     label: s.label,
     enough: key === "worlds" ? 10 : 20,
+    short: `${s.games} pro games, ${patches}`,
     caption: `${s.games} pro games, ${day(s.from)} to ${day(s.to)}, ${patches}.`,
     champions: s.champions.flatMap((c) =>
       c.tier
@@ -65,6 +67,7 @@ const soloqSlice = (): BoardSlice | null =>
     label: "Solo queue",
     enough: 1000,
     lastPatch: soloq.lastPatch,
+    short: `${soloq.games.toLocaleString("en-US")} games, patch ${soloq.patch}`,
     caption: `${soloq.games.toLocaleString("en-US")} games in ${soloq.region}, ${soloq.rank}, patch ${soloq.patch}.`,
     champions: soloq.champions.map(({ id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence }) => ({
       id, name, slug, tier, lastTier, games, winRate, pickRate, banRate, presence,
@@ -79,9 +82,11 @@ export default async function TierListPage({ params }: Props) {
   const solo = soloqSlice()
   const title = (
     <>
-      <h1 className="text-[1.75rem] leading-tight sm:text-[2.5rem] sm:leading-tight">Jungle tier list</h1>
-      {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-2.5" />}
-      {queue === "pro" && <Updated at={updated} className="mt-2.5" />}
+      <h1 className="page-title">
+        Jungle <Gold>tier list</Gold>
+      </h1>
+      {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-1.5 sm:mt-2.5" />}
+      {queue === "pro" && <Updated at={updated} className="mt-1.5 sm:mt-2.5" />}
     </>
   )
 
@@ -130,8 +135,8 @@ export default async function TierListPage({ params }: Props) {
                   {soloq.from && soloq.to && ` The games on this page were played from ${day(soloq.from)} to ${day(soloq.to)}.`}
                 </p>
                 <p className="mt-3">
-                  The rating is modeled on LOL.PS&apos;s PS Score: win rate leads, popularity adds a little and bans
-                  barely count, with small samples pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
+                  Win rate alone doesn&apos;t make a tier. The rating, modeled on LOL.PS&apos;s PS Score, counts how often a champion
+                  is picked at least as much as how often they win. Bans barely count, and small samples are pulled toward 50%. Tiers come from how far a champion&apos;s rating sits above
                   or below the average listed jungler.
                 </p>
               </>
@@ -149,7 +154,7 @@ export default async function TierListPage({ params }: Props) {
               </>
             )}
             <p className="mt-3">
-              The border around each champion fills with how often they&apos;re picked or banned. It would close all the way at 100% of games.
+              The border around each champion fills with how often they&apos;re picked or banned. It would close all the way at 100% of games. A green leaf means there&apos;s a guide.
             </p>
           </details>
         )}

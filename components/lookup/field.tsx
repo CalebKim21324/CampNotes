@@ -55,7 +55,7 @@ export default function LookupField({ initial = "", className }: { initial?: str
           enterKeyHint="search"
           aria-invalid={wrong}
           aria-describedby={wrong ? `${id}-wrong` : undefined}
-          className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[1rem] text-gray-900 sm:text-base outline-none placeholder:text-gray-500"
+          className="h-10 min-w-0 flex-1 bg-transparent px-2 text-[16px] text-gray-900 sm:text-base outline-none placeholder:text-gray-500"
         />
         <button
           type="submit"

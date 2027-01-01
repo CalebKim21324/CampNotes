@@ -103,10 +103,10 @@ export default function PlayersStage({ players, children }: { players: Player[];
   return (
     // Like the S tier: the champion is a picture of its own, the same in light and dark.
     <div className="relative isolate mx-auto w-full text-ink">
-      <div className="relative mx-auto grid w-full max-w-[76rem] px-5 py-7 sm:px-8 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
+      <div className="relative mx-auto grid w-full max-w-[76rem] px-[var(--side)] sm:py-7 md:min-h-[430px] md:grid-cols-[11.5rem_minmax(0,1fr)_16rem] md:gap-x-5 md:py-0 lg:grid-cols-[15rem_minmax(0,1fr)_18rem] lg:gap-x-8">
         <div className="z-10 flex flex-col md:justify-between md:gap-6 md:py-6">
           <div>{children}</div>
-          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-5 grid grid-cols-3 gap-1.5 md:mt-0 md:block md:max-w-[12.5rem]">
+          <div role="tablist" aria-label="Junglers" onKeyDown={move} className="mt-4 grid grid-cols-3 gap-1.5 md:mt-0 md:block md:max-w-[12.5rem]">
             {players.map((p, i) => (
               <div key={p.name} role="presentation" className="contents md:block">
                 {players[i - 1]?.group !== p.group && (
@@ -146,7 +146,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
         </div>
 
-        <div className="dark relative mt-3 h-52 overflow-hidden rounded-xl text-ink md:my-6 md:h-auto md:rounded-2xl" aria-hidden>
+        <div className="dark relative mt-2 h-36 overflow-hidden rounded-xl text-ink md:my-6 md:h-auto md:rounded-2xl" aria-hidden>
           <div className={cn(css.art, "absolute inset-0 -z-10 overflow-hidden rounded-xl md:rounded-2xl")}>
             {players.map((p, i) => (
               <Image key={p.name} src={p.art} alt="" fill sizes="1280px" className={cn(css.splash, i === on && css.shown, "object-cover object-[50%_20%]")} />
@@ -154,15 +154,15 @@ export default function PlayersStage({ players, children }: { players: Player[];
           </div>
           <div className="absolute inset-0 md:relative md:h-full">
             {players.map((p, i) => (
-              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-4 bottom-4 flex items-end gap-3.5 md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-2.5 lg:gap-5")}>
-                <span className={cn(css.frame, "relative h-28 w-28 shrink-0 overflow-hidden rounded-xl max-[350px]:h-24 max-[350px]:w-24 md:h-32 md:w-32 lg:h-44 lg:w-44")}>
+              <div key={p.name} className={cn(css.player, i === on && css.here, "absolute inset-x-3 bottom-3 flex items-end md:inset-x-4 md:bottom-4 gap-3.5 md:max-lg:flex-col md:max-lg:items-start md:max-lg:gap-2.5 lg:gap-5")}>
+                <span className={cn(css.frame, "relative h-24 w-24 shrink-0 overflow-hidden rounded-xl md:h-32 md:w-32 lg:h-44 lg:w-44")}>
                   {/* With some room above their hair, when they're cut out. */}
                   <span className={cn("absolute inset-0", p.picture.cutout && "top-[8%]")}>
                     <Image src={p.picture.src} alt="" fill sizes="600px" className="object-cover object-top" />
                   </span>
                 </span>
                 <span className="min-w-0 pb-1 lg:pb-2">
-                  <span className="block font-display text-xl font-semibold leading-tight tracking-tight text-gray-900 lg:text-2xl">{p.name}</span>
+                  <span className="block font-display text-lg font-semibold leading-tight tracking-tight text-gray-900 lg:text-2xl">{p.name}</span>
                   <span className="mt-0.5 block text-sm text-gray-700">{p.team}</span>
                 </span>
               </div>
@@ -186,7 +186,7 @@ export default function PlayersStage({ players, children }: { players: Player[];
               </h3>
               <ul className="mt-3 divide-y divide-gray-200 border-y border-gray-200 dark:divide-white/10 dark:border-white/10" aria-label={`What ${p.name} has won`}>
                 {p.honours.map((h, n) => (
-                  <li key={n} className={cn(css.row, "flex items-center gap-3 py-2")} style={{ "--i": n } as React.CSSProperties}>
+                  <li key={n} className={cn(css.row, "flex items-center gap-3 py-1.5 md:py-2")} style={{ "--i": n } as React.CSSProperties}>
                     <Won honour={h} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold leading-snug text-gray-900">{h.title}</span>
@@ -196,8 +196,8 @@ export default function PlayersStage({ players, children }: { players: Player[];
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-[13px] leading-relaxed text-gray-600">{p.about}</p>
-              <div className="mt-4 flex items-center justify-between gap-2.5">
+              <p className="mt-3 text-[13px] leading-relaxed text-gray-600 max-sm:hidden">{p.about}</p>
+              <div className="mt-3 flex items-center justify-between gap-2.5 md:mt-4">
                 <ul className="flex gap-1.5 md:max-lg:[&>:nth-child(4)]:hidden" aria-label={`${p.name}'s favorite champions`}>
                   {p.champions.map((c) => (
                     <li key={c.id} title={c.name}>
