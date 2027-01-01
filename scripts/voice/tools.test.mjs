@@ -580,6 +580,9 @@ const SHOWN = {
   ],
   skills: (p, id) => [...p.max.map((k) => `${k} ${SPELLS[id][k].name}`), p.levels ? [...p.levels].join(" ") : ""],
   champions: (p) => [p.label, ...p.ids.map(nameOf)],
+  calls: (p) => [`Go ${p.go}`, `Ignore ${p.ignore}`, `Be careful ${p.careful}`],
+  // A video says nothing Ask could read out.
+  clip: () => [],
 }
 const GUIDE_JOINERS = "Route then scuttle Combo instead of Items or and Runes with Shards Skill order max Level by level"
 
@@ -780,7 +783,7 @@ const CHAPTER_PHRASES = {
   "clear": "first-clear", "jungle path": "first-clear", "pathing": "first-clear", "full clear route": "first-clear", "runes": "builds",
   "items": "builds", "what to buy": "builds", "skill order": "builds", "build": "builds", "teamfight": "teamfights",
   "team fighting": "teamfights", "drake": "mid-game", "objectives": "mid-game", "baron": "mid-game", "when to gank": "early-game",
-  "early game": "early-game", "ganking": "early-game", "counterganks": "early-game", "matchup": "matchups", "counters": "matchups",
+  "early game": "early-game", "ganking": "early-game", "counterganks": "early-game", "matchup": "go-or-ignore", "counters": "go-or-ignore", "which pings to ignore": "go-or-ignore",
   "common mistake": "mistakes", "win conditions": "win-condition", "game plan": "win-condition",
 }
 const TOPIC_PHRASES = {

@@ -1,7 +1,8 @@
 import { Fragment } from "react"
 import Image from "next/image"
-import { ChevronRight } from "lucide-react"
+import { Check, ChevronRight, TriangleAlert, X } from "lucide-react"
 
+import FootageVideo from "@/components/home/footage-video"
 import ItemIcon from "@/components/item-icon"
 import JungleMap from "@/components/jungle-map"
 import Portrait from "@/components/portrait"
@@ -332,6 +333,46 @@ function Champions({ label, ids }: { label: string; ids: string[] }) {
   )
 }
 
+/** When to leave the clear, when to ignore the pings, and when to be careful, one row each. */
+function Calls({ go, ignore, careful }: Extract<Part, { kind: "calls" }>) {
+  const rows = [
+    { label: "Go", text: go, Icon: Check, mark: "bg-brushink text-paper", tone: "text-brushink" },
+    { label: "Ignore", text: ignore, Icon: X, mark: "border-2 border-gray-300 text-gray-500", tone: "text-gray-900" },
+    { label: "Be careful", text: careful, Icon: TriangleAlert, mark: "bg-danger text-white", tone: "text-dangerink" },
+  ]
+  return (
+    <dl className="divide-y rounded-xl border bg-paper/70">
+      {rows.map(({ label, text, Icon, mark, tone }) => (
+        <div key={label} className="flex gap-3.5 p-4 sm:px-5">
+          <span aria-hidden className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-md", mark)}>
+            <Icon className="h-4 w-4" strokeWidth={2.75} />
+          </span>
+          <div className="min-w-0 pt-0.5">
+            <dt className={cn("font-semibold leading-snug", tone)}>{label}</dt>
+            <dd className="mt-1 leading-relaxed text-gray-700">
+              <Rich text={text} />
+            </dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+/** A fight from the author's own games, playing silently next to the advice it shows. */
+function GuideClip({ name, caption }: { name: string; caption: string }) {
+  return (
+    <figure>
+      <div className="relative aspect-[12/5] overflow-hidden rounded-xl bg-[#090c0a]">
+        <FootageVideo src={`/clips/${name}`} poster={`/clips/${name}.webp`} />
+      </div>
+      <figcaption className="mt-2.5 text-sm leading-relaxed text-gray-600">
+        <Rich text={caption} />
+      </figcaption>
+    </figure>
+  )
+}
+
 export function GuidePart({ part, championId }: { part: Part; championId: string }) {
   switch (part.kind) {
     case "points":
@@ -352,5 +393,9 @@ export function GuidePart({ part, championId }: { part: Part; championId: string
       return <Skills championId={championId} max={part.max} levels={part.levels} />
     case "champions":
       return <Champions label={part.label} ids={part.ids} />
+    case "calls":
+      return <Calls {...part} />
+    case "clip":
+      return <GuideClip name={part.name} caption={part.caption} />
   }
 }

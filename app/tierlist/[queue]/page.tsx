@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { PageTransition } from "@/components/motion"
+import PatchChanges from "@/components/patch-changes"
 import TierBoard, { type BoardSlice } from "@/components/tier-board"
 import TierQueue, { queues } from "@/components/tier-queue"
 import Updated from "@/components/updated"
@@ -94,7 +95,7 @@ export default async function TierListPage({ params }: Props) {
           </TierBoard>
         )}
         {queue === "soloq" && solo && (
-          <TierBoard key="soloq" slices={[solo]} decimals={1} queue={<TierQueue queue={queue} />}>
+          <TierBoard key="soloq" slices={[solo]} decimals={1} queue={<TierQueue queue={queue} />} news={<PatchChanges />}>
             {title}
           </TierBoard>
         )}

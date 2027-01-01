@@ -3,6 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import ChampionHero from "@/components/champion-hero"
+import JsonLd, { trail } from "@/components/json-ld"
 import ItemIcon from "@/components/item-icon"
 import { PageTransition } from "@/components/motion"
 import Portrait from "@/components/portrait"
@@ -62,6 +63,7 @@ export default async function ChampionPage({ params }: Props) {
   return (
     <PageTransition id={c.id}>
       <>
+        <JsonLd data={[trail(["Jungle tier list", solo ? "/tierlist/soloq" : "/tierlist/pro"], [c.name, `/champions/${championSlug(c.id)}`])]} />
         <ChampionHero id={c.id} name={c.name}>
           <p className="mt-2 text-base text-gray-700 sm:text-lg">
             {top.tier && <TierLetter tier={top.tier} className="mr-1.5 text-xl sm:text-2xl sm:leading-none">{top.tier} tier</TierLetter>}

@@ -33,6 +33,10 @@ export type Part =
   /** `levels` is the ability taken at each level, 1 to 18, like "EQWQQRQEQ...". Leave it out to show only the max order. */
   | { kind: "skills"; max: Key[]; levels?: string }
   | { kind: "champions"; label: string; ids: string[] }
+  /** When to leave the clear, when to ignore the pings, and what to watch out for. */
+  | { kind: "calls"; go: string; ignore: string; careful: string }
+  /** One of the author's own fights: public/clips/<name>.mp4, -av1.mp4 and .webp. */
+  | { kind: "clip"; name: string; caption: string }
 
 /** Champion guides. Chapters stay empty until their author has written them. */
 export interface Chapter {
@@ -50,6 +54,8 @@ export type Written = Record<string, Pick<Chapter, "summary" | "parts">>
 export interface Guide {
   championId: string
   author: { name: string; rank: string }
+  /** The patch it was written on, shown under its title. Move it on once the guide has been read against a newer one. */
+  patch: string
   chapters: Chapter[]
   /** A generic write-up waiting for the author's own take. Only previews show it (see lib/drafts.ts). */
   draft?: boolean
@@ -59,8 +65,9 @@ const outline = (): Chapter[] => [
   { id: "win-condition", title: "Win condition", about: "How this champion wins games, and what the plan is at each stage." },
   { id: "first-clear", title: "First clear", about: "Routes, ability usage on each camp, and when to break the clear." },
   { id: "early-game", title: "Early ganks and skirmishes", about: "Which fights to take before first item, and how to start them." },
+  // No matchup chapter on purpose: in the jungle it's about your own champion and your team, not who you're against.
+  { id: "go-or-ignore", title: "When to go or ignore", about: "Which plays fit this champion's plan, and which pings to ignore." },
   { id: "builds", title: "Runes and items", about: "The default setup, and what changes it." },
-  { id: "matchups", title: "Matchups", about: "The junglers that matter, and how to play against each one." },
   { id: "mid-game", title: "Objectives and mid game", about: "Setting up dragons, Baron and picks." },
   { id: "teamfights", title: "Teamfights", about: "Who to hit, when to go in, and the combos that matter." },
   { id: "mistakes", title: "Common mistakes", about: "What separates a Diamond game from a Master one." },
@@ -83,16 +90,16 @@ const written: Record<string, Written> = {
 const drafts: Record<string, Written> = {}
 
 const caleb = { name: owner.riotId, rank: "peak Master jungler" }
-const by = (author: Guide["author"], ids: string[]): Guide[] =>
+const by = (author: Guide["author"], patch: string, ids: string[]): Guide[] =>
   ids.map((championId) => {
     const draft = SHOW_DRAFTS && championId in drafts
     const text = written[championId] ?? (draft ? drafts[championId] : undefined)
-    return { championId, author, draft, chapters: outline().map((c) => ({ ...c, ...text?.[c.id] })) }
+    return { championId, author, patch, draft, chapters: outline().map((c) => ({ ...c, ...text?.[c.id] })) }
   })
 
 /** Caleb's main champions come first and get the big cards. Champions not listed here are open for one-tricks. */
-export const mainGuides = by(caleb, ["MonkeyKing", "XinZhao", "Naafiri", "Gwen"])
-export const moreGuides = by(caleb, ["Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
+export const mainGuides = by(caleb, "26.24", ["MonkeyKing", "XinZhao", "Naafiri", "Gwen"])
+export const moreGuides = by(caleb, "26.24", ["Aatrox", "Ambessa", "Viego", "Pantheon", "Shyvana"])
 export const guides = [...mainGuides, ...moreGuides]
 
 /** The skin each guide is shown in, by its number in Data Dragon. Caleb picked the four mains'. */

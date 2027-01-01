@@ -497,7 +497,7 @@ function tierList(state, names) {
         winRate,
         pickRate,
         lastPickRate: last ? (then?.pickRate ?? null) : null,
-        ...(last && { lastTier: then?.tier ?? null, lastRank: then?.rank ?? null }),
+        ...(last && { lastTier: then?.tier ?? null, lastRank: then?.rank ?? null, lastWinRate: then?.winRate ?? null }),
         banRate,
       }
     }),

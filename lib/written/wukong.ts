@@ -3,7 +3,7 @@ import type { Written } from "@/lib/guides"
 /** Wukong, written from Caleb's interview answers (2026-12-17). Chapter ids match the outline in lib/guides.ts. */
 export const wukong: Written = {
   "win-condition": {
-    summary: "A **level 6** champion: farm to your ultimate, then win the fights. Consistent, easy to play, and **S to A tier** right now.",
+    summary: "A **level 6** champion: farm to your ultimate, then win the fights. Consistent, and easy to play.",
     parts: [
       { kind: "steps", steps: ["Full clear", "Scuttle", "Full clear", "Next scuttle", "Level 6"] },
       {
@@ -90,13 +90,21 @@ export const wukong: Written = {
       },
     ],
   },
-  matchups: {
-    summary: "Good into **AD** junglers, bruisers and assassins alike. Struggles into **AP**, assassins and bruisers both.",
-    parts: [{ kind: "champions", label: "Hardest junglers", ids: ["Lillia", "Taliyah", "Elise", "Shyvana", "Fiddlesticks"] }],
+  "go-or-ignore": {
+    summary: "**Hitting 6 comes first**, whoever you're against. After that, go where the fight is.",
+    parts: [
+      {
+        kind: "calls",
+        go: "Every camp is cleared and the angle looks good. With **R** up, look for the fight.",
+        ignore: "Your team pings, but the angle is shady. He's **weak before 6**: finish the clear.",
+        careful: "Their jungler invades early, like **Shaco** or **Rengar**. **Ward your jungle** and keep **Smite** ready.",
+      },
+    ],
   },
   teamfights: {
     summary: "Go in **second**: chip the frontline with short cooldowns, then jump the **backline**.",
     parts: [
+      { kind: "clip", name: "wukong", caption: "**Four kills** in one fight at Baron, with **R** right in the middle of them." },
       { kind: "combo", keys: ["E", "Auto", "Q", "R", "W", "Auto", "Q", "R"] },
       {
         kind: "points",

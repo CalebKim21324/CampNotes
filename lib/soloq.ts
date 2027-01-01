@@ -20,9 +20,10 @@ interface RawStats {
   pickRate: number
   /** Pick rate on the patch before, or null if too few people played it. */
   lastPickRate?: number | null
-  /** Tier and rank on the patch before, null if it wasn't listed then. Only there when lastPatch is. */
+  /** Tier, rank and win rate on the patch before, null if it wasn't listed then. Only there when lastPatch is. */
   lastTier?: number | null
   lastRank?: number | null
+  lastWinRate?: number | null
   banRate: number
 }
 

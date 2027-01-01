@@ -72,21 +72,19 @@ export const aatrox: Written = {
         kind: "points",
         items: [
           "Some players rush **Sundered Sky** instead, so camps stop costing them health.",
-          "This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data.",
+          "This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data.",
         ],
       },
     ],
   },
-  matchups: {
-    summary: "Good in **long melee fights**. Struggles against **kiting** and **anti-heal**.",
+  "go-or-ignore": {
+    summary: "**Get to your first item**, whoever you're against. He starts winning fights there.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Grievous Wounds** cuts your healing. Fight short, and pick your moment.",
-          "**Ranged, mobile** teams kite your Q. Flank, and wait for their dashes.",
-          "Against **melee divers**, stand your ground: your healing wins drawn-out trades.",
-        ],
+        kind: "calls",
+        go: "**W** can land, or their jungler is already committed and you can **countergank**.",
+        ignore: "A forced gank before your **first item**. If W has nothing to hold them, keep farming.",
+        careful: "Their jungler invades early, like **Shaco** or **Rengar**. **Ward your jungle** and keep **Smite** ready.",
       },
     ],
   },
@@ -105,12 +103,14 @@ export const aatrox: Written = {
   teamfights: {
     summary: "**Flank**, hit **several enemies** with Q's edges, and **R** to out-heal their damage.",
     parts: [
+      { kind: "clip", name: "aatrox", caption: "**Three kills** in seven seconds, with **R** up the whole way." },
       { kind: "combo", keys: ["R", "W", "Q", "E", "Q", "Q"] },
       {
         kind: "points",
         items: [
           "**R before you go in**, so the healing and speed are there when you need them.",
           "Look for **Q edges on two or three** enemies at once.",
+          "**Ranged, mobile teams** kite your Q. Flank, and wait for their dashes.",
         ],
       },
     ],

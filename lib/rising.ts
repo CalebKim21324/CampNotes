@@ -28,6 +28,9 @@ const NOTES: Record<string, Record<string, string>> = {
   },
 }
 
+/** The note on a champion's change on a patch, for the lists of who moved. */
+export const patchNote = (patch: string, id: string): string | undefined => NOTES[patch]?.[id]
+
 const climb = (c: Riser) => c.to - c.from
 const rank = (all: Riser[]) => all.filter((c) => climb(c) > 0).sort((a, b) => climb(b) - climb(a))
 
@@ -36,7 +39,7 @@ export function getRising(): Rising | null {
   if (!soloq?.lastPatch) return null
   const { patch, lastPatch, region } = soloq
   const [star, ...others] = rank(
-    soloq.champions.flatMap((c) => (c.lastPickRate ? [{ ...c, from: c.lastPickRate, to: c.pickRate, note: NOTES[patch]?.[c.id] }] : [])),
+    soloq.champions.flatMap((c) => (c.lastPickRate ? [{ ...c, from: c.lastPickRate, to: c.pickRate, note: patchNote(patch, c.id) }] : [])),
   )
   return star
     ? {

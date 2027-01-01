@@ -76,22 +76,19 @@ export const gwen: Written = {
         kind: "points",
         items: [
           "Take **Ghost** with Smite, not Flash: most Gwen junglers do. It keeps you on your target once you're in.",
-          "This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data.",
+          "This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data.",
         ],
       },
     ],
   },
-  matchups: {
-    summary: "Strong into **ranged** and **poke**: the Mist makes them walk in. Harder into **early invaders** and **melee divers**.",
+  "go-or-ignore": {
+    summary: "**Power farm**, whoever you're against. A ping doesn't change that before your items.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Ranged champions** can't hit you from outside the Mist. Make them **come to you**.",
-          "**Melee divers** fight inside the Mist anyway. Against them it only adds **armor and magic resist**, so lean on your damage.",
-          "**Towers ignore the Mist.** It won't save you in a dive.",
-          "**Strong early junglers** will invade you before 6. Ward your entrances, and **don't contest** early.",
-        ],
+        kind: "calls",
+        go: "Your laner has **crowd control** and the wave is on your side, or their jungler is already committed and you can **countergank**.",
+        ignore: "Any other ping before your **first or second item**. She's a weak ganker until then.",
+        careful: "Their jungler is strong early or invades, like **Shaco** or **Rengar**. **Ward your entrances**, keep **Smite** ready and don't contest.",
       },
     ],
   },
@@ -119,6 +116,7 @@ export const gwen: Written = {
           "Drop **W** when their **ranged damage** starts firing. Everyone outside it loses you.",
           "**Recast W** to call the Mist to you as the fight moves.",
           "Keep their carries in the **center of Q** for **true damage**.",
+          "**Melee divers** can fight inside the Mist, and **towers ignore it**. It won't save you in a dive.",
         ],
       },
     ],

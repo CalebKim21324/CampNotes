@@ -5,7 +5,7 @@ import { LegalPage, Section } from "@/components/legal-page"
 import { ASK_IS_OPEN } from "@/lib/drafts"
 import { pageMeta } from "@/lib/meta"
 
-export const metadata: Metadata = pageMeta("Privacy Policy", "What Camp Notes collects: no accounts, no ads, no analytics, no cookies.", {
+export const metadata: Metadata = pageMeta("Privacy Policy", "What Camp Notes collects: no accounts, no ads, no cookies, and an anonymous visitor count.", {
   siteCard: true,
 })
 
@@ -13,8 +13,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      updated={ASK_IS_OPEN ? "December 31, 2026" : "December 17, 2026"}
-      lead="Camp Notes has no accounts, no ads, no analytics and no cookies. Here is everything the site touches."
+      updated="December 31, 2026"
+      lead="Camp Notes has no accounts, no ads and no cookies. It counts visits anonymously. Here is everything the site touches."
     >
       <Section title="What your browser keeps">
         <p>
@@ -34,6 +34,18 @@ export default function PrivacyPage() {
           Camp Notes is hosted on Vercel. Like any web server, it handles request details such as your IP address and
           browser type to deliver pages and keep the site secure. We don&apos;t use them to track you. See{" "}
           <a href="https://vercel.com/legal/privacy-policy">Vercel&apos;s privacy policy</a>.
+        </p>
+      </Section>
+
+      <Section title="Counting visits">
+        <p>
+          We use Vercel Web Analytics to see which pages people read. For each page view it records the page, the time, the
+          site you came from, your rough location (country, region and city), and your browser, system and type of device.
+        </p>
+        <p>
+          It doesn&apos;t follow you to other sites. To tell visitors apart it uses a code made from the request, which is
+          discarded after 24 hours, and Vercel doesn&apos;t tie the data to a person or an IP address. See{" "}
+          <a href="https://vercel.com/docs/analytics/privacy-policy">what Vercel says about it</a>.
         </p>
       </Section>
 

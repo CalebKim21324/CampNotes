@@ -103,7 +103,8 @@ const CHAPTER_WORDS: Record<string, string[]> = {
   "first-clear": ["clear", "path", "route", "camp", "start"],
   "early-game": ["early", "(counter)?gank", "skirmish", "combo"],
   builds: ["build", "rune", "item", "boot", "buy", "skill", "max", "keystone"],
-  matchups: ["match ?up", "counter(?!gank)", "against", "versus", "vs"],
+  // Matchups too: the guides' answer to them is to play your own plan, and to watch for early invaders.
+  "go-or-ignore": ["ignore", "ping", "invad", "match ?up", "counter(?!gank)", "against", "versus", "vs"],
   "mid-game": ["mid", "objective", "drake", "dragon", "baron", "herald", "grub"],
   teamfights: ["team ?fight", "engage", "combo"],
   mistakes: ["mistake", "avoid", "wrong"],

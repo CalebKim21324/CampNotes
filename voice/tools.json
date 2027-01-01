@@ -105,7 +105,7 @@
   },
   {
     "name": "get_guide",
-    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, matchups, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
+    "description": "Reads the Camp Notes guide on a champion, written by a Master jungler. Use it for any question about how to play one: first clear, ganks, which plays to take or ignore, objectives, teamfights, mistakes. Without a chapter it returns a one line summary of every chapter. Only some champions have a guide, and it says so when there isn't one.",
     "input_schema": {
       "type": "object",
       "required": [
@@ -118,13 +118,13 @@
         },
         "chapter": {
           "type": "string",
-          "description": "The chapter that answers the question. mid-game is for objectives: drake, grubs, Herald and Baron. win-condition is the plan for the whole game. early-game is for ganks and skirmishes, and builds for runes, items and skill order. Leave it out if none clearly does.",
+          "description": "The chapter that answers the question. mid-game is for objectives: drake, grubs, Herald and Baron. win-condition is the plan for the whole game. early-game is for ganks and skirmishes, go-or-ignore for when to answer a ping, when to keep farming, and matchups, and builds for runes, items and skill order. Leave it out if none clearly does.",
           "enum": [
             "win-condition",
             "first-clear",
             "early-game",
+            "go-or-ignore",
             "builds",
-            "matchups",
             "mid-game",
             "teamfights",
             "mistakes"

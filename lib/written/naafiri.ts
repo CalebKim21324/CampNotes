@@ -51,8 +51,16 @@ export const naafiri: Written = {
       { kind: "skills", max: ["Q", "E", "W"], levels: "QEWQQRQEQEREEWWRWW" },
     ],
   },
-  matchups: {
-    summary: "Exceptional into **squishy** and **AP** champions. Struggles into most **AD assassins** and **tanky bruisers** like Wukong.",
+  "go-or-ignore": {
+    summary: "**Hitting 6 comes first**, whoever you're against. After that, every **R** is a gank.",
+    parts: [
+      {
+        kind: "calls",
+        go: "**R is up**, in any lane. Before 6, only when your clear is done and the kill is there.",
+        ignore: "Nobody else can **engage**, or the gank costs you camps before 6.",
+        careful: "Their jungler invades early, like **Shaco** or **Rengar**. **Ward your jungle** and keep **Smite** ready.",
+      },
+    ],
   },
   "mid-game": {
     summary: "Same as Wukong: in solo queue, **don't care too much about objectives**. Play the game in front of you.",
@@ -71,6 +79,7 @@ export const naafiri: Written = {
   teamfights: {
     summary: "Wait for your team to **engage**, then **R a squishy** around **60% HP**, finish them and get the **reset**.",
     parts: [
+      { kind: "clip", name: "naafiri", caption: "**Two kills** in a row: jump in, finish one, then go straight to the next." },
       {
         kind: "points",
         items: [

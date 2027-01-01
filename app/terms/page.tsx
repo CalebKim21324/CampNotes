@@ -48,7 +48,7 @@ export default function TermsPage() {
       <Section title="Privacy">
         <p>
           See the <Link href="/privacy">Privacy Policy</Link> for what the site collects. In short: no accounts, no ads,
-          no analytics, no cookies.
+          no cookies, and an anonymous visitor count.
         </p>
       </Section>
 

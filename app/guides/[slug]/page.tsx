@@ -4,14 +4,15 @@ import { notFound } from "next/navigation"
 
 import ChampionHero from "@/components/champion-hero"
 import ChapterNav from "@/components/chapter-nav"
+import JsonLd, { trail } from "@/components/json-ld"
 import GuideEnd from "@/components/guide-end"
 import { GuidePart, Rich } from "@/components/guide-parts"
 import { PageTransition } from "@/components/motion"
 import ProBuild from "@/components/pro-build"
 import { secondary } from "@/lib/button"
-import { championBySlug, championSlug } from "@/lib/champions"
+import { championBySlug, championSlug, splashUrl } from "@/lib/champions"
 import { getGuide, guideSkin, needsWholeSplash, glance, guides } from "@/lib/guides"
-import { pageMeta } from "@/lib/meta"
+import { pageMeta, SITE } from "@/lib/meta"
 import { getStats } from "@/lib/pro"
 import { roster } from "@/lib/roster"
 import { cn } from "@/lib/utils"
@@ -28,6 +29,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta(`${c?.name} jungle guide`, hook ? hook.replaceAll("**", "") : `How I play ${c?.name} jungle, from a peak Master jungler.`)
 }
 
+/** What search engines read about the guide: what it's about, who wrote it, and where it sits on the site. */
+const about = (id: string, name: string) => [
+  {
+    "@type": "Article",
+    headline: `${name} jungle guide`,
+    image: new URL(splashUrl(id, guideSkin(id)), SITE).href,
+    url: `${SITE}/guides/${championSlug(id)}`,
+    author: { "@type": "Person", name: "Caleb Kim", url: `${SITE}/about` },
+    publisher: { "@type": "Organization", name: "Camp Notes", url: SITE },
+  },
+  trail(["Guides", "/guides"], [name, `/guides/${championSlug(id)}`]),
+]
+
 export default async function GuidePage({ params }: Props) {
   const c = championBySlug((await params).slug)
   const guide = c && getGuide(c.id)
@@ -36,6 +50,7 @@ export default async function GuidePage({ params }: Props) {
 
   return (
     <PageTransition id={c.id}>
+      <JsonLd data={about(c.id, c.name)} />
       <article>
         <ChampionHero id={c.id} skin={guideSkin(c.id)} whole={needsWholeSplash(c.id)} name={c.name}>
           <p className="mt-2 text-base text-gray-700 sm:text-lg">
@@ -43,7 +58,7 @@ export default async function GuidePage({ params }: Props) {
             <Link href="/about" className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
               {guide.author.name}
             </Link>
-            , {guide.author.rank}
+            , {guide.author.rank}. Written on patch {guide.patch}.
           </p>
           {roster.some((r) => r.id === c.id) && (
             <Link href={`/champions/${championSlug(c.id)}`} className={cn(secondary, "mt-5 self-start")}>

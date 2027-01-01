@@ -72,21 +72,19 @@ export const viego: Written = {
         kind: "points",
         items: [
           "**Conqueror** is the other common page, for longer fights.",
-          "This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data.",
+          "This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data.",
         ],
       },
     ],
   },
-  matchups: {
-    summary: "Strong into **squishy** teams, where resets chain. Harder into **tanks** and junglers who beat him **1v1** early.",
+  "go-or-ignore": {
+    summary: "**Look for the first kill.** One reset is worth more to him than any plan about their jungler.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Squishy teams** give him kills to possess. Every reset makes the next one easier.",
-          "**Tanky teams** don't die fast enough to reset off. Look for picks on their carries instead.",
-          "Against **early duelists**, farm and wait for your items.",
-        ],
+        kind: "calls",
+        go: "Someone is already low, or you can walk up in **E's Mist** and land the **W** stun.",
+        ignore: "Fights where **nobody is close to dying**. He needs that first kill to get going, so farm for your items.",
+        careful: "Their jungler **duels or invades** early, like **Shaco** or **Rengar**. **Ward your jungle** and keep **Smite** ready.",
       },
     ],
   },
@@ -111,6 +109,7 @@ export const viego: Written = {
           "While possessing, your **R slot is a free Heartbreaker**. Use it to jump to the next low target.",
           "Possess the champion whose **kit helps most** right now: a tank to survive, a carry to deal damage.",
           "**R** knocks back everyone around your target. Use it to break up their peel.",
+          "**Tanky teams** don't die fast enough to reset off. Look for picks on their carries instead.",
         ],
       },
     ],
