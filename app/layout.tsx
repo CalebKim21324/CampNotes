@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { Barlow_Condensed, Manrope } from "next/font/google"
 import Link from "next/link"
+import { Analytics } from "@vercel/analytics/next"
 import { ThemeProvider } from "next-themes"
 
 import "./globals.css"
@@ -27,6 +28,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Camp Notes", template: "%s | Camp Notes" },
   description: TAGLINE,
+  // Every page names its own address as the one to list, so copies with extra parameters don't compete with it.
+  alternates: { canonical: "./" },
   // No title or description here: link previews then use each page's own, not "Camp Notes" on every page.
   openGraph: { siteName: "Camp Notes", type: "website" },
 }
@@ -170,6 +173,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </footer>
           <Search groups={search} />
         </ThemeProvider>
+        {/* Counts page views without cookies, on the live site only. The privacy page says what it records. */}
+        {process.env.VERCEL_ENV === "production" && <Analytics />}
       </body>
     </html>
   )

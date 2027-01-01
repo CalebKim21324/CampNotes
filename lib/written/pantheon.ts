@@ -74,16 +74,14 @@ export const pantheon: Written = {
       { kind: "points", items: ["Few Pantheons jungle, so this build rests on **few games**. Check it as more come in."] },
     ],
   },
-  matchups: {
-    summary: "Strong into **squishy, immobile** lanes he can stun and kill early. Weak into **scaling** teams.",
+  "go-or-ignore": {
+    summary: "The opposite of a farmer: **gank early**, whoever you're against. His lead fades with time.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Immobile laners** can't escape a point-and-click stun. Gank them first.",
-          "Against **late-game** teams, end early: every minute favors them.",
-          "**E** blocks damage from **one direction**, except towers. Turn it toward their damage.",
-        ],
+        kind: "calls",
+        go: "**Level 3**, onto a laner with no escape. **W** can't miss, so skipping a camp for it is fine.",
+        ignore: "Front-to-back fights when you're **behind**. Look for a pick instead.",
+        careful: "The game is going **long**. Every minute helps their carries, so turn each kill into an objective.",
       },
     ],
   },

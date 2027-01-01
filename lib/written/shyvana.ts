@@ -71,18 +71,17 @@ export const shyvana: Written = {
       },
       { kind: "runes", primary: [8005, 9111, 9105, 8299], secondary: [8347, 8304], shards: ["attackSpeed", "adaptiveForce", "healthScaling"] },
       { kind: "skills", max: ["Q", "W", "E"], levels: "QEWQQRQWQWRWWEEREE" },
-      { kind: "points", items: ["This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data."] },
+      { kind: "points", items: ["This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data."] },
     ],
   },
-  matchups: {
-    summary: "Strong once she's in **Dragon Form**. Weak against **early invaders** before it.",
+  "go-or-ignore": {
+    summary: "**Power farm**, whoever you're against. She fights in **Dragon Form**, not before it.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Early bullies** will invade a tempo farmer. Ward your camps, and don't fight them alone.",
-          "Against **kiting** teams, land **E** first: the slow lets you reach them.",
-        ],
+        kind: "calls",
+        go: "You have the **Fury** to transform, or a lane is overextended and **E** will land.",
+        ignore: "Your team pings before **Dragon Form** and the angle is shady. Keep clearing.",
+        careful: "Their jungler invades early, like **Shaco** or **Rengar**. **Ward your camps**, keep **Smite** ready and don't fight them alone.",
       },
     ],
   },

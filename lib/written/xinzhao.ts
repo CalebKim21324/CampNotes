@@ -75,21 +75,19 @@ export const xinzhao: Written = {
         kind: "points",
         items: [
           "**Titanic Hydra** resets your attack: **Auto, Q, Auto, Hydra, Auto** knocks them up in a blink.",
-          "This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data.",
+          "This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data.",
         ],
       },
     ],
   },
-  matchups: {
-    summary: "Strong into **squishy, immobile** carries. Careful against junglers who **duel** as well as he does early.",
+  "go-or-ignore": {
+    summary: "**Gank early and often**, whoever you're against. He wants a lead before their carries scale.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**Ranged carries** can't hurt you from outside **R's circle**. Dive them.",
-          "**Tanky frontlines** keep you from the back line. Flank instead of walking through them.",
-          "Against **early duelists**, don't fight their jungle alone. Bring your lanes.",
-        ],
+        kind: "calls",
+        go: "Your clear is done and you can **walk up**. Lanes with **crowd control** first.",
+        ignore: "You'd have to spend **E** just to get there. You need it for when they run.",
+        careful: "Their jungler **duels as well as you do** early. Don't fight in their jungle alone: bring your lanes.",
       },
     ],
   },
@@ -115,6 +113,7 @@ export const xinzhao: Written = {
         items: [
           "**Hit your target before R.** Only the **Challenged** champion stays in; everyone else is knocked back.",
           "After R you're **immune to damage from outside** the circle. Finish the carry inside it.",
+          "**Tanky frontlines** keep you from the back line. Flank instead of walking through them.",
         ],
       },
     ],

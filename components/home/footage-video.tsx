@@ -13,14 +13,14 @@ const AV1 = 'video/mp4; codecs="av01.0.08M.08"'
 /**
  * Silent footage behind a section. It's only downloaded close to the screen, plays while it's on it, and can always be
  * paused. Visitors who'd rather have less motion get the still until they press play. The names jump to that champion.
- * `src` and `phone` are the files' paths without their endings.
+ * `src` and `phone` are the files' paths without their endings. A single fight needs no `shots`, and no `phone` when it's small.
  */
-export default function FootageVideo({ src, phone, poster, shots, className }: { src: string; phone: string; poster: string; shots: Shot[]; className?: string }) {
+export default function FootageVideo({ src, phone, poster, shots = [], className }: { src: string; phone?: string; poster: string; shots?: Shot[]; className?: string }) {
   const video = useRef<HTMLVideoElement>(null)
   /** Paused by the visitor, so scrolling back to it doesn't start it again. */
   const stopped = useRef(false)
   const [playing, setPlaying] = useState(false)
-  const [on, setOn] = useState(shots[0].name)
+  const [on, setOn] = useState(shots[0]?.name)
   const names = [...new Set(shots.map((s) => s.name))]
 
   useEffect(() => {
@@ -57,17 +57,17 @@ export default function FootageVideo({ src, phone, poster, shots, className }: {
         onPause={() => setPlaying(false)}
         onTimeUpdate={(e) => {
           const t = e.currentTarget.currentTime
-          setOn((shots.findLast((s) => s.from <= t) ?? shots[0]).name)
+          setOn((shots.findLast((s) => s.from <= t) ?? shots[0])?.name)
         }}
         className={cn("h-full w-full object-cover", className)}
       >
         {/* AV1 looks sharper at the same size; browsers that can't play it take the H.264 one after it. */}
-        <source src={`${phone}-av1.mp4`} type={AV1} media="(max-width: 639.98px)" />
-        <source src={`${phone}.mp4`} type="video/mp4" media="(max-width: 639.98px)" />
+        {phone && <source src={`${phone}-av1.mp4`} type={AV1} media="(max-width: 639.98px)" />}
+        {phone && <source src={`${phone}.mp4`} type="video/mp4" media="(max-width: 639.98px)" />}
         <source src={`${src}-av1.mp4`} type={AV1} />
         <source src={`${src}.mp4`} type="video/mp4" />
       </video>
-      <div className="absolute right-3 top-3 z-10 flex items-center text-sm sm:right-6 sm:top-6">
+      <div className={cn("absolute z-10 flex items-center text-sm", names.length ? "right-3 top-3 sm:right-6 sm:top-6" : "bottom-2 right-2")}>
         {names.map((name) => (
           <button
             key={name}

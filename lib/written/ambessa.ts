@@ -68,19 +68,17 @@ export const ambessa: Written = {
       },
       { kind: "runes", primary: [8010, 9111, 9105, 8299], secondary: [8347, 8304], shards: ["adaptiveForce", "adaptiveForce", "health"] },
       { kind: "skills", max: ["Q", "E", "W"], levels: "QEWQQRQEQEREEWWRWW" },
-      { kind: "points", items: ["This is the **most common setup** in NA Emerald+ solo queue this patch, from the site's own data."] },
+      { kind: "points", items: ["This is the **most common setup** in NA Emerald+ solo queue on patch 26.24, from the site's own data."] },
     ],
   },
-  matchups: {
-    summary: "Strong into **immobile carries** her R can reach. Struggles when she's **kited** and can't stick.",
+  "go-or-ignore": {
+    summary: "**R decides it.** Farm until she can reach someone who matters, whoever you're against.",
     parts: [
       {
-        kind: "points",
-        items: [
-          "**W** punishes burst: brace as their damage lands, and slam back harder.",
-          "**Slows and kiting** keep her out of auto range, where her energy runs dry.",
-          "Her **R can't be stopped** on the way in, so crowd control won't save their carry.",
-        ],
+        kind: "calls",
+        go: "The lane has **crowd control** of its own, or **R** is up and their carry is walking alone.",
+        ignore: "Before R, any lane that can't hold them for you. She has **no hard crowd control** yet.",
+        careful: "Their jungler invades early, like **Shaco** or **Rengar**. **Ward your jungle** and keep **Smite** ready.",
       },
     ],
   },
@@ -105,6 +103,7 @@ export const ambessa: Written = {
         items: [
           "**R hits the farthest champion in the line.** Aim past the frontline, at the carry behind it.",
           "**Auto between abilities**, or your energy runs out mid-fight.",
+          "**Slows and kiting** keep her out of auto range. Wait for R before you go in.",
         ],
       },
     ],

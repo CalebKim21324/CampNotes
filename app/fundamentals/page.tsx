@@ -15,6 +15,7 @@ import {
 import { PageTransition, SplashArt } from "@/components/motion"
 import Gold from "@/components/gold"
 import PageContents from "@/components/page-contents"
+import PhoneMore from "@/components/phone-more"
 import { Rich } from "@/components/rich"
 import { CHECKED_ON, contents, firstCamp, mapRules, published, rules, type Entry } from "@/lib/fundamentals"
 import { pageMeta } from "@/lib/meta"
@@ -157,8 +158,12 @@ export default function FundamentalsPage() {
             <SectionNumber n={3 + shift} />
             <h3 className="text-lg sm:text-xl">{crab.title}</h3>
             <RuleText rule={crab} full className="mb-6 mt-3 max-w-2xl sm:mb-8" />
-            <OpeningTimeline />
-            <h4 className="mb-4 mt-9 font-display text-base font-semibold sm:text-lg tracking-tight text-gray-900">Your three plays</h4>
+            <PhoneMore label="The first six minutes, on the clock">
+              <div className="max-sm:pt-4">
+                <OpeningTimeline />
+              </div>
+            </PhoneMore>
+            <h4 className="mb-4 mt-7 sm:mt-9 font-display text-base font-semibold sm:text-lg tracking-tight text-gray-900">Your three plays</h4>
             <CrabOptions />
           </section>
 

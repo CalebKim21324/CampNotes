@@ -49,8 +49,8 @@ const kindKey = (a: Archetype) => `${a.kind}${a.damage ?? ""}`
 /** "khazix" finds Kha'Zix. */
 const letters = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "")
 
-/** The tier list with its switches. `queue` is the solo queue or pro play switch, which leads them, and `children` the page's title. */
-export default function TierBoard({ slices, decimals, queue, children }: { slices: BoardSlice[]; decimals: number; queue: React.ReactNode; children: React.ReactNode }) {
+/** The tier list with its switches. `queue` is the solo queue or pro play switch, which leads them, `children` the page's title, and `news` what changed since the last patch. */
+export default function TierBoard({ slices, decimals, queue, news, children }: { slices: BoardSlice[]; decimals: number; queue: React.ReactNode; news?: React.ReactNode; children: React.ReactNode }) {
   const [key, setKey] = useState(slices[0].key)
   const [view, setView] = useState<"tiers" | "table">("tiers")
   // The class key doubles as the filter: one badge per class and damage type on this list.
@@ -72,6 +72,8 @@ export default function TierBoard({ slices, decimals, queue, children }: { slice
         </div>
         <Leaders slice={slice} decimals={decimals} />
       </div>
+
+      {news}
 
       <div className="mt-7 flex flex-wrap gap-2 sm:mt-9">
         {queue}

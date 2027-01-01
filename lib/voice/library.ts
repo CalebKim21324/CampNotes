@@ -127,6 +127,10 @@ function partText(part: Part, championId: string): string {
     }
     case "champions":
       return `${plain(part.label)}: ${championNames(part.ids)}.`
+    case "calls":
+      return [`Go: ${part.go}`, `Ignore: ${part.ignore}`, `Be careful: ${part.careful}`].map(sentence).join(" ")
+    case "clip":
+      return ""
   }
 }
 
@@ -245,7 +249,7 @@ export function makeLibrary(dd: Ddragon | null, lessons?: Lessons): Library {
                 id,
                 title,
                 summary: sentence(summary),
-                text: parts.map((part) => partText(part, championId)).join("\n"),
+                text: parts.map((part) => partText(part, championId)).filter(Boolean).join("\n"),
                 href: `/guides/${championSlug(championId)}#${id}`,
               }]
             : [],

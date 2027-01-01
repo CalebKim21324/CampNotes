@@ -4,6 +4,7 @@ import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
 import { Points, Steps } from "@/components/guide-parts"
 import { Monster } from "@/components/monster/monster"
 import { SplashArt } from "@/components/motion"
+import PhoneMore from "@/components/phone-more"
 import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
 import { getChampion, itemUrl, portraitUrl, spellUrl } from "@/lib/champions"
@@ -391,8 +392,12 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
       return (
         <section id={rule.id} className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div className="lg:order-2">
-            <RuleHeader rule={rule} n={n} className="mb-6" />
-            <Points items={rule.points} />
+            <RuleHeader rule={rule} n={n} className="sm:mb-6" />
+            <PhoneMore label="How to track them">
+              <div className="max-sm:pt-5">
+                <Points items={rule.points} />
+              </div>
+            </PhoneMore>
           </div>
           <div className="mx-auto w-full max-w-md lg:order-1 lg:max-w-none">
             <WardMap />
@@ -427,7 +432,9 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               </div>
             ))}
           </div>
-          <PointRow items={rule.tips} className="mt-8 md:grid-cols-2" />
+          <PhoneMore label="What else a gank needs">
+            <PointRow items={rule.tips} className="mt-5 sm:mt-8 md:grid-cols-2" />
+          </PhoneMore>
         </section>
       )
 
@@ -536,7 +543,9 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               ours
             />
           </div>
-          <PointRow items={rule.points} className="mt-8 md:grid-cols-3" />
+          <PhoneMore label="How to make the trade">
+            <PointRow items={rule.points} className="mt-5 sm:mt-8 md:grid-cols-3" />
+          </PhoneMore>
         </section>
       )
 
@@ -689,9 +698,13 @@ function StartCard({ start }: { start: Start }) {
             </div>
           ))}
         </div>
-        <Checks good items={start.good} />
-        <Checks good={false} items={start.bad} />
-        {start.danger && <Checks good={false} danger items={start.danger} />}
+        <PhoneMore label="Upsides and downsides">
+          <div className="space-y-6 max-sm:pt-5">
+            <Checks good items={start.good} />
+            <Checks good={false} items={start.bad} />
+            {start.danger && <Checks good={false} danger items={start.danger} />}
+          </div>
+        </PhoneMore>
       </div>
     </li>
   )
@@ -932,7 +945,8 @@ export function FirstCampSection({ n }: { n: number }) {
         ))}
       </ul>
 
-      <h4 className={cn(subhead, "mb-4 mt-9 sm:mb-5 sm:mt-14")}>Who starts raptors</h4>
+      <PhoneMore label="Who starts raptors, and the risks">
+      <h4 className={cn(subhead, "mb-4 mt-6 sm:mb-5 sm:mt-14")}>Who starts raptors</h4>
       <div className="grid gap-2.5 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
         {firstCamp.who.map((g) => (
           <div key={g.label} className={cn(card, pad)}>
@@ -983,6 +997,7 @@ export function FirstCampSection({ n }: { n: number }) {
           </span>
         </p>
       </div>
+      </PhoneMore>
     </section>
   )
 }
