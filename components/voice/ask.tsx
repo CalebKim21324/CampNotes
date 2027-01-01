@@ -109,8 +109,8 @@ export default function Ask({ data, suggestions }: Props) {
           </>
         ) : (
           <header>
-            <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
-              Ask <Gold>Camp Notes</Gold>
+            <h1 className="page-title">
+              <Gold>Ask</Gold> Camp Notes
             </h1>
             <p className="mt-3 max-w-xl leading-relaxed text-gray-600">
               Champions, builds, clears and macro, answered from the tier list, guides and fundamentals on this site.
@@ -123,7 +123,7 @@ export default function Ask({ data, suggestions }: Props) {
         className={cn(
           "z-10 pb-4 pt-6",
           // Answers scroll away under it. A short screen, or one that's zoomed in, has no room to spare for that.
-          started && "bottom-0 bg-gradient-to-t from-paper from-75% [@media(min-height:30rem)]:sticky",
+          started && "bottom-0 max-md:bottom-[calc(var(--tabs)+env(safe-area-inset-bottom))] bg-gradient-to-t from-paper from-75% [@media(min-height:30rem)]:sticky",
         )}
       >
         <Composer state={state} value={draft} onChange={setDraft} onAsk={ask} />

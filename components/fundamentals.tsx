@@ -3,7 +3,6 @@ import { ArrowLeftRight, Check, Play, TriangleAlert, X } from "lucide-react"
 
 import { Points, Steps } from "@/components/guide-parts"
 import { Monster } from "@/components/monster/monster"
-import { SplashArt } from "@/components/motion"
 import PhoneMore from "@/components/phone-more"
 import Portrait from "@/components/portrait"
 import { Rich } from "@/components/rich"
@@ -165,27 +164,14 @@ export function RuleText({ rule, full, className }: { rule: Rule; full?: boolean
   )
 }
 
-/** The three ways to play the second crab, each under the monster it's about, framed like the guide cards. */
+/** The three ways to play the second crab, side by side. */
 export function CrabOptions() {
   return (
-    <ul className="grid gap-x-6 gap-y-7 md:grid-cols-3">
+    <ul className="grid divide-y rounded-xl border bg-paper/70 backdrop-blur-[2px] md:grid-cols-3 md:divide-x md:divide-y-0">
       {crabOptions.map((o) => (
-        <li key={o.title}>
-          <div className="rounded-xl border-2 border-brush/50 bg-paper/60 p-1.5">
-            <div
-              role="img"
-              aria-label={o.art.map((a) => a.alt).join(" and ")}
-              className="relative flex aspect-[2/1] gap-px md:aspect-[16/10] overflow-hidden rounded-md border border-brush/40 bg-brush/40"
-            >
-              {o.art.map((a) => (
-                <span key={a.src} className="relative flex-1 overflow-hidden bg-gray-900">
-                  <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 340px, 100vw" />
-                </span>
-              ))}
-            </div>
-          </div>
-          <h4 className="mt-3 font-display text-base font-semibold tracking-tight text-gray-900">{o.title}</h4>
-          <p className="mt-1 leading-relaxed text-gray-600">
+        <li key={o.title} className="p-4 md:p-7">
+          <h4 className="font-display text-base font-semibold tracking-tight text-gray-900">{o.title}</h4>
+          <p className="mt-1 text-sm leading-relaxed text-gray-600 md:mt-2">
             <Rich text={o.when} />
           </p>
         </li>
@@ -203,28 +189,6 @@ export function DraftTag() {
     <span className="rounded border border-dashed border-gray-400 px-2 py-0.5 font-sans text-xs font-medium text-gray-600">
       Draft
     </span>
-  )
-}
-
-/** A section's number within its part, like "03", and a Draft mark while it is one. */
-export function SectionNumber({ n, draft }: { n: number; draft?: boolean }) {
-  return (
-    <p className="mb-2 flex items-center gap-3 font-display text-sm font-semibold tabular-nums tracking-tight text-brushink">
-      {String(n).padStart(2, "0")}
-      {draft && <DraftTag />}
-    </p>
-  )
-}
-
-function RuleHeader({ rule, n, className }: { rule: MapRule; n: number; className?: string }) {
-  return (
-    <div className={className}>
-      <SectionNumber n={n} draft={rule.draft} />
-      <h3 className="text-lg sm:text-xl">{rule.title}</h3>
-      <p className="mt-2.5 max-w-2xl text-base leading-relaxed text-gray-700">
-        <Rich text={rule.summary} />
-      </p>
-    </div>
   )
 }
 
@@ -353,25 +317,12 @@ function Route({ steps }: { steps: string[] }) {
   )
 }
 
-/** Monster art filling its frame, with a caption over the bottom like the S tier cards. */
-function ArtPanel({ art, label, text, ours }: { art: { src: string; alt: string; position: string }[]; label: string; text: string; ours?: boolean }) {
+/** One side of a trade: who takes what. */
+function Side({ label, text, ours }: { label: string; text: string; ours?: boolean }) {
   return (
-    <div className={cn("rounded-xl border-2 bg-paper/60 p-1.5", ours ? "border-brush/60" : "border-gray-300")}>
-      <div
-        role="img"
-        aria-label={`${label}: ${text}`}
-        className="relative flex aspect-[16/9] gap-px overflow-hidden rounded-md bg-gray-900 sm:aspect-[4/3]"
-      >
-        {art.map((a) => (
-          <span key={a.src} className={cn("relative flex-1 overflow-hidden", !ours && "grayscale-[0.5]")}>
-            <SplashArt src={a.src} position={a.position} sizes="(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw" />
-          </span>
-        ))}
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-4 pt-16 sm:p-5 sm:pt-20">
-          <span className={cn("block text-sm font-semibold", ours ? "text-[#b5e08f]" : "text-white/70")}>{label}</span>
-          <span className="mt-0.5 block font-display text-lg font-semibold leading-snug tracking-tight text-white sm:text-xl">{text}</span>
-        </span>
-      </div>
+    <div className={cn(card, pad, ours && "border-brush/60")}>
+      <p className={cn("text-sm font-semibold", ours ? "text-brushink" : "text-gray-500")}>{label}</p>
+      <p className="mt-1 font-display text-base font-semibold leading-snug tracking-tight text-gray-900 sm:text-xl">{text}</p>
     </div>
   )
 }
@@ -386,13 +337,12 @@ function Picture({ alt, className, children }: { alt: string; className: string;
 }
 
 /** One way to read the map. Each kind gets its own layout. */
-export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
+export function MapRuleBody({ rule }: { rule: MapRule }) {
   switch (rule.kind) {
     case "ward":
       return (
-        <section id={rule.id} className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
           <div className="lg:order-2">
-            <RuleHeader rule={rule} n={n} className="sm:mb-6" />
             <PhoneMore label="How to track them">
               <div className="max-sm:pt-5">
                 <Points items={rule.points} />
@@ -402,13 +352,12 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <div className="mx-auto w-full max-w-md lg:order-1 lg:max-w-none">
             <WardMap />
           </div>
-        </section>
+        </div>
       )
 
     case "waves":
       return (
-        <section id={rule.id}>
-          <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
+        <>
           <div className={cn(card, "divide-y")}>
             {[
               { label: "Gank", text: rule.gank, wave: 0.3, good: true },
@@ -435,13 +384,12 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
           <PhoneMore label="What else a gank needs">
             <PointRow items={rule.tips} className="mt-5 sm:mt-8 md:grid-cols-2" />
           </PhoneMore>
-        </section>
+        </>
       )
 
     case "checks":
       return (
-        <section id={rule.id}>
-          <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
+        <>
           <ol className="grid gap-2.5 sm:gap-4 md:grid-cols-3">
             {rule.checks.map((c) => (
               <li key={c.title} className={cn(card, "flex gap-3.5 p-4 md:block md:p-7")}>
@@ -455,29 +403,18 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               </li>
             ))}
           </ol>
-          <div className={cn(card, "mt-2.5 overflow-hidden sm:mt-4 sm:flex sm:items-stretch")}>
-            <div className="flex h-28 gap-px sm:h-auto sm:w-72 sm:shrink-0">
-              <Picture alt="Red Brambleback" className="flex-1">
-                <SplashArt src="/monsters/red-buff.webp" position="50% 50%" sizes="420px" />
-              </Picture>
-              <Picture alt="Blue Sentinel" className="flex-1">
-                <SplashArt src="/monsters/blue-buff.webp" position="50% 50%" sizes="420px" />
-              </Picture>
-            </div>
-            <div className={cn(pad, "sm:py-8")}>
-              <span className="font-display text-2xl font-semibold tabular-nums tracking-tight text-brushink sm:text-3xl">{rule.timer.time}</span>
-              <p className="mt-1 leading-relaxed text-gray-700">
-                <Rich text={rule.timer.text} />
-              </p>
-            </div>
+          <div className={cn(card, pad, "mt-2.5 flex items-center gap-5 sm:mt-4 sm:gap-7")}>
+            <span className="shrink-0 font-display text-2xl font-semibold leading-none tabular-nums tracking-tight text-brushink sm:text-3xl sm:leading-none">{rule.timer.time}</span>
+            <p className="leading-relaxed text-gray-700">
+              <Rich text={rule.timer.text} />
+            </p>
           </div>
-        </section>
+        </>
       )
 
     case "plan":
       return (
-        <section id={rule.id}>
-          <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
+        <>
           <div className={cn(card, "overflow-hidden")}>
             {rule.id === "baron" && (
               <div className="relative">
@@ -521,43 +458,30 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               </div>
             </div>
           </div>
-        </section>
+        </>
       )
 
     case "trade":
       return (
-        <section id={rule.id}>
-          <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
+        <>
           <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:gap-5">
-            <ArtPanel art={[{ src: "/monsters/drake.webp", alt: "Infernal Drake", position: "42% 50%" }]} label="They take" text={rule.theirs} />
+            <Side label="They take" text={rule.theirs} />
             <span className="flex h-9 w-9 items-center justify-center justify-self-center rounded-md border bg-paper text-gray-700 sm:h-11 sm:w-11">
               <ArrowLeftRight aria-hidden className="h-4 w-4 rotate-90 sm:h-5 sm:w-5 sm:rotate-0" />
             </span>
-            <ArtPanel
-              art={[
-                { src: "/monsters/red-buff.webp", alt: "Red Brambleback", position: "50% 50%" },
-                { src: "/monsters/blue-buff.webp", alt: "Blue Sentinel", position: "50% 50%" },
-              ]}
-              label="You take"
-              text={rule.yours}
-              ours
-            />
+            <Side label="You take" text={rule.yours} ours />
           </div>
           <PhoneMore label="How to make the trade">
             <PointRow items={rule.points} className="mt-5 sm:mt-8 md:grid-cols-3" />
           </PhoneMore>
-        </section>
+        </>
       )
 
     case "smite":
       return (
-        <section id={rule.id}>
-          <RuleHeader rule={rule} n={n} className="mb-6 sm:mb-8" />
+        <>
           <div className="grid gap-2.5 sm:gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             <div className={cn(card, "overflow-hidden")}>
-              <Picture alt="Elder Dragon" className="h-44 sm:h-56">
-                <Monster name="elder" className="object-[50%_50%]" sizes="(min-width: 1024px) 480px, 100vw" />
-              </Picture>
               <div className={pad}>
                 <p className="font-display text-base font-semibold tracking-tight text-gray-900 sm:text-lg">Press it last</p>
                 <div className="relative mb-3 mt-10" aria-hidden>
@@ -602,7 +526,7 @@ export function MapRuleSection({ rule, n }: { rule: MapRule; n: number }) {
               ))}
             </ul>
           </div>
-        </section>
+        </>
       )
   }
 }
@@ -672,20 +596,15 @@ function Checks({ good, danger, items }: { good: boolean; danger?: boolean; item
 
 function StartCard({ start }: { start: Start }) {
   return (
-    <li className={cn(card, "overflow-hidden", start.standard && "border-brush/60")}>
-      <div role="img" aria-label={start.art.map((a) => a.alt).join(" and ")} className="relative flex aspect-[16/7] gap-px bg-gray-900">
-        {start.art.map((a) => (
-          <span key={a.src} className="relative flex-1 overflow-hidden">
-            <SplashArt src={a.src} position={a.position} sizes="(min-width: 768px) 520px, 100vw" />
-          </span>
-        ))}
-        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 pt-12 sm:p-5">
-          {start.standard && <span className="mb-1 block text-xs font-semibold text-[#b5e08f]">The default</span>}
-          <span className="block font-display text-xl font-semibold tracking-tight text-white sm:text-2xl">{start.name}</span>
-          <span className="block text-sm text-white/75">{start.camp}</span>
-        </span>
-      </div>
+    <li className={cn(card, start.standard && "border-brush/60")}>
       <div className={cn(pad, "space-y-6")}>
+        <div>
+          <h4 className="flex items-baseline justify-between gap-3 font-display text-base font-semibold tracking-tight text-gray-900 sm:text-xl">
+            {start.name}
+            {start.standard && <span className="font-sans text-xs font-semibold tracking-normal text-brushink">The default</span>}
+          </h4>
+          <p className="mt-0.5 text-sm text-gray-600">{start.camp}</p>
+        </div>
         <div className="space-y-5">
           {start.routes.map((r) => (
             <div key={r.steps.join()}>
@@ -929,16 +848,10 @@ function RealGame() {
 }
 
 /** Buff start against raptor start: what each one wins and costs, who starts raptors, and how it goes wrong. */
-export function FirstCampSection({ n }: { n: number }) {
+export function FirstCamp() {
   const { risk } = firstCamp
   return (
-    <section id={firstCamp.id}>
-      <SectionNumber n={n} draft={firstCamp.draft} />
-      <h3 className="text-lg sm:text-xl">{firstCamp.title}</h3>
-      <p className="mb-6 mt-2.5 max-w-2xl text-base sm:mb-8 leading-relaxed text-gray-700">
-        <Rich text={firstCamp.summary} />
-      </p>
-
+    <>
       <ul className="grid items-start gap-3 sm:gap-4 md:grid-cols-2">
         {firstCamp.starts.map((s) => (
           <StartCard key={s.name} start={s} />
@@ -998,6 +911,6 @@ export function FirstCampSection({ n }: { n: number }) {
         </p>
       </div>
       </PhoneMore>
-    </section>
+    </>
   )
 }

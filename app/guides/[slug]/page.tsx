@@ -55,7 +55,7 @@ export default async function GuidePage({ params }: Props) {
         <ChampionHero id={c.id} skin={guideSkin(c.id)} whole={needsWholeSplash(c.id)} name={c.name}>
           <p className="mt-2 text-base text-gray-700 sm:text-lg">
             Guide by{" "}
-            <Link href="/about" className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
+            <Link href="/about#who" className="underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
               {guide.author.name}
             </Link>
             , {guide.author.rank}. Written on patch {guide.patch}.

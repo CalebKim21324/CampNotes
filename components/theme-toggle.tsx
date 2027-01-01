@@ -22,7 +22,7 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
+      className="flex h-11 w-11 items-center md:h-9 md:w-9 justify-center rounded-lg text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900"
     >
       {mounted && (dark ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />)}
     </button>

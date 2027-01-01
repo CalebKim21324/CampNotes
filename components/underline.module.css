@@ -1,0 +1,12 @@
+/* A thin line from end to end, with a small round point at each. `--from` and `--to` are its colors. */
+.line {
+  --dot: max(4px, 0.14em);
+  position: absolute;
+  inset-inline: 0;
+  height: var(--dot);
+  background:
+    radial-gradient(circle closest-side, var(--from) 88%, transparent) 0 50% / var(--dot) var(--dot),
+    radial-gradient(circle closest-side, var(--to) 88%, transparent) 100% 50% / var(--dot) var(--dot),
+    linear-gradient(90deg, var(--from), var(--to)) 50% 50% / calc(100% - var(--dot)) max(1.5px, 0.045em);
+  background-repeat: no-repeat;
+}

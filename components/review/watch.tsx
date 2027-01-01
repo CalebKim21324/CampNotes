@@ -232,7 +232,7 @@ export default function Watch({
           <div
             ref={screen}
             className={cn(
-              "min-h-0 bg-paper max-lg:sticky max-lg:top-[4.25rem] max-lg:z-20 max-lg:-mx-5 max-lg:border-b max-lg:sm:-mx-8 lg:bg-transparent",
+              "min-h-0 bg-paper max-lg:sticky max-lg:top-[var(--bar)] max-lg:z-20 max-lg:-mx-[var(--side)] max-lg:border-b lg:bg-transparent",
               // Covers what scrolls between the video and the top of the screen, behind the navbar.
               "max-lg:before:absolute max-lg:before:inset-x-0 max-lg:before:bottom-full max-lg:before:h-[4.25rem] max-lg:before:bg-paper",
               "[:fullscreen>&]:flex [:fullscreen>&]:flex-1 [:fullscreen>&]:flex-col",

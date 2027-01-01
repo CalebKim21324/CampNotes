@@ -59,14 +59,16 @@ export const Shade = ({ image }: { image: string }) => (
   <div style={{ position: "absolute", left: 0, top: 0, width: 1200, height: 630, display: "flex", backgroundImage: image }} />
 )
 
-/** What a card is about, in the gold of the site's headings (components/gold.tsx) with the stroke under it. */
+/** What a card is about, with the gold line of the site's headings under it (components/gold.tsx). */
 export function Gold({ children, size }: { children: string; size: number }) {
   return (
     <div style={{ display: "flex", position: "relative", alignSelf: "flex-start" }}>
-      <svg viewBox="0 0 100 10" preserveAspectRatio="none" width="100%" height={size * 0.2} style={{ position: "absolute", left: 0, top: size * 1.02 }}>
-        <path d="M0 7 C24 2.6 62 .8 100 2.6 C72 3.6 36 5.4 13 9 C8 9.8 1 9.2 0 7Z" fill="#f2b632" />
-      </svg>
-      <div style={{ backgroundImage: "linear-gradient(100deg, #f2b632 25%, #fff0bd 50%, #f2b632 75%)", backgroundClip: "text", color: "transparent" }}>{children}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: size * 1.2, height: size * 0.13, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ position: "absolute", left: 2, right: 2, top: size * 0.045, height: size * 0.04, background: "#f2b632" }} />
+        <div style={{ width: size * 0.13, height: size * 0.13, borderRadius: size, background: "#f2b632" }} />
+        <div style={{ width: size * 0.13, height: size * 0.13, borderRadius: size, background: "#f2b632" }} />
+      </div>
+      <div>{children}</div>
     </div>
   )
 }

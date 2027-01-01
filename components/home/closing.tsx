@@ -14,7 +14,7 @@ export default function Closing() {
         <span className="absolute inset-0 bg-gradient-to-t from-[#120b07] to-transparent to-50% md:bg-gradient-to-r md:to-45%" />
       </span>
       <div className="wide py-10 md:py-16">
-        <h2 className="max-w-md text-3xl leading-[1.12] sm:text-4xl sm:leading-[1.12]">Camps spawn at 0:55. Have a plan by then.</h2>
+        <h2 className="section-title max-w-sm">Camps spawn at 0:55. Have a plan by then.</h2>
         <p className="mt-3 max-w-sm text-gray-700">Pick a jungler, learn the clear, and know what comes after it.</p>
         <div className={cn(buttons, "mt-7")}>
           <Link href="/tierlist" className={primary}>

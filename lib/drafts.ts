@@ -16,6 +16,11 @@ export const published = <T extends { draft?: boolean }>(list: T[]) => list.filt
 export const ON_THIS_COMPUTER = process.env.NODE_ENV === "development" || (process.env.SHOW_DRAFTS === "1" && !process.env.VERCEL)
 
 /**
+ * Whether pages offer the player lookup's search field. The lookup itself stays closed until app/players/[region]/[id] opens too.
+ */
+export const LOOKUP_IS_OPEN = ON_THIS_COMPUTER
+
+/**
  * Whether Ask Camp Notes is open: on Caleb's computer, where it can run on their own Claude plan, and anywhere that has a
  * Claude API key for it, since the plan mustn't answer visitors. Pages are built with this, so a new key needs a new build.
  */

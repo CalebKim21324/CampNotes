@@ -46,7 +46,7 @@ function List({ title, champions, up }: { title: string; champions: Mover[]; up:
                     {note && <span className="mt-0.5 block text-[13px] leading-snug text-gray-500">{note}</span>}
                   </span>
                   <span className="flex items-center gap-1 text-lg leading-none">
-                    <TierLetter tier={c.lastTier} className="opacity-60" />
+                    <TierLetter plain tier={c.lastTier} className="opacity-60" />
                     <span className="sr-only">to</span>
                     <ChevronRight aria-hidden className="h-3.5 w-3.5 text-gray-400" />
                     <TierLetter tier={c.tier} />
@@ -77,7 +77,7 @@ export default function PatchChanges() {
   if (!up.length && !down.length) return null
   return (
     <section aria-labelledby="patch-changes" className="mt-7 sm:mt-9">
-      <h2 id="patch-changes" className="text-lg sm:text-xl">
+      <h2 id="patch-changes" className="text-xl">
         What changed on patch {soloq.patch}
       </h2>
       <div className="mt-3 grid divide-y rounded-xl border bg-paper/70 md:grid-cols-2 md:divide-x md:divide-y-0">

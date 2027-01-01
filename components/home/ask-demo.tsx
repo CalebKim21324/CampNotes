@@ -50,7 +50,7 @@ export default function AskDemo({ examples, children }: { examples: AskExample[]
             placeholder="Ask a jungle question"
             autoComplete="off"
             enterKeyHint="send"
-            className="h-10 min-w-0 flex-1 bg-transparent px-3 text-[1rem] text-gray-900 outline-none placeholder:text-gray-500 sm:text-base"
+            className="h-10 min-w-0 flex-1 bg-transparent px-3 text-[16px] text-gray-900 outline-none placeholder:text-gray-500 sm:text-base"
           />
           <button type="submit" aria-label="Ask" className="press cta flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
             <ArrowUp aria-hidden className="h-[18px] w-[18px]" strokeWidth={2.5} />

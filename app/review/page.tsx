@@ -46,7 +46,7 @@ export default async function ReviewsPage() {
   const days = Map.groupBy(reviews, (r) => dayOf(r.start).key)
   return (
     <PageTransition>
-      <h1 className="text-[2rem] sm:text-[2.5rem]">Game reviews</h1>
+      <h1 className="page-title">Game reviews</h1>
       <p className="mt-4 max-w-xl text-base leading-relaxed text-gray-600">
         Your ranked games next to how Challenger junglers play them. Only on this computer.
       </p>

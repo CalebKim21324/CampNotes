@@ -12,7 +12,7 @@ export default function NotFound() {
           <SplashArt src="/monsters/scuttle.webp" position="50% 50%" still eager sizes="(min-width: 768px) 480px, 100vw" />
         </span>
         <div>
-          <h1 className="text-[2rem] leading-tight tracking-tighter sm:text-[2.5rem] sm:leading-tight">
+          <h1 className="page-title">
             Nothing at this address
           </h1>
           <p className="mt-4 text-gray-600">

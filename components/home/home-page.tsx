@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import Gold from "@/components/gold"
 import { HomeGuides } from "@/components/guide-cards"
+import PhoneHome from "@/components/home/phone-home"
 import HomeAsk from "@/components/home/ask"
 import Closing from "@/components/home/closing"
 import Footage from "@/components/home/footage"
@@ -42,16 +43,16 @@ function biggestGaps(): { pros: Gap[]; solo: Gap[] } {
 /** A section's title with a line under it, and what goes beside them on wide screens. */
 function Head({ title, text, children }: { title: React.ReactNode; text: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-col gap-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-4 flex flex-col gap-5 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h2 className={heading}>{title}</h2>
-        <p className="mt-2.5 max-w-xl text-gray-600">{text}</p>
+        <p className="mt-2.5 max-w-xl text-gray-600 max-sm:hidden">{text}</p>
       </div>
       {children}
     </div>
   )
 }
-const heading = "focus-in text-2xl leading-tight sm:text-[2rem]"
+const heading = "section-title focus-in"
 
 /** The homepage under its hero. */
 export default function HomePage({ hero }: { hero: React.ReactNode }) {
@@ -59,16 +60,18 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
   const top = (soloq ?? pro).champions
     .filter((c) => c.tier === "S")
     .slice(0, 6)
-    .map(({ id, name, slug, winRate, pickRate, banRate }) => ({ id, name, slug, winRate, pickRate, banRate, archetype: archetypeOf(id) }))
+    .map(({ id, name, slug, winRate, pickRate, banRate, presence }) => ({ id, name, slug, winRate, pickRate, banRate, presence, archetype: archetypeOf(id) }))
   const { pros, solo } = biggestGaps()
   const rising = getRising()
 
   return (
     <PageTransition>
-      <div className="bleed -mb-16 space-y-14 sm:-mb-24 sm:space-y-28">
+      <div className="bleed space-y-11 md:-mb-24 md:space-y-28">
         {hero}
 
-        <section>
+        <PhoneHome picks={top} where={soloq ? "picks" : "at Worlds 2026"} />
+
+        <section className="max-md:hidden">
           <STier
             champions={top}
             more={
@@ -80,24 +83,24 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
             <h2 className={heading}>
               <Gold>S tier</Gold> {soloq ? "right now" : "at Worlds 2026"}
             </h2>
-            <p className="mt-2.5 text-gray-600">
+            <p className="mt-2.5 text-gray-600 max-md:hidden">
               {soloq
                 ? `The strongest junglers in ${soloq.region} solo queue, ${soloq.rank}, on patch ${soloq.patch}.`
                 : `The junglers pros fought over most, across ${pro.games} games.`}
             </p>
-            {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3" />}
+            {soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-3 max-md:hidden" />}
           </STier>
         </section>
 
         {rising && (
-          <section className="wide">
+          <section className="wide max-md:hidden">
             <Head title="Rising star" text={rising.intro} />
             <RisingStar rising={rising} />
           </section>
         )}
 
         {soloq && pros.length > 0 && solo.length > 0 && (
-          <section className="wide">
+          <section className="wide max-md:hidden">
             <Head
               title={
                 <>
@@ -110,31 +113,35 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
                 See the pro tier list
               </Link>
             </Head>
-            <div className="grid gap-x-6 gap-y-8 lg:grid-cols-2">
+            <div className="grid gap-x-6 gap-y-5 sm:gap-y-8 lg:grid-cols-2">
               <TierGap title="Pros rate them higher" gaps={pros} pro />
               <TierGap title="Solo queue rates them higher" gaps={solo} />
             </div>
-            <p className="mt-4 text-xs text-gray-500">
+            <p className="mt-4 text-xs text-gray-500 max-sm:hidden">
               {getSlice("all").games} pro games since patch {getSlice("all").patches[0]}. Solo queue in {soloq.region}, {soloq.rank}, on patch {soloq.patch}.
             </p>
-            <Link href="/tierlist/pro" className={cn(secondary, "mt-5 sm:hidden")}>
+            <Link href="/tierlist/pro" className={cn(secondary, "mt-3 w-full sm:hidden")}>
               See the pro tier list
             </Link>
           </section>
         )}
 
-        {ASK_IS_OPEN && <HomeAsk heading={heading} />}
+        {ASK_IS_OPEN && (
+          <div className="max-md:hidden">
+            <HomeAsk heading={heading} />
+          </div>
+        )}
 
-        <section>
+        <section className="max-md:hidden">
           <Footage>
             <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2 className={heading}>
                   <Gold>Guides</Gold> from someone who plays them
                 </h2>
-                <p className="mt-2.5 max-w-xl text-gray-700">{guidesLine()}</p>
+                <p className="mt-2.5 max-w-xl text-gray-700 max-sm:hidden">{guidesLine()}</p>
               </div>
-              <p className="flex shrink-0 items-center gap-3 whitespace-nowrap text-gray-700">
+              <p className="flex shrink-0 items-center gap-3 whitespace-nowrap text-gray-700 max-sm:hidden">
                 <RankEmblem tier={peak.tier} alt="" className="-my-3 w-20" />
                 <span className="text-sm leading-snug">
                   My peak
@@ -151,7 +158,7 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
           </div>
         </section>
 
-        <section className="wide">
+        <section className="wide max-md:hidden">
           <Head
             title={
               <>
@@ -165,26 +172,27 @@ export default function HomePage({ hero }: { hero: React.ReactNode }) {
             </Link>
           </Head>
           <HomeFundamentals />
-          <Link href="/fundamentals" className={cn(secondary, "mt-5 sm:hidden")}>
+          <Link href="/fundamentals" className={cn(secondary, "mt-3 w-full sm:hidden")}>
             Read the fundamentals
           </Link>
         </section>
 
-        <HomeLookup heading={heading} />
+        <div className="max-md:hidden">
+          <HomeLookup heading={heading} />
+        </div>
 
         <section>
           <PlayersToWatch>
             <h2 className={heading}>
               <Gold>Best junglers</Gold> to learn from
             </h2>
-            <p className="mt-2.5 text-gray-600">Pros and streamers worth watching, and what they&apos;ve won.</p>
+            <p className="mt-2.5 text-gray-600 max-sm:hidden">Pros and streamers worth watching, and what they&apos;ve won.</p>
           </PlayersToWatch>
-          <p className="wide mt-4 text-xs text-gray-500">
-            Pro headshots by the LCK and Riot Games, others from Leaguepedia and the streamers&apos; own channels. Titles from Leaguepedia.
-          </p>
         </section>
 
-        <Closing />
+        <div className="max-md:hidden">
+          <Closing />
+        </div>
       </div>
     </PageTransition>
   )

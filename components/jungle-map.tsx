@@ -235,7 +235,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
   const first = at[order[0]]
 
   return (
-    <figure className={cn("flex flex-col items-center gap-6", look && `rift-${look}`)}>
+    <figure className={cn("flex flex-col items-center gap-4 sm:gap-6", look && `rift-${look}`)}>
       <div className="rift-stage relative w-full [perspective:1100px]" onPointerMove={tilt} onPointerLeave={level}>
         {!look && <div className="absolute inset-[6%] translate-y-[7%] rounded-xl bg-brush/40 blur-3xl dark:bg-brush/25" aria-hidden="true" />}
         <div ref={root} className="rift-tilt relative">
@@ -392,7 +392,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
             </p>
           )}
           {!champion && (
-            <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-1 backdrop-blur">
+            <div role="group" aria-label="Jungler on the map" className="flex gap-1 rounded-lg border bg-paper/70 p-[3px] backdrop-blur">
               {JUNGLERS.map((j) => (
                 <button
                   key={j.id}
@@ -402,7 +402,7 @@ export default function JungleMap({ champion, route, look }: { champion?: { id: 
                   onClick={() => setJungler(j)}
                   className={cn(
                     tall,
-                    "h-8 w-8 rounded transition",
+                    "h-7 w-7 rounded transition",
                     j.id === jungler.id ? "ring-2 ring-brush" : "opacity-50 grayscale hover:opacity-100 hover:grayscale-0",
                   )}
                 >

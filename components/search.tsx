@@ -57,7 +57,7 @@ export default function Search({ groups }: { groups: SearchGroup[] }) {
     >
       <Command.Input
         placeholder="Search champions, guides and lessons"
-        className="h-11 w-full bg-transparent px-4 text-base text-gray-900 outline-none placeholder:text-gray-400"
+        className="h-11 w-full bg-transparent px-4 text-[16px] text-gray-900 sm:text-base outline-none placeholder:text-gray-400"
       />
       <Command.List className="mt-1 max-h-[50vh] overflow-y-auto">
         <Command.Empty className="px-4 py-6 text-sm text-gray-500">

@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms of Service"
-      updated="December 17, 2026"
+      updated="January 1, 2027"
       lead="Camp Notes is free to use. By using it, you agree to these terms."
     >
       <Section title="Using Camp Notes">
@@ -31,8 +31,16 @@ export default function TermsPage() {
       <Section title="Our content">
         <p>
           The guides and other writing on Camp Notes are Caleb Kim&apos;s. Please don&apos;t republish them without
-          permission. Pro match data comes from <a href="https://lol.fandom.com">Leaguepedia</a>, under{" "}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.
+          permission.
+        </p>
+      </Section>
+
+      <Section title="Credits">
+        <p>
+          Pro match data and players&apos; titles come from <a href="https://lol.fandom.com">Leaguepedia</a>, under{" "}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Solo queue stats come from the{" "}
+          <a href="https://developer.riotgames.com">Riot Games API</a>. Pro headshots are by the LCK and Riot Games, and the
+          others are from Leaguepedia and the streamers&apos; own channels.
         </p>
       </Section>
 

@@ -65,13 +65,17 @@ export default async function ChampionPage({ params }: Props) {
       <>
         <JsonLd data={[trail(["Jungle tier list", solo ? "/tierlist/soloq" : "/tierlist/pro"], [c.name, `/champions/${championSlug(c.id)}`])]} />
         <ChampionHero id={c.id} name={c.name}>
-          <p className="mt-2 text-base text-gray-700 sm:text-lg">
-            {top.tier && <TierLetter tier={top.tier} className="mr-1.5 text-xl sm:text-2xl sm:leading-none">{top.tier} tier</TierLetter>}
+          <p className="mt-1 text-sm text-gray-700 sm:mt-2 sm:text-lg">
+            {top.tier && (
+              <>
+                <TierLetter tier={top.tier} className="mr-1 text-xl leading-none sm:text-2xl sm:leading-none" /> tier{" "}
+              </>
+            )}
             {top.line}
           </p>
           {top.stats && <TopStats s={top.stats} />}
           {guide && (
-            <Link href={`/guides/${championSlug(c.id)}`} className={cn(primary, "mt-6 self-start")}>
+            <Link href={`/guides/${championSlug(c.id)}`} className={cn(primary, "mt-3 self-start max-sm:w-full sm:mt-6")}>
               See the {c.name} guide
             </Link>
           )}
@@ -81,14 +85,14 @@ export default async function ChampionPage({ params }: Props) {
 
         {pro && (
           <>
-            <section className="mt-12 sm:mt-16">
+            <section className="mt-8 sm:mt-16">
               <h2 className="text-xl sm:text-2xl">{soloq ? "Solo queue vs pro play" : "Pro play"}</h2>
-              <div className="mt-6 overflow-x-auto rounded-xl border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
+              <div className="mt-3 overflow-x-auto rounded-xl sm:mt-6 border bg-paper/70 px-4 backdrop-blur-[2px] sm:px-8">
                 <table className="w-full text-left tabular-nums sm:min-w-[600px]">
                   <thead>
                     <tr className="border-b text-sm text-gray-500">
                       {["Where", "Tier", "Win rate", "Games", "Picked", "Banned", "KDA"].map((h, i) => (
-                        <th key={h} scope="col" className={cn("py-4 pr-3 sm:pr-4 font-normal", i >= PHONE_COLUMNS && "max-sm:hidden")}>
+                        <th key={h} scope="col" className={cn("py-2.5 pr-3 font-normal sm:py-4 sm:pr-4", i >= PHONE_COLUMNS && "max-sm:hidden")}>
                           {h}
                         </th>
                       ))}
@@ -97,7 +101,7 @@ export default async function ChampionPage({ params }: Props) {
                   <tbody className="divide-y">
                     {rows.map(({ label, detail, stats }) => (
                       <tr key={`${label} ${detail}`}>
-                        <th scope="row" className="py-4 pr-3 sm:pr-4 text-sm font-medium text-gray-900">
+                        <th scope="row" className="py-2.5 pr-3 text-sm font-medium text-gray-900 sm:py-4 sm:pr-4">
                           {label}
                           <span className="block text-xs font-normal text-gray-500">{detail}</span>
                         </th>
@@ -115,7 +119,7 @@ export default async function ChampionPage({ params }: Props) {
               </div>
             </section>
 
-            <div className="mt-12 space-y-12 sm:mt-16 sm:space-y-16">
+            <div className="mt-8 space-y-8 sm:mt-16 sm:space-y-16">
               <section>
                 <h2 className="text-xl sm:text-2xl">Pro build</h2>
                 <p className="mt-1 text-sm text-gray-500">
@@ -132,7 +136,7 @@ export default async function ChampionPage({ params }: Props) {
                 <h2 className="text-xl sm:text-2xl">Played most by</h2>
                 <ul className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] sm:gap-3">
                   {pro.players.map((p) => (
-                    <li key={p.name} className="rounded-xl border bg-paper/70 px-4 py-3">
+                    <li key={p.name} className="rounded-xl border bg-paper/70 px-3 py-2 sm:px-4 sm:py-3">
                       <span className="block truncate font-medium text-gray-900">{p.name}</span>
                       <span className="text-sm tabular-nums text-gray-500">
                         {p.games} {p.games === 1 ? "game" : "games"}, {Math.round((p.wins / p.games) * 100)}% WR
@@ -143,11 +147,11 @@ export default async function ChampionPage({ params }: Props) {
               </section>
             </div>
 
-            <section className="mt-12 sm:mt-16">
+            <section className="mt-8 sm:mt-16">
               <h2 className="text-xl sm:text-2xl">Latest pro games</h2>
               <ul className="mt-5 divide-y border-y">
                 {games.map((g, i) => (
-                  <li key={i} className="flex flex-wrap items-center gap-x-5 gap-y-3 py-4 text-sm">
+                  <li key={i} className="flex flex-wrap items-center gap-x-5 gap-y-1.5 py-2.5 text-sm sm:gap-y-3 sm:py-4">
                     <span className={cn("w-10 font-medium", g.win ? "text-brushink" : "text-gray-500")}>
                       {g.win ? "Won" : "Lost"}
                     </span>
@@ -201,11 +205,11 @@ function TopStats({ s }: { s: Pick<RowStats, "winRate" | "pickRate" | "banRate" 
     { label: "Games", value: s.games.toLocaleString("en-US") },
   ]
   return (
-    <dl className="mt-5 flex gap-x-6 tabular-nums sm:gap-x-10">
+    <dl className="mt-3 flex gap-x-6 tabular-nums max-sm:justify-between max-sm:rounded-xl max-sm:border max-sm:bg-paper/60 max-sm:px-3.5 max-sm:py-2 sm:mt-5 sm:gap-x-10">
       {stats.map(({ label, value }) => (
         <div key={label}>
-          <dt className="text-[13px] text-gray-600 sm:text-sm">{label}</dt>
-          <dd className="mt-0.5 font-display text-lg font-semibold text-gray-900 sm:text-xl">{value}</dd>
+          <dt className="text-xs text-gray-600 sm:text-sm">{label}</dt>
+          <dd className="font-display text-base font-semibold text-gray-900 sm:mt-0.5 sm:text-xl">{value}</dd>
         </div>
       ))}
     </dl>
@@ -236,7 +240,7 @@ function StatCells({ s }: { s: RowStats }) {
     <>
       <td
         className={cn(
-          "py-4 pr-3 sm:pr-4",
+          "py-2.5 pr-3 sm:py-4 sm:pr-4",
           !s.tier && "text-sm text-gray-500",
         )}
       >
@@ -253,7 +257,7 @@ function StatCells({ s }: { s: RowStats }) {
         )}
       </td>
       {cells.map((v, i) => (
-        <td key={i} className={cn("py-4 pr-3 sm:pr-4 text-gray-900", i + 2 >= PHONE_COLUMNS && "max-sm:hidden")}>
+        <td key={i} className={cn("py-2.5 pr-3 text-gray-900 max-sm:text-sm sm:py-4 sm:pr-4", i + 2 >= PHONE_COLUMNS && "max-sm:hidden")}>
           {v}
         </td>
       ))}
