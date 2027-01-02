@@ -26,7 +26,8 @@ const exactTime = (d: Date) =>
 /**
  * When a data set was last refreshed. `at` is a full ISO time, or a bare date for data stamped by day.
  * The page is built ahead of time, so the "3 hours ago" part is worked out in the browser. It's always one line:
- * how often the data refreshes shows where there's room for it, and not once the data is late.
+ * a live dot and how often the data refreshes follow the time where there's room, and not once the data is late.
+ * The dot comes after the time so the text lines up with what's above and below it.
  */
 export default function Updated({
   at,
@@ -56,17 +57,21 @@ export default function Updated({
 
   return (
     <p className={cn("flex h-5 flex-wrap items-center gap-x-2 overflow-y-clip text-sm", className)}>
-      <span className="relative flex size-2 shrink-0" aria-hidden>
-        {live && <span className="absolute inset-0 rounded-full bg-brush opacity-60 motion-safe:animate-ping" />}
-        <span className={cn("relative size-2 rounded-full", live ? "bg-brush" : "bg-gray-400")} />
-      </span>
       <span className="font-medium text-gray-900">
         {label}{" "}
         <time dateTime={at} title={exact ? exactTime(time) : undefined}>
           {exact ? (now === null ? exactTime(time) : ago(now - time.getTime())) : day}
         </time>
       </span>
-      {live && <span className="text-gray-500">Refreshed every {every}</span>}
+      {live && (
+        <>
+          <span className="relative flex size-2 shrink-0" aria-hidden>
+            <span className="absolute inset-0 rounded-full bg-brush opacity-60 motion-safe:animate-ping" />
+            <span className="relative size-2 rounded-full bg-brush" />
+          </span>
+          <span className="text-gray-500">Refreshed every {every}</span>
+        </>
+      )}
     </p>
   )
 }

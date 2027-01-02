@@ -85,8 +85,8 @@ export default async function TierListPage({ params }: Props) {
       <h1 className="page-title">
         Jungle <Gold>tier list</Gold>
       </h1>
-      {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-1.5 sm:mt-2.5" />}
-      {queue === "pro" && <Updated at={updated} className="mt-1.5 sm:mt-2.5" />}
+      {queue === "soloq" && soloq && <Updated at={soloq.updated} every={SOLOQ_REFRESH} className="mt-2 sm:mt-4" />}
+      {queue === "pro" && <Updated at={updated} className="mt-2 sm:mt-4" />}
     </>
   )
 
